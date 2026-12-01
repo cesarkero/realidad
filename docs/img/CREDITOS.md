@@ -2,6 +2,8 @@
 
 El recorrido del README (`realidad_tutorial.gif` y `realidad_tutorial.mp4`, capturado de realidad.eu el 21-11-2026) muestra miniaturas de fotos de personas públicas y logos de medios. Las fotos son de sus autores y conservan su licencia; la captura no las modifica salvo el recorte y la reducción de tamaño de la propia web. Las marcas son de sus titulares y se muestran solo para identificar el medio.
 
+La imagen para redes (`realidad_social.jpg`, 1280 × 640, mosaico de AHORA, HACEN, OPINAN, METAPOLÍTICA, COOPERACIÓN y SOCIAL-LAB capturado de la web el 01-12-2026) muestra también miniaturas de fotos de personas públicas, de Wikimedia Commons y del Congreso de los Diputados; el autor y la licencia de cada una salen en la web al pasar sobre la foto y en la tabla siguiente.
+
 ## Fotos (AHORA y OPINAN)
 
 | Persona | Autor | Licencia | Original |
