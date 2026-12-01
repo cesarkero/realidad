@@ -1,0 +1,91 @@
+nombre,tipo,alias,qid,fuente
+laSexta,medio,laSexta|La Sexta,,modelo/medios/fichas.csv
+Antena 3,medio,Antena 3|Antena 3 Noticias,,modelo/medios/fichas.csv
+Onda Cero,medio,Onda Cero,,modelo/medios/fichas.csv
+RTVE,medio,RTVE|RTVE Noticias|RTVE Play|Radio Nacional,,modelo/medios/fichas.csv
+Cadena SER,medio,Cadena SER,,modelo/medios/fichas.csv
+COPE,medio,COPE|Cadena COPE,,modelo/medios/fichas.csv
+esRadio,medio,esRadio|EsRadio,,modelo/medios/fichas.csv
+Radio Libertad,medio,Radio Libertad,,modelo/medios/fichas.csv
+RAC1,medio,RAC1|RAC105,,modelo/medios/fichas.csv
+Catalunya Ràdio,medio,Catalunya Ràdio,,modelo/medios/fichas.csv
+EITB,medio,EITB,,modelo/medios/fichas.csv
+CRTVG,medio,CRTVG,,modelo/medios/fichas.csv
+Telemadrid,medio,Telemadrid,,modelo/medios/fichas.csv
+TRECE,medio,TRECE,,modelo/medios/fichas.csv
+Capital Radio,medio,Capital Radio,,modelo/medios/fichas.csv
+La Séptima,medio,La Séptima,,modelo/medios/fichas.csv
+Onda Regional de Murcia,medio,Onda Regional de Murcia,,modelo/medios/fichas.csv
+Canal Sur,medio,Canal Sur,,modelo/medios/fichas.csv
+El País,medio,El País|EL PAÍS|El Pais,,modelo/medios/fichas.csv
+El Mundo,medio,El Mundo,,modelo/medios/fichas.csv
+ABC,medio,,,modelo/medios/fichas.csv
+El Correo,medio,El Correo|EL CORREO,,modelo/medios/fichas.csv
+La Vanguardia,medio,La Vanguardia,,modelo/medios/fichas.csv
+El Periódico,medio,El Periódico,,modelo/medios/fichas.csv
+El Periódico de España,medio,El Periódico de España,,modelo/medios/fichas.csv
+20minutos,medio,20minutos,,modelo/medios/fichas.csv
+La Voz de Galicia,medio,La Voz de Galicia,,modelo/medios/fichas.csv
+elDiario.es,medio,elDiario.es|El Diario.es|eldiario.es,,modelo/medios/fichas.csv
+The Objective,medio,The Objective,,modelo/medios/fichas.csv
+El Debate,medio,El Debate,,modelo/medios/fichas.csv
+El Independiente,medio,El Independiente,,modelo/medios/fichas.csv
+OKDIARIO,medio,OKDIARIO,,modelo/medios/fichas.csv
+El Español,medio,El Español|EL ESPAÑOL,,modelo/medios/fichas.csv
+Libertad Digital,medio,Libertad Digital,,modelo/medios/fichas.csv
+infoLibre,medio,infoLibre,,modelo/medios/fichas.csv
+El Salto,medio,El Salto,,modelo/medios/fichas.csv
+El Nacional,medio,El Nacional|El Nacional.cat,,modelo/medios/fichas.csv
+Nació Digital,medio,Nació Digital|NacióTV,,modelo/medios/fichas.csv
+VilaWeb,medio,VilaWeb,,modelo/medios/fichas.csv
+Última Hora,medio,Última Hora,,modelo/medios/fichas.csv
+Galicia Confidencial,medio,Galicia Confidencial,,modelo/medios/fichas.csv
+Diario RED,medio,Diario RED|Canal Red,,modelo/medios/fichas.csv
+Agencia EFE,medio,Agencia EFE,,modelo/medios/fichas.csv
+Europa Press,medio,Europa Press,,modelo/medios/fichas.csv
+Agenda Pública,medio,Agenda Pública,,modelo/medios/fichas.csv
+La Moncloa,medio,La Moncloa,,modelo/medios/fichas.csv
+A vivir que son dos días,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Al Rojo Vivo,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Diario de la noche,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+El Cascabel,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+El Objetivo,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+El debate de La 1,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+El matí de Catalunya Ràdio,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+El pulso de Hoy por Hoy,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+El ágora de Hora 25,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+En casa de Herrero,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Es la Mañana de Federico,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Espejo Público,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Hora 25,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Hoy por Hoy,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Julia en la onda,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La Brújula,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La Linterna,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La Mesa de Cristina Pardo,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La Roca,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La Trinchera de Llamas,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La Ventana,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La brújula electoral,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La entrevista de Radio 5,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La hora de La 1,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La mesa de Hora 25,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La noche de Cuesta,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+La noche en 24h,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Las mañanas de RNE,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Los desayunos,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Los desayunos de TVE,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Malas lenguas,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Mañanas en Libertad,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Mañaneros,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Mañaneros 360,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Más Vale Tarde,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Más de uno,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Noticias RNE,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Telediario,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Y ahora Sonsoles,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+laSexta Clave,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+laSexta Xplica,programa,,,modelo/medios/fichas.csv (canales_re) y tertulias.json
+Cuarto Milenio,programa,,,petición del usuario 2026-11-23
+Horizonte,programa,Horizonte (Cuatro),,petición del usuario 2026-11-23; canales.csv mi_horizonte
+Iker Jiménez,persona,,Q612005,petición del usuario 2026-11-23

@@ -1,0 +1,16 @@
+patron,medio,nota
+"^(rtve|radiotelevision espanola|television espanola|tve|la 1|la 2|canal 24 horas|24 horas|radio nacional de espana|rne|radio 3|radio 5|radio exterior de espana|corporacion de radio y television espanola)$",RTVE,"cadenas y emisoras de RTVE (regla:perfil-mediatico-v1, asistente:claude)"
+"^(cadena ser|ser|sociedad espanola de radiodifusion|radio madrid|radio barcelona)$",Cadena SER,"emisoras de la SER"
+"^(lasexta|la sexta)$",laSexta,
+"^(onda cero|onda cero radio)$",Onda Cero,
+"^(cope|cadena cope|radio popular|herrera en cope)$",COPE,
+"^(antena 3|antena 3 television|antena 3 de television)$",Antena 3,"no incluye Antena 3 Radio (otra emisora, cerrada en 1994)"
+"^(el diario es|eldiario es)$",elDiario.es,
+"^(el pais)$",EL PAÍS,
+"^(tv3|televisio de catalunya|3cat|corporacio catalana de mitjans audiovisuals|ccma)$",TV3 / 3Cat,
+"^(telecinco|mediaset espana|mediaset espana comunicacion)$",Mediaset,"Telecinco y su grupo"
+"^(cuatro)$",Mediaset,"Cuatro, del grupo Mediaset"
+"^(esradio|libertad digital)$",Libertad Digital / esRadio,"mismo grupo: la radio y el diario"
+"^(el mundo|unidad editorial)$",El Mundo,"Unidad Editorial edita El Mundo"
+"^(okdiario)$",OKDIARIO,
+"^(trece|13tv|trece tv)$",TRECE,

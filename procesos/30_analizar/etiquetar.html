@@ -1,0 +1,122 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiquetar mensajes · SOCIAL-LAB</title>
+<style>
+:root{--t:#161616;--s:#6b6b6b;--b:#e3e3e3;--r:#c0392b;--bg:#fff}
+@media (prefers-color-scheme:dark){:root{--t:#eee;--s:#a8a8a8;--b:#333;--bg:#141414}}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--t);background:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:16px}
+/* pantalla ancha: hilo a la izquierda (con su propio scroll), etiquetas fijas a la derecha */
+@media (min-width:520px){main{max-width:1400px}
+ .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+ .izq{max-height:calc(100vh - 150px);overflow-y:auto;padding-right:8px}
+ .der{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:4px}}
+/* campos en dos columnas para que todo quepa sin desplazar; la nota y los botones de navegación, siempre abajo */
+#botones{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px}
+#botones .grupo{margin:.35rem 0}
+nav{flex-wrap:wrap}nav button{font-size:.8rem;padding:.3rem .55rem}
+h1{font-size:1.1rem;letter-spacing:.12em;text-transform:uppercase;margin:.2rem 0}
+.meta{color:var(--s);font-size:.8rem}
+.barra{height:6px;background:var(--b);border-radius:3px;margin:.6rem 0 1rem}.barra i{display:block;height:100%;background:var(--t);border-radius:3px}
+.msj{border-left:4px solid var(--t);padding:.6rem .8rem;margin:.8rem 0;font-size:1.05rem;white-space:pre-line;overflow-wrap:anywhere}
+.grupo{margin:.7rem 0}.grupo b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--s);margin-bottom:.25rem}
+button{font:inherit;padding:.4rem .7rem;margin:0 .3rem .3rem 0;border:1px solid var(--b);background:none;color:var(--t);border-radius:4px;cursor:pointer}
+button.on{background:var(--t);color:var(--bg);border-color:var(--t)}
+button.prop{border:1.5px dashed var(--t)}
+nav{display:flex;gap:.5rem;align-items:center;margin-top:1rem}nav button{border-color:var(--t)}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:.4rem;border:1px solid var(--b);background:none;color:var(--t)}
+.ok{color:var(--s);font-size:.8rem}
+.etq{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--s);margin-bottom:.4rem}
+.ctx{background:color-mix(in srgb,var(--b) 35%,transparent);border-radius:6px;padding:.7rem .8rem;margin:.8rem 0 0;font-size:.88rem;color:var(--s)}
+.ctx .video{color:var(--t);font-weight:600;margin-bottom:.5rem}
+.ctx .com{border-left:2px solid var(--s);padding:.2rem .6rem;margin:.4rem 0;white-space:pre-line;overflow-wrap:anywhere}
+.ctx .com.resp{margin-left:1.2rem}
+.ctx .quien{font-size:.75rem;font-weight:600;color:var(--t)}
+.obj{margin:.6rem 0 1rem;border:2px solid var(--t);border-radius:6px;padding:.6rem .8rem}
+.obj.resp{margin-left:1.2rem}
+.obj .msj{border:0;padding:0;margin:.3rem 0}
+.obj a{color:var(--s);font-size:.8rem}
+.grupo b{cursor:help;text-decoration:underline dotted;text-underline-offset:3px;display:inline-block}
+#botones button{font-size:.8rem;padding:.2rem .5rem;margin:0 .2rem .2rem 0}
+#botones .grupo{margin:.45rem 0}
+</style></head><body><main>
+<h1>Etiquetar mensajes</h1>
+<p class="meta">Tu criterio sobre cada mensaje, sin ver lo que dicen los modelos. Se guarda al momento en el proyecto; puedes dejarlo y seguir otro día. Atajos: ← → para moverte. Borde discontinuo: propuesta del asistente (cuenta como hecha; púlsala para confirmarla o elige otra).</p>
+<div class="barra"><i id="prog"></i></div><p class="meta" id="cuenta"></p>
+<div class="dos"><div class="izq"><div class="ctx" id="ctx"></div>
+<div class="obj" id="obj"><div class="etq">▼ Mensaje que clasificas</div><p class="meta" id="quien"></p><div class="msj" id="texto"></div><span id="enlace"></span></div>
+</div><div class="der"><div id="botones"></div>
+<div class="grupo"><b>Nota (opcional)</b><textarea id="nota" rows="2"></textarea></div>
+<nav><button id="ant">← Anterior</button><button id="sig">Siguiente →</button><button id="pend">Siguiente sin revisar</button><button id="duda">Siguiente duda</button><button id="conf" title="Da por buenas, a tu nombre, las propuestas del asistente que no hayas cambiado en este mensaje">Confirmar las propuestas</button><span class="ok" id="ok"></span></nav></div></div>
+</main><script>
+const G=[["tono","Tono",["hostil","neutro","cordial"]],["valoracion","Valoración",["positiva","negativa","neutra","indeterminada"]],
+ ["violencia","Violencia",["amenaza","deseo","denuncia","figurada","no"]],["ironia","Ironía",["sí","no"]],
+ ["ataque","Ataque a la persona",["sí","no"]],["bando","Polariza",["sí","no"]],["agita","Agita",["sí","no"]],["discrimina","Discrimina",["xenofobia","machismo","otra","no"]]];
+// definición y ejemplo inventado de cada opción: se ven al pasar el cursor y bajo el grupo al elegir
+const AYUDA={
+ tono:{hostil:["Cómo lo dice: agresivo, despectivo o burlón.","«Sois unos sinvergüenzas y lo sabéis.»"],
+  neutro:["Sin carga emocional: informa, pregunta o constata.","«La entrevista se grabó el martes, según la descripción.»"],
+  cordial:["Amable o respetuoso, aunque discrepe.","«Gracias por explicarlo con calma; no estoy de acuerdo, pero da gusto.»"]},
+ valoracion:{positiva:["Qué opina de aquello a lo que responde (el vídeo, el tuit o el comentario): agradece, elogia, da la razón. Si además desprecia a alguien, eso va en tono y ataque.","«Muy buena entrevista, por fin alguien lo cuenta claro.»"],
+  negativa:["Desprecia o dice que algo no sirve o es malo.","«Este programa no hay quien lo vea.»"],
+  neutra:["No juzga nada.","«¿A qué hora lo repiten?»"],
+  indeterminada:["No se entiende o puede leerse de dos maneras.","«Pues eso, lo de siempre.»"]},
+ violencia:{amenaza:["Amenaza a alguien con hacerle daño.","«Como te vea por el barrio te parto la cara.»"],
+  deseo:["Desea o celebra que alguien sufra daño, sin amenazar él.","«Ojalá le den una paliza a la salida del mitin.»"],
+  denuncia:["Critica o advierte de la violencia de otros.","«Es intolerable que agredieran a un periodista por hacer su trabajo.»"],
+  figurada:["Palabras violentas como metáfora, sin daño físico.","«Le dio una paliza dialéctica en el debate.»"],
+  no:["Ni menciona ni sugiere daño físico, aunque sea hostil.","«No tiene… por eso sale corriendo.»"]},
+ ironia:{"sí":["Dice lo contrario de lo que piensa, o se burla fingiendo.","«Qué gran idea subir los precios en plena crisis, genios.»"],
+  no:["Dice lo que piensa de forma directa.","«Subir los precios en plena crisis es un error.»"]},
+ ataque:{"sí":["Ataca o ridiculiza a la persona con quien habla, no a sus ideas.","«Tú qué vas a saber, si no has trabajado en tu vida.»"],
+  no:["Discute lo que dice, o no se dirige a nadie.","«Tu argumento falla: esos datos son de 2019.»"]},
+ bando:{"sí":["Divide a la gente en campos políticos, «nosotros y ellos»: con una etiqueta despectiva (facha, rojo, perroflauta…) o señalando a un grupo como tal (los votantes de X, «los tuyos»). No hace falta saber de qué lado está quien escribe.","«Lo que digan los fachas me da igual.» · «A disfrutar lo votado.»"],
+  no:["Nombra a los grupos sin desprecio, o no los nombra.","«Lo que diga Vox me da igual.»"]},
+ discrimina:{xenofobia:["Desprecia a un colectivo por su origen, etnia o religión.","«Y toda la panchitada trabajando.»"],
+  machismo:["Desprecia por sexo o género: insultos sexistas a una mujer, roles impuestos.","«Que se vaya a fregar, que es lo suyo.»"],
+  otra:["Desprecia por orientación sexual, discapacidad u otro rasgo de la persona.","«¿Cómo le dejan a un retrasado acceder a un dispositivo?»"],
+  no:["No desprecia a nadie por lo que es.","«Los inmigrantes sostienen buena parte de las pensiones.»"]},
+ agita:{"sí":["Busca encender la discusión, aunque no insulte: provoca, siembra sospecha o pone el dedo en la llaga en mal momento.","«Bien hecho filtrar los audios, que se sepa la verdad» (horas después de un accidente con muertos)."],
+  no:["Opina o responde sin buscar encender el hilo.","«Habrá que esperar al informe de la comisión para saber qué falló.»"]}};
+let F=[],E={},i=0;
+// valor de un campo: el del usuario o, si no lo ha puesto, la propuesta del asistente
+const val=(x,k)=>(E[x.id]||{})[k]||x.propuesta?.[k];
+const tuyo=x=>x.fuera||G.every(([k])=>(E[x.id]||{})[k]);
+const pinta=()=>{const f=F[i],e=E[f.id]||{};
+ document.getElementById("texto").textContent=f.texto; pintaCtx(f.ctx||{}); const iz=document.querySelector(".izq"); iz.scrollTop=iz.scrollHeight; document.getElementById("quien").textContent=`nº ${f.n} · ${f.usuario} · ${f.red}${f.ctx?.padre?" · responde en el hilo":""}${f.duda||G.some(([k])=>!val(f,k))?" · el asistente no lo ve claro":""}${f.fuera?" · FUERA DE ÁMBITO: vídeo ajeno a la actualidad española, no cuenta (no hace falta etiquetarlo)":""}`;
+ const b=document.getElementById("botones"); b.innerHTML="";
+ for(const [k,et,ops] of G){const g=document.createElement("div");g.className="grupo";g.innerHTML=`<b></b>`;const t=g.querySelector("b");t.textContent=et;
+  t.title=ops.map(o=>`${o}: ${AYUDA[k][o][0]}\n   Ej.: ${AYUDA[k][o][1]}`).join("\n");
+  for(const o of ops){const x=document.createElement("button");x.textContent=o;const [d,ej]=AYUDA[k][o];x.title=`${d}\nEjemplo: ${ej}`;if(e[k]===o)x.className="on";else if(!e[k]&&f.propuesta?.[k]===o){x.className="prop";x.title+="\n(propuesta del asistente: pulsa para confirmarla o elige otra)";}x.onclick=()=>{(E[f.id]??={id:f.id})[k]=o;guarda();pinta();};g.append(x);}
+  b.append(g);}
+ document.getElementById("nota").value=e.nota||"";
+ // tuyo: todos los campos puestos o confirmados por ti; las propuestas del asistente no cuentan
+ const tuyos=F.filter(tuyo).length, prop=F.filter(x=>!tuyo(x)&&G.every(([k])=>val(x,k))).length;
+ document.getElementById("prog").style.width=`${100*tuyos/F.length}%`;
+ document.getElementById("cuenta").textContent=`${tuyos} de ${F.length} revisados por ti · ${prop} solo con propuesta del asistente (sin confirmar) · ${F.length-tuyos-prop} con dudas`;};
+const pintaCtx=c=>{const z=document.getElementById("ctx");z.innerHTML="";
+ const el=(cls,txt,padre=z)=>{const e=document.createElement("div");e.className=cls;e.textContent=txt;padre.append(e);return e;};
+ const corta=t=>t&&t.length>600?t.slice(0,600)+"…":t;
+ const com=(autor,txt,cls,cab)=>{const e=el("com "+cls,"");el("quien",`${autor} · ${cab}`,e);e.append(corta(txt));};
+ const hilo=c.padre||c.antes?.length;
+ el("etq","Contexto (no se clasifica)");
+ if(c.video)el("video",`▶ Vídeo: ${c.video.titulo} · ${c.video.canal}${c.video.fecha?" · "+c.video.fecha:""}`);
+ if(c.padre)com(c.padre.autor,c.padre.texto,"",c.video?"comentario que abre el hilo":"tuit al que responde");
+ for(const a of c.antes??[])com(a.autor,a.texto,"resp","respuesta anterior");
+ if(!hilo)el("",c.video?"Es un comentario directo al vídeo, no responde a nadie.":(c.nota?c.nota[0].toUpperCase()+c.nota.slice(1)+"; sin más contexto.":"Sin contexto disponible."));
+ document.getElementById("obj").className="obj"+(hilo?" resp":"");
+ const en=document.getElementById("enlace");en.innerHTML="";
+ if(c.url){const a=document.createElement("a");a.href=c.url;a.target="_blank";a.rel="noopener";a.textContent="ver el original"+(c.fecha?` (${c.fecha})`:"");en.append(a);}};
+const guarda=()=>{const e=E[F[i].id];fetch("/etiqueta",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(e)})
+ .then(r=>r.ok?document.getElementById("ok").textContent="guardado":0).catch(()=>document.getElementById("ok").textContent="no se pudo guardar");};
+document.getElementById("nota").onchange=e=>{(E[F[i].id]??={id:F[i].id}).nota=e.target.value;guarda();};
+const ve=k=>{i=Math.max(0,Math.min(F.length-1,k));pinta();};
+document.getElementById("ant").onclick=()=>ve(i-1);document.getElementById("sig").onclick=()=>ve(i+1);
+// dudas: lo que no tiene ni etiqueta tuya ni propuesta del asistente
+const falta=x=>!G.every(([g])=>val(x,g));
+document.getElementById("duda").onclick=()=>{const k=F.findIndex((x,j)=>j>i&&falta(x));ve(k<0?F.findIndex(falta):k);};
+document.getElementById("conf").onclick=()=>{const f=F[i],e=(E[f.id]??={id:f.id});let k=0;
+ for(const [g] of G) if(!e[g]&&f.propuesta?.[g]){e[g]=f.propuesta[g];k++;} if(k)guarda(); pinta();};
+document.getElementById("pend").onclick=()=>{const k=F.findIndex((x,j)=>j>i&&!tuyo(x));ve(k<0?F.findIndex(x=>!tuyo(x)):k);};
+addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA")return;if(e.key==="ArrowRight")ve(i+1);if(e.key==="ArrowLeft")ve(i-1);});
+fetch("/datos").then(r=>r.json()).then(d=>{F=d.filas;E=d.etiquetas;const k=F.findIndex(x=>!tuyo(x));i=k<0?0:k;pinta();});
+</script></body></html>

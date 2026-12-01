@@ -1,0 +1,204 @@
+---
+title: "00 · Base de datos — creación y datos de ejemplo"
+subtitle: "Esquema núcleo en SQLite, carga de ejemplo ficticio y exportación pública"
+date: today
+lang: es
+format:
+  html:
+    theme:
+      light: [cosmo, ../web/estilo/base.scss]
+      dark: [cosmo, ../web/estilo/base.scss, ../web/estilo/oscuro.scss]
+    toc: true
+    toc-depth: 3
+    code-fold: false
+    self-contained: true
+execute:
+  warning: false
+  message: true
+---
+
+```{r setup}
+#| include: false
+source("../_params.R")
+devtools::load_all(ROOT, quiet = TRUE)   # paquete en desarrollo, sin instalar
+```
+
+## Propósito
+
+Crear la base local de prototipo, aplicar el esquema (`inst/sql/`) y cargar
+un **ejemplo ficticio** para pensar la estructura con datos delante.
+
+::: {.callout-warning}
+## Los datos de ejemplo son inventados
+
+Entes, fuentes y declaraciones de este documento son ficticios (marcados
+`es_ejemplo = 1`, URLs en `example.org`). No se cargan declaraciones de
+personas reales sin su fuente primaria verificada.
+:::
+
+## Crear la base y aplicar el esquema
+
+`REINICIAR <- TRUE` borra la base local y la crea de cero (cómodo mientras
+se itera el esquema).
+
+```{r crear}
+REINICIAR <- TRUE
+
+if (REINICIAR) unlink(paste0(DB_SQLITE, c("", "-wal", "-shm")))
+con <- db_conectar(DB_SQLITE)
+db_migrar(con)
+DBI::dbListTables(con)
+```
+
+Catálogo de orígenes (ver `01_Origenes.qmd`):
+
+```{r origenes}
+origenes_sincronizar(con, file.path(DIR_MODELO, "origenes", "origenes.csv"))
+```
+
+## Ejemplo ficticio
+
+Caso: una dirigente de un partido inventado promete algo en una entrevista
+de vídeo, lo contradice meses después en sede parlamentaria, y en otra
+entrevista opina sobre una obra (OPINIÓN).
+
+### Entes y temas
+
+```{r entes}
+Sys.setenv(REALIDAD_USUARIO = "ejemplo")
+
+partido <- alta_ente(con, "partido", "Partido Ficticio", es_ejemplo = TRUE,
+                     alias = "PF")
+persona <- alta_ente(con, "persona", "Ana Ejemplo", es_ejemplo = TRUE,
+                     descripcion = "Dirigente ficticia del Partido Ficticio")
+medio   <- alta_ente(con, "medio", "Televisión Ejemplo", es_ejemplo = TRUE)
+obra    <- alta_ente(con, "obra", "Novela Imaginaria", es_ejemplo = TRUE)
+
+DBI::dbExecute(con,
+    "INSERT INTO ente_vinculo (id, ente_a, ente_b, tipo, desde, creado_por, creado_en)
+     VALUES (?, ?, ?, 'miembro_de', '2015-01-01', ?, ?)",
+    params = list(nuevo_id("vin"), persona, partido, usuario_actual(), realidad:::.ahora()))
+
+# Tema con código CAP (Comparative Agendas Project): 14 = Vivienda
+vivienda <- alta_tema(con, "Vivienda", codigo_cap = "14")
+cultura  <- alta_tema(con, "Cultura")
+```
+
+### Fuentes primarias
+
+```{r fuentes}
+f_entrevista <- alta_fuente(con, "video",
+    url_original      = "https://example.org/video/entrevista-2024-03",
+    titulo            = "Entrevista a Ana Ejemplo",
+    medio_id          = medio,
+    fecha_publicacion = "2024-03-12",
+    descubierto_via   = "manual",
+    es_ejemplo        = TRUE)
+
+f_pleno <- alta_fuente(con, "documento_oficial",
+    url_original      = "https://example.org/diario-sesiones/2024-11-20.pdf",
+    titulo            = "Diario de Sesiones, pleno 20/11/2024",
+    fecha_publicacion = "2024-11-20",
+    descubierto_via   = "manual",
+    es_ejemplo        = TRUE)
+
+f_podcast <- alta_fuente(con, "audio",
+    url_original      = "https://example.org/podcast/ep-42",
+    titulo            = "Podcast Ejemplo, episodio 42",
+    fecha_publicacion = "2025-01-30",
+    descubierto_via   = "rss:podcast-ejemplo",
+    es_ejemplo        = TRUE)
+```
+
+### Declaraciones
+
+Todas entran como **candidatas**. La de Whisper simula una transcripción
+automática pendiente de revisar.
+
+```{r declaraciones}
+d_promesa <- alta_declaracion(con, f_entrevista, persona,
+    texto_literal = "Texto ficticio: en esta legislatura construiremos cien mil viviendas públicas.",
+    t_inicio = 754, t_fin = 761)
+asignar_tema(con, d_promesa, vivienda)
+alta_promesa(con, d_promesa, plazo = "fin de legislatura")
+
+d_pleno <- alta_declaracion(con, f_pleno, persona,
+    texto_literal = "Texto ficticio: nunca hemos prometido una cifra concreta de viviendas.",
+    pagina = 37, origen_texto = "documento")
+asignar_tema(con, d_pleno, vivienda)
+
+d_opinion <- alta_declaracion(con, f_podcast, persona,
+    texto_literal = "Texto ficticio: Novela Imaginaria es el libro que más me ha marcado.",
+    t_inicio = 1820.5, t_fin = 1826, origen_texto = "whisper")
+asignar_tema(con, d_opinion, cultura)
+asignar_sobre(con, d_opinion, obra)
+
+r_contra <- alta_relacion(con, "contradiccion", d_promesa, declaracion_b = d_pleno,
+    descripcion = "La declaración B niega haber comprometido una cifra que figura en la declaración A.")
+```
+
+### Verificación
+
+Se verifican la promesa, la declaración del pleno y la relación. La de
+Whisper se queda como candidata: **no debe aparecer en lo público**.
+
+```{r verificar}
+verificar_declaracion(con, d_promesa, verificador = "ejemplo")
+verificar_declaracion(con, d_pleno,   verificador = "ejemplo")
+verificar_relacion(con, r_contra,     verificador = "ejemplo")
+
+DBI::dbGetQuery(con, "SELECT estado, origen_texto, COUNT(*) AS n
+                      FROM declaracion GROUP BY estado, origen_texto")
+```
+
+## Consultas tipo
+
+### VERDAD — contradicciones de un ente
+
+```{r q_contradicciones}
+DBI::dbGetQuery(con, "
+    SELECT r.tipo, r.descripcion,
+           a.texto_literal AS dijo_a, fa.url_original AS fuente_a, a.t_inicio AS seg_a,
+           b.texto_literal AS dijo_b, fb.url_original AS fuente_b, b.pagina AS pag_b
+    FROM v_publico_relacion r
+    JOIN declaracion a ON a.id = r.declaracion_a
+    JOIN fuente fa     ON fa.id = a.fuente_id
+    JOIN declaracion b ON b.id = r.declaracion_b
+    JOIN fuente fb     ON fb.id = b.fuente_id
+    WHERE a.hablante_id = ?", params = list(persona))
+```
+
+### OPINIÓN — qué dice quién de qué (incluye candidatas, vista interna)
+
+```{r q_opina}
+DBI::dbGetQuery(con, "
+    SELECT h.nombre AS quien, s.nombre AS sobre, d.texto_literal, d.estado,
+           f.url_original, d.t_inicio
+    FROM declaracion_sobre ds
+    JOIN declaracion d ON d.id = ds.declaracion_id
+    JOIN ente h        ON h.id = d.hablante_id
+    JOIN ente s        ON s.id = ds.ente_id
+    JOIN fuente f      ON f.id = d.fuente_id")
+```
+
+### Lo público
+
+```{r q_publico}
+DBI::dbGetQuery(con, "SELECT hablante, texto_literal, url_original FROM v_publico_declaracion")
+```
+
+### Auditoría
+
+```{r q_historial}
+DBI::dbGetQuery(con, "SELECT momento, usuario, tabla, accion, registro_id
+                      FROM historial ORDER BY momento, tabla")
+```
+
+## Exportación pública
+
+La exportación a la web se hace en `90_Publicar.qmd`, cuando la base ya
+tiene los datos reales (aquí sobrescribiría `web/datos` con solo el ejemplo).
+
+```{r cerrar}
+DBI::dbDisconnect(con)
+```

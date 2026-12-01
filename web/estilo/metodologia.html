@@ -1,0 +1,36 @@
+<script>
+// La sección «Metodología» de cada página no se muestra al final: se abre en
+// un cuadro desde la palabra «metodología» junto al título. El contenido es el
+// mismo nodo (se mueve, no se copia), así que las celdas OJS siguen vivas.
+document.addEventListener("DOMContentLoaded", () => {
+  const sec = document.querySelector("section[id^='metodolog']");
+  const h1 = document.querySelector("#title-block-header h1.title") || document.querySelector("main h1");
+  // sin título donde poner el botón, la sección se queda en la página (base.scss la oculta mientras carga)
+  if (!sec || !h1) { if (sec) sec.style.display = "block"; return; }
+  const dlg = document.createElement("dialog");
+  dlg.className = "metodo-dialogo";
+  dlg.setAttribute("aria-labelledby", "metodo-dialogo-titulo");
+  const cab = document.createElement("div");
+  cab.className = "metodo-cab";
+  cab.innerHTML = '<h2 id="metodo-dialogo-titulo">Metodología</h2><button type="button" class="metodo-cerrar" aria-label="Cerrar">×</button>';
+  dlg.append(cab);
+  sec.querySelector(":scope > h2")?.remove();
+  // la frase de debajo del título pasa a encabezar el cuadro: el contenido sube
+  // y el buscador queda en línea con el título (2026-11-09, usuario)
+  const sub = document.querySelector("#title-block-header .subtitle");
+  if (sub) { const p = document.createElement("p"); p.className = "metodo-lema"; p.textContent = sub.textContent.trim();
+    dlg.append(p); sub.closest(".quarto-title > p, p")?.remove(); sub.remove(); }
+  dlg.append(sec);
+  document.body.append(dlg);
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "metodo-enlace";
+  b.textContent = "metodología";
+  b.setAttribute("aria-haspopup", "dialog");
+  h1.append(b);
+  b.addEventListener("click", () => dlg.showModal());
+  cab.querySelector(".metodo-cerrar").addEventListener("click", () => dlg.close());
+  // cerrar al pulsar fuera del cuadro
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+});
+</script>

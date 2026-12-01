@@ -1,0 +1,84 @@
+clasificacion,categoria,nivel,nota
+EPA 2006-2013 (CNED-2000),Analfabetos,1,Sin estudios: debajo del 1 de la escala de la biografía (secundaria); se cuenta como 1.
+EPA 2006-2013 (CNED-2000),Estudios primarios incompletos,1,Idem.
+EPA 2006-2013 (CNED-2000),Estudios primarios completos,1,Idem.
+EPA 2006-2013 (CNED-2000),Primera etapa de educación secundaria sin título de graduado escolar o equivalente,1,Secundaria obligatoria.
+EPA 2006-2013 (CNED-2000),Primera etapa de educación secundaria con título de graduado escolar o equivalente,1,Secundaria obligatoria.
+EPA 2006-2013 (CNED-2000),Garantía social/Iniciación profesional,1,Formación corta sobre secundaria obligatoria.
+EPA 2006-2013 (CNED-2000),Enseñanzas para la formación e inserción laboral que no precisan de una titulación académica de la primera etapa de secundaria para su realización (más de 300 horas),1,Formación laboral sin titulación previa.
+EPA 2006-2013 (CNED-2000),Enseñanzas para la formación e inserción laboral que precisan de una titulación de estudios secundarios de primera etapa para  su realización (más de 300 horas),1,Formación laboral sobre secundaria obligatoria.
+EPA 2006-2013 (CNED-2000),Enseñanzas de bachillerato,2,Bachillerato.
+EPA 2006-2013 (CNED-2000),Enseñanzas técnico-profesionales de grado medio,2,FP de grado medio.
+EPA 2006-2013 (CNED-2000),Enseñanzas de grado medio de música y danza,2,Equivale al grado medio.
+EPA 2006-2013 (CNED-2000),Enseñanzas para la formación e inserción laboral que precisan de una titulación de estudios secundarios de segunda etapa para su realización (más de 300 horas),2,Formación laboral sobre bachillerato o FP medio.
+EPA 2006-2013 (CNED-2000),Enseñanzas técnico-profesionales de grado superior,3,FP de grado superior.
+EPA 2006-2013 (CNED-2000),Enseñanzas para la formación e inserción laboral que precisan de una formación profesional de grado superior para su realización (más de 300 horas),3,Formación laboral sobre FP superior.
+EPA 2006-2013 (CNED-2000),Títulos propios (no homologados) de Universidades,4,Título propio universitario (0 %–0.2 % de la población): se cuenta como carrera.
+EPA 2006-2013 (CNED-2000),Enseñanzas universitarias de primer ciclo y equivalentes o personas que han aprobado 3 cursos completos de una licenciatura   o créditos equivalentes,4,Diplomatura o tres cursos de licenciatura.
+EPA 2006-2013 (CNED-2000),"Enseñanzas universitarias de primer y segundo ciclo, de sólo segundo ciclo y equivalentes",4,Licenciatura o ingeniería.
+EPA 2006-2013 (CNED-2000),Estudios oficiales de especialización profesional,4,Posgrado de especialización (MIR y similares): carrera previa.
+EPA 2006-2013 (CNED-2000),Enseñanza universitaria de tercer ciclo,5,Doctorado.
+EPA 2006-2013 (CNED-2000),Total,,Total (control de suma).
+EPA 2006-2013 (CNED-2000),Educación primaria,,Agregado de sus dos hijos: no se cuenta dos veces.
+EPA 2006-2013 (CNED-2000),Primera etapa de educación secundaria,,Agregado: no se cuenta dos veces.
+EPA 2006-2013 (CNED-2000),Segunda etapa de educación secundaria,,Agregado: no se cuenta dos veces.
+EPA 2006-2013 (CNED-2000),Títulos propios (no homologados) de Universidades y formación e inserción laboral de formación profesional superior,,Agregado: no se cuenta dos veces.
+EPA 2006-2013 (CNED-2000),Enseñanza universitaria de primer ciclo y segundo ciclo,,Agregado: no se cuenta dos veces.
+EPA 2014- (CNED-2014),Analfabetos,1,Sin estudios: se cuenta como 1.
+EPA 2014- (CNED-2014),Estudios primarios incompletos,1,Idem.
+EPA 2014- (CNED-2014),Educación primaria,1,Idem.
+EPA 2014- (CNED-2014),Primera etapa de Educación Secundaria y similar,1,Secundaria obligatoria.
+EPA 2014- (CNED-2014),"Segunda etapa de educación secundaria, con orientación general",2,Bachillerato.
+EPA 2014- (CNED-2014),Segunda etapa de educación secundaria con orientación profesional (incluye educación postsecundaria no superior),2,FP de grado medio y postsecundaria no superior.
+EPA 2014- (CNED-2014),Educación superior,4,"Bloque único: la EPA no separa FP superior (3), carrera (4) ni doctorado (5). Se cuenta como 4; el sesgo se calcula con el Censo anual (ver sesgo_cned en el JSON)."
+EPA 2014- (CNED-2014),Total,,Total (control de suma).
+Censo anual (2021-),Analfabetos,1,Sin estudios: se cuenta como 1.
+Censo anual (2021-),Estudios primarios incompletos,1,Idem.
+Censo anual (2021-),Educación primaria,1,Idem.
+Censo anual (2021-),Primera etapa de Educación Secundaria y similar,1,Secundaria obligatoria.
+Censo anual (2021-),"Segunda etapa de educación secundaria, con orientación general",2,Bachillerato.
+Censo anual (2021-),Segunda etapa de educación secundaria con orientación profesional,2,FP de grado medio.
+Censo anual (2021-),Educación postsecundaria no superior,2,Sobre el bachillerato o la FP media pero no superior.
+Censo anual (2021-),"Enseñanzas de formación profesional, artes plásticas y diseño y deportivas de grado superior y equivalentes",3,FP de grado superior y equivalentes.
+Censo anual (2021-),"Grados universitarios de hasta 240 créditos ECTS, diplomados universitarios y equivalentes",4,Grado o diplomatura.
+Censo anual (2021-),"Grados universitarios de más de 240 créditos ECTS, licenciados y equivalentes",4,Licenciatura o grado largo.
+Censo anual (2021-),"Másteres, especialidades en Ciencias de la Salud por el sistema de residencia y similares",4,Máster o especialidad.
+Censo anual (2021-),Doctorado universitario,5,Doctorado.
+Censo anual (2021-),Total,,Total (control de suma).
+Censo 1981,Analfabetos,1,Sin estudios: se cuenta como 1.
+Censo 1981,Sin estudios,1,Idem.
+"Censo 1981","Estudios de primer grado, completos",1,Primaria.
+"Censo 1981","Estudios de primer grado, incompletos",1,Primaria.
+"Censo 1981","Estudios de segundo grado, primer ciclo, completos",1,Graduado escolar o bachiller elemental: secundaria obligatoria.
+"Censo 1981","Estudios de segundo grado, primer ciclo, incompletos",1,Secundaria obligatoria.
+"Censo 1981","Estudios de segundo grado, segundo ciclo, completos",2,Bachiller superior o FP: bachillerato o FP medio.
+"Censo 1981","Estudios de segundo grado, segundo ciclo, incompletos",1,Lo incompleto cuenta como el nivel anterior (secundaria obligatoria).
+"Censo 1981","Estudios de tercer grado (E. Univ. Y equivalentes), completos",4,Educación superior en bloque como 4 (diplomatura o escuela universitaria).
+"Censo 1981","Estudios de tercer grado (E. Univ. Y equivalentes), incompletos",2,Lo incompleto cuenta como el nivel anterior (bachillerato o FP medio).
+"Censo 1981","Estudios de tercer grado (Fac. Univ., E.T.S. y doctorado ), completos",4,Educación superior en bloque como 4 (el censo no separa el doctorado).
+"Censo 1981","Estudios de tercer grado (Fac. Univ., E.T.S. y doctorado ), incompletos",2,Lo incompleto cuenta como el nivel anterior (bachillerato o FP medio).
+"Censo 1981",No clasificables y no bien especificados,,Fuera del cálculo (se informa su peso).
+Censo 1981,Total,,Total (control de suma).
+Censo 1991,Analfabetos,1,Sin estudios: se cuenta como 1.
+Censo 1991,Sin estudios,1,Idem.
+Censo 1991,Primer grado,1,Primaria.
+Censo 1991,Primer ciclo. Graduado Escolar,1,Secundaria obligatoria (sale de la tabla 00015: segundo grado por ciclos).
+Censo 1991,Segundo ciclo. Formación Profesional I,2,FP: se cuenta como FP medio.
+Censo 1991,Segundo ciclo. Formación Profesional II,2,FP: se cuenta como FP medio (el censo no la separa como FP superior).
+Censo 1991,Segundo ciclo. Bachiller superior,2,Bachillerato.
+Censo 1991,Otras titulaciones medias,2,Idem.
+Censo 1991,Tercer grado,4,Educación superior en bloque como 4 (el censo no separa FP superior ni doctorado).
+Censo 1991,Total,,Total (control de suma).
+"Censo anual, formación acumulada (cota inferior)",Analfabetos,1,Sin estudios: se cuenta como 1.
+"Censo anual, formación acumulada (cota inferior)",Estudios primarios incompletos,1,Idem.
+"Censo anual, formación acumulada (cota inferior)",Educación primaria,1,Idem.
+"Censo anual, formación acumulada (cota inferior)",Primera etapa de Educación Secundaria y similar,1,Secundaria obligatoria.
+"Censo anual, formación acumulada (cota inferior)","Segunda etapa de educación secundaria, con orientación general",2,Bachillerato.
+"Censo anual, formación acumulada (cota inferior)",Segunda etapa de educación secundaria con orientación profesional,2,FP de grado medio.
+"Censo anual, formación acumulada (cota inferior)",Educación postsecundaria no superior,2,Sobre el bachillerato o la FP media pero no superior.
+"Censo anual, formación acumulada (cota inferior)","Enseñanzas de formación profesional, artes plásticas y diseño y deportivas de grado superior y equivalentes",3,FP de grado superior y equivalentes.
+"Censo anual, formación acumulada (cota inferior)","Grados universitarios de hasta 240 créditos ECTS, diplomados universitarios y equivalentes",3.5,"Grado o diplomatura sin título superior: 3,5 (escala de formacion_escala.csv)."
+"Censo anual, formación acumulada (cota inferior)","Grados universitarios de más de 240 créditos ECTS, licenciados y equivalentes",4,"Licenciatura o grado largo: 4 (el censo no separa grado largo de licenciatura; un grado solo valdría 3,5)."
+"Censo anual, formación acumulada (cota inferior)","Másteres, especialidades en Ciencias de la Salud por el sistema de residencia y similares",4,Máster o especialidad: 4 (grado más máster equivale a una licenciatura).
+"Censo anual, formación acumulada (cota inferior)",Doctorado universitario,5,Doctorado: 5 (4 más 1).
+"Censo anual, formación acumulada (cota inferior)",Total,,Total (control de suma).

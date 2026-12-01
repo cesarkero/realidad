@@ -1,0 +1,7 @@
+id,patron,motivo
+negacion,"\b(no|nunca|jamás|tampoco)\s+((nos|me)\s+)?(votaremos|vamos a|votaré|voy a|abstendremos|abstendré|será)\b","Anuncio negado («no votaremos a favor», «nunca vamos a votar»)."
+condicional,"(^|\b)(si|salvo que|siempre que|en caso de que|a no ser que|dependiendo de|en función de|quien|quienes|cuando|traigan|traiga|presenten|retiren)\b","Anuncio condicionado o genérico."
+pregunta,"[¿?]","Pregunta, no anuncio."
+referido,"\b(ha dicho|dijo|ha anunciado|anunció|dice|dicen|decía|afirma|afirmó)\s+que\b","Refiere lo que dijo otra persona."
+hipotesis,"\b(podríamos|podría|podrían|deberíamos|tendríamos|habría que)\b","Hipótesis, no anuncio."
+pasado,"\b(votamos|votaron|hemos votado|votó|ha votado|votábamos|votásemos)\b","Habla de votos pasados."

@@ -1,0 +1,20 @@
+---
+title: "Aviso legal"
+include-in-header:
+  text: '<meta name="robots" content="noindex, nofollow">'
+---
+
+<!-- Responsable con nombre completo (decisión del 2026-11-21, que sustituye a las iniciales de la decisión jurídica 2 del 15-11);
+     sin dirección postal (el contacto por correo basta mientras no haya actividad económica); página no indexable por buscadores. -->
+
+**Responsable de esta web y de los datos que trata:** César Arquero Cabral, persona física, a título personal, bajo el nombre de proyecto **realidad.eu**.
+
+**Contacto (único canal):** [contacto@realidad.eu](mailto:contacto@realidad.eu), para consultas, propuestas de cambio, correcciones, retiradas de datos y ejercicio de derechos (acceso, rectificación, supresión, oposición, limitación y portabilidad). Asunto: «[Corrección]» si un dato es inexacto, «[Retirada]» si no debería estar, «[Privacidad]» para ejercer tus derechos y «[Propuesta]» para cualquier otra mejora. Respuesta en un mes como máximo. La identidad completa del responsable se facilita a quien ejerza sus derechos o la pida con motivo legítimo, y a las autoridades. Cada propuesta se revisa a mano y no se aplica sin aprobación expresa, una a una. No se publica nada personal de quien escribe: ver [Privacidad de quien escribe](about.html#privacidad-propuestas).
+
+**Proveedores:** mailbox.org (Heinlein Hosting GmbH, Berlín, Alemania: buzón del correo de contacto, con contrato de encargo del tratamiento y servidores en la UE) y Cloudflare, Inc. (nombre de dominio y red de la web; EE. UU., con el Marco de Privacidad de Datos UE-EE. UU. y cláusulas contractuales tipo).
+
+**Qué es:** un proyecto personal, sin ánimo de lucro y de buena fe: una hemeroteca de fuentes primarias sobre la actividad pública de personas públicas, partidos y medios. No tiene publicidad ni actividad económica.
+
+**Autoridad de control:** si crees que no se han atendido bien tus derechos, puedes reclamar ante la [Agencia Española de Protección de Datos](https://www.aepd.es).
+
+**Datos publicados en la web:** qué se publica, con qué base legal y cómo se corrige, en [Privacidad](about.html#privacidad), [Decisiones jurídicas](about.html#decisiones-juridicas) y [Correcciones y retiradas](about.html#correcciones).

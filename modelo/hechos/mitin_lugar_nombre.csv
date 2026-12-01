@@ -1,0 +1,25 @@
+lugar,oficial,nota
+Gerona,Girona,"Topónimo oficial a mostrar (directos, sin analizar, mítines y tarjetas). Lo detectado en el título se cambia por el oficial; las coordenadas se buscan por la etiqueta del extracto de Wikidata (mitin_lugar_alias.csv: oficial→etiqueta) y por QID. regla:mitin-v1 (2026-11-10; asistente:claude)."
+Lérida,Lleida,
+Orense,Ourense,
+La Coruña,A Coruña,
+San Sebastián,Donostia/San Sebastián,
+Valencia,València,
+Alicante,Alacant/Alicante,
+Castellón de la Plana,Castelló de la Plana,
+Pamplona,Pamplona/Iruña,
+Vitoria,Vitoria-Gasteiz,
+Elche,Elx/Elche,
+"Bizkaian","Bizkaia","Provincia en euskera (inesivo/genitivo) → nombre castellano de la provincia. regla:mitin-v1 (2026-11-12; asistente:claude)."
+"Bizkaiko","Bizkaia","Provincia en euskera (inesivo/genitivo) → nombre castellano de la provincia. regla:mitin-v1 (2026-11-12; asistente:claude)."
+"Araban","Araba","Provincia en euskera (inesivo/genitivo) → nombre castellano de la provincia. regla:mitin-v1 (2026-11-12; asistente:claude)."
+"Arabako","Araba","Provincia en euskera (inesivo/genitivo) → nombre castellano de la provincia. regla:mitin-v1 (2026-11-12; asistente:claude)."
+"Gipuzkoan","Gipuzkoa","Provincia en euskera (inesivo/genitivo) → nombre castellano de la provincia. regla:mitin-v1 (2026-11-12; asistente:claude)."
+"Gipuzkoako","Gipuzkoa","Provincia en euskera (inesivo/genitivo) → nombre castellano de la provincia. regla:mitin-v1 (2026-11-12; asistente:claude)."
+Bilbon,Bilbao,"Euskera → topónimo oficial. regla:mitin-v1 (2026-11-14; asistente:claude)."
+Gasteizen,Vitoria-Gasteiz,"regla:mitin-v1 (2026-11-14; asistente:claude)."
+Donostian,Donostia/San Sebastián,"regla:mitin-v1 (2026-11-14; asistente:claude)."
+Eibarko,Eibar,"regla:mitin-v1 (2026-11-14; asistente:claude)."
+Eibarren,Eibar,"regla:mitin-v1 (2026-11-14; asistente:claude)."
+Iruñean,Pamplona/Iruña,"regla:mitin-v1 (2026-11-14; asistente:claude)."
+Barakaldon,Barakaldo,"regla:mitin-v1 (2026-11-14; asistente:claude)."

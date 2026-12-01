@@ -1,0 +1,19 @@
+```{ojs}
+//| echo: false
+//| output: false
+// md seguro (2026-11-17, XSS; notas/plan_seguridad.md). Solo en las páginas que usan la plantilla md``
+// y no tienen ya una celda llamada md (tertulias la usa para sus datos). El md de la stdlib (marked) también deja pasar HTML crudo. Se llama al original de la
+// biblioteca de la página y se limpia el resultado con DOMPurify antes de devolverlo (los eventos de
+// carga y error son asíncronos: se quitan antes de que puedan dispararse).
+md = {
+  const P = window.DOMPurify;
+  const m0 = await window._ojs.ojsConnector.library.md();
+  const CONF = { IN_PLACE: true, ADD_ATTR: ["target"] };
+  return function () {
+    const r = m0.apply(this, arguments);
+    if (!P) { const s = document.createElement("span"); s.textContent = r.textContent; return s; }
+    try { P.sanitize(r, CONF); return r; }
+    catch (e) { const s = document.createElement("span"); s.textContent = r.textContent; return s; }
+  };
+}
+```

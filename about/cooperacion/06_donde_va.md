@@ -1,0 +1,2 @@
+Podemos donde se asignan los dineros en cada legislatura. 
+En los gráficos de abajo tienes unas barras apiladas para ver la proporción del dinero en cada caso (continentes, países, sectores y organismos).

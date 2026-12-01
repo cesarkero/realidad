@@ -1,0 +1,11 @@
+# Emojis de desprecio, asco o burla dirigidos a alguien (uno por línea). Un mensaje con uno cuenta como hostil leve (peso mínimo 0,5) y con dos o más, como hostil medio (1).
+# Autoría: asistente:claude, 2026-11-21, sin verificar; propuesta SOCIESCORE v4.10. Lista pública y revisable; sin casuística por cuenta.
+🤮
+🤢
+💩
+🐀
+🤡
+🖕
+🐷
+🐖
+🐍

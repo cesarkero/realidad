@@ -1,0 +1,222 @@
+---
+title: "Nota 01 · Transcripción oficial y automática"
+subtitle: "¿Cuánto se parece lo que publica La Moncloa a lo que transcribo en mi PC?"
+---
+
+[← Cuaderno metodológico](cuaderno.qmd){.volver} · <span class="li-meta">Nota 01 · noviembre de 2026 · cerrada</span>
+
+```{ojs}
+//| echo: false
+//| output: false
+// mientras el experimento no termine, no hay cotejo.json: la página lo dice en vez de fallar
+co = fetch("datos/cotejo.json").then(r => r.ok ? r.json() : null).catch(() => null)
+pct = (x, d = 1) => `${(100 * x).toLocaleString("es-ES", {minimumFractionDigits: d, maximumFractionDigits: d})} %`
+num = x => x.toLocaleString("es-ES")
+fecha = s => new Date(s).toLocaleDateString("es-ES", {day: "numeric", month: "short", year: "numeric"})
+mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`
+tip = {
+  const t = document.querySelector(".bl-tip") ?? document.body.appendChild(html`<div class="bl-tip" hidden></div>`);
+  return {
+    show(ev, c) { t.innerHTML = c; t.hidden = false; this.move(ev); },
+    move(ev) { t.style.left = `${ev.clientX + 14}px`; t.style.top = `${ev.clientY + 14}px`; },
+    hide() { t.hidden = true; }
+  };
+}
+PARTES = [
+  {k: "iguales", et: "iguales", c: "var(--bl-persona)"},
+  {k: "sustituidas", et: "cambiadas", c: "var(--bl-1)"},
+  {k: "solo_oficial", et: "solo en lo publicado", c: "var(--bl-2)"},
+  {k: "solo_audio", et: "solo en el audio", c: "var(--bl-3)"}
+]
+CATS = ({muletilla: "muletillas («eh», «bueno», «o sea»)", repeticion: "palabras repetidas", numero: "cifras escritas de otra forma", contenido: "otras palabras"})
+```
+
+## Pregunta
+
+Después de cada Consejo de Ministros, La Moncloa publica la transcripción de la rueda de prensa y el vídeo. La nota responde a dos preguntas:
+
+1. **¿Cuánto fiarse de una transcripción automática hecha en casa?** El proyecto transcribe entrevistas de radio y televisión que no tienen versión oficial. Hace falta saber cuánto se equivoca la máquina.
+2. **¿Qué cambia entre lo que se dice y lo que se publica?** La transcripción oficial está editada. La comparación con el audio muestra qué se quita, qué se añade y qué se reescribe.
+
+## Datos
+
+```{ojs}
+//| echo: false
+co ? (md`- **Muestra:** ${co.ruedas} ruedas de prensa posteriores al Consejo de Ministros desde enero de 2025 (${num(co.horas)} horas de audio y ${num(co.total.palabras_oficial)} palabras publicadas). Se eligieron 24 al azar repartidas en el tiempo, con semilla fija para que la muestra se pueda repetir. En tres no se pudo descargar el vídeo.
+- **Texto oficial:** la transcripción de lamoncloa.gob.es, que la propia web presenta como «editada por la Secretaría de Estado de Comunicación». Cada página está archivada con su huella sha256. El texto ya viene repartido por turnos: quién habla (ministra, portavoz o periodista y su medio) y qué dice.
+- **Audio:** solo la pista de sonido del vídeo del mismo acto, del servidor de vídeo de La Moncloa (no de YouTube), en la calidad más baja disponible. Para transcribir basta.`) : html`<p class="bl-aviso">El experimento está en marcha: los resultados aparecerán aquí cuando termine la transcripción de la muestra.</p>`
+```
+
+## Método
+
+```{ojs}
+//| echo: false
+co ? (md`1. **Transcripción automática:** Whisper \`${co.modelo}\` (faster-whisper) en local, un proceso por tarjeta gráfica de consumo. Sin retoques ni vocabulario a medida: el mismo ajuste que se usa con el resto de audios.
+2. **Normalización:** los dos textos se pasan a minúsculas, sin tildes ni signos, y las cifras sin puntos de millar. Así no cuentan como diferencia «2.700» y «2700», ni «Sánchez» y «sanchez».
+3. **Alineamiento:** los dos textos se emparejan palabra a palabra con el algoritmo de diferencias de la biblioteca estándar de Python (difflib). No cuenta lo que queda antes de la primera coincidencia ni después de la última, como cortinillas o un vídeo que empieza tarde.
+4. **Medida:** coincidencia = palabras oficiales con pareja idéntica en el audio ÷ palabras oficiales. Cada palabra sin pareja se cuenta como **cambiada** (hay otra en su lugar), **solo en lo publicado** o **solo en el audio**.
+5. **Clasificación de las diferencias,** con reglas fijas y sin inteligencia artificial: muletillas («eh», «bueno», «o sea»), palabras repetidas al hablar, cifras escritas de otra forma («2.700» frente a «dos mil setecientas») y el resto, otras palabras.
+6. **Tramos largos:** seis palabras seguidas o más sin pareja, sin contar muletillas ni repeticiones. Son los candidatos a edición o a error grave, y se listan para escucharlos.
+7. **Incertidumbre:** el intervalo de confianza del 95 % se calcula remuestreando ruedas de prensa enteras (bootstrap, 4.000 repeticiones), porque las palabras de una misma rueda no son independientes.`) : html``
+```
+
+## Resultados
+
+```{ojs}
+//| echo: false
+co ? (html`<div class="tr-heroe">
+  <div><b>${Math.round(100 * co.coincidencia)}</b><span>de cada 100 palabras publicadas coinciden con las que oye la máquina</span></div>
+  <p>Entre el ${pct(co.ic95[0])} y el ${pct(co.ic95[1])} con un 95 % de confianza · ${co.ruedas} ruedas de prensa · ${num(co.horas)} horas de audio · ${num(co.total.palabras_oficial)} palabras publicadas</p>
+</div>`) : html``
+```
+
+### Las palabras, una a una
+
+Cada palabra de la transcripción oficial puede **coincidir** con la del audio, haber **cambiado** por otra, o no tener pareja. A eso se suman las palabras que se **oyen en el vídeo y no aparecen** en lo publicado.
+
+```{ojs}
+//| echo: false
+{
+  if (!co) return html``;
+  const t = co.total, base = t.palabras_oficial + t.solo_audio;
+  const W = Math.min(width, 760), H = 56, x = d3.scaleLinear([0, base], [0, W]);
+  let acc = 0;
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "bl-svg");
+  for (const p of PARTES) {
+    const v = t[p.k], x0 = acc; acc += v;
+    svg.append("rect").attr("x", x(x0)).attr("width", Math.max(0, x(v) - 2)).attr("y", 0).attr("height", 28).attr("rx", 3)
+      .attr("fill", p.c).attr("fill-opacity", p.k === "iguales" ? .18 : 1)
+      .on("mouseenter", ev => tip.show(ev, `<b>${p.et}</b><br>${num(v)} palabras · ${pct(v / t.palabras_oficial)} de lo publicado`))
+      .on("mousemove", ev => tip.move(ev)).on("mouseleave", () => tip.hide());
+  }
+  return html`<div class="bl-leyenda">${PARTES.map(p => html`<span><i style="background:${p.c};opacity:${p.k === "iguales" ? .25 : 1}"></i>${p.et}: ${pct(t[p.k] / t.palabras_oficial)}</span>`)}</div>${svg.node()}`;
+}
+```
+
+### Por qué no coinciden
+
+Cada diferencia se ha clasificado con reglas fijas: **muletillas**, palabras **repetidas** al hablar, **cifras** escritas de otra forma y el resto, **otras palabras**, que es donde hay que mirar.
+
+```{ojs}
+//| echo: false
+{
+  if (!co) return html``;
+  const filas = [["solo_audio", "Se oyen y no se publican"], ["solo_oficial", "Se publican y la máquina no las recoge"], ["sustituidas", "Cambiadas por otra palabra"]];
+  const orden = ["muletilla", "repeticion", "numero", "contenido"];
+  const color = {muletilla: "var(--bl-3)", repeticion: "var(--bl-1)", numero: "var(--bl-2)", contenido: "var(--bl-persona)"};
+  return html`<div class="bl-leyenda">${orden.map(c => html`<span><i style="background:${color[c]}"></i>${CATS[c]}</span>`)}</div>
+  <div class="tr-cats">${filas.map(([k, et]) => {
+    const c = co.categorias[k], tot = orden.reduce((a, o) => a + (c[o] ?? 0), 0);
+    return html`<div class="tr-cat"><span>${et} <small>${num(tot)} palabras</small></span><div class="tr-barra">${orden.map(o => {
+      const v = c[o] ?? 0;
+      return v ? html`<i style="width:${100 * v / tot}%;background:${color[o]}" title="${CATS[o]}: ${num(v)} (${pct(v / tot, 0)})"></i>` : "";
+    })}</div></div>`;
+  })}</div>`;
+}
+```
+
+### Ministros y periodistas
+
+```{ojs}
+//| echo: false
+{
+  if (!co) return html``;
+  const fila = (k, et) => {
+    const t = co.por_tipo[k], c = t.iguales / t.palabras;
+    return html`<div><b>${pct(c)}</b><span>${et}</span><small>${num(t.palabras)} palabras · ${num(t.solo_audio)} se oyen y no se publican · ${num(t.solo_oficial)} se publican y no se oyen</small></div>`;
+  };
+  return html`<div class="bl-metricas tr-tipos">${fila("gobierno", "coincidencia en lo que dice el Gobierno")}${fila("periodista", "coincidencia en las preguntas de los periodistas")}</div>`;
+}
+```
+
+### Rueda a rueda
+
+Cada punto es una rueda de prensa. Pasa el ratón para ver los detalles y pulsa para abrir el vídeo.
+
+```{ojs}
+//| echo: false
+{
+  if (!co) return html``;
+  const d = co.cada_rueda.map(r => ({...r, f: new Date(r.fecha)}));
+  const W = Math.min(width, 760), H = 220, m = {t: 12, r: 16, b: 30, l: 44};
+  const x = d3.scaleTime(d3.extent(d, r => r.f), [m.l, W - m.r]).nice();
+  const lo = Math.min(.8, d3.min(d, r => r.coincidencia) - .02);
+  const y = d3.scaleLinear([lo, 1], [H - m.b, m.t]);
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "bl-svg");
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).attr("class", "bl-eje").call(d3.axisBottom(x).ticks(6));
+  svg.append("g").attr("transform", `translate(${m.l},0)`).attr("class", "bl-eje").call(d3.axisLeft(y).ticks(5).tickFormat(v => `${Math.round(100 * v)} %`));
+  svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(co.coincidencia)).attr("y2", y(co.coincidencia)).attr("class", "bl-cursor");
+  svg.append("text").attr("x", W - m.r).attr("y", y(co.coincidencia) - 5).attr("text-anchor", "end").attr("class", "bl-nota").text(`media ${pct(co.coincidencia)}`);
+  svg.append("g").selectAll("circle").data(d).join("circle")
+    .attr("cx", r => x(r.f)).attr("cy", r => y(r.coincidencia)).attr("r", 5).attr("fill", "var(--bl-1)")
+    .attr("stroke", "var(--bs-body-bg)").attr("stroke-width", 2).style("cursor", "pointer")
+    .on("mouseenter", (ev, r) => tip.show(ev, `<b>${fecha(r.fecha)}</b><br>${pct(r.coincidencia)} de coincidencia<br>${num(r.palabras)} palabras publicadas<br>${num(r.solo_audio)} se oyen y no se publican`))
+    .on("mousemove", ev => tip.move(ev)).on("mouseleave", () => tip.hide())
+    .on("click", (ev, r) => window.open(r.video ?? r.url, "_blank"));
+  return svg.node();
+}
+```
+
+### Lo que se oye y no se publica
+
+Tramos de al menos seis palabras, sin contar muletillas ni repeticiones, que la máquina oye en el vídeo y no aparecen en la transcripción oficial. Puede ser una edición de La Moncloa o un error de la máquina, que a veces inventa texto. **Solo escuchando se sabe**: cada tramo lleva el minuto del vídeo.
+
+```{ojs}
+//| echo: false
+tramos = (lista, lado) => html`<ol class="tr-tramos">${lista.map(t => html`<li>
+  <div class="li-meta">${fecha(t.fecha)} · minuto ${mmss(t.segundo)} · ${t.hablante ?? "sin hablante"} · <a href="${t.video ?? t.oficial_url}" target="_blank" rel="noopener noreferrer">vídeo</a> · <a href="${t.oficial_url}" target="_blank" rel="noopener noreferrer">transcripción oficial</a></div>
+  <div class="tr-texto"><span class="tr-ctx">…${t.antes}</span> <mark class="${lado}">${lado === "solo_audio" ? t.audio : t.oficial}</mark> <span class="tr-ctx">${t.despues}…</span></div>
+  ${lado === "solo_audio" && t.oficial ? html`<div class="tr-ctx">Lo publicado en ese punto: «${t.oficial}»</div>` : ""}
+</li>`)}</ol>`
+```
+
+```{ojs}
+//| echo: false
+co ? (co.tramos_solo_audio.length ? tramos(co.tramos_solo_audio, "solo_audio") : html`<p class="vacio">Ningún tramo largo.</p>`) : html``
+```
+
+### Lo que se publica y la máquina no recoge
+
+Al revés: texto de la transcripción oficial sin pareja en lo que oye la máquina. Puede ser un fragmento que la máquina no entendió, ruido o voces solapadas, o texto que se añadió o se reescribió al editar.
+
+```{ojs}
+//| echo: false
+co ? (co.tramos_solo_oficial.length ? tramos(co.tramos_solo_oficial, "solo_oficial") : html`<p class="vacio">Ningún tramo largo.</p>`) : html``
+```
+
+## Qué significa
+
+```{ojs}
+//| echo: false
+{
+  if (!co) return html``;
+  const c = co.categorias, lados = ["sustituidas", "solo_oficial", "solo_audio"];
+  const suma = k => lados.reduce((a, l) => a + (c[l][k] ?? 0), 0);
+  const total = ["muletilla", "repeticion", "numero", "contenido"].reduce((a, k) => a + suma(k), 0);
+  const forma = suma("numero") + suma("muletilla") + suma("repeticion");
+  const g = co.por_tipo.gobierno, p = co.por_tipo.periodista;
+  return md`- **La transcripción automática es fiable para citar, con una condición:** ${Math.round(100 * co.coincidencia)} de cada 100 palabras coinciden, y el resultado es estable: ninguna rueda baja del ${pct(d3.min(co.cada_rueda, x => x.coincidencia))} ni sube del ${pct(d3.max(co.cada_rueda, x => x.coincidencia))}. Pero una cita textual sacada de una transcripción automática se comprueba siempre escuchando el minuto exacto. Por eso el proyecto la trata como *candidata* y no como fuente.
+- **Una de cada ${Math.round(total / forma)} diferencias es solo de forma:** ${num(forma)} de ${num(total)} son cifras escritas de otra manera, muletillas o repeticiones. La edición oficial limpia sobre todo muletillas y repeticiones: de las ${num(c.solo_audio.muletilla + c.solo_audio.repeticion)} que se oyen, apenas ${num(c.solo_oficial.muletilla + c.solo_oficial.repeticion)} quedan en lo publicado sin pareja.
+- **El resto, ${num(total - forma)} palabras, son casi siempre sueltas** (un artículo, una preposición, un nombre propio mal oído). Los tramos de seis palabras o más son pocos: ${co.tramos_solo_audio.length} que se oyen y no se publican, y ${co.tramos_solo_oficial.length} al revés, en ${num(co.horas)} horas.
+- **Las preguntas coinciden menos que las respuestas** (${pct(p.iguales / p.palabras)} frente a ${pct(g.iguales / g.palabras)}). En los tramos largos se ve por qué: el micrófono de sala suena peor, alguna pregunta no se oye en el vídeo y las preguntas interrumpidas se publican con puntos suspensivos.
+- **Lo que se oye y no se publica** son autocorrecciones («3,5 por ciento no, perdón, en el 3,5»), saludos y presentaciones de periodistas, comentarios sobre el micrófono y repeticiones. En esta muestra ningún tramo borra una afirmación política.
+- **Lo que se publica y no se oye es más ambiguo.** A veces es audio que no llegó al vídeo (una pregunta con el micrófono averiado). Otras podría ser texto preparado que se publica aunque no se dijera así: en una rueda, la apertura publicada de una vicepresidenta no aparece en el audio, donde se oye otro comienzo. Solo escuchando se sabe, y por eso cada tramo lleva su minuto.`;
+}
+```
+
+## Limitaciones
+
+- **Ninguna de las dos versiones es la verdad.** La oficial está editada y la automática se equivoca, a veces inventando texto (en la lista hay un nombre de medio convertido en algo sin sentido). La medida es **cuánto se parecen**. Para saber cuál acierta en un punto concreto hay que escuchar el vídeo.
+- **Un solo tipo de audio.** Las ruedas de prensa tienen buen sonido, un solo idioma y poca superposición de voces. En una tertulia de radio o una entrevista por teléfono la coincidencia será menor, y esta nota no la mide.
+- **Muestra pequeña en tiempo.** 2025 y parte de 2026, con los portavoces de esa etapa. Otros acentos o ritmos de habla pueden dar otro resultado.
+- **Coincidencia literal.** Una palabra mal oída cuenta lo mismo si cambia el sentido («no» por «lo») que si no. La clasificación separa forma y contenido, pero no mide el sentido.
+
+## Cómo repetirla
+
+- **Código:** `moncloa_transcripciones()` y `moncloa_cotejo()` en `R/moncloa.R`; el alineamiento, en `procesos/20_transcribir/cotejar.py`.
+- **Datos:** `datos/cotejo.json` tiene cada cifra de esta página, rueda a rueda y tramo a tramo. Las transcripciones oficiales están archivadas con su sha256 y el vídeo de cada rueda está enlazado.
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}
+
+{{< include _md_seguro.qmd >}}

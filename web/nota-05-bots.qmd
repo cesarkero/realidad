@@ -1,0 +1,350 @@
+---
+title: "Nota 05 · Cómo identificar un bot"
+subtitle: "Guía para reconocer señales de automatización: qué mirar, cuánto pesa cada una y por qué ninguna basta sola."
+toc: true
+---
+
+[← Cuaderno metodológico](cuaderno.qmd){.volver} · [Ir a Social-Lab](social-lab.qmd){.volver} · <span class="li-meta">Nota 05 · noviembre de 2026</span>
+
+```{ojs}
+//| echo: false
+//| output: false
+bl = FileAttachment("datos/botlab.json").json()
+GRUPOS = ["persona", "bot social", "bot tradicional", "seguidor falso"]
+COLOR = ({"persona": "var(--bl-persona)", "bot social": "var(--bl-1)", "bot tradicional": "var(--bl-2)", "seguidor falso": "var(--bl-3)"})
+pct = x => x == null ? "—" : `${(100 * x).toLocaleString("es-ES", {maximumFractionDigits: x < 0.1 ? 1 : 0})} %`
+num = x => x.toLocaleString("es-ES")
+// Tooltip compartido por todos los gráficos
+tip = {
+  const t = document.querySelector(".bl-tip") ?? document.body.appendChild(html`<div class="bl-tip" hidden></div>`);
+  return {
+    show(ev, contenido) { t.innerHTML = contenido; t.hidden = false; this.move(ev); },
+    move(ev) { t.style.left = `${ev.clientX + 14}px`; t.style.top = `${ev.clientY + 14}px`; },
+    hide() { t.hidden = true; }
+  };
+}
+leyenda = () => html`<div class="bl-leyenda">${GRUPOS.map(g => html`<span><i style="background:${COLOR[g]}"></i>${g}</span>`)}</div>`
+```
+
+::: {.bl-intro}
+Un bot es una cuenta manejada, del todo o en parte, por un programa. Pero no todo lo que suena a coro es una máquina: también hay **voceros**, personas reales que difunden, con su nombre y con su estilo, mensajes «de parte» de un partido, una empresa, un gobierno o una causa. No duermen a deshoras ni escriben como robots; lo que los delata es que **muchas voces distintas dicen casi lo mismo, casi a la vez y casi siempre a favor de lo mismo**. Son habituales en campaña electoral, pero no solo. Ni los bots ni los voceros se reconocen por una prueba única: hay **señales**, y cada una por separado engaña. Aquí se miden doce señales sencillas sobre **más de 14.000 cuentas de Twitter que personas expertas etiquetaron** como humanas o como bots (conjunto Cresci-2017), se explica qué separa a unas de otras y dónde falla cada señal, y por qué para los voceros hay que mirar al grupo y no a la cuenta.
+:::
+
+::: {.bl-aviso}
+**Página didáctica.** Los modelos y las cifras de esta página salen de **Cresci-2017**, un conjunto académico de cuentas de Twitter recogidas en 2017: sirve para explicar cómo se combinan señales y por qué ninguna basta sola, **no para decidir si una cuenta real de hoy es un bot**. SOCIAL-LAB **no da probabilidad de bot a ningún perfil real**; describe mensajes (variedad, tono, elaboración, participación) y no usa este modelo. Los límites del ejemplo, y las referencias, están [al final](#limites-del-ejemplo-cresci-2017).
+:::
+
+**Autoría.** Texto, selección de señales y lectura de los modelos los redactó el asistente (`asistente:claude`) y no los ha verificado ninguna persona ([sin verificar](about.html#g-sin-verificar)).
+
+
+```{ojs}
+//| echo: false
+html`<div class="bl-cifras">${bl.grupos.map(g => html`<div><b>${num(g.cuentas)}</b><span><i style="background:${COLOR[g.grupo]}"></i>${g.grupo}</span></div>`)}</div>`
+```
+
+## Tres ideas antes de empezar
+
+1. **Una señal no basta.** Hay personas que no duermen, que siguen a miles o que no ponen foto. Lo fiable es que **varias señales coincidan**.
+2. **La coordinación delata más que la cuenta.** Un bot suelto puede imitar a una persona; cien cuentas que escriben lo mismo a la vez, no.
+3. **Toda acusación tiene un coste.** Si los bots son pocos, incluso un buen detector señala a muchas personas inocentes. Más abajo hay una calculadora para verlo.
+
+## El día de una persona y el de un bot
+
+Las personas duermen, se despiertan poco a poco y escriben más por la tarde y la noche. Cada cuenta se ha alineado con sus 6 horas más tranquilas (así da igual el huso horario): las personas apenas escriben en ellas y luego suben despacio; los bots sociales saltan de golpe a un ritmo plano, igual a cualquier hora.
+
+```{ojs}
+//| echo: false
+leyenda()
+```
+
+```{ojs}
+//| echo: false
+{
+  const W = Math.min(width, 760), H = 260, m = {t: 12, r: 110, b: 34, l: 40};
+  const series = bl.dia_tipico.filter(d => d.parte);
+  const x = d3.scaleLinear([0, 23], [m.l, W - m.r]);
+  const y = d3.scaleLinear([0, d3.max(series, s => d3.max(s.parte)) * 1.1], [H - m.b, m.t]);
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "bl-svg");
+  svg.append("rect").attr("x", x(0)).attr("width", x(6) - x(0)).attr("y", m.t).attr("height", H - m.b - m.t).attr("class", "bl-banda");
+  svg.append("text").attr("x", (x(0) + x(6)) / 2).attr("y", m.t + 12).attr("text-anchor", "middle").attr("class", "bl-nota").text("sus 6 horas más tranquilas");
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).attr("class", "bl-eje")
+    .call(d3.axisBottom(x).ticks(12).tickFormat(h => `+${h} h`).tickSizeOuter(0));
+  svg.append("g").attr("transform", `translate(${m.l},0)`).attr("class", "bl-eje")
+    .call(d3.axisLeft(y).ticks(4).tickFormat(v => `${Math.round(v * 100)} %`).tickSize(-(W - m.l - m.r)))
+    .call(g => g.select(".domain").remove());
+  const linea = d3.line().x((_, i) => x(i)).y(v => y(v)).curve(d3.curveMonotoneX);
+  for (const s of series) {
+    svg.append("path").attr("d", linea(s.parte)).attr("fill", "none").attr("stroke", COLOR[s.grupo]).attr("stroke-width", 2);
+    svg.append("text").attr("x", x(23) + 6).attr("y", y(s.parte[23])).attr("dy", "0.35em").attr("class", "bl-etq").text(s.grupo);
+  }
+  // cursor: muestra la parte de mensajes de cada grupo en esa hora
+  const cursor = svg.append("line").attr("class", "bl-cursor").attr("y1", m.t).attr("y2", H - m.b).attr("opacity", 0);
+  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.b - m.t).attr("fill", "transparent")
+    .on("pointermove", ev => {
+      const h = Math.max(0, Math.min(23, Math.round(x.invert(d3.pointer(ev)[0]))));
+      cursor.attr("x1", x(h)).attr("x2", x(h)).attr("opacity", 1);
+      tip.show(ev, `<b>+${h} h desde su hueco</b>` + series.map(s => `<div><i style="background:${COLOR[s.grupo]}"></i>${s.grupo}: ${pct(s.parte[h])} de sus mensajes</div>`).join(""));
+    })
+    .on("pointerleave", () => { cursor.attr("opacity", 0); tip.hide(); });
+  return svg.node();
+}
+```
+
+## Doce señales, una a una
+
+Cada gráfico muestra **cómo se reparte la señal en cada grupo**: dónde se amontonan las personas y dónde los bots. Debajo, una cifra para medir si la señal sirve: **si tomas al azar una persona y un bot, ¿con qué frecuencia la señal los distingue?** Un 50 % es lanzar una moneda; un 100 %, distinguirlos siempre.
+
+```{ojs}
+//| echo: false
+leyenda()
+```
+
+```{ojs}
+//| echo: false
+function distribucion(s) {
+  const W = Math.min(width, 760), H = 150, m = {t: 8, r: 24, b: 30, l: 24};
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "bl-svg");
+  if (s.escala === "si_no") {
+    const gs = s.grupos.filter(g => g.si != null);
+    const y = d3.scaleBand(gs.map(g => g.grupo), [m.t, H - m.b + 10]).padding(0.35);
+    const x = d3.scaleLinear([0, 1], [m.l + 110, W - m.r - 50]);
+    svg.append("g").selectAll("rect").data(gs).join("rect")
+      .attr("x", x(0)).attr("y", g => y(g.grupo)).attr("height", y.bandwidth())
+      .attr("width", g => Math.max(2, x(g.si) - x(0))).attr("rx", 2).attr("fill", g => COLOR[g.grupo])
+      .on("pointermove", (ev, g) => tip.show(ev, `<b>${g.grupo}</b><div>${pct(g.si)} de ${num(g.n)} cuentas</div>`))
+      .on("pointerleave", () => tip.hide());
+    svg.append("g").selectAll("text").data(gs).join("text").attr("class", "bl-etq")
+      .attr("x", m.l).attr("y", g => y(g.grupo) + y.bandwidth() / 2).attr("dy", "0.35em").text(g => g.grupo);
+    svg.append("g").selectAll("text").data(gs).join("text").attr("class", "bl-valor")
+      .attr("x", g => Math.max(x(g.si), x(0) + 2) + 6).attr("y", g => y(g.grupo) + y.bandwidth() / 2).attr("dy", "0.35em").text(g => pct(g.si));
+    return svg.node();
+  }
+  const c = s.cortes, gs = s.grupos.filter(g => g.parte);
+  const x = d3.scaleLinear([c[0], c[c.length - 1]], [m.l, W - m.r]);
+  const y = d3.scaleLinear([0, d3.max(gs, g => d3.max(g.parte))], [H - m.b, m.t]);
+  const n2 = v => v.toLocaleString("es-ES", {maximumFractionDigits: v < 1 ? 2 : 0});
+  const fmt = v => {
+    const r = 10 ** v;
+    if (s.id === "edad_dias") return r < 45 ? `${Math.round(r)} días` : r < 365 ? `${Math.round(r / 30)} meses` : `${n2(Math.round(r / 36.5) / 10)} años`;
+    if (s.id === "por_dia") return `${n2(r)} al día`;
+    if (s.id === "ratio_seguidos") return r >= 1 ? `×${n2(r)}` : `÷${n2(1 / r)}`;
+    return s.escala === "parte" ? `${Math.round(v * 100)} %` : d3.format(".2~f")(v);
+  };
+  // en escala logarítmica, marcas en potencias de 10 (o de √10 si hay pocas)
+  const marcas = s.escala === "log10"
+    ? (() => { const e = d3.range(Math.ceil(c[0]), Math.floor(c[c.length - 1]) + 1); return e.length >= 3 ? e : d3.range(Math.ceil(c[0] * 2) / 2, c[c.length - 1], 0.5); })()
+    : null;
+  const area = d3.area().x((_, i) => x((c[i] + c[i + 1]) / 2)).y0(H - m.b).y1(v => y(v)).curve(d3.curveMonotoneX);
+  for (const g of gs) {
+    svg.append("path").attr("d", area(g.parte)).attr("fill", COLOR[g.grupo]).attr("fill-opacity", 0.12)
+      .attr("stroke", COLOR[g.grupo]).attr("stroke-width", 2);
+  }
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).attr("class", "bl-eje")
+    .call((marcas ? d3.axisBottom(x).tickValues(marcas) : d3.axisBottom(x).ticks(6)).tickFormat(fmt).tickSizeOuter(0));
+  const cursor = svg.append("line").attr("class", "bl-cursor").attr("y1", m.t).attr("y2", H - m.b).attr("opacity", 0);
+  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.b - m.t).attr("fill", "transparent")
+    .on("pointermove", ev => {
+      const i = Math.max(0, Math.min(c.length - 2, Math.floor((x.invert(d3.pointer(ev)[0]) - c[0]) / (c[1] - c[0]))));
+      cursor.attr("x1", x((c[i] + c[i + 1]) / 2)).attr("x2", x((c[i] + c[i + 1]) / 2)).attr("opacity", 1);
+      tip.show(ev, `<b>entre ${fmt(c[i])} y ${fmt(c[i + 1])}</b>` +
+        gs.map(g => `<div><i style="background:${COLOR[g.grupo]}"></i>${g.grupo}: ${pct(g.parte[i])} de sus cuentas</div>`).join(""));
+    })
+    .on("pointerleave", () => { cursor.attr("opacity", 0); tip.hide(); });
+  return svg.node();
+}
+```
+
+```{ojs}
+//| echo: false
+// «Distingue»: AUC leída en llano (si es < 50 %, la señal apunta al revés)
+function veredicto(s) {
+  return html`<ul class="bl-auc">${Object.entries(s.auc).filter(([, a]) => a != null).map(([g, a]) => {
+    const d = Math.max(a, 1 - a), dir = a >= 0.5 ? "más alto" : "más bajo";
+    const nivel = d >= 0.9 ? "fuerte" : d >= 0.75 ? "útil" : d >= 0.6 ? "débil" : "no sirve";
+    return html`<li><i style="background:${COLOR[g]}"></i><b>${pct(d)}</b> <span class="bl-nivel n-${nivel.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(" ", "-")}">${nivel}</span>
+      persona frente a ${g}${d >= 0.6 ? html`&nbsp;<span class="bl-dir">(el bot, ${dir})</span>` : ""}</li>`;
+  })}</ul>`;
+}
+html`${bl.senales.map(s => html`<section class="bl-senal">
+  <h3>${s.titulo}</h3><p>${s.frase}</p>${distribucion(s)}${veredicto(s)}</section>`)}`
+```
+
+## Lo que enseñan las señales
+
+- **Las frases compartidas son la señal más fuerte.** Casi ninguna persona escribe palabra por palabra lo mismo que otras cuatro cuentas; casi todos los bots sociales lo hacen, porque forman parte de una campaña. Es la **coordinación**, y por eso conviene mirar grupos de cuentas, no cuentas sueltas.
+- **Los bots sociales imitan bien a las personas.** En ritmo diario, rachas o foto de perfil se parecen mucho a las humanas: las señales «de perfil» que servían contra los bots antiguos ya no bastan. Así lo describieron los autores del conjunto: un cambio de paradigma.
+- **El nombre con cifras y la foto por defecto no distinguen nada** en estos datos, aunque sean lo primero que se suele mirar.
+
+## Combinar señales
+
+Un modelo sencillo (regresión logística) suma las señales con un peso cada una y da una probabilidad. Se ajusta con el 70 % de las cuentas y **se mide en el 30 % que no vio**. Los pesos son la explicación: hacia la derecha empujan hacia «bot», hacia la izquierda hacia «persona».
+
+```{ojs}
+//| echo: false
+viewof cual = Inputs.radio(new Map([["Solo el perfil", "perfil"], ["Perfil y mensajes", "completo"], ["Perfil y mensajes, sin coordinación", "sin_coordinacion"]]),
+  {value: "completo", label: "Señales que usa el modelo"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const M = bl.modelos[cual], tit = Object.fromEntries(bl.senales.map(s => [s.id, s.titulo]));
+  const pesos = Object.entries(M.pesos).map(([k, v]) => ({k, v, t: tit[k] ?? k})).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  const W = Math.min(width, 760), fila = 24, H = pesos.length * fila + 30, mid = W * 0.55;
+  const lim = d3.max(pesos, p => Math.abs(p.v));
+  const x = d3.scaleLinear([-lim, lim], [mid - (W - mid - 60), W - 60]);
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "bl-svg");
+  svg.append("text").attr("x", x(0) - 6).attr("y", 12).attr("text-anchor", "end").attr("class", "bl-nota").text("← persona");
+  svg.append("text").attr("x", x(0) + 6).attr("y", 12).attr("class", "bl-nota").text("bot →");
+  const g = svg.append("g").attr("transform", "translate(0,22)");
+  g.selectAll("rect").data(pesos).join("rect").attr("y", (_, i) => i * fila + 4).attr("height", fila - 10).attr("rx", 2)
+    .attr("x", p => x(Math.min(0, p.v))).attr("width", p => Math.max(1, Math.abs(x(p.v) - x(0)))).attr("class", "bl-peso")
+    .on("pointermove", (ev, p) => tip.show(ev, `<b>${p.t}</b><div>peso ${p.v.toLocaleString("es-ES")} (por cada desviación típica)</div>`))
+    .on("pointerleave", () => tip.hide());
+  g.selectAll("text.n").data(pesos).join("text").attr("class", "bl-etq").attr("x", 0).attr("y", (_, i) => i * fila + fila / 2).attr("dy", "0.1em").text(p => p.t);
+  g.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 0).attr("y2", pesos.length * fila).attr("class", "bl-cero");
+  return svg.node();
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const M = bl.modelos[cual], a = M.aciertos;
+  return html`<div class="bl-metricas">
+    <div><b>${pct(M.sensibilidad)}</b><span>de los bots, detectados</span></div>
+    <div><b>${pct(1 - M.especificidad)}</b><span>de las personas, señaladas por error</span></div>
+    <div><b>${pct(M.precision)}</b><span><a href="about.html#g-precision-recall">de las señaladas, eran bots</a></span></div>
+    <div><b>${M.f1.toLocaleString("es-ES", {maximumFractionDigits: 2})}</b><span>F1 (resumen de las dos primeras)</span></div>
+  </div>
+  <p class="bl-pie">Medido en ${num(M.cuentas_prueba)} cuentas que el modelo no vio: ${num(a.vp)} bots detectados, ${num(a.fn)} bots que se escaparon, ${num(a.fp)} personas señaladas por error y ${num(a.vn)} personas bien clasificadas.</p>`;
+}
+```
+
+::: {.bl-aviso}
+**Cuidado con estas cifras tan altas.** Cresci-2017 es un conjunto «fácil»: cada grupo de cuentas se recogió en una fecha y de una forma distintas, y el modelo aprende también esas diferencias (por eso la *edad de la cuenta* pesa tanto). En conjuntos posteriores y más grandes, como TwiBot-22 (Feng et al., 2022), los detectores rinden bastante peor que en los antiguos y la tarea sigue abierta; además se ha criticado que las etiquetas de muchos conjuntos son simplistas (Hays et al., 2023). Detectar con fiabilidad una cuenta suelta es difícil; detectar una **campaña coordinada** es mucho más fácil.
+:::
+
+## La trampa de la tasa base
+
+Supón un detector que acierta como el de arriba. ¿Qué pasa cuando lo usamos en una red donde los bots son pocos? Mueve la barra.
+
+```{ojs}
+//| echo: false
+viewof prevalencia = Inputs.range([0.5, 50], {value: 5, step: 0.5, label: "Cuentas que son bots (%)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const M = bl.modelos[cual], p = prevalencia / 100, N = 1000;
+  const bots = Math.round(N * p), pers = N - bots;
+  const vp = Math.round(bots * M.sensibilidad), fn = bots - vp;
+  const fp = Math.round(pers * (1 - M.especificidad)), vn = pers - fp;
+  const celdas = [...Array(vp).fill("vp"), ...Array(fn).fill("fn"), ...Array(fp).fill("fp"), ...Array(vn).fill("vn")];
+  const col = 50, lado = Math.min(14, Math.floor(Math.min(width, 760) / col)), H = Math.ceil(N / col) * lado;
+  const svg = d3.create("svg").attr("viewBox", [0, 0, col * lado, H]).attr("class", "bl-svg bl-malla");
+  svg.selectAll("rect").data(celdas).join("rect").attr("x", (_, i) => (i % col) * lado + 1).attr("y", (_, i) => Math.floor(i / col) * lado + 1)
+    .attr("width", lado - 2).attr("height", lado - 2).attr("rx", 2).attr("class", d => `c-${d}`);
+  const marcadas = vp + fp;
+  return html`<div class="bl-leyenda">
+      <span><i class="c-vp"></i>bot detectado (${vp})</span><span><i class="c-fn"></i>bot que se escapa (${fn})</span>
+      <span><i class="c-fp"></i>persona señalada por error (${fp})</span><span><i class="c-vn"></i>persona sin señalar (${vn})</span></div>
+    ${svg.node()}
+    <p class="bl-conclusion">De cada 1.000 cuentas, el detector señala <b>${marcadas}</b>.
+    De ellas, <b>${fp} son personas</b>: ${marcadas ? `si te señala, hay un <b>${pct(fp / marcadas)}</b> de probabilidad de que seas humano.` : ""}</p>`;
+}
+```
+
+### Qué hacer con una sospecha
+
+Estas señales sirven para **aprender a mirar**, no para dictar sentencia sobre una cuenta. Identificar un bot es difícil y dar una probabilidad a un perfil humano puede ser injusto, por eso [Social-Lab](social-lab.qmd) no puntúa cuentas: describe cómo participan (dónde, con quién y con qué tono) y qué se dice de una persona, un partido o un tema. Si una cuenta te parece automatizada, cuenta cuántas señales de la lista coinciden, mira si hay un grupo detrás y, para denunciarla, usa el canal de la propia red.
+
+## Bots y voceros: lo que se mira en cada caso
+
+Un bot falla en la **forma** de escribir: el reloj, la cadencia, la herramienta, la repetición. Un vocero escribe como cualquier persona, así que esas señales no lo ven; falla en la **coincidencia** con otros. Por eso se buscan de forma distinta:
+
+| | Bot | Vocero |
+|---|---|---|
+| Quién está detrás | un programa (a veces con supervisión humana) | una persona real que difunde un mensaje ajeno |
+| Dónde se ve | en la cuenta sola | en el grupo de cuentas |
+| Reloj | no descansa, ritmo plano | horario humano, pero con picos justo después de cada consigna |
+| Texto | se repite a sí mismo, copia literal | frases y conceptos casi idénticos entre personas distintas, con pequeños retoques |
+| Enlaces y fuentes | los mismos una y otra vez | los mismos que el resto del grupo, y casi solo esos |
+| A quién responde o amplifica | a quien le programen | casi siempre a las mismas pocas cuentas «de origen» |
+| Señales que mirar | hueco nocturno, rachas, ADN, repetidos, cliente automático | frases compartidas, sincronía, origen común y novedad repentina |
+
+**Cómo se mide la coincidencia, en lenguaje llano:**
+
+1. **Frases compartidas.** Se trocea cada mensaje en grupos de palabras y se cuenta cuántas cuentas distintas usan exactamente el mismo grupo. Que dos personas digan «el Gobierno miente» es normal; que cuarenta escriban la misma frase de doce palabras en una hora, no.
+2. **Sincronía.** Se mide cuánto tarda cada cuenta en repetir un mensaje tras su primera aparición. Entre gente que opina por su cuenta, los tiempos se reparten durante horas o días; en una campaña coordinada se amontonan en minutos.
+3. **Origen común.** Se mira de dónde viene cada mensaje (a quién se cita, qué enlace se comparte). Si un grupo de cuentas bebe casi solo de una misma fuente y casi nunca de otras, forma una **red de amplificación**.
+4. **Novedad repentina.** Una palabra o etiqueta que nadie del grupo había usado y que aparece en muchas cuentas el mismo día apunta a un argumentario repartido.
+
+**El límite, igual de importante:** la gente que piensa parecido también dice cosas parecidas, y compartir un mensaje no es delito ni prueba de nada. Un vocero no es necesariamente alguien que miente; puede ser militante, trabajador o simpatizante. Lo que interesa mostrar es el **patrón**: cuándo un aparente clamor espontáneo tiene, en realidad, un origen único y organizado. Por eso se miran los grupos, con sus tiempos y sus frases, y nunca una cuenta por una señal suelta.
+
+## De dónde salen los perfiles de YouTube
+
+Desde noviembre de 2026 se recogen comentarios de YouTube para aplicar estas mismas señales a la conversación en español. Para no elegir de antemano lo que se quiere encontrar:
+
+- **Qué vídeos:** los de todos los canales de YouTube del catálogo (medios, programas y partidos), sin filtro de tema. De cada canal y mes, unos pocos de cada tipo: **los más comentados, otros al azar y otros pequeños**, porque las campañas también empujan vídeos con pocos comentarios y en los virales la multitud real las tapa. Además, unas pocas búsquedas diarias con los términos que irrumpen en [Hoy](ahora.qmd) traen vídeos de canales de fuera del catálogo.
+- **Qué comentarios:** todos, en orden de llegada (no los «destacados» que elige YouTube), con sus respuestas.
+- **Dos visitas por vídeo**, al día y a la semana: los comentarios que desaparecen entre una y otra también cuentan.
+- **Perfiles:** de cada autor, la fecha de alta y sus contadores públicos, que se vuelven a mirar a los 30, 90 y 180 días. Si YouTube cierra una cuenta, es una confirmación independiente.
+
+**Lo que no se puede ver desde fuera**, y conviene saberlo antes de sacar conclusiones:
+
+- **Quién da «me gusta»:** inflar «me gusta» es de lo más común en las granjas, y es invisible.
+- **Los chats de los directos**, que solo se pueden leer mientras el directo está en marcha.
+- **Las publicaciones de comunidad.**
+- **Lo que YouTube ya borró como spam** antes de que lleguemos.
+- **El perfil de quien comenta suele estar vacío**, así que en YouTube pesa más el comportamiento que el perfil.
+
+**X** se mira con muestras pequeñas: cada día, unas pocas publicaciones sobre la idea que más irrumpe en AHORA, más los hilos de los medios y las líneas de tiempo de las cuentas que se han anotado como raras, con un gasto máximo de 22 USD al mes que se comprueba antes de cada llamada. Las cuentas de X se vuelven a leer a los 30, 90 y 180 días (primero las que tienen publicaciones analizadas) mientras quepa en ese gasto. Una muestra pequeña y de pago no permite medir cuántas cuentas de X son automáticas; sirve para ver cómo es cada cuenta.
+
+## Límites del ejemplo Cresci-2017
+
+- **Datos antiguos y deriva.** Los bots de 2017 y los actuales no se parecen: las plataformas han cambiado sus reglas y su API, los operadores han cambiado de técnicas y un modelo ajustado con cuentas de una fecha pierde acierto con cuentas de otra. Los propios autores del conjunto lo plantearon como un «cambio de paradigma» (Cresci et al., 2017) y los trabajos posteriores muestran que los detectores entrenados en un conjunto fallan con bots nuevos (Sayyadiharikandeh et al., 2020).
+- **Bots nuevos con modelos de lenguaje.** Un estudio de 2023 describe una red de 1.140 cuentas de Twitter que parecía usar ChatGPT para generar texto parecido al humano: se la detectaba por sus patrones de coordinación, pero los clasificadores de texto generado por IA de entonces no bastaban (Yang y Menczer, 2024). Las señales de texto de esta página (frases repetidas, ritmo, longitud) se vuelven menos fiables frente a bots así.
+- **Falsos positivos.** Clasificar cuentas con herramientas automáticas puede dar conclusiones erróneas en investigación social (Rauchfleisch y Kaiser, 2020); Botometer, la herramienta más conocida, tiene un uso y unos límites que explican sus propios autores (Yang et al., 2022).
+- **Etiquetas simples.** El «acierto» de un detector depende de cómo se recogieron y etiquetaron las cuentas, y los conjuntos tienen sesgos de recogida (Hays et al., 2023).
+- **Cuenta suelta o coordinación.** Detectar una cuenta aislada es difícil; detectar **comportamiento coordinado** (muchas cuentas con el mismo texto, el mismo enlace o la misma hora) es más fiable, pero no demuestra por sí solo que haya bots: puede ser una campaña con personas reales (Pacheco et al., 2021; Magelinski et al., 2022; Keller et al., 2019).
+
+### Referencias
+
+Autores, año, título y revista se han comprobado con el registro del DOI (Crossref) o del repositorio arXiv el 2026-11-16 (por eso se dan los apellidos de los primeros autores y «et al.»); no se incluye ninguna referencia que no se haya podido comprobar. «Por qué sirve» es la lectura del asistente, sin verificar.
+
+- Cresci, Di Pietro, Petrocchi, Spognardi et al. (2017). *The Paradigm-Shift of Social Spambots: Evidence, Theories, and Tools for the Arms Race.* WWW Companion. [doi:10.1145/3041021.3055135](https://doi.org/10.1145/3041021.3055135). Describe el conjunto Cresci-2017 y por qué los bots sociales imitan a las personas.
+- Cresci (2020). *A decade of social bot detection.* Communications of the ACM. [doi:10.1145/3409116](https://doi.org/10.1145/3409116). Repaso de una década de detección y de la carrera entre bots y detectores.
+- Ferrara, Varol, Davis, Menczer et al. (2016). *The rise of social bots.* Communications of the ACM. [doi:10.1145/2818717](https://doi.org/10.1145/2818717). Introducción a qué son los bots sociales y qué daños pueden causar.
+- Yang, Ferrara y Menczer (2022). *Botometer 101: social bot practicum for computational social scientists.* Journal of Computational Social Science. [doi:10.1007/s42001-022-00177-5](https://doi.org/10.1007/s42001-022-00177-5). Cómo usar Botometer y qué no se puede concluir de su puntuación.
+- Rauchfleisch y Kaiser (2020). *The False positive problem of automatic bot detection in social science research.* PLOS ONE. [doi:10.1371/journal.pone.0241045](https://doi.org/10.1371/journal.pone.0241045). Muestra los falsos positivos de las herramientas automáticas.
+- Sayyadiharikandeh, Varol, Yang, Flammini et al. (2020). *Detection of Novel Social Bots by Ensembles of Specialized Classifiers.* CIKM. [doi:10.1145/3340531.3412698](https://doi.org/10.1145/3340531.3412698). Los detectores generalizan mal a bots de otro tipo.
+- Feng, Tan, Wan, Wang et al. (2022). *TwiBot-22: Towards Graph-Based Twitter Bot Detection.* NeurIPS, Datasets and Benchmarks. [arXiv:2206.04564](https://arxiv.org/abs/2206.04564). El mayor conjunto de referencia posterior a Cresci-2017.
+- Feng, Wan, Wang, Li et al. (2021). *TwiBot-20: A Comprehensive Twitter Bot Detection Benchmark.* CIKM. [doi:10.1145/3459637.3482019](https://doi.org/10.1145/3459637.3482019). Conjunto anterior de la misma serie, con grafo de seguidores.
+- Hays, Schutzman, Raghavan, Walk et al. (2023). *Simplistic Collection and Labeling Practices Limit the Utility of Benchmark Datasets for Twitter Bot Detection.* The Web Conference. [doi:10.1145/3543507.3583214](https://doi.org/10.1145/3543507.3583214). Crítica a cómo se construyen los conjuntos de referencia.
+- Yang y Menczer (2024). *Anatomy of an AI-powered malicious social botnet.* Journal of Quantitative Description: Digital Media. [doi:10.51685/jqd.2024.icwsm.7](https://doi.org/10.51685/jqd.2024.icwsm.7). Un caso real de bots que generan texto con un modelo de lenguaje.
+- Pacheco, Hui, Torres-Lugo, Truong et al. (2021). *Uncovering Coordinated Networks on Social Media: Methods and Case Studies.* ICWSM. [doi:10.1609/icwsm.v15i1.18075](https://doi.org/10.1609/icwsm.v15i1.18075). Método de detección de coordinación que usa SOCIAL-LAB (frases en ráfaga).
+- Keller, Schoch, Stier y Yang (2019). *Political Astroturfing on Twitter: How to Coordinate a Disinformation Campaign.* Political Communication (publicado en línea en 2019). [doi:10.1080/10584609.2019.1661888](https://doi.org/10.1080/10584609.2019.1661888). Campañas coordinadas con personas reales, no solo bots.
+- Magelinski, Ng y Carley (2022). *A Synchronized Action Framework for Detection of Coordination on Social Media.* Journal of Online Trust and Safety. [doi:10.54501/jots.v1i2.30](https://doi.org/10.54501/jots.v1i2.30). Marco para detectar acciones sincronizadas entre cuentas.
+- Hristakieva, Cresci, Da San Martino, Conti et al. (2022). *The Spread of Propaganda by Coordinated Communities on Social Media.* ACM Web Science Conference. [doi:10.1145/3501247.3531543](https://doi.org/10.1145/3501247.3531543). Comunidades coordinadas y propaganda.
+- Parlamento Europeo y Consejo (2022). *Reglamento (UE) 2022/2065 relativo a un mercado único de servicios digitales (Ley de Servicios Digitales, DSA).* [eur-lex.europa.eu/eli/reg/2022/2065/oj](https://eur-lex.europa.eu/eli/reg/2022/2065/oj). Marco legal europeo para que las plataformas muy grandes evalúen riesgos como la manipulación de la información.
+- Servicio Europeo de Acción Exterior (EEAS). *2nd EEAS Report on Foreign Information Manipulation and Interference Threats.* [eeas.europa.eu](https://www.eeas.europa.eu/eeas/2nd-eeas-report-foreign-information-manipulation-and-interference-threats_en). Informe de la UE sobre manipulación e injerencia informativa extranjera (FIMI); página consultada el 2026-11-16, sin año verificado.
+- Meta, Transparency Center. *Meta's threat disruptions.* [transparency.meta.com/metasecurity/threat-reporting](https://transparency.meta.com/metasecurity/threat-reporting). Informes de la plataforma sobre redes de comportamiento no auténtico coordinado desmanteladas; página consultada el 2026-11-16.
+
+## Fuente de los datos
+
+```{ojs}
+//| echo: false
+md`- **Conjunto etiquetado:** ${bl.fuente.nombre}. ${bl.fuente.cita} [Repositorio](${bl.fuente.url}).
+- **Licencia:** ${bl.fuente.licencia}
+- **Método:** todas las señales son recuentos reproducibles, sin inteligencia artificial generativa. El código está en \`R/botlab.R\` (\`botlab_cresci()\`, \`botlab_exportar()\` y \`botlab_exportar_perfiles()\`).
+`
+```
+
+Reglas y límites del proyecto en [Método de SOCIAL-LAB](about.qmd#metodo-botlab).
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}
+
+{{< include _md_seguro.qmd >}}

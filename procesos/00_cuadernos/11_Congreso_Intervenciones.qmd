@@ -1,0 +1,149 @@
+---
+title: "11 · Congreso — intervenciones de la legislatura XV"
+subtitle: "Índice oficial de intervenciones, texto de los Diarios de Sesiones y primer análisis"
+date: today
+lang: es
+format:
+  html:
+    theme:
+      light: [cosmo, ../web/estilo/base.scss]
+      dark: [cosmo, ../web/estilo/base.scss, ../web/estilo/oscuro.scss]
+    toc: true
+    toc-depth: 3
+    self-contained: true
+execute:
+  warning: true
+  message: true
+---
+
+```{r setup}
+#| include: false
+source("../_params.R")
+devtools::load_all(ROOT, quiet = TRUE)
+q <- function(sql, ...) DBI::dbGetQuery(con, sql, ...)
+N_DIARIOS_TEXTO <- 10   # plenos más recientes de los que se extrae el texto
+```
+
+## Propósito
+
+El Congreso publica un índice de todas las intervenciones de la legislatura
+en curso: quién habla, en qué órgano, sobre qué iniciativa, a qué hora, en
+qué página del Diario de Sesiones y con enlace directo al vídeo. Es la
+materia prima de VERDAD y de OPINIÓN.
+
+- **Intervención ≠ declaración.** Una intervención es un turno de palabra
+  completo. Las declaraciones publicables son frases concretas que una
+  persona selecciona y verifica a partir de aquí.
+- **Texto:** se extrae del PDF oficial del Diario de Sesiones con reglas
+  fijas (cabeceras «El señor APELLIDOS:» / «La señora CARGO (Apellidos):»),
+  usando el orden real del documento (`pdftotext -raw`). Cada turno se asigna
+  a la intervención del índice con los mismos apellidos, en la misma página
+  o la siguiente y en el mismo orden. Lo que no casa se queda sin texto.
+- **Vídeo:** cada intervención trae el mp4 oficial; es la fuente primaria
+  audiovisual para citar con minuto.
+
+## Carga del índice
+
+```{r cargar}
+con <- db_conectar(DB_SQLITE)
+db_migrar(con)
+
+desc <- congreso_descargar_intervenciones(file.path(DIR_RAW, "CONGRESO", "intervenciones"))
+desc[, c("conjunto", "sha256")]
+congreso_cargar_intervenciones(con, desc)
+```
+
+```{r totales}
+q("SELECT COUNT(*) AS intervenciones, COUNT(DISTINCT fuente_id) AS diarios,
+          COUNT(DISTINCT hablante_id) AS oradores, MIN(sesion) AS desde, MAX(sesion) AS hasta
+   FROM intervencion")
+```
+
+### Oradores enlazados
+
+Los oradores que son diputados quedan enlazados a su ente; el resto
+(miembros del Gobierno que no son diputados, comparecientes…) se crean como
+personas nuevas con identificador `congreso_orador`.
+
+```{r oradores}
+q("SELECT CASE WHEN i.sistema = 'congreso_diputado' THEN 'diputado'
+               ELSE 'otro orador' END AS tipo,
+          COUNT(DISTINCT x.hablante_id) AS personas, COUNT(*) AS intervenciones
+   FROM intervencion x
+   JOIN ente_identificador i ON i.ente_id = x.hablante_id
+        AND i.sistema IN ('congreso_diputado', 'congreso_orador')
+   GROUP BY tipo")
+```
+
+## Texto de los Diarios de Sesiones
+
+Se extrae de los `r N_DIARIOS_TEXTO` Diarios de Pleno más recientes. Cada
+PDF queda archivado en `fuentes/CONGRESO/diarios/` con su sha256.
+
+```{r texto}
+diarios <- q(sprintf("SELECT f.id, f.titulo, MAX(x.sesion) AS sesion
+                      FROM fuente f JOIN intervencion x ON x.fuente_id = f.id
+                      WHERE x.organo = 'Pleno'
+                      GROUP BY f.id ORDER BY sesion DESC LIMIT %d", N_DIARIOS_TEXTO))
+res <- do.call(rbind, lapply(diarios$id, function(id) tryCatch(
+    congreso_extraer_texto_diario(con, id, file.path(DIR_RAW, "CONGRESO", "diarios")),
+    error = function(e) { message("Fallo en ", id, ": ", conditionMessage(e))
+                          c(intervenciones = NA, con_texto = NA, turnos = NA) })))
+cbind(diarios[, c("titulo", "sesion")], res)
+```
+
+```{r cobertura}
+q("SELECT organo, COUNT(*) AS intervenciones, SUM(texto IS NOT NULL) AS con_texto
+   FROM intervencion WHERE fuente_id IN (SELECT fuente_id FROM intervencion WHERE texto IS NOT NULL)
+   GROUP BY organo")
+```
+
+### Intervenciones del índice que no casan con ningún turno
+
+Se revisan para ajustar las reglas. Nunca se rellenan a mano ni con modelos.
+
+```{r sin_texto}
+q("SELECT f.titulo, x.pagina, x.orador_literal, x.cargo, x.hora_inicio
+   FROM intervencion x JOIN fuente f ON f.id = x.fuente_id
+   WHERE x.texto IS NULL AND x.fuente_id IN
+         (SELECT fuente_id FROM intervencion WHERE texto IS NOT NULL)
+   ORDER BY f.titulo, x.pagina LIMIT 30")
+```
+
+## Análisis
+
+### Quién más interviene (toda la legislatura)
+
+```{r ranking}
+q("SELECT e.nombre, COUNT(*) AS intervenciones,
+          SUM(x.organo = 'Pleno') AS en_pleno, COUNT(DISTINCT x.sesion) AS sesiones
+   FROM intervencion x JOIN ente e ON e.id = x.hablante_id
+   GROUP BY e.id ORDER BY intervenciones DESC LIMIT 20")
+```
+
+### Órganos con más actividad
+
+```{r organos}
+q("SELECT organo, COUNT(*) AS intervenciones, COUNT(DISTINCT sesion) AS sesiones
+   FROM intervencion GROUP BY organo ORDER BY intervenciones DESC LIMIT 15")
+```
+
+### Intervenciones por mes
+
+```{r por_mes}
+q("SELECT substr(sesion, 1, 7) AS mes, COUNT(*) AS intervenciones
+   FROM intervencion GROUP BY mes ORDER BY mes")
+```
+
+### Búsqueda de ejemplo: quién habla de vivienda (texto oficial)
+
+Ejemplo del uso para OPINIÓN: búsqueda literal en el texto extraído. El
+resultado enlaza al vídeo oficial de cada intervención.
+
+```{r busqueda}
+q("SELECT e.nombre, x.sesion, x.pagina, LENGTH(x.texto) AS caracteres, x.url_video
+   FROM intervencion x JOIN ente e ON e.id = x.hablante_id
+   WHERE x.texto LIKE '%vivienda%'
+   ORDER BY x.sesion DESC LIMIT 15")
+DBI::dbDisconnect(con)
+```

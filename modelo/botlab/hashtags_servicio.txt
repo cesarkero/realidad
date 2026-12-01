@@ -1,0 +1,20 @@
+# Hashtags de servicio de los medios que no son tema del día (uno por línea, sin #).
+# Autoría: asistente:claude, 2026-11-04, sin verificar. Amplíalo a mano.
+directo
+envivo
+ultimahora
+última hora
+ultimahora
+noticias
+breaking
+shorts
+short
+youtube
+podcast
+entrevista
+opinion
+opinión
+video
+vídeo
+suscribete
+suscríbete

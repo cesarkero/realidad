@@ -1,0 +1,16 @@
+# Análisis local (SOCIAL-LAB, limpieza, verificador, OCR, extracto de Wikidata, diagramas del README).
+# Instalar: .venv/bin/pip install -r py/requirements-analisis.txt
+# Versiones con las que se ha probado (noviembre de 2026), como mínimo orientativo.
+numpy>=2.0               # botlab_*, api_clasificar, diarizar, limpieza_local, tono_local
+pandas>=2.2              # botlab_*, api_postura, tono_local
+scipy>=1.13              # botlab_*, limpieza_local, tono_local
+scikit-learn>=1.5        # limpieza_local, tono_local, botlab_menciones, api_clasificar
+networkx>=3.3            # botlab_ecosistemas, botlab_independencia_v4
+regex                    # botlab_menciones
+emoji>=2.10              # botlab_casi_iguales
+torch                    # botlab_casi_iguales, botlab_menciones, botlab_temas_v4, verificador (con GPU, ver requirements-asr.txt)
+transformers>=4.44       # botlab_casi_iguales, botlab_menciones, botlab_temas_v4, verificador
+psutil>=5.9              # vigia
+pillow>=10               # intereses_ocr
+indexed_bzip2>=1.6       # wikidata_extraer, wikidata_extraer_entidades
+fonttools>=4.50          # docs/img/diagramas.py

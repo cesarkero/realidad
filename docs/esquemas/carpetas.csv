@@ -1,0 +1,17 @@
+carpeta,resumen,publica,mostrar
+R,"Paquete realidad: conectores, análisis y exportadores. Toda la lógica",si,si
+procesos,"Lo que se ejecuta, por etapa del dato. Solo llama a R/",si,si
+modelo,"Reglas públicas y editables (CSV y TXT): todo lo que se decide sin IA",si,si
+inst,"Migraciones numeradas del esquema de la base",si,si
+web,"Web Quarto estática, con un solo estilo",si,si
+fuentes,"Fuentes primarias archivadas con sha256; en el repositorio, solo sus fichas",si,si
+data,"Base SQLite, resultados intermedios y registros",no,si
+about,"Textos de «Acerca de», incluidos en la web",si,si
+tests,"Pruebas con testthat",si,si
+docs,"Imágenes y esquemas de este README",si,si
+man,"Ayuda de las funciones, generada por roxygen",si,si
+py,"Requisitos del entorno de Python (transcripción en GPU)",si,si
+privado.ejemplo,"Plantillas sin valores de la carpeta privada",si,si
+notas,"Planes y decisiones fechadas por espacio",no,si
+sitio_beta,"Web beta construida (solo para el responsable)",no,no
+data-raw,"Enlace de compatibilidad a fuentes/",no,no

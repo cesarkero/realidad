@@ -1,0 +1,125 @@
+"alias","serie","n_coincide","n_no_coincide","n_total"
+"afiliados","afiliacion",24,0,24
+"social","afiliacion",16,0,16
+"seguridad","afiliacion",15,0,15
+"seguridad social","afiliacion",15,0,15
+"afiliados seguridad","afiliacion",8,0,8
+"cotizantes","afiliacion",4,0,4
+"afiliadas","afiliacion",3,0,3
+"afiliadas alta","afiliacion",3,0,3
+"afiliados afiliadas","afiliacion",3,0,3
+"afiliados media","afiliacion",3,0,3
+"alcanza afiliados","afiliacion",3,0,3
+"alta seguridad","afiliacion",3,0,3
+"españa alcanza","afiliacion",3,0,3
+"nuevos afiliados","afiliacion",3,0,3
+"primera españa","afiliacion",3,0,3
+"euribor","bce_euribor",17,0,17
+"cierra","bce_euribor",7,0,7
+"euribor cierra","bce_euribor",5,0,5
+"cerrado","bce_euribor",3,0,3
+"cerrado junio","bce_euribor",3,0,3
+"viviendas","bde-vivienda",25,3,28
+"banco","bde-vivienda",12,4,16
+"banco españa","bde-vivienda",11,4,15
+"déficit","bde-vivienda",10,2,12
+"faltan","bde-vivienda",11,0,11
+"déficit viviendas","bde-vivienda",6,2,8
+"falta","bde-vivienda",5,2,7
+"hacen","bde-vivienda",5,2,7
+"hacen falta","bde-vivienda",5,2,7
+"faltan viviendas","bde-vivienda",6,0,6
+"nuestro","bde-vivienda",3,2,5
+"nuestro país","bde-vivienda",3,2,5
+"según banco","bde-vivienda",3,2,5
+"falta viviendas","bde-vivienda",3,1,4
+"dicho","bde-vivienda",3,0,3
+"informe","bde-vivienda",2,1,3
+"unas viviendas","bde-vivienda",3,0,3
+"encareció","ine_compraventas",4,0,4
+"precio vivienda","ine_compraventas",4,0,4
+"trimestre encareció","ine_compraventas",3,0,3
+"vuelve subir","ine_compraventas",3,0,3
+"paro","ine_epa",29,1,30
+"tasa","ine_epa",25,0,25
+"tasa paro","ine_epa",22,0,22
+"tercer","ine_epa",12,0,12
+"tercer trimestre","ine_epa",12,0,12
+"paro vuelve","ine_epa",6,0,6
+"barrera","ine_epa",5,0,5
+"debajo","ine_epa",5,0,5
+"desempleo","ine_epa",5,0,5
+"empleos","ine_epa",3,2,5
+"otra","ine_epa",4,0,4
+"superar","ine_epa",4,0,4
+"activa","ine_epa",3,0,3
+"crearon","ine_epa",2,1,3
+"desempleados","ine_epa",3,0,3
+"encuesta","ine_epa",3,0,3
+"encuesta población","ine_epa",3,0,3
+"julio septiembre","ine_epa",3,0,3
+"pandemia","ine_epa",3,0,3
+"paro sitúa","ine_epa",3,0,3
+"población activa","ine_epa",3,0,3
+"primera últimos","ine_epa",3,0,3
+"superior","ine_epa",3,0,3
+"tasa desempleo","ine_epa",3,0,3
+"temporada","ine_epa",3,0,3
+"trimestre crearon","ine_epa",2,1,3
+"últimos tasa","ine_epa",3,0,3
+"verano","ine_epa",3,0,3
+"inflación","ipc",24,1,25
+"febrero","ipc",8,0,8
+"mantiene","ipc",6,0,6
+"adelantado","ipc",5,0,5
+"dato adelantado","ipc",5,0,5
+"inflación dispara","ipc",5,0,5
+"inflación mantiene","ipc",5,0,5
+"punto","ipc",5,0,5
+"marzo","ipc",4,0,4
+"dispara agosto","ipc",3,0,3
+"inflación sitúa","ipc",3,0,3
+"inflación subido","ipc",3,0,3
+"misma","ipc",3,0,3
+"pasado febrero","ipc",3,0,3
+"punto encima","ipc",3,0,3
+"habitantes","padron",38,3,41
+"pueblo","padron",11,2,13
+"ceuta","padron",9,0,9
+"municipio","padron",7,0,7
+"pueblo habitantes","padron",6,1,7
+"unos","padron",6,1,7
+"ciudad","padron",5,1,6
+"urda","padron",5,1,6
+"unos habitantes","padron",5,0,5
+"ceuta habitantes","padron",4,0,4
+"ciudad habitantes","padron",3,1,4
+"kilómetros","padron",3,1,4
+"madrid","padron",4,0,4
+"urda pueblo","padron",3,1,4
+"algo habitantes","padron",3,0,3
+"apenas","padron",3,0,3
+"apenas habitantes","padron",3,0,3
+"atender","padron",3,0,3
+"comunidad","padron",3,0,3
+"comunidad madrid","padron",3,0,3
+"durante","padron",2,1,3
+"heridos","padron",3,0,3
+"nosotros","padron",2,1,3
+"pequeño","padron",2,1,3
+"pueblo comunidad","padron",3,0,3
+"también urda","padron",3,0,3
+"hora","ree_electricidad",10,0,10
+"megavatio","ree_electricidad",10,0,10
+"megavatio hora","ree_electricidad",10,0,10
+"mayorista","ree_electricidad",6,0,6
+"mercado mayorista","ree_electricidad",6,0,6
+"mayorista marca","ree_electricidad",3,0,3
+"pool","ree_electricidad",3,0,3
+"pagas","smi",6,0,6
+"cobran","smi",3,0,3
+"litro","ue_carburantes",10,0,10
+"gasolina","ue_carburantes",6,0,6
+"diésel","ue_carburantes",5,0,5
+"litro gasolina","ue_carburantes",4,0,4
+"media litro","ue_carburantes",3,0,3

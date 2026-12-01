@@ -1,0 +1,25 @@
+# Fórmulas de cortesía que muchas cuentas repiten a la vez sin seguir un argumentario
+# (pésame, ánimo, saludos). Una expresión regular por línea, sobre texto en minúsculas
+# y sin tildes. Las frases que encajan no cuentan como argumentario.
+# asistente:claude, 2026-11-06, sin verificar.
+pesame
+condolencia
+pronta recuperacion
+descanse en paz
+en paz descanse
+\bdep\b
+\brip\b
+fuerza y animo
+mucho animo
+familiares y amigos
+mis respetos
+un abrazo
+un saludo
+muchas gracias
+feliz (dia|navidad|ano)
+buenos dias
+tenga en su gloria
+seres queridos
+(fuerzas|cuerpos) y (fuerzas|cuerpos) de seguridad
+(fuerzas|cuerpos) de seguridad del estado
+espejo del alma

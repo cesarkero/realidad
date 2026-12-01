@@ -1,0 +1,44 @@
+name: Dato erróneo
+description: Una cifra, un cargo, una fecha o una transcripción que no coincide con su fuente primaria.
+title: "[Dato] "
+labels: ["dato"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Antes de seguir:** si el dato es personal (de alguien que no es persona pública en su papel público) o pides una retirada, **no lo escribas aquí**: escribe a contacto@realidad.eu. Lo que se publica en una incidencia no se puede borrar del todo.
+  - type: input
+    id: pagina
+    attributes:
+      label: Dónde está el dato
+      description: Dirección de la página de realidad.eu (y, si se ve, el minuto o la fila).
+      placeholder: https://realidad.eu/…
+    validations:
+      required: true
+  - type: textarea
+    id: dice
+    attributes:
+      label: Qué dice la web
+    validations:
+      required: true
+  - type: textarea
+    id: correcto
+    attributes:
+      label: Qué debería decir
+    validations:
+      required: true
+  - type: input
+    id: fuente
+    attributes:
+      label: Fuente primaria que lo demuestra
+      description: Documento oficial, diario de sesiones, serie estadística o grabación original (con minuto). Una noticia de prensa sirve como pista, no como fuente.
+      placeholder: https://…
+    validations:
+      required: true
+  - type: checkboxes
+    id: sin_datos
+    attributes:
+      label: Comprobación
+      options:
+        - label: Esta incidencia no contiene datos personales de terceros (domicilios, teléfonos, correos, datos de particulares).
+          required: true

@@ -1,0 +1,22 @@
+# Familias de palabras para las ideas fuerza de AHORA. La raíz de Snowball ya
+# junta singular/plural y las formas de un verbo (dimite, dimitió, dimitir);
+# aquí van las derivaciones que la raíz no junta (dimitir y dimisión) y la
+# forma con la que se muestra la familia. vacia = 1: familia sin contenido en
+# titulares de política (nunca es idea fuerza). patron: expresión regular
+# sobre la palabra en minúsculas y sin tildes. La primera que coincide manda.
+patron,forma,vacia,nota
+^comparec,comparecencia,1,comparece/comparecer/comparecencia: verbo de servicio de los titulares
+^(lleg|llegu),llegar,1,llega/llegó/llegada
+^(dimit|dimis),dimisión,0,dimitir/dimite/dimisión
+^(investid|investir|invist|inviste),investidura,0,investir/investido/investidura
+^(deten|detien|detuv),detención,0,detener/detenido/detención
+^conden,condena,0,condenar/condenado/condena
+^(aprob|aprueb),aprobación,0,aprobar/aprueba/aprobado/aprobación
+^imput,imputación,0,imputar/imputado/imputación
+^acus,acusación,0,acusar/acusa/acusado/acusación
+^investig,investigación,0,investigar/investiga/investigación
+^(eleccion|electoral),elecciones,0,elección/elecciones/electoral
+^(tragic|traged),tragedia,0,trágico/trágica/tragedia
+^candidat,candidatura,0,candidato/candidata/candidatura
+^convoc,convocatoria,0,convocar/convoca/convocatoria
+^lider,líder,0,líder/líderes/liderar/lidera

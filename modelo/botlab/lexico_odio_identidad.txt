@@ -1,0 +1,9 @@
+# Insultos de odio por identidad de género u orientación sexual (transfobia, homofobia) y apodos despectivos que feminizan o masculinizan un nombre para burlarse de la identidad de género de una persona.
+# Peso mínimo de Tono 1 (como insulto). Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final.
+# Autoría: asistente:claude, 2026-11-21, sin verificar; propuesta SOCIESCORE v4.10. Lista pública y revisable; sin casuística por cuenta.
+begoño*
+travelo*
+maricon*
+bollera*
+# v4.19 (2026-11-24, asistente:claude, sin verificar; aprobada por el usuario): grafia con k («marikona», «marikon*») que el insulto ya recogia con c.
+marikon*

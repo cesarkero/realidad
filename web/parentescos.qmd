@@ -1,0 +1,430 @@
+---
+title: "Parentescos"
+subtitle: "Políticos emparentados entre sí según Wikidata, desde 1977"
+page-layout: custom
+description: "Políticos emparentados entre sí según Wikidata, desde 1977"
+---
+
+[← Metapolítica](metapolitica.qmd){.mp-volver}
+
+```{ojs}
+//| echo: false
+//| output: false
+// Datos de parentescos_exportar() (R/parentescos.R): personas de la base y los
+// parientes de fuera que unen a dos de ellas; cada vínculo con sus afirmaciones
+// de Wikidata, referencias y, si lo dice la biografía oficial, «documentado».
+par = FileAttachment("datos/parentescos.json").json()
+// toda la base, para decir quién está en ella pero no tiene parentescos documentados
+todas = FileAttachment("datos/personas.json").json()
+// calendario de legislaturas: la última es la «actual» (o la última disuelta)
+legis = FileAttachment("datos/legislaturas.json").json()
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+num = x => (x ?? 0).toLocaleString("es-ES")
+```
+
+```{ojs}
+//| echo: false
+par_mapa = {
+  const lista = x => x == null ? [] : [].concat(x);           // R escribe un solo elemento sin corchetes
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c])); // también ' (2026-11-17, XSS)
+  const escU = s => /^\s*(https?:|mailto:|[.\/?#]|[\w-]+\.html)/i.test(String(s ?? "")) ? esc(s) : "#"; // enlaces: solo http(s), mailto y rutas internas (2026-11-17, XSS)
+  const sin = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const colores = Object.fromEntries(lista(par.colores).map(c => [c.familia, c.color]));
+  const personas = lista(par.personas).map(p => ({...p}));
+  const porQ = new Map(personas.map(p => [p.q, p]));
+  const vinculos = lista(par.vinculos).map(v => ({...v, af: lista(v.af), source: porQ.get(v.a), target: porQ.get(v.b)}))
+    .filter(v => v.source && v.target);
+  const color = p => p.e ? (colores[p.fa] ?? "#9a9a9a") : null;
+  const ROMBO = r => `M0,${-r}L${r},0L0,${r}L${-r},0Z`, TRIANGULO = r => `M0,${-r}L${r * .95},${r * .7}L${-r * .95},${r * .7}Z`;
+  const RASGOS = [["si", "sind"], ["em", "emp"], ["no", "nob"]];
+  const NOMBRE_T = {padre: "padre o madre e hijo/a", conyuge: "cónyuges", pareja: "pareja", hermano: "hermanos", pariente: "otro parentesco"};
+
+  // Vecinos y padres de cada persona
+  const vec = new Map(personas.map(p => [p.q, []]));
+  const padres = new Map(personas.map(p => [p.q, []]));
+  for (const v of vinculos) {
+    vec.get(v.a).push(v); vec.get(v.b).push(v);
+    if (v.t === "padre") padres.get(v.b).push(v);
+  }
+
+  const leyendaPartidos = [...new Set(personas.filter(p => p.e).map(p => p.fa ?? "Otros"))]
+    .sort((a, b) => (a === "Otros") - (b === "Otros") || personas.filter(p => p.fa === b).length - personas.filter(p => p.fa === a).length);
+  const cif = par.cifras;
+  // cifras de la leyenda, entre corchetes y sacadas del JSON exportado
+  const cnt = x => x == null ? "" : ` [${x.toLocaleString("es-ES", {useGrouping: "always"})}]`;
+  const porT = {doc: 0}; for (const v of vinculos) { porT[v.t] = (porT[v.t] ?? 0) + 1; if (v.doc) porT.doc++; }
+  // legislatura «actual»: la última del calendario; si ya está disuelta, se dice
+  const legU = lista(legis).at(-1) ?? {}, fechaEs = f => f ? f.split("-").reverse().map(Number).join("-") : "";
+  const legEt = legU.en_curso ? `${legU.leg} (legislatura actual)` : `${legU.leg} (última legislatura, disuelta el ${fechaEs(legU.fin)})`;
+  const enLeg = p => String(p.legs ?? "").split(",").includes(legU.leg);
+  const grandes = lista(par.grandes);
+  const wrap = html`<div id="par-wrap">
+    <div class="par-buscador">
+      <form class="buscador" autocomplete="off">
+        <input type="search" placeholder="Buscar persona" aria-label="Buscar persona en el árbol">
+        <ul class="sugerencias" role="listbox" hidden></ul>
+      </form>
+      <button type="button" class="par-limpiar" hidden aria-label="Quitar la búsqueda">×</button>
+    </div>
+    <div class="par-modos">
+      <span class="par-modos-et">Leg. ${legEt}${cnt(personas.filter(enLeg).length)}</span>
+      <span class="par-seg" role="group" aria-label="Legislatura ${legEt}">
+        <button type="button" data-modo="todo" class="activo" aria-pressed="true">todo</button>
+        <button type="button" data-modo="resaltar" aria-pressed="false" title="Resaltar a quien tuvo escaño en la ${legEt}">resaltar ${legU.leg}</button>
+        <button type="button" data-modo="solo" aria-pressed="false" title="Solo quien tuvo escaño en la ${legEt}, sus vínculos y los parientes que los unen">solo ${legU.leg}</button>
+      </span>
+      <span class="par-seg" role="group" aria-label="Lista aparte">
+        <button type="button" class="par-abrir-grandes" aria-pressed="false" title="Grandes empresarios y su relación documentada con la política (también los que no tienen parientes políticos)">Grandes empresarios${cnt(cif.grandes_con_relacion)}</button>
+      </span>
+    </div>
+    <div class="par-leyenda">
+      <span><i class="l-politico"></i>político de la base, con el color de su partido${cnt(cif.politicos)}</span>
+      <span><i class="l-fuera"></i>otro político (Wikidata), sin escaño en las Cortes en la base${cnt(cif.politicos_fuera)}</span>
+      <span><i class="l-g1"></i>familiar de primer grado de un político de la base (padres, hijos, cónyuge o pareja)${cnt(cif.primer_grado)}</span>
+      <span><i class="l-inter"></i>pariente que no es político y une a dos de ellos (o a un empresario con un político)${cnt(cif.intermediarios)}</span>
+      <span><svg class="l-forma" viewBox="-6 -6 12 12"><rect class="sind-forma" x="-4.5" y="-4.5" width="9" height="9"/></svg>sindicalista${cnt(cif.sindicalistas)}</span>
+      <span><svg class="l-forma" viewBox="-6 -6 12 12"><path class="emp-forma" d="${ROMBO(5.5)}"/></svg>empresario, accionista significativo o dirigente de una gran empresa privada o pública${cnt(cif.empresarios)}</span>
+      <span><svg class="l-forma" viewBox="-6 -6 12 12"><path class="nob-forma" d="${TRIANGULO(5.5)}"/></svg>título nobiliario español${cnt(cif.nobles)}</span>
+      <span class="par-nota-forma">según Wikidata, la CNMV y por regla; si además es político o familiar, la forma va en pequeño junto a su punto</span>
+      <span><b class="l-padre"></b>padre o madre → hijo/a${cnt(porT.padre)}</span>
+      <span><b class="l-conyuge"></b>cónyuges${cnt(porT.conyuge)}</span>
+      <span><b class="l-pareja"></b>pareja${cnt(porT.pareja)}</span>
+      <span><b class="l-hermano"></b>hermanos${cnt(porT.hermano)}</span>
+      <span><b class="l-pariente"></b>otro parentesco${cnt(porT.pariente)}</span>
+      <span><b class="l-doc"></b>también en la biografía oficial${cnt(porT.doc)}</span>
+      <span class="par-partidos">${leyendaPartidos.map(f => html`<em><i style="background:${colores[f] ?? "#9a9a9a"}"></i>${f}</em>`)}</span>
+      <span class="par-totales">familias${cnt(cif.familias)} · vínculos${cnt(cif.vinculos)}</span>
+    </div>
+    <div class="par-hint">arrastra · rueda o pellizco para zoom · pasa por un vínculo para ver la fuente</div>
+    <aside class="par-panel" hidden></aside>
+    <aside class="par-grandes" hidden></aside>
+    <div class="bl-tip" hidden></div>
+    <svg class="par-svg"></svg>
+  </div>`;
+
+  requestAnimationFrame(() => iniciar());
+
+  function iniciar() {
+    // «← Metapolítica», como en las otras subpáginas: va bajo el título, que aquí flota sobre el árbol
+    const volver = document.querySelector("a.mp-volver"), cab = document.querySelector("#title-block-header");
+    if (volver && cab && !cab.contains(volver)) { const p = volver.closest("p") ?? volver; cab.append(p); }
+    // los modos de legislatura, discretos, justo debajo del título
+    const modos = wrap.querySelector(".par-modos"); if (cab && modos) cab.append(modos);
+    wrap.style.top = (document.querySelector("#quarto-header")?.getBoundingClientRect().bottom ?? 0) + "px";
+    const W = wrap.clientWidth, H = wrap.clientHeight, movil = W < 700;
+    const svg = d3.select(wrap).select(".par-svg").attr("viewBox", `0 0 ${W} ${H}`);
+    const g = svg.append("g");
+    const zoom = d3.zoom().scaleExtent([0.05, 6]).on("zoom", e => { g.attr("transform", e.transform); g.attr("data-k", e.transform.k);
+      wrap.classList.toggle("lejos", e.transform.k < 0.55); });
+    svg.call(zoom).on("dblclick.zoom", null);
+
+    // --- Disposición: cada familia por separado, generaciones en filas ---
+    const comps = d3.groups(personas, p => p.c).map(([c, ps]) => ({c, ps, pol: ps.filter(p => p.e).length}))
+      .sort((a, b) => b.pol - a.pol || b.ps.length - a.ps.length);
+    const GEN = 105;
+    for (const C of comps) {
+      // generación: hijos una fila por debajo de sus padres; cónyuges, hermanos y otros, en la misma
+      const gen = new Map(), cola = [C.ps.sort((a, b) => padres.get(a.q).length - padres.get(b.q).length)[0].q];
+      gen.set(cola[0], 0);
+      while (cola.length) {
+        const q = cola.shift();
+        for (const v of vec.get(q)) {
+          const o = v.a === q ? v.b : v.a;
+          if (gen.has(o)) continue;
+          gen.set(o, gen.get(q) + (v.t === "padre" ? (v.a === q ? 1 : -1) : 0));
+          cola.push(o);
+        }
+      }
+      const g0 = d3.min(gen.values());
+      C.ps.forEach((p, i) => { p.gen = gen.get(p.q) - g0; p.x = (i % 7 - 3) * 40; p.y = p.gen * GEN; });
+      const ls = vinculos.filter(v => v.source.c === C.c);
+      const sim = d3.forceSimulation(C.ps)
+        .force("link", d3.forceLink(ls).distance(v => v.t === "padre" ? GEN : 125).strength(v => v.t === "pariente" ? .15 : .6))
+        .force("charge", d3.forceManyBody().strength(-500))
+        .force("y", d3.forceY(p => p.gen * GEN).strength(1.5))
+        .force("x", d3.forceX(0).strength(.05))
+        .force("col", d3.forceCollide(58).strength(1)).stop();
+      for (let i = 0; i < 300; i++) sim.tick();
+      const [x0, x1] = d3.extent(C.ps, p => p.x), [y0, y1] = d3.extent(C.ps, p => p.y);
+      C.w = x1 - x0 + 130; C.h = y1 - y0 + 70; C.ps.forEach(p => { p.x -= x0 - 65; p.y -= y0 - 20; });
+    }
+    // Estanterías: filas de familias, de mayor a menor, con el ancho proporcional a la pantalla
+    // zona libre para la vista inicial: bajo el título y, en escritorio, a la derecha de la leyenda
+    const mg = movil ? {t: 225, r: 12, b: 12, l: 12} : {t: 150, r: 24, b: 24, l: 300};
+    const AW = W - mg.l - mg.r, AH = H - mg.t - mg.b;
+    // coordenadas dentro de su familia; colocar() reparte las familias visibles (todo o solo la legislatura)
+    comps.forEach(C => C.ps.forEach(p => { p.lx = p.x; p.ly = p.y; }));
+    let anchoFila = 0, fy = 0, alto = 0;
+    function colocar(lista) {
+      const area = d3.sum(lista, C => (C.w + 30) * (C.h + 30));
+      anchoFila = Math.max(d3.max(lista, C => C.w) ?? 0, Math.sqrt(area * AW / AH));
+      let fx = 0; fy = 0; alto = 0;
+      for (const C of lista) {
+        if (fx + C.w > anchoFila && fx > 0) { fx = 0; fy += alto + 30; alto = 0; }
+        C.ox = fx; C.oy = fy; fx += C.w + 30; alto = Math.max(alto, C.h);
+        C.ps.forEach(p => { p.x = p.lx + C.ox; p.y = p.ly + C.oy; });
+      }
+    }
+    colocar(comps);
+
+    // --- Dibujo ---
+    const gV = g.append("g"), gP = g.append("g");
+    const vSel = gV.selectAll("g").data(vinculos).join("g").attr("class", v => `par-v t-${v.t}${v.doc ? " doc" : ""}`);
+    const trazo = v => v.t === "padre"
+      ? `M${v.source.x},${v.source.y} C${v.source.x},${(v.source.y + v.target.y) / 2} ${v.target.x},${(v.source.y + v.target.y) / 2} ${v.target.x},${v.target.y}`
+      : `M${v.source.x},${v.source.y} L${v.target.x},${v.target.y}`;
+    vSel.append("path").attr("class", "linea").attr("d", trazo);
+    vSel.append("path").attr("class", "toque").attr("d", trazo);   // zona ancha para el ratón y el dedo
+
+    const rasgo1 = p => p.e || p.pol || p.g1 ? null : (RASGOS.find(([c]) => p[c]) ?? [])[1] ?? null;
+    const pSel = gP.selectAll("g").data(personas).join("g")
+      .attr("class", p => `par-p${p.e ? " pol" : p.pol ? " pol-fuera" : rasgo1(p) ? " rasgo" : p.g1 ? " inter g1" : " inter"}${p.ficha ? " con-ficha" : ""}`)
+      .attr("transform", p => `translate(${p.x},${p.y})`);
+    // sindicalista, empresario o título que no es político ni familiar de primer grado: su forma
+    // en lugar del punto (cuadrado, rombo, triángulo); los demás rasgos, en pequeño junto al punto
+    const forma = (sel, k, r) => k === "sind" ? sel.append("rect").attr("x", -r).attr("y", -r).attr("width", 2 * r).attr("height", 2 * r)
+                                 : sel.append("path").attr("d", k === "emp" ? ROMBO(r * 1.25) : TRIANGULO(r * 1.25));
+    pSel.each(function (p) {
+      const s = d3.select(this), r1 = rasgo1(p);
+      if (r1) forma(s, r1, 5).attr("class", `${r1}-forma`);
+      else s.append("circle").attr("r", p.e ? 7 : p.pol ? 5.5 : 4.5).attr("style", p.e ? `fill:${color(p)}` : null);
+      const x0 = p.e ? 9.5 : r1 ? 8 : 7.5;
+      RASGOS.filter(([c, k]) => p[c] && k !== r1).forEach(([c, k], i) =>
+        forma(s, k, 2.6).attr("class", `${k}-marca`).attr("transform", `translate(${x0 + i * 7},${p.e ? -8 : -6.5})`));
+    });
+    // nombre en dos líneas si es largo, partido por la palabra más cercana a la mitad
+    const partir = n => { const w = n.split(" "); if (n.length <= 16 || w.length < 2) return [n];
+      let mejor = 1; for (let i = 1; i < w.length; i++) if (Math.abs(w.slice(0, i).join(" ").length - n.length / 2) < Math.abs(w.slice(0, mejor).join(" ").length - n.length / 2)) mejor = i;
+      return [w.slice(0, mejor).join(" "), w.slice(mejor).join(" ")]; };
+    pSel.append("text").attr("class", "nombre").attr("y", p => p.e ? 19 : p.pol || rasgo1(p) ? 17 : 15)
+      .selectAll("tspan").data(p => partir(/^Q[0-9]+$/.test(p.n) ? "(sin nombre)" : p.n)).join("tspan")
+      .attr("x", 0).attr("dy", (d, i) => i ? "1.1em" : 0).text(d => d);
+
+    // --- Ventanas ---
+    const tip = wrap.querySelector(".bl-tip"), panel = wrap.querySelector(".par-panel");
+    const wdUrl = q => `https://www.wikidata.org/wiki/${encodeURIComponent(q)}`;
+    const quien = p => p.e ? `${p.pa ? `${esc(p.pa)}${p.leg ? `, elegido por última vez en la Leg. ${esc(p.leg)}` : ""}` : "en la base"}`
+                           : p.pol ? "político según Wikidata, sin escaño en las Cortes en nuestra base"
+                           : p.g1 ? "no es político: familiar de primer grado (padre, madre, hijo/a, cónyuge o pareja) de un político de la base"
+                           : (p.si || p.em || p.no) ? "no es político: aparece por emparentar con uno"
+                           : "no está en la base: aparece porque une a dos políticos";
+    // «em» ya trae su etiqueta por clase: «Empresario — …», «Dirigente de empresa pública — …»
+    const sindical = p => [["si", "Sindicalista"], ["em", null], ["no", "Título nobiliario"]].filter(([c]) => p[c])
+      .map(([c, t]) => `<br><span class="par-sind">${t ? `${t}: ` : ""}${esc(p[c])} · según Wikidata, por regla</span>`).join("");
+    const htmlPersona = (p, enlaces) => p.an ? `<b>${esc(p.n)}</b><br>familiar sin vida pública propia: sin nombre<br><i>Clic: resaltar su familia</i>` : `<b>${esc(p.n)}</b><br>${quien(p)}<br>Wikidata ${enlaces ? `<a href="${wdUrl(p.q)}" target="_blank" rel="noopener noreferrer">${esc(p.q)}</a>` : esc(p.q)}
+      ${p.e && p.wd && sin(p.wd) !== sin(p.n) ? `<br>En Wikidata: ${esc(p.wd)}` : ""}${sindical(p)}
+      ${enlaces ? (p.ficha ? `<a class="par-ir" href="hacen.html?p=${encodeURIComponent(p.n)}" title="Sale del diagrama y abre su ficha en Hacen">Ver su ficha en Hacen <span aria-hidden="true">↗</span></a>` : "")
+                : `<br><i>Clic: resaltar su familia</i>`}`;
+    const htmlRef = r => r.url ? `<a href="${escU(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.afirmado_en_etiqueta ?? new URL(r.url).hostname)}</a>`
+                               : r.afirmado_en_qid ? `<a href="${wdUrl(r.afirmado_en_qid)}" target="_blank" rel="noopener noreferrer">${esc(r.afirmado_en_etiqueta ?? r.afirmado_en_qid)}</a>` : "";
+    const htmlVinculo = (v, enlaces) => v.af.map(a => {
+      const refs = lista(a.refs);
+      return `<div class="par-af"><b>${esc(a.texto)}</b>
+        <span>Fuente: Wikidata, ${enlaces ? `<a href="${wdUrl(a.en)}#${encodeURIComponent(a.prop)}" target="_blank" rel="noopener noreferrer">${esc(a.en)}</a>` : esc(a.en)} (${esc(a.prop)}) · nivel: referencia · <b class="par-sv">sin verificar</b></span>
+        <span>${refs.length ? `Referencia: ${enlaces ? refs.map(htmlRef).join(" · ") : refs.map(r => esc(r.afirmado_en_etiqueta ?? (r.url ? new URL(r.url).hostname : r.afirmado_en_qid))).join(" · ")}` : "Sin referencia en Wikidata"}</span>
+        ${a.doc ? `<span class="par-doc">Biografía oficial: «${esc(a.doc.literal)}»${enlaces ? ` · <a href="${escU(a.doc.url)}" target="_blank" rel="noopener noreferrer">documento</a>` : ""}</span>` : ""}</div>`;
+    }).join("") + (enlaces ? "" : `<div class="par-af"><span>Clic para fijar y abrir los enlaces</span></div>`);
+    const mover = e => { const r = tip.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY + 14;
+      if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+      tip.style.left = x + "px"; tip.style.top = y + "px"; };
+    const ver = (e, h) => { if (movil) return; tip.innerHTML = h; tip.hidden = false; mover(e); };
+    const fijar = h => { panel.innerHTML = `<button type="button" class="par-cerrar" aria-label="Cerrar">×</button>${h}`; panel.hidden = false;
+      panel.querySelector(".par-cerrar").onclick = () => { panel.hidden = true; }; };
+    vSel.on("mouseenter", (e, v) => ver(e, htmlVinculo(v, false))).on("mousemove", mover).on("mouseleave", () => { tip.hidden = true; })
+      .on("click", (e, v) => { tip.hidden = true; fijar(htmlVinculo(v, true)); });
+    pSel.on("mouseenter", (e, p) => ver(e, htmlPersona(p, false))).on("mousemove", mover).on("mouseleave", () => { tip.hidden = true; })
+      .on("click", (e, p) => {
+        // el clic se queda en el diagrama: resalta su familia; a la ficha solo se va con el botón del panel
+        tip.hidden = true; fijar(htmlPersona(p, true)); resaltar(p);
+      });
+
+    // clic en el fondo: quita el resaltado
+    svg.on("click.fondo", e => { if (e.target === svg.node()) { panel.hidden = true; resaltar(null); } });
+
+    // --- Resaltar: la persona, su ascendencia (padres de sus padres...) y sus parientes directos ---
+    function resaltar(p) {
+      if (!p) { wrap.classList.remove("foco"); pSel.classed("activo", false).classed("elegido", false); vSel.classed("activo", false); return; }
+      const on = new Set([p.q]), vOn = new Set();
+      const sube = [p.q];
+      while (sube.length) for (const v of padres.get(sube.pop())) if (!on.has(v.a)) { on.add(v.a); vOn.add(v); sube.push(v.a); } else vOn.add(v);
+      for (const v of vec.get(p.q)) { vOn.add(v); on.add(v.a); on.add(v.b); }
+      wrap.classList.add("foco");
+      pSel.classed("activo", d => on.has(d.q)).classed("elegido", d => d === p);
+      vSel.classed("activo", v => vOn.has(v));
+      const C = comps.find(C => C.c === p.c), k = Math.min(1.8, 0.9 * Math.min(AW / C.w, AH / C.h));
+      svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(mg.l + AW / 2 - k * (C.ox + C.w / 2), mg.t + AH / 2 - k * (C.oy + C.h / 2)).scale(k));
+    }
+
+    // Vista inicial: toda la red a la vista
+    // en el móvil, toda la red no se lee: se empieza por arriba (las familias mayores) a un tamaño legible
+    const encuadre = lista => { const tw = anchoFila, th = fy + alto, k0 = movil ? Math.max(Math.min(AW / tw, AH / th), .6)
+                                                     : Math.min(1.3, AW / tw, AH / th);
+      // móvil (2026-11-11): nombres legibles (≥ 7 px) y la familia mayor centrada, en vez de toda la red diminuta y cortada a la derecha
+      if (movil) { const C0 = lista[0]; return d3.zoomIdentity.translate(mg.l + AW / 2 - k0 * (C0.ox + C0.w / 2), mg.t - k0 * C0.oy + 10).scale(k0); }
+      return d3.zoomIdentity.translate(mg.l + Math.max(0, (AW - k0 * tw) / 2), mg.t + Math.max(0, (AH - k0 * th) / 2)).scale(k0); };
+    let inicial = encuadre(comps);
+    svg.call(zoom.transform, inicial);
+
+    // --- Legislatura: «todo», «resaltar» (atenúa al resto) o «solo» (oculta lo que no toca a nadie de ella) ---
+    const visibleSolo = new Set();
+    for (const C of comps) {
+      const en = C.ps.filter(enLeg);
+      if (!en.length) continue;
+      if (en.length === 1) { visibleSolo.add(en[0].q); for (const v of vec.get(en[0].q)) { visibleSolo.add(v.a); visibleSolo.add(v.b); } continue; }
+      // con dos o más: ellas y quien esté en un camino más corto entre dos de ellas
+      const dist = new Map(en.map(s => { const d = new Map([[s.q, 0]]), cola = [s.q];
+        while (cola.length) { const q = cola.shift(); for (const v of vec.get(q)) { const o = v.a === q ? v.b : v.a; if (!d.has(o)) { d.set(o, d.get(q) + 1); cola.push(o); } } }
+        return [s.q, d]; }));
+      for (let i = 0; i < en.length; i++) for (let j = i + 1; j < en.length; j++) {
+        const di = dist.get(en[i].q), dj = dist.get(en[j].q), dij = di.get(en[j].q);
+        if (dij == null) continue;
+        for (const p of C.ps) if (di.get(p.q) + dj.get(p.q) === dij) visibleSolo.add(p.q);
+      }
+    }
+    const redibujar = () => { pSel.attr("transform", p => `translate(${p.x},${p.y})`); vSel.selectAll("path").attr("d", trazo); };
+    const botones = document.querySelectorAll(".par-modos [data-modo]");
+    function modo(m) {
+      botones.forEach(b => { b.classList.toggle("activo", b.dataset.modo === m); b.setAttribute("aria-pressed", b.dataset.modo === m); });
+      wrap.classList.toggle("leg-foco", m === "resaltar");
+      pSel.classed("en-leg", p => m !== "todo" && enLeg(p));
+      vSel.classed("en-leg", v => m === "resaltar" && enLeg(v.source) && enLeg(v.target));
+      const ver = m === "solo" ? (p => visibleSolo.has(p.q)) : (() => true);
+      pSel.style("display", p => ver(p) ? null : "none");
+      vSel.style("display", v => ver(v.source) && ver(v.target) ? null : "none");
+      const lista = m === "solo" ? comps.filter(C => C.ps.some(ver)) : comps;
+      colocar(lista); redibujar(); inicial = encuadre(lista);
+      resaltar(null); panel.hidden = true;
+      svg.transition().duration(500).call(zoom.transform, inicial);
+    }
+    botones.forEach(b => b.onclick = () => modo(b.dataset.modo));
+
+    // --- Lista aparte: grandes empresarios y su relación documentada con la política ---
+    const pg = wrap.querySelector(".par-grandes"), REL = {parentesco: "parentesco", cargo: "cargo propio", puerta: "puerta giratoria"};
+    const pct = x => x == null ? "" : `${x.toLocaleString("es-ES", {minimumFractionDigits: 1, maximumFractionDigits: 2})} %`;
+    const filaG = x => `<li><b>${esc(x.n)}</b>${x.q ? ` · <a href="${wdUrl(x.q)}" target="_blank" rel="noopener noreferrer">${esc(x.q)}</a>` : ""}${x.arbol ? ` · <button type="button" class="par-ver" data-q="${esc(x.q)}">ver en el árbol</button>` : ""}
+      <span class="par-sind">${esc(x.em)}</span>
+      ${lista(x.cnmv).map(c => `<span class="par-sind">CNMV: ${esc(c.emisor)}, ${pct(c.pct)} de los derechos de voto (registro ${esc(c.fecha)})</span>`).join("")}
+      ${x.sin_qid ? `<span class="par-sind">${esc(x.sin_qid)}</span>` : ""}
+      ${lista(x.rel).length ? lista(x.rel).map(r => `<span class="pr-rel"><em class="pr-tipo">${REL[r.t]}</em> ${esc(r.texto)}${lista(r.camino).length ? `<small>${lista(r.camino).map(esc).join(" · ")}</small>` : ""}</span>`).join("")
+        : `<span class="pr-rel pr-sin">sin relación documentada con la política en Wikidata</span>`}</li>`;
+    const nrel = x => lista(x.rel).length;
+    const ordenG = [...grandes].sort((a, b) => (nrel(b) > 0) - (nrel(a) > 0) || nrel(b) - nrel(a));
+    const btnG = document.querySelector(".par-abrir-grandes");
+    let selG = null;
+    const pintarG = (f, t = "") => {
+      const w = sin(t).trim().split(/\s+/).filter(Boolean);
+      const l = ordenG.filter(x => (f === "todos" || (f === "sin" ? !nrel(x) : f === "con" ? nrel(x) : lista(x.rel).some(r => r.t === f))) && w.every(k => sin(x.n).includes(k)));
+      pg.querySelector("ul").innerHTML = l.map(x => filaG(x).replace("<li>", `<li data-n="${esc(x.q ?? x.n)}"${selG === (x.q ?? x.n) ? ' class="par-g-sel"' : ""}>`)).join("");
+      pg.querySelectorAll(".par-ver").forEach(b => b.onclick = () => { const p = porQ.get(b.dataset.q); if (p) { modo("todo"); abrirG(false); elegir(p); } });
+    };
+    const abrirG = v => { pg.hidden = !v; btnG.classList.toggle("activo", v); btnG.setAttribute("aria-pressed", v); if (v) panel.hidden = true; };
+    // abre la lista con una persona resaltada (y un aviso de por qué no está en el árbol)
+    const verGrande = x => {
+      selG = x.q ?? x.n; const s = pg.querySelector("select"), q = pg.querySelector(".par-g-buscar");
+      s.value = "todos"; q.value = ""; pintarG("todos"); abrirG(true);
+      const av = pg.querySelector(".par-g-aviso"), r = lista(x.rel)[0];
+      av.textContent = `${x.n}: sin parentesco documentado con un político; relación: ${r ? `${REL[r.t]} (${r.texto})` : "ninguna documentada en Wikidata"}.`;
+      av.hidden = false;
+      pg.querySelector(".par-g-sel")?.scrollIntoView({block: "center"});
+    };
+    pg.innerHTML = `<button type="button" class="par-cerrar" aria-label="Cerrar">×</button>
+      <b>Grandes empresarios y su relación documentada con la política</b>
+      <p class="par-sind">${num(cif.grandes)} personas: empresarios (propiedad o fundación), accionistas significativos declarados en la CNMV y, si tienen alguna relación, dirigentes. Con relación: ${num(cif.grandes_con_relacion)}; otras ${num(cif.grandes_sin_relacion)} sin relación con la política, solo en cifras (parentesco ${num(cif.grandes_parentesco)}, cargo propio ${num(cif.grandes_cargo)}, puerta giratoria ${num(cif.grandes_puerta)}). Por regla, sin verificar.</p>
+      <input type="search" class="par-g-buscar" placeholder="Buscar en la lista" aria-label="Buscar en la lista">
+      <p class="par-g-aviso" hidden></p>
+      <select aria-label="Filtrar"><option value="con">con relación</option><option value="parentesco">parentesco</option><option value="cargo">cargo propio</option><option value="puerta">puerta giratoria</option></select>
+      <ul></ul>`;
+    const refrescaG = () => { selG = null; pg.querySelector(".par-g-aviso").hidden = true; pintarG(pg.querySelector("select").value, pg.querySelector(".par-g-buscar").value); };
+    pg.querySelector("select").onchange = refrescaG;
+    pg.querySelector(".par-g-buscar").oninput = refrescaG;
+    pg.querySelector(".par-cerrar").onclick = () => abrirG(false);
+    btnG.onclick = () => abrirG(pg.hidden);
+    pintarG("con");
+    // enlace compartible: ?modo=resaltar|solo y ?grandes=1
+    const qs0 = new URLSearchParams(location.search);
+    if (["resaltar", "solo"].includes(qs0.get("modo"))) modo(qs0.get("modo"));
+    if (qs0.get("grandes")) abrirG(true);
+
+    // --- Buscador ---
+    const form = wrap.querySelector("form"), input = form.querySelector("input"), ul = form.querySelector("ul"),
+          limpiar = wrap.querySelector(".par-limpiar");
+    const indice = personas.filter(p => !p.an && (p.e || p.pol || p.g1 || p.si || p.em || p.no)).map(p => ({p, n: sin(p.n)}));
+    let marcada = -1, vistas = [], grandesVistas = [];
+    const elegir = p => { input.value = p.n; ul.hidden = true; limpiar.hidden = false; resaltar(p); };
+    const pintar = () => ul.querySelectorAll("li").forEach((li, i) => li.classList.toggle("marcada", i === marcada));
+    input.oninput = () => {
+      const t = sin(input.value).trim().split(/\s+/).filter(Boolean);
+      vistas = t.length ? indice.filter(x => t.every(w => x.n.includes(w)))
+        .sort((a, b) => b.n.startsWith(t[0]) - a.n.startsWith(t[0]) || a.n.length - b.n.length).slice(0, 10) : [];
+      marcada = vistas.length ? 0 : -1;
+      // sin nadie en el árbol: ¿está en la base? entonces es que no tiene parentescos documentados
+      const fuera = !vistas.length && t.join("").length >= 3
+        ? todas.filter(x => t.every(w => sin(x.nombre).includes(w))).slice(0, 5) : [];
+      // grandes empresarios fuera del árbol (sin parientes políticos): abren la lista aparte
+      const enG = t.length ? ordenG.filter(x => !porQ.has(x.q) && t.every(w => sin(x.n).includes(w))).slice(0, 5) : [];
+      ul.replaceChildren(...vistas.map(x => { const li = html`<li role="option">${x.p.n}</li>`;
+        li.onmousedown = e => { e.preventDefault(); elegir(x.p); }; return li; }),
+        ...fuera.map(x => { const li = html`<li class="par-fuera">${x.nombre}<small>sin parentescos documentados en Wikidata ·
+          <a href="hacen.html?p=${encodeURIComponent(x.nombre)}">ver su ficha</a></small></li>`;
+          li.onmousedown = e => { if (e.target.tagName !== "A") e.preventDefault(); }; return li; }),
+        ...enG.map(x => { const li = html`<li class="par-fuera">${x.n}<small>gran empresario sin parientes políticos · ver en la lista</small></li>`;
+          li.onmousedown = e => { e.preventDefault(); ul.hidden = true; limpiar.hidden = false; input.value = x.n; resaltar(null); verGrande(x); }; return li; }));
+      grandesVistas = enG;
+      ul.hidden = !(vistas.length || fuera.length || enG.length); pintar();
+      if (!t.length) { limpiar.hidden = true; resaltar(null); }
+    };
+    input.onkeydown = e => {
+      if (ul.hidden) return;
+      if (e.key === "ArrowDown") { marcada = Math.min(marcada + 1, vistas.length - 1); pintar(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { marcada = Math.max(marcada - 1, 0); pintar(); e.preventDefault(); }
+      else if (e.key === "Escape") ul.hidden = true;
+    };
+    input.onblur = () => { ul.hidden = true; };
+    form.onsubmit = e => { e.preventDefault(); if (vistas[marcada]) elegir(vistas[marcada].p); else if (grandesVistas[0]) { ul.hidden = true; limpiar.hidden = false; input.value = grandesVistas[0].n; verGrande(grandesVistas[0]); } };
+    limpiar.onclick = () => { input.value = ""; limpiar.hidden = true; panel.hidden = true; resaltar(null);
+      svg.transition().duration(700).call(zoom.transform, inicial); };
+    // ?p=Nombre abre la búsqueda (enlace compartible)
+    // ?q=Nombre (o ?p=) también; con ?grandes=1&q=… se deja abierta la lista en esa persona
+    const pedido = qs0.get("p") ?? qs0.get("q");
+    if (pedido) {
+      const k = sin(pedido), ws = k.split(/\s+/).filter(Boolean);
+      const x = indice.find(x => x.n === k) ?? indice.find(x => x.n.includes(k));
+      const g = ordenG.find(x => sin(x.n) === k) ?? ordenG.find(x => ws.every(w => sin(x.n).includes(w)));
+      if (x && !(qs0.get("grandes") && g && !x.p.em)) elegir(x.p);
+      else if (g && !porQ.has(g.q)) { input.value = g.n; limpiar.hidden = false; verGrande(g); }
+      else if (g && porQ.has(g.q)) elegir(porQ.get(g.q));
+    }
+  }
+  return wrap;
+}
+```
+
+## Metodología
+
+```{ojs}
+//| echo: false
+md`- **Fuente:** Wikidata (padre, madre, cónyuge, hijo/a, hermano/a y «pariente» con su tipo). Es una fuente de **referencia**, de menor nivel que las primarias: cada vínculo dice en qué elemento de Wikidata está la afirmación y la referencia que cita, si la tiene (${num(par.cifras.con_referencia)} de ${num(par.cifras.afirmaciones_publicadas)} afirmaciones publicadas).
+- **Documentado:** si la biografía oficial de una de las dos personas lo dice («Casado con…»), el vínculo va en trazo grueso y se cita el literal (${num(par.cifras.documentados)}).
+- **Quién entra:** las ${num(par.cifras.personas_consultadas)} personas de la base con identificador de Wikidata. Un pariente que no es político aparece si es familiar de primer grado de un político de la base (padre, madre, hijo o hija, cónyuge o pareja) o si está en el camino más corto entre dos políticos, por sangre o matrimonio, con uno o dos intermediarios (el padre de dos hermanos, la esposa de uno que es hija de otro). Los parentescos de «pariente» de Wikidata (padrastro, suegro, cuñado) y las parejas no casadas no sirven de puente: si no, una familia muy enlazada entraría entera. Los hermanos son parientes de segundo grado: solo salen si unen a dos personas que ya están. Se muestran las familias con un político de la base y otro político o un familiar suyo de primer grado.
+- **Sindicalistas:** también anclan la red, como los políticos, quienes según Wikidata tuvieron un cargo de dirección en un sindicato español (secretario general de UGT, CCOO, CNT, ELA, CIG…) o tienen la ocupación «sindicalista» y son miembros de uno de ellos (UGT, CCOO, CNT, CGT, USO, CSIF, ELA, LAB, CIG, SAT, Intersindical… y sus federaciones principales). La lista de sindicatos y cargos es pública y editable (\`modelo/parentescos/sindicatos.csv\`). Se marcan con un cuadrado, su sindicato y sus años si Wikidata los da (${num(par.cifras.sindicalistas ?? 0)} en el árbol).
+- **Empresarios y dirigentes de empresa:** dos reglas sobre Wikidata, con tres etiquetas. **Empresario** (\`regla:empresario_wikidata-v2\`): fundador o propietario de una gran empresa privada española (cotizada en una bolsa española o en el IBEX 35, banco o caja, o con ingresos de al menos 1.000 millones o activos de al menos 10.000 millones; \`modelo/parentescos/empresas.csv\`). **Dirigente de empresa privada** o **de empresa pública** (\`regla:dirigente_empresa-v1\`): presidente, consejero delegado, director general, consejero o alto directivo de una de esas empresas privadas o de una empresa pública estatal, autonómica o histórica (SEPI, Renfe, Adif, Aena, Correos, Paradores, RTVE, Navantia, ICO, INI…; lista pública con la fuente de cada una en \`modelo/parentescos/empresas_publicas.csv\`). Cuenta si lo dice la empresa (presidente, consejero delegado, director, consejo de administración) o la persona (un cargo de dirección en la empresa); no basta con trabajar en ella. Todo va por el identificador de Wikidata: la persona marcada es la del elemento que tiene la afirmación, no otra con el mismo nombre. Los nombramientos del BOE no se usan todavía: no tenemos indexados los de las empresas públicas. Se marcan con un rombo (${num(par.cifras.empresarios ?? 0)}: ${num(par.cifras.empresarios_propiedad ?? 0)} empresarios, ${num(par.cifras.dirigentes_publica ?? 0)} dirigentes de empresa pública y ${num(par.cifras.dirigentes_privada ?? 0)} de empresa privada).
+- **Títulos nobiliarios:** personas de nacionalidad española con un título (P97) de duque, marqués, conde, vizconde, barón, señor o Grande de España (\`modelo/parentescos/titulos.csv\`). Se marcan con un triángulo y el título (${num(par.cifras.nobles ?? 0)}).
+- **Accionistas significativos (CNMV):** para saber quién está entre las grandes fortunas se usa una [fuente primaria](about.html#g-fuente-primaria), el registro de participaciones significativas en sociedades cotizadas de la CNMV (Real Decreto 1362/2007), y no rankings de revistas. Cada página se archiva con su sha256. El nombre de la CNMV («PEREZ RODRIGUEZ, FLORENTINO») se cruza con Wikidata solo si hay un único elemento español con esas mismas palabras y una ocupación de empresa; con homónimos no se cruza y la persona sale en la lista sin identificador (\`regla:cnmv_accionista-v1\`, ${num(par.cifras.accionistas_cnmv ?? 0)} en el árbol). Las familias que invierten a través de sociedades (los Entrecanales en Acciona, por ejemplo) no salen así: la CNMV nombra a la sociedad.
+- **Quién entra de estos grupos:** son reglas aplicadas sin revisión humana. Sindicalistas y títulos solo aparecen si se unen a un político por el camino más corto; entre ellos no se tienden caminos, para que una red muy enlazada (la nobleza) no entre entera. Un empresario, accionista o dirigente entra además con el camino más corto (hasta tres saltos de padre, madre, cónyuge, hijo/a, hermano/a o «pariente», sin «pareja») que lo une al político más cercano, aunque ese político sea de Wikidata y no de la base (\`regla:empresario_familia-v1\`, ${num(par.cifras.empresarios_familia ?? 0)}).
+- **Grandes empresarios y política** (botón): lista aparte con todos los empresarios y accionistas significativos, tengan o no parientes, y los dirigentes que tienen alguna relación. Tipos: **parentesco** (el camino de afirmaciones de Wikidata hasta el político), **cargo propio** (escaño en la base, un cargo público o la afiliación a un partido en Wikidata) y **puerta giratoria** (un cargo público anterior a su primer cargo en la empresa). Quien es político y empresario a la vez lleva las dos marcas (\`regla:politica_wikidata-v1\`).
+- **Legislatura:** «Resaltar» atenúa a quien no tuvo escaño en el Congreso o el Senado en la última legislatura del calendario y «Solo» deja a esas personas, los vínculos entre ellas y los parientes que las unen por el camino más corto (si en una familia solo hay una, también sus parientes directos). La legislatura sale del calendario y cambia sola con la siguiente.
+- **Nodos sin nombre:** quien no tiene vida pública propia (sin ficha en la base, cargo, rasgo ni artículo en una Wikipedia) aparece solo como «hija», «cónyuge»…, sin nombre ni identificador y fuera del buscador; nunca se publica a menores; «pareja» solo si los dos son públicos y hay referencia (\`regla:familiares-v1\`, \`modelo/parentescos/familiares.md\`).
+- **Límites:** Wikidata está incompleta y el identificador de muchas personas aún no está verificado a mano. Que alguien no aparezca no quiere decir que no tenga parientes en política.
+- **Datos:** consulta del ${par.cifras.capturado}.
+
+Detalles, reglas y límites en [Método de PARENTESCOS](about.qmd#metodo-parentescos).`
+```
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}
+
+{{< include _md_seguro.qmd >}}

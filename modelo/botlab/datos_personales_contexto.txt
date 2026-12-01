@@ -1,0 +1,6 @@
+# Contexto cercano (150 caracteres) que activa las reglas de tipo «vinculo» (trabajo, familia, dónde vive).
+# Formato: grupo<TAB>expresión regular. La columna «contexto» de datos_personales.csv nombra el grupo exigido.
+# Estrecho a propósito: la mayoría de «vive en…» o «trabaja en…» son inocentes.
+# Autoría: asistente:claude, 2026-11-14, sin verificar. Regla: regla:botlab-datos-personales-v1
+incita	(?i)\b(?:el\s+que\s+pueda|quien\s+pueda|que\s+alguien\s+(?:le|la|lo|se|haga|vaya|le\s+haga)|hacerle\s+una\s+visita|hacedle\s+una\s+visita|escrache|ir\s+a\s+por\s+(?:el|ella|ellos|este|esta)|ya\s+sab(?:emos|éis|eis)|difundid|pasad\s+la\s+voz|a\s+ver\s+si\s+alguien|que\s+le\s+llegue|que\s+se\s+entere|se\s+va\s+a\s+enterar)\b
+amenaza	(?i)\b(?:matar(?:lo|la|le|los)?|matadl[oa]|pali[zc]a|pedrada|linchar|ahorcar|apalear|reventar(?:lo|la|le)|violar(?:la|lo|le)|quemar(?:lo|la|le)|que\s+se\s+muera|ojal[aá]\s+(?:te|le|se)\s+(?:muera|mate|pegue|pase)|hay\s+que\s+(?:ir|darle|hacerle))\b

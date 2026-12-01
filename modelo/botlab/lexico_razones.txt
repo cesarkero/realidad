@@ -1,0 +1,28 @@
+# «Da razones» (eje Elaboración, SOCIESCORE v3): conectores causales y de contraste que señalan que el mensaje
+# argumenta. Además cuentan, sin léxico, las cifras, los enlaces y las citas entre comillas.
+# Autoría: asistente:claude, 2026-11-16, sin verificar. Se compara sin mayúsculas ni tildes, por palabra completa.
+porque
+ya que
+puesto que
+dado que
+debido a
+gracias a que
+por tanto
+por lo tanto
+por eso
+por ello
+de ahi que
+en consecuencia
+luego entonces
+sin embargo
+no obstante
+aunque
+si bien
+en cambio
+mientras que
+a pesar de
+pese a
+por el contrario
+es decir
+por ejemplo
+segun

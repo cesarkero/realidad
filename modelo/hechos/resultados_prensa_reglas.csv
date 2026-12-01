@@ -1,0 +1,9 @@
+clave,valor,nota
+min_medios,3,"Cifra publicada solo si coinciden al menos tres medios de grupos editoriales distintos (regla:resultados-prensa-v1; decisión del usuario 2026-11-30 vía el principal)"
+tol_escanos,0,"Escaños: exactos"
+tol_votos,0,"Votos: exactos (los medios publican la cifra entera)"
+tol_pct,redondeo,"Porcentajes: dentro del redondeo de cada medio (media unidad del último decimal de cada uno; p. ej. 28,9 de RTVE casa con 28,87)"
+cada_minutos,55,"Como mucho una captura por hora"
+provincial_cada_minutos,170,"Las páginas por provincia de La Vanguardia (52 peticiones) se piden como mucho cada 3 horas"
+pausa_s,3,"Pausa mínima entre dos peticiones al mismo servidor (segundos)"
+tope_dia,400,"Peticiones por servidor y día"

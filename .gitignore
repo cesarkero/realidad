@@ -1,0 +1,132 @@
+# ============================================================================
+# Lista blanca: todo queda fuera salvo lo que se permite expresamente.
+# Nada privado: ni datos, ni claves, ni fuentes archivadas, ni propuestas,
+# ni notas internas. Una ruta nueva se revisa (seguridad y datos personales)
+# antes de añadirla aquí.
+# ============================================================================
+
+/*
+
+# --- Raíz: paquete R, documentación y avisos ---
+!/.gitignore
+!/.Rbuildignore
+!/.lintr
+!/.editorconfig
+!/.ruff.toml
+!/DESCRIPTION
+!/NAMESPACE
+!/LICENSE
+!/LICENSE-datos.md
+!/CITATION.cff
+!/NEWS.md
+!/realidad.Rproj
+!/README.md
+!/.github/
+!/tests/
+# docs/: imágenes y diagramas del README y TERCEROS.md
+!/docs/
+/docs/demo/
+
+# --- Código, reglas y web ---
+!/R/
+!/man/
+!/inst/
+!/modelo/
+!/py/
+!/procesos/
+!/about/
+!/web/
+
+# --- fuentes: solo las fichas (LEEME generados por fuentes_leeme()), nunca las fuentes; los scripts viven en procesos/ (2026-11-24) ---
+!/fuentes/
+/fuentes/**
+!/fuentes/**/
+!/fuentes/LEEME.md
+!/fuentes/*/LEEME.md
+!/fuentes/BUZON/COMO_SE_USA.md
+# data/: base, registros y resultados intermedios; solo su LEEME (2026-11-24)
+!/data/
+/data/**
+!/data/LEEME.md
+/procesos/90_mantener/_copias/
+/procesos/90_mantener/_tareas/
+/fuentes/PETICIONES/
+
+# --- web: sin datos ni renders ---
+/web/datos/
+/web/datos_beta/
+/web/_site/
+/web/.quarto/
+/web/zz_*
+/sitio_beta/
+
+# --- Privado: datos de particulares, retiradas y borradores legales ---
+/modelo/botlab/interes.txt
+/modelo/botlab/apodos.csv
+/modelo/botlab/videos_fuera.csv
+/modelo/botlab/cuentas_publicas_local.csv
+# fragmentos literales de mensajes de particulares (pasadas a mano de la
+# minibase); revisión jurídica 15, 2026-11-25
+/modelo/botlab/demo_texto_local.csv
+/modelo/botlab/retiradas.csv
+/modelo/botlab/panel_dirigido.csv
+/modelo/parentescos/retirados.csv
+/modelo/borme/retirados.csv
+/modelo/medios/rastreo/
+/modelo/peticiones/
+/modelo/correo/
+/modelo/costes/
+/about/comunidad.md
+
+# --- Operación del equipo propio: máquinas, red local, nube y servicios locales ---
+# (rutas por etapa desde la reorganización del 2026-11-23/24; el criterio es el de «Qué no está y por qué» del README)
+/procesos/local.env.sh
+# mini PC: el diario de trabajos y la instalación (IP, red, usuario)
+/procesos/90_mantener/minipc/trabajos.csv
+/procesos/90_mantener/minipc/LEEME.md
+/procesos/90_mantener/servidor/
+# copias reales de la programación (con la ruta del repositorio), por si alguien las guarda aquí; lo público son las plantillas
+/procesos/90_mantener/programacion/crontab.txt
+/procesos/90_mantener/programacion/realidad-arranque.service
+/procesos/40_publicar/beta_construir.sh
+
+# --- Scripts de un solo uso (archivo: no se publican) ---
+/procesos/99_archivo/
+
+# --- Generados y temporales, estén donde estén ---
+.env*
+.secrets
+.tunel
+*.sqlite*
+*.db
+*.rds
+*.parquet
+*.jsonl
+*.log
+*.tmp
+*.lock
+PARAR*
+.yt_bloqueo
+.Rhistory
+.RData
+.Rproj.user/
+*.Rcheck/
+__pycache__/
+*.pyc
+.quarto/
+.venv/
+procesos/*.html
+procesos/*_files/
+procesos/*_cache/
+**/.~lock.*
+.DS_Store
+Thumbs.db
+
+# --- Plantillas sin valores de la carpeta privada ($REALIDAD_PRIVADO); van al final para que ganen a .env* ---
+!/privado.ejemplo/
+!/privado.ejemplo/.env.ejemplo
+
+# 2026-11-24: data-raw es un enlace de compatibilidad a fuentes/ (rutas guardadas en el historial); carpetas de trabajo de mantener
+/data-raw
+/procesos/90_mantener/_tareas/
+/procesos/90_mantener/_copias/

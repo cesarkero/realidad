@@ -1,0 +1,20 @@
+id,tipo,fecha,url,acceso,estado,notas
+europeas2024,europeas,2024-06-09,http://www.elecciones.mir.es/europeas2024/,,por_revisar,
+generales2023,generales,2023-07-23,http://www.elecciones.mir.es/generales2023/,robots Allow: /,por_revisar,sin ficheros de descarga; candidaturas presentadas y proclamadas por provincia en HTML (comprobado 2026-11-10); listas ya en web/datos/listas/2023.json (BOE)
+locales2023,locales,2023-05-28,http://www.elecciones.mir.es/locales2023/,,por_revisar,
+locales_parciales_nov,locales parciales,,https://infoelectoral.interior.gob.es/es/elecciones-celebradas/elecciones-anteriores/elecciones-locales-parciales-10-y-17-de-noviembre/,403 Cloudflare,solo_a_mano,infoelectoral: desafío Cloudflare (2026-11-10); año sin confirmar
+generales2019_11,generales,2019-11-10,http://www.elecciones.mir.es/generales10N2019/index.htm,,por_revisar,
+locales2019,locales,2019-05-26,http://www.elecciones.mir.es/locales2019/es/web/elecciones2019/inicio.html,,por_revisar,
+generales2019_04,generales,2019-04-28,http://www.elecciones.mir.es/generales28A2019/,,por_revisar,
+generales2016,generales,2016-06-26,http://www.elecciones.mir.es/generales2016/,,por_revisar,
+generales2015,generales,2015-12-20,http://www.elecciones.mir.es/generales2015/es/,,por_revisar,
+locales2015,locales,2015-05-24,http://www.elecciones.mir.es/locales2015/web/locales2015/home.html,,por_revisar,
+europeas2014,europeas,2014-05-25,http://www.elecciones.mir.es/europeas2014/web/europeas2014/home.html,,por_revisar,
+generales2011,generales,2011-11-20,http://www.elecciones.mir.es/generales2011/,,por_revisar,
+europeas2009,europeas,2009-06-07,http://www.elecciones.mir.es/europeas2009/,,por_revisar,
+generales2008,generales,2008-03-09,http://www.elecciones.mir.es/generales2008/inicio.html,,por_revisar,
+locales2007,locales,2007-05-27,http://www.elecciones.mir.es/eleccanteriores/mun200705/inicio.html,,por_revisar,
+referendum2005,referéndum,2005-02-20,http://www.elecciones.mir.es/eleccanteriores/referendum2005/home.htm,,por_revisar,
+europeas2004,europeas,2004-06-13,http://www.elecciones.mir.es/eleccanteriores/eur200406/inicio.htm,,por_revisar,
+generales2004,generales,2004-03-14,http://www.elecciones.mir.es/eleccanteriores/gen200403/inicio.htm,,por_revisar,
+locales2003,locales,2003-05-25,http://www.elecciones.mir.es/eleccanteriores/mun200305/inicio.htm,,por_revisar,

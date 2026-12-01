@@ -1,0 +1,5 @@
+id,patron,etiqueta,valor,unidad,periodo,fuente,url,nota
+paro,"\b(paro|desempleo|empleo|ocupaci[oó]n)\b","Tasa de paro (EPA)","10,18","%","2026T3","INE, EPA, tabla 65219","https://www.ine.es/jaxiT3/Tabla.htm?t=65219","Leída del CSV archivado (series de contraste)."
+ocupados,"\b(ocupados|puestos de trabajo|afiliaci[oó]n)\b","Ocupados (EPA)","22.852.600","personas","2026T3","INE, EPA, tabla 65109","https://www.ine.es/jaxiT3/Tabla.htm?t=65109","Leída del CSV archivado."
+ipc,"\b(inflaci[oó]n|IPC|precios)\b","IPC, variación anual","4,9","%","2026M10","INE, IPC, tabla 76134","https://www.ine.es/jaxiT3/Tabla.htm?t=76134","Leída del CSV archivado."
+vivienda_social_ue,"\b(parque|viviendas?|habitatge\w*)\b","Parque de vivienda social, % de viviendas (España frente a media UE/OCDE)","","","","OECD Affordable Housing Database; Eurostat","https://www.oecd.org/housing/data/affordable-housing-database/","Sin dato local descargado: «medible · sin dato de base aún». No se estima."

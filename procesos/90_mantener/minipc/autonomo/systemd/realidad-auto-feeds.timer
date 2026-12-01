@@ -1,0 +1,13 @@
+[Unit]
+Description=realidad (mini PC): feeds, cada hora (puerta: solo actua con el PC apagado)
+
+[Timer]
+# El PC de trabajo publica hacia el :11; el :41 queda lejos. Una sola
+# pasada a la vez: el servicio es oneshot (systemd no lo relanza si sigue
+# activo) y ademas usa flock -n.
+OnCalendar=*-*-* *:41:00
+RandomizedDelaySec=2min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

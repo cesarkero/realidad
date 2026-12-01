@@ -1,0 +1,55 @@
+Package: realidad
+Title: Hemeroteca de Fuentes Primarias y Análisis de la Conversación Pública
+Version: 0.1.0
+Authors@R: person("César", "Arquero Cabral", role = c("aut", "cre", "cph"),
+                  email = "contacto@realidad.eu",
+                  comment = c(proyecto = "realidad.eu"))
+Description: Base de datos trazable de declaraciones con fuente primaria
+    (quién dijo qué, cuándo y dónde), su contraste con series y documentos
+    oficiales, y herramientas didácticas para analizar cómo se participa en
+    la conversación pública. Los modelos solo hacen trabajo técnico
+    (transcribir, localizar, proponer candidatos); lo que no ha revisado
+    una persona se publica marcado como «sin verificar».
+License: EUPL-1.2
+URL: https://realidad.eu, https://github.com/cesarkero/realidad
+BugReports: https://github.com/cesarkero/realidad/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    curl,
+    data.table,
+    DBI,
+    digest,
+    graphics,
+    httr2,
+    jsonlite,
+    Matrix,
+    parallel,
+    readxl,
+    RSQLite,
+    SnowballC,
+    stats,
+    stringi,
+    tools,
+    utils,
+    xml2
+Suggests:
+    arrow,
+    bslib,
+    DT,
+    duckdb,
+    here,
+    hunspell,
+    igraph,
+    knitr,
+    png,
+    rmarkdown,
+    RPostgres,
+    shiny,
+    tesseract,
+    testthat (>= 3.0.0),
+    yyjsonr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0

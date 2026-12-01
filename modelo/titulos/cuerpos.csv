@@ -1,0 +1,13 @@
+patron,exige,nota
+\bcarrera (judicial|fiscal)\b,Licenciatura o grado en Derecho,"Acceso a la carrera judicial y fiscal (oposición): exige Derecho."
+\babogad[oa]s del estado\b,Licenciatura o grado en Derecho,"Cuerpo de Abogados del Estado."
+\bletrad[oa]s de la administraci[óo]n de justicia\b|\bsecretari[oa]s judiciales\b,Licenciatura o grado en Derecho,"Letrados de la Administración de Justicia (antes secretarios judiciales)."
+\bnotari[oa]s?\b|\bnotar[íi]as?\b|\bregistrador(a|es|as)? (de la propiedad|mercantil)|\bregistros? (de la propiedad|mercantil)|\bregistros y del notariado\b,Licenciatura o grado en Derecho,"Notarías y registros (propiedad y mercantiles)."
+\bcarrera diplom[áa]tica\b,Título universitario de grado o licenciatura,"Carrera Diplomática."
+\b(cuerpo superior|t[ée]cnicos superiores|administradores civiles del estado|inspecci[óo]n de trabajo|inspectores de hacienda|interventores y auditores|t[ée]cnicos comerciales|economistas del estado|letrados de las cortes|letrados del consejo de estado)\b,Título universitario de grado o licenciatura,"Cuerpos del subgrupo A1 de la Administración General del Estado."
+\bprofesores de ense[ñn]anza secundaria\b|\bcatedr[áa]ticos de ense[ñn]anza secundaria\b,Título universitario de grado o licenciatura,"Profesorado de secundaria (subgrupo A1)."
+\bmaestros\b,Título de maestro (diplomatura o grado),"Cuerpo de Maestros (subgrupo A2)."
+\bm[ée]dicos forenses\b|\bfacultativos\b|\bm[ée]dicos titulares\b,Licenciatura o grado en Medicina,"Cuerpos médicos."
+\bcatedr[áa]ticos de universidad\b|\btitulares de universidad\b|\bprofesores titulares de universidad\b,Doctorado,"Cuerpos docentes universitarios: exigen el doctorado."
+\bingenieros (de caminos|agr[óo]nomos|de montes|industriales|de minas|navales|aeron[áa]uticos)\b|\bcuerpo de ingenieros\b,Título de ingeniero superior (o grado y máster habilitante),"Cuerpos de ingenieros del Estado."
+\barquitectos\b,Título de arquitecto,"Cuerpos de arquitectos."

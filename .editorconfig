@@ -1,0 +1,15 @@
+# Estilo del código (CLAUDE.md: 4 espacios y 80 columnas salvo que no quede
+# otra). Lo leen los editores y shfmt; para R, además, .lintr.
+root = true
+
+[*.{R,py,sh}]
+indent_style = space
+indent_size = 4
+max_line_length = 80
+
+# shfmt: «|» y «&&» al principio de la línea siguiente, «case» con sangría y
+# espacio tras las redirecciones («> archivo»)
+[*.sh]
+binary_next_line = true
+switch_case_indent = true
+space_redirects = true

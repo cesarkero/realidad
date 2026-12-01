@@ -1,0 +1,53 @@
+"prov","nombre","ccaa","ccaa_nom","abr","x","y"
+"01","Araba/Álava",16,"País Vasco","ALA",5,1
+"02","Albacete",7,"Castilla-La Mancha","ALB",4,4
+"03","Alicante/Alacant",10,"Comunitat Valenciana","ALI",6,5
+"04","Almería",1,"Andalucía","ALM",4,6
+"05","Ávila",8,"Castilla y León","AVI",2,3
+"06","Badajoz",11,"Extremadura","BAD",1,5
+"07","Balears (Illes)",4,"Balears (Illes)","BAL",9,4
+"08","Barcelona",9,"Cataluña","BAR",9,2
+"09","Burgos",8,"Castilla y León","BUR",4,1
+"10","Cáceres",11,"Extremadura","CAC",1,4
+"11","Cádiz",1,"Andalucía","CAD",2,7
+"12","Castellón/Castelló",10,"Comunitat Valenciana","CAS",7,3
+"13","Ciudad Real",7,"Castilla-La Mancha","CRE",3,4
+"14","Córdoba",1,"Andalucía","COR",2,5
+"15","Coruña (A)",12,"Galicia","ACO",0,0
+"16","Cuenca",7,"Castilla-La Mancha","CUE",5,3
+"17","Girona",9,"Cataluña","GIR",9,1
+"18","Granada",1,"Andalucía","GRA",4,5
+"19","Guadalajara",7,"Castilla-La Mancha","GUA",4,3
+"20","Gipuzkoa",16,"País Vasco","GIP",5,0
+"21","Huelva",1,"Andalucía","HVA",1,6
+"22","Huesca",2,"Aragón","HUE",7,1
+"23","Jaén",1,"Andalucía","JAE",3,5
+"24","León",8,"Castilla y León","LEO",2,1
+"25","Lleida",9,"Cataluña","LLE",8,1
+"26","Rioja (La)",17,"Rioja (La)","RIO",5,2
+"27","Lugo",12,"Galicia","LUG",1,0
+"28","Madrid",13,"Madrid (Comunidad de)","MAD",3,3
+"29","Málaga",1,"Andalucía","MAL",3,6
+"30","Murcia",14,"Murcia (Región de)","MUR",5,5
+"31","Navarra",15,"Navarra (Comunidad Foral de)","NAV",6,1
+"32","Ourense",12,"Galicia","OUR",1,1
+"33","Asturias",3,"Asturias (Principado de)","AST",2,0
+"34","Palencia",8,"Castilla y León","PAL",3,1
+"35","Palmas (Las)",5,"Canarias","LPA",1,8
+"36","Pontevedra",12,"Galicia","PON",0,1
+"37","Salamanca",8,"Castilla y León","SAL",1,3
+"38","Santa Cruz de Tenerife",5,"Canarias","TFE",0,8
+"39","Cantabria",6,"Cantabria","CAN",3,0
+"40","Segovia",8,"Castilla y León","SEG",3,2
+"41","Sevilla",1,"Andalucía","SEV",2,6
+"42","Soria",8,"Castilla y León","SOR",4,2
+"43","Tarragona",9,"Cataluña","TAR",8,2
+"44","Teruel",2,"Aragón","TER",6,3
+"45","Toledo",7,"Castilla-La Mancha","TOL",2,4
+"46","Valencia/València",10,"Comunitat Valenciana","VAL",6,4
+"47","Valladolid",8,"Castilla y León","VLL",2,2
+"48","Bizkaia",16,"País Vasco","BIZ",4,0
+"49","Zamora",8,"Castilla y León","ZAM",1,2
+"50","Zaragoza",2,"Aragón","ZAR",6,2
+"51","Ceuta",18,"Ceuta (Ciudad Autónoma de)","CEU",3,8
+"52","Melilla",19,"Melilla (Ciudad Autónoma de)","MEL",4,8

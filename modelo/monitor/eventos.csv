@@ -1,0 +1,23 @@
+# Eventos del gráfico «Fin previsto de lo atrasado». Editable a mano: fecha_hora (AAAA-MM-DD o AAAA-MM-DD HH:MM), etiqueta, tipo.
+# tipo: local (cambio en este PC) | nube (Google Cloud) | minipc | vast (vast.ai)
+fecha_hora,etiqueta,tipo
+2026-11-06,Beam 1 y cola por turnos con las dos GPU (~290 → ~900 h/día previstas),local
+2026-11-08 20:54,YouTube en pausa una semana (marcador .yt_bloqueo),local
+2026-11-09 18:36,Primer lote de la nube (60 h) en Google Cloud,nube
+2026-11-09,Prioridad a entrevistas y programas; tertulias al final,local
+2026-11-09 23:52,Google en continuo: subidas de 30 h y 3 trabajadores por máquina,nube
+2026-11-10 08:40,Nube parada por falta de L4 spot: la máquina se recrea en otras zonas,nube
+2026-11-10,Whisper sin contexto previo (condition_on_previous_text=False),local
+2026-11-10 13:26,Arranca la retranscripción de lo mal puntuado (comparte las GPU),local
+2026-11-10 15:45,YouTube reabierto antes de tiempo (a petición del usuario),local
+2026-11-10 16:00,Lista de retranscripción remedida (1.381 fuentes),local
+2026-11-10 20:10,El mini PC queda accesible por SSH como trabajador,minipc
+2026-11-10 20:45,Mini PC: primer trabajo (peinar fuentes),minipc
+2026-11-11 00:55,Servidor ASR por GPU (Whisper y voces cargados una vez),local
+2026-11-11 01:59,Trabajador 2 de la retranscripción sin ceder ante la cola,local
+2026-11-11 10:15,HECHOS se exporta fuera del bucle de captura; Wayback diferido,local
+2026-11-11 10:15,Primera máquina de vast.ai (prueba),vast
+2026-11-11 10:25,Paso de segmentación 0,2 en toda la diarización (+84 % de velocidad de voces),local
+2026-11-11 10:30,Mini PC: cola permanente de tareas,minipc
+2026-11-11 10:47,Retranscripción en vast.ai (A4000),vast
+2026-11-11 11:03,Varias máquinas vast.ai a la vez para la retranscripción,vast

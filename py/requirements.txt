@@ -1,0 +1,12 @@
+# Índice de entornos de Python del proyecto. Instala todo:
+#   python3 -m venv .venv && .venv/bin/pip install -r py/requirements.txt
+# Versiones exactas que funcionan: requirements.lock (instalar con él en otra máquina).
+# O solo la parte que necesites:
+#   requirements-asr.txt       captura y transcripción (yt-dlp, faster-whisper, pyannote; GPU)
+#   requirements-analisis.txt  análisis local (SOCIAL-LAB, limpieza, verificador, OCR, Wikidata)
+#   requirements-api.txt       clientes de la API de Anthropic (procesos/30_analizar/api_*.py)
+# torch para Blackwell (RTX 50xx) necesita CUDA 12.8: se instala antes desde
+#   --index-url https://download.pytorch.org/whl/cu128
+-r requirements-asr.txt
+-r requirements-analisis.txt
+-r requirements-api.txt

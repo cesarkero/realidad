@@ -1,0 +1,16 @@
+# Lo que nunca llega a la web servida ni al servidor. Lo leen con
+# rsync --exclude-from publicar_hora.sh (web/datos → web/_site/datos),
+# beta_construir.sh (web/_site → sitio_beta) y publicar_minipc.sh (subida al
+# servidor). publicar_minipc.sh comprueba además, con su propia lista, que nada
+# de esto se cuela aunque falte una línea aquí.
+# Patrones sin «/» inicial: valen a cualquier profundidad.
+monitor_conf.json
+peticiones_conf.json
+zz_*
+_zz_*
+_site*
+datos_beta
+*.sqlite*
+*.rds
+*.jsonl
+.env*

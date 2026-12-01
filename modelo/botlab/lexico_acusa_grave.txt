@@ -1,0 +1,10 @@
+# SOCIAL-LAB · regla:tono-hostil-v1 (2026-11-23, asistente:claude, sin verificar; pedido del usuario). «Terrorista» o «asesino» aplicado como etiqueta a una persona o a un grupo por su origen o religión («es un terrorista», «terrorista musulman»). Peso mínimo de Tono 0,5 (leve). Solo en mensajes de menos de 40 palabras.
+# Se excluye el sustantivo suelto de las noticias («atentado terrorista», «ETA»). Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final.
+terrorista musulman
+asesino de espanoles
+asesinos de espanoles
+ha matado espanoles
+han matado espanoles
+ha asesinado espanoles
+
+# 3.ª revisión: «es un terrorista/asesino» genérico fuera (describe a organizaciones o a Estados: «es un terrorista de Al Qaeda»); solo la etiqueta con origen o religión y «ha matado españoles».

@@ -1,0 +1,603 @@
+---
+title: "Ahora"
+page-layout: custom
+section-divs: false
+description: "Las personas y los conceptos más citados en los titulares de más de 100 medios, y cómo ganan o pierden relevancia."
+---
+
+```{ojs}
+//| echo: false
+// Datos de hoy_exportar() (R/hoy.R): una foto diaria del último mes con las
+// personas más nombradas en titulares, las ideas fuerza (tf·idf), lo primario
+// y los titulares literales; marcas automáticas e hitos para la barra de tiempo.
+hoy = FileAttachment("datos/hoy.json").json()
+```
+
+```{ojs}
+//| echo: false
+hoy_mapa = {
+  const lista = x => x == null ? [] : [].concat(x);           // R escribe un solo elemento sin corchetes
+  const fecha = (s, o) => new Date(s).toLocaleString("es-ES", o);
+  const fmt = s => fecha(s, {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+  const dia = s => fecha(s, {day: "numeric", month: "short"});
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c])); // también ' (2026-11-17, XSS)
+  const escU = s => /^\s*(https?:|mailto:|[.\/?#]|[\w-]+\.html)/i.test(String(s ?? "")) ? esc(s) : "#"; // enlaces: solo http(s), mailto y rutas internas (2026-11-17, XSS)
+  // crédito de la foto: Commons (autor · licencia) u oficial (Congreso, Senado, La Moncloa) si no hay de Commons
+  const creditoFoto = fo => fo.oficial ? `Foto oficial: ${fo.autor} · ${fo.licencia}`
+                                       : `Foto: ${fo.autor ?? "Wikimedia Commons"} · ${fo.licencia}`;
+  const serie = hoy.serie;
+  const primarias = p => lista(p.primario.declaraciones).length + lista(p.primario.intervenciones).length
+                         + lista(p.primario.publicaciones).length;
+
+  // Titulares para leer: los emojis que marcan formato pasan a etiqueta; el
+  // resto de emojis, las URL recortadas y los saltos de línea no se muestran.
+  // El texto original completo está siempre en el enlace.
+  const ETIQUETAS = [
+    ["directo",     /🔴|\bdirecto\b|\ben vivo\b/i],
+    ["última hora", /🚨|⚡|última hora/i],
+    ["vídeo",       /📹|🎥|▶️|📺|\bv[ií]deo\b/i],
+    ["opinión",     /💭|opini[oó]n|\btribuna\b/i],
+    ["encuesta",    /🤔|📊|\bencuesta\b/i],
+    ["cita",        /🗣/]
+  ];
+  const limpiar = s => String(s ?? "")
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/\S+\.(com|es|cat|gal|eus|net|org)\/\S*/g, " ")
+    .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍]/gu, " ")
+    .replace(/^\s*(directo|v[ií]deo|opini[oó]n|encuesta|última hora|tribuna)\s*[|:·-]\s*/i, "")
+    .replace(/\s+/g, " ").trim();
+  const leer = s => ({etiquetas: ETIQUETAS.filter(([, re]) => re.test(s ?? "")).map(([e]) => e), texto: limpiar(s)});
+  const clave = t => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").slice(0, 70);
+
+  const wrap = html`<div id="hoy-wrap">
+    <div class="hoy-overlay">
+      <p class="hoy-label">Ahora<button type="button" class="metodo-enlace" style="pointer-events:auto" aria-haspopup="dialog">metodología</button></p>
+      <p class="hoy-sub"></p>
+    </div>
+    <div class="hoy-leyenda">
+      <span><i class="l-primaria"></i>con fuente primaria en estas horas</span>
+      <span><i class="l-medios"></i>solo nombrada en titulares</span>
+      <span>tamaño: medios que la nombran · <b class="l-idea"></b> idea fuerza</span>
+    </div>
+    <div class="hoy-tiempo">
+      <button class="hoy-play" aria-label="reproducir el último mes" title="reproducir el último mes">▶</button>
+      <div class="hoy-pista">
+        <svg class="hoy-marcas"></svg>
+        <input type="range" class="hoy-rango" min="0" max="${serie.length - 1}" value="${serie.length - 1}" step="1"
+               aria-label="día">
+      </div>
+      <span class="hoy-dia"></span>
+    </div>
+    <div class="hoy-cascada" aria-live="polite">
+      <p class="hc-titulo">Palabras del día</p>
+      <div class="hc-lista"></div>
+    </div>
+    <form class="buscador buscador-verdad hoy-buscar" role="search" autocomplete="off">
+      <span class="bv-caja"><input type="search" placeholder="Busca entrevistas, programas, personas…" aria-label="Buscar contenido">
+      <button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>
+      <div class="hb-res" hidden></div>
+    </form>
+    <aside class="hoy-panel" hidden></aside>
+    <div class="hoy-personas">
+      <div class="hoy-ent hoy-ent-m"></div>
+      <p class="hp-leyenda"><span><i class="l-primaria"></i>con fuente primaria</span> <span><i class="l-medios"></i>solo en titulares</span></p>
+      <ol class="hp-lista"></ol>
+      <button type="button" class="hp-mas" hidden></button>
+      <div class="hp-palabras"></div>
+    </div>
+    <div class="hoy-ent hoy-ent-d hoy-cascada"></div>
+    <svg class="hoy-svg" title="Arrastra para mover, rueda para ampliar, clic en una persona para abrir su ficha"></svg>
+  </div>`;
+  wrap.querySelector(".hoy-label .metodo-enlace").addEventListener("click", () => document.querySelector(".metodo-dialogo")?.showModal());
+
+  requestAnimationFrame(() => iniciar());
+
+  // Últimas entrevistas analizadas en DICEN (hoy.json → entrevistas, de hoy_exportar()): escritorio, tarjeta a la derecha; móvil, arriba de la lista
+  {
+    // Interruptor (2026-11-19, usuario): la tarjeta general queda oculta; las entrevistas salen solo en el panel de cada persona. true la recupera.
+    const MOSTRAR_ENTREVISTAS = false;
+    const es = MOSTRAR_ENTREVISTAS ? lista(hoy.entrevistas) : [], mq = matchMedia("(max-width: 700px)");
+    const filas = es.map(e => `<li><a class="hp-txt" href="dicen.html?u=${encodeURIComponent(e.url)}" title="Abrir la ficha en DICEN: ${esc(e.afirmaciones)} afirmaciones analizadas${e.en_programa ? ", dentro de un programa" : ""}">
+        <span class="hp-nombre">${esc(e.nombre)}</span>
+        <span class="li-meta">${esc(e.medio)} · ${dia(e.fecha)} · ${e.afirmaciones} afirm.</span></a>${e.perfil ? ` <a class="li-meta" href="hacen.html?p=${encodeURIComponent(e.nombre)}" title="Ficha en HACEN">ficha</a>` : ""}</li>`).join("");
+    wrap.querySelectorAll(".hoy-ent").forEach(c => {
+      c.hidden = !es.length;
+      c.innerHTML = `<p class="hc-titulo hp-leyenda">Últimas entrevistas</p><ol class="hoy-ent-ol">${filas}</ol>`;
+    });
+    // móvil: 3 filas y «ver N más»
+    const m = wrap.querySelector(".hoy-ent-m"), lis = [...m.querySelectorAll("li")];
+    if (lis.length > 3) { lis.slice(3).forEach(li => li.hidden = true);
+      const b = document.createElement("button"); b.type = "button"; b.className = "hoy-ent-mas"; b.textContent = `ver ${lis.length - 3} más`;
+      b.onclick = () => { lis.forEach(li => li.hidden = false); b.remove(); }; m.append(b); }
+  }
+
+  function iniciar() {
+    // ocupa la ventana entera bajo la barra de navegación
+    wrap.style.top = (document.querySelector("#quarto-header")?.getBoundingClientRect().bottom ?? 0) + "px";
+    const W = wrap.clientWidth, H = wrap.clientHeight - 70;   // 70: barra de tiempo
+    const svg = d3.select(wrap).select(".hoy-svg").attr("viewBox", `0 0 ${W} ${wrap.clientHeight}`);
+    const g = svg.append("g");
+    svg.call(d3.zoom().scaleExtent([0.3, 5]).on("zoom", e => g.attr("transform", e.transform)));
+    const defs = svg.append("defs");
+    const gLin = g.append("g"), gIdea = g.append("g"), gPer = g.append("g");
+
+    const maxM = d3.max(serie, s => d3.max(s.personas, p => p.medios)) ?? 1;
+    const radio = d3.scaleSqrt().domain([1, maxM]).range([18, 48]);
+    const vivos = new Map();            // nodos por id: conservan posición entre días
+    let enlaces = [], abierta = null, actual = serie.length - 1;
+
+    const sim = d3.forceSimulation()
+      .force("link", d3.forceLink().id(d => d.id).distance(d => d.source.r + 80).strength(0.4))
+      .force("charge", d3.forceManyBody().strength(d => d.tipo === "persona" ? -900 : -220))
+      .force("x", d3.forceX(W / 2).strength(0.06))
+      .force("y", d3.forceY(H / 2).strength(0.09))
+      .force("collision", d3.forceCollide(d => d.tipo === "persona" ? d.r + 30 : 30).strength(0.9))
+      .on("tick", () => {
+        gLin.selectAll("line").attr("x1", d => d.source.x).attr("y1", d => d.source.y)
+                              .attr("x2", d => d.target.x).attr("y2", d => d.target.y);
+        gPer.selectAll("g.hoy-persona").attr("transform", d => `translate(${d.x},${d.y})`);
+        gIdea.selectAll("g.hoy-idea").attr("transform", d => `translate(${d.x},${d.y})`);
+      });
+
+    const arrastre = d3.drag()
+      .on("start", (e, d) => { if (!e.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+      .on("drag",  (e, d) => { d.fx = e.x; d.fy = e.y; })
+      .on("end",   (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = null; d.fy = null; });
+
+    // Un día de la serie: entra lo nuevo, se va lo que ya no está y lo que
+    // sigue cambia de tamaño sin saltar de sitio
+    // Palabras del día: los 10 términos más usados en las últimas 24 h de la
+    // foto (titulares y argumentarios), en escalera; al cambiar de día cada
+    // palabra se desplaza a su nuevo puesto, entran las nuevas y se van las que salen
+    const listaC = wrap.querySelector(".hc-lista");
+    const PASO_Y = 24, PASO_X = 2;
+    // las 3 que más suben respecto al día anterior van en negrita (y en negro;
+    // el resto en gris): al reproducir se ve una ponerse negra y subir después
+    const n_antes = i => new Map(lista(serie[i - 1]?.palabras).map(p => [p.id, p.n]));
+    function cascada(s) {
+      // las 10 primeras (decisión del usuario, 2026-11-05)
+      const ps = lista(s.palabras).slice(0, 10), max = d3.max(ps, p => p.n) ?? 1;
+      const min = d3.min(ps, p => p.n) ?? 1;
+      const talla = d3.scaleLinear().domain([min, max]).range([0.7, 2.1]).clamp(true);
+      const antes = n_antes(serie.indexOf(s));
+      const sube = new Set(ps.map(p => [p.id, p.n - (antes.get(p.id) ?? 0)]).filter(d => d[1] > 0)
+        .sort((a, b) => b[1] - a[1]).slice(0, 3).map(d => d[0]));
+      const sel = d3.select(listaC).selectAll("div.hc-p").data(ps, p => p.id);
+      sel.exit().classed("sale", true).transition().duration(600).style("opacity", 0).remove();
+      // cada línea ocupa según su tamaño de letra (1,15 veces la letra, en px)
+      const alto = ps.map(p => Math.max(17, talla(p.n) * 16 * 1.2)), y0 = d3.cumsum([0, ...alto]);
+      const pos = p => ps.findIndex(q => q.id === p.id);
+      const ent = sel.enter().append("div").attr("class", "hc-p").style("opacity", 0)
+        .style("transform", p => `translate(${pos(p) * PASO_X + 30}px, ${y0[pos(p)]}px)`);
+      ent.append("span").attr("class", "hc-t");
+      ent.append("i").attr("class", "hc-b");
+      const todo = ent.merge(sel).classed("sale", false).classed("sube", p => sube.has(p.id));
+      todo.attr("title", p => `${p.n} textos en 24 h: ${p.n - (p.arg ?? 0)} titulares, ${p.arg ?? 0} de argumentarios${antes.size ? ` · el día anterior, ${antes.get(p.id) ?? 0}` : ""}${sube.has(p.id) ? " · de las 3 que más suben" : ""}`);
+      todo.select(".hc-t").text(p => p.id).style("font-size", p => `${talla(p.n)}rem`);
+      todo.select(".hc-b").style("width", p => `${Math.max(2, 36 * p.n / max)}px`);
+      todo.transition().duration(700).style("opacity", 1)
+        .style("transform", p => `translate(${pos(p) * PASO_X}px, ${y0[pos(p)]}px)`);
+      listaC.style.height = `${y0.at(-1) + 8}px`;
+      wrap.querySelector(".hoy-cascada").hidden = !ps.length;
+    }
+
+    // ── Móvil (≤ 700 px): lista ordenada de personas en vez del diagrama
+    // (bitácora 2026-11-09, aprobado por el usuario). Mismos datos y mismo
+    // panel; las palabras del día pasan debajo de la lista.
+    const movil = matchMedia("(max-width: 700px)");
+    const cajaP = wrap.querySelector(".hoy-personas"), olP = cajaP.querySelector(".hp-lista"),
+          masP = cajaP.querySelector(".hp-mas"), cascEl = wrap.querySelector(".hoy-cascada");
+    const MAX_P = 25;
+    let todasP = false;
+    const colocarCascada = () => movil.matches ? cajaP.querySelector(".hp-palabras").appendChild(cascEl)
+                                               : wrap.insertBefore(cascEl, wrap.querySelector(".hoy-buscar"));
+    colocarCascada();
+    movil.addEventListener("change", colocarCascada);
+    masP.onclick = () => { todasP = true; listaPersonas(serie[actual]); };
+    function listaPersonas(s) {
+      const ps = [...s.personas].sort((a, b) => b.titulares - a.titulares || b.medios - a.medios);
+      const max = ps[0]?.titulares || 1;
+      olP.innerHTML = (todasP ? ps : ps.slice(0, MAX_P)).map(p => {
+        const f = hoy.fichas[p.id], corto = f.corto ?? f.nombre;
+        const av = f.foto?.url_miniatura ? `<img src="${esc(f.foto.url_miniatura)}" alt="" loading="lazy" title="${esc(creditoFoto(f.foto))}">`
+          : `<span class="hp-ini">${esc(corto.split(/\s+/).map(w => w[0]).slice(0, 2).join(""))}</span>`;
+        return `<li><button type="button" class="hp-fila${primarias(p) ? " primaria" : ""}${p.id === abierta ? " abierta" : ""}" data-id="${p.id}">
+          <span class="hp-av">${av}</span>
+          <span class="hp-txt"><span class="hp-nombre">${esc(corto)}</span>
+            <span class="hp-barra"><i style="width:${Math.max(1.5, 100 * p.titulares / max).toFixed(1)}%"></i></span>
+            <span class="li-meta">${p.titulares} titulares · ${p.medios} medios</span></span></button></li>`;
+      }).join("");
+      masP.hidden = todasP || ps.length <= MAX_P;
+      masP.textContent = `ver ${ps.length - MAX_P} más`;
+      olP.querySelectorAll(".hp-fila").forEach(b => b.onclick = () => abrir(b.dataset.id));
+    }
+    const marcarFila = id => olP.querySelectorAll(".hp-fila").forEach(b => b.classList.toggle("abierta", b.dataset.id === id));
+
+    function mostrar(i) {
+      actual = i;
+      const s = serie[i];
+      const sub = wrap.querySelector(".hoy-sub");
+      sub.textContent = `${fmt(s.desde)} → ${fmt(s.hasta)} · ${s.titulares} titulares · ${s.medios} medios`;
+      if (hoy.generado) {                       // última exportación (UTC → local); aviso si pasa de 2 h
+        const g = new Date(hoy.generado), vieja = Date.now() - g > 2 * 36e5;
+        const a = document.createElement("span");
+        a.className = "hoy-act" + (vieja ? " vieja" : "");
+        a.title = vieja ? "El refresco horario no se ha completado" : "Última exportación de los titulares";
+        a.textContent = ` · actualizado ${fmt(g)}`;
+        sub.append(a);
+      }
+      wrap.querySelector(".hoy-dia").textContent = dia(s.hasta);
+      wrap.querySelector(".hoy-rango").value = i;
+      marcasPos(i);
+      cascada(s);
+      listaPersonas(s);
+
+      const nodo = (id, base) => {
+        const v = vivos.get(id) ?? {id, x: W / 2 + (Math.random() - 0.5) * 120, y: H / 2 + (Math.random() - 0.5) * 120};
+        Object.assign(v, base); vivos.set(id, v); return v;
+      };
+      const per = s.personas.map(p => nodo(p.id, {...p, ...hoy.fichas[p.id], tipo: "persona", r: radio(p.medios)}));
+      const ide = lista(s.ideas).map(x => nodo("idea:" + x.id, {etiqueta: x.id, n: x.n, tipo: "idea", r: 4}));
+      const ids = new Set([...per, ...ide].map(d => d.id));
+      for (const k of [...vivos.keys()]) if (!ids.has(k)) vivos.delete(k);
+      enlaces = lista(s.enlaces).map(e => ({source: e.persona, target: "idea:" + e.idea, n: e.n}));
+
+      gLin.selectAll("line").data(enlaces, d => `${d.source}|${d.target}`).join(
+        en => en.append("line").attr("class", "hoy-enlace").attr("stroke-opacity", 0)
+                .call(x => x.transition().duration(600).attr("stroke-opacity", 1)),
+        up => up, sal => sal.remove())
+        .attr("stroke-width", d => 0.6 + Math.min(d.n, 8) * 0.25);
+
+      gPer.selectAll("g.hoy-persona").data(per, d => d.id).join(
+        en => en.append("g").attr("opacity", 0).style("cursor", "pointer")
+                .call(arrastre).each(function(d) { dibujarPersona(d3.select(this), d); })
+                .on("click", (e, d) => abrir(d.id))
+                .on("mouseenter", (e, d) => resaltar(d)).on("mouseleave", () => resaltar(null))
+                .call(x => x.transition().duration(600).attr("opacity", 1)),
+        up => up,
+        sal => sal.transition().duration(400).attr("opacity", 0).remove())
+        .attr("class", d => "hoy-persona" + (primarias(d) ? " primaria" : ""))
+        .each(function(d) {
+          const el = d3.select(this);
+          el.selectAll("circle.fondo, circle.aro").transition().duration(600).attr("r", d.r);
+          el.select("image").attr("x", -d.r).attr("y", -d.r).attr("width", d.r * 2).attr("height", d.r * 2);
+          el.select(".iniciales").transition().duration(600).attr("font-size", d.r * 0.62);
+          el.select(".nombre").transition().duration(600).attr("y", d.r + 15);
+          el.select(".cifra").text(`${d.titulares} titulares · ${d.medios} medios`)
+            .transition().duration(600).attr("y", d.r + 27);
+        });
+
+      gIdea.selectAll("g.hoy-idea").data(ide, d => d.id).join(
+        en => en.append("g").attr("class", "hoy-idea").attr("opacity", 0).style("cursor", "grab").call(arrastre)
+                .call(x => { x.append("circle").attr("r", 4); x.append("text").attr("x", 8).attr("y", 4).text(d => d.etiqueta); })
+                .on("mouseenter", (e, d) => resaltar(d)).on("mouseleave", () => resaltar(null))
+                .call(x => x.transition().duration(600).attr("opacity", 1)),
+        up => up,
+        sal => sal.transition().duration(400).attr("opacity", 0).remove());
+
+      sim.nodes([...per, ...ide]);
+      sim.force("link").links(enlaces);
+      sim.alpha(0.5).restart();
+
+      // la ficha abierta sigue a su persona mientras esté en el diagrama
+      if (abierta) { if (s.personas.some(p => p.id === abierta)) abrir(abierta, false); else cerrar(); }
+    }
+
+    function dibujarPersona(el, d) {
+      el.append("circle").attr("class", "fondo").attr("r", d.r);
+      if (d.foto?.url_miniatura) {
+        // recorte con el radio de la propia imagen (escala con ella)
+        const uid = "hoy-c-" + d.id;
+        defs.append("clipPath").attr("id", uid).attr("clipPathUnits", "objectBoundingBox")
+          .append("circle").attr("cx", 0.5).attr("cy", 0.5).attr("r", 0.5);
+        el.append("image").attr("href", d.foto.url_miniatura).attr("x", -d.r).attr("y", -d.r)
+          .attr("width", d.r * 2).attr("height", d.r * 2)
+          .attr("preserveAspectRatio", "xMidYMin slice").attr("clip-path", `url(#${uid})`)
+          .append("title").text(`${d.corto} · ${creditoFoto(d.foto)}`);
+      } else {
+        el.append("text").attr("class", "iniciales").attr("dy", "0.35em").attr("font-size", d.r * 0.62)
+          .text(d.corto.split(/\s+/).map(w => w[0]).slice(0, 2).join(""));
+      }
+      el.append("circle").attr("class", "aro").attr("r", d.r);
+      el.append("text").attr("class", "nombre").attr("y", d.r + 15).text(d.corto);
+      el.append("text").attr("class", "cifra").attr("y", d.r + 27);
+    }
+
+    // al pasar por encima: lo conectado queda, el resto se apaga
+    function resaltar(d) {
+      if (!d) { wrap.classList.remove("foco"); g.selectAll(".activo").classed("activo", false); return; }
+      const vec = new Set([d.id]);
+      enlaces.forEach(e => { if (e.source.id === d.id) vec.add(e.target.id); if (e.target.id === d.id) vec.add(e.source.id); });
+      wrap.classList.add("foco");
+      gPer.selectAll("g.hoy-persona").classed("activo", n => vec.has(n.id));
+      gIdea.selectAll("g.hoy-idea").classed("activo", n => vec.has(n.id));
+      gLin.selectAll("line").classed("activo", e => e.source.id === d.id || e.target.id === d.id);
+    }
+
+    // ── Barra de tiempo: marcas automáticas, hitos y reproducción ──────────
+    const pista = wrap.querySelector(".hoy-pista");
+    const msvg = d3.select(pista).select(".hoy-marcas");
+    const dias = serie.map(s => s.hasta.slice(0, 10));
+    const sobre = [
+      ...lista(hoy.marcas).map(m => ({...m, tipo: "auto"})),
+      ...lista(hoy.hitos).map(h => ({...h, tipo: "hito"}))
+    ].map(m => ({...m, i: dias.indexOf(m.fecha)})).filter(m => m.i >= 0).sort((a, b) => a.i - b.i);
+    sobre.forEach((d, k) => d.fila = k % 2);   // dos filas alternas: las etiquetas vecinas no se pisan
+    function marcasPos(i) {
+      const Wp = pista.clientWidth, x = k => 8 + k * (Wp - 16) / Math.max(1, serie.length - 1);
+      msvg.attr("width", Wp).attr("height", 38);
+      msvg.selectAll("line.dia").data(dias).join("line").attr("class", "dia")
+        .attr("x1", (d, k) => x(k)).attr("x2", (d, k) => x(k)).attr("y1", 32).attr("y2", 37);
+      const m = msvg.selectAll("g.marca").data(sobre).join(en => {
+        const g = en.append("g").attr("class", d => "marca " + d.tipo).style("cursor", "pointer")
+          .on("click", (e, d) => { parar(); mostrar(d.i); });
+        g.append("line").attr("y1", d => d.fila ? 4 : 16).attr("y2", 32);
+        g.append("text").attr("text-anchor", "middle").attr("y", d => d.fila ? 2 : 14).text(d => d.etiqueta);
+        g.append("title").text(d => d.tipo === "hito" ? `${d.fecha} · ${d.etiqueta}`
+          : `${d.fecha} · «${d.etiqueta}»: ${d.n} titulares (término que más irrumpe ese día)`);
+        return g;
+      });
+      m.attr("transform", d => `translate(${x(d.i)},0)`).classed("pasada", d => d.i <= i);
+    }
+    const play = wrap.querySelector(".hoy-play");
+    let reloj = null;
+    function parar() { clearInterval(reloj); reloj = null; play.textContent = "▶"; }
+    play.onclick = () => {
+      if (reloj) return parar();
+      if (actual >= serie.length - 1) mostrar(0);
+      play.textContent = "❚❚";
+      reloj = setInterval(() => { if (actual >= serie.length - 1) parar(); else mostrar(actual + 1); }, 1100);
+    };
+    wrap.querySelector(".hoy-rango").oninput = e => { parar(); mostrar(+e.target.value); };
+    addEventListener("resize", () => marcasPos(actual));
+
+    // ── Ficha lateral: lo primario primero; después, un bloque por medio ───
+    const panel = wrap.querySelector(".hoy-panel");
+    function cerrar() { panel.hidden = true; abierta = null; marcarFila(null); }
+    // DICEN analizados de una persona (índice de DICEN, se carga una vez al abrir la primera ficha)
+    let indice_hx = null;
+    const cargar_hx = () => indice_hx ??= fetch("datos/hechos/indice.json").then(r => r.json()).then(j => j.fichas).catch(() => []);
+    const sin_t = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    async function hechos_de(f, desde, hasta, caja) {
+      const idp = abierta;
+      const fichas = await cargar_hx();
+      if (abierta == null || !caja.isConnected) return;
+      const nom = sin_t(f.nombre), corto = sin_t(f.corto ?? f.nombre);
+      const d0 = new Date(new Date(desde).getTime() - 864e5).toISOString(), d1 = new Date(new Date(hasta).getTime() + 36e5).toISOString();
+      const xs = fichas.filter(x => x.publicado >= d0 && x.publicado <= d1 && lista(x.personas).some(n => sin_t(n) === nom))
+        .map(x => ({...x, protagonista: sin_t(x.titulo).includes(corto) || lista(x.entrevistas).some(e => sin_t(e.titulo).includes(corto)),
+                     // entrevistado: lo decide regla:entrevistado de DICEN (x.entrevista.invitados), no el título (que también nombra a quien hace un mitin o comparece)
+                     entrevistado: lista(x.entrevista?.invitados).some(i => { const v = sin_t(i.nombre); return v === nom || nom.startsWith(v + " ") || v.startsWith(nom + " "); })}))
+        .sort((a, b) => (b.entrevistado - a.entrevistado) || (b.protagonista - a.protagonista) || b.publicado.localeCompare(a.publicado));
+      // Agrupa las piezas del mismo programa y día (p. ej. las horas de un magazine); una sola pieza queda como fila suelta
+      const ORD = {primera: 1, segunda: 2, tercera: 3, cuarta: 4, quinta: 5};
+      const base = t => String(t).replace(/\s*-\s*(primera|segunda|tercera|cuarta|quinta)\s+hora\b.*$/i, "").replace(/\s*-\s*\d{1,2}\/\d{1,2}\/\d{2,4}\s*$/, "").trim();
+      const hora = s => fecha(s, {hour: "2-digit", minute: "2-digit"});
+      const etq = x => x.entrevistado ? ` <span class="etq">entrevista</span>` : x.protagonista ? ` <span class="etq">protagonista</span>` : "";
+      const pintar = modo => {
+      const soloEnt = modo === "ent";
+      const gs = [], mapa = new Map();
+      if (modo !== "deb") xs.filter(x => !soloEnt || x.entrevistado).forEach(x => {
+        const k = [x.canal, base(x.titulo), x.publicado.slice(0, 10)].join("|");
+        if (!mapa.has(k)) { const g = {base: base(x.titulo), canal: x.canal, items: []}; mapa.set(k, g); gs.push(g); }
+        mapa.get(k).items.push(x);
+      });
+      const num = x => `${x.afirmaciones} afirmaciones${x.contrastadas ? `, ${x.contrastadas} contrastadas` : ""}`;
+      const fila = x => `<li><p><a href="dicen.html?u=${encodeURIComponent(x.url)}">${esc(x.titulo)}</a>${etq(x)}</p>
+            <small>${esc(x.canal)} · ${fmt(x.publicado)} · ${num(x)}</small></li>`;
+      const grupo = g => {
+        if (g.items.length === 1) return fila(g.items[0]);
+        const it = g.items.slice().sort((a, b) => a.publicado.localeCompare(b.publicado));
+        const sum = k => it.reduce((n, x) => n + (+x[k] || 0), 0);
+        const tot = `${sum("afirmaciones")} afirmaciones${sum("contrastadas") ? `, ${sum("contrastadas")} contrastadas` : ""}`;
+        const prot = it.some(x => x.protagonista);
+        const chips = it.map((x, i) => {
+          const m = String(x.titulo).match(/\b(primera|segunda|tercera|cuarta|quinta)\s+hora/i);
+          const n = m ? ORD[m[1].toLowerCase()] : i + 1;
+          return `<a class="hx-pz" href="dicen.html?u=${encodeURIComponent(x.url)}" title="${esc(x.titulo)} · ${num(x)}">${n}.ª ${hora(x.publicado)} · ${x.afirmaciones}${x.contrastadas ? `/${x.contrastadas}` : ""}</a>`;
+        }).join("");
+        return `<li class="hx-grupo"><p>${esc(g.base)}${etq({entrevistado: it.some(x => x.entrevistado), protagonista: prot})}</p>
+            <small>${esc(g.canal)} · ${dia(it[0].publicado)}, ${hora(it[0].publicado)}–${hora(it[it.length - 1].publicado)} · ${tot}</small>
+            <span class="hx-pzs">${chips}</span></li>`;
+      };
+      const nEnt = xs.filter(x => x.entrevistado).length;
+      // debates: analizados en DICEN (tipo «debate» del índice, cualquier fecha) y detectados sin analizar (enlace a la fuente original)
+      const dAn = fichas.filter(x => x.tipo === "debate" && lista(x.personas).some(n => sin_t(n) === nom));
+      const vistas = new Set(dAn.map(x => x.url));
+      const dSin = lista(hoy.debates).filter(x => !x.analizado && !vistas.has(x.url) && lista(x.entes).includes(idp));
+      const nDeb = dAn.length + dSin.length;
+      const filaDeb = x => `<li><p><a href="dicen.html?u=${encodeURIComponent(x.url)}">${esc(x.titulo)}</a> <span class="etq">debate</span></p><small>${esc(x.canal)} · ${fmt(x.publicado)} · ${num(x)}</small></li>`;
+      const filaSin = x => x.url_ficha ? `<li><p><a href="dicen.html?u=${encodeURIComponent(x.url_ficha)}" title="Ficha en DICEN de la grabación completa">${esc(x.titulo)}</a> <span class="etq">debate</span></p><small>${esc(x.medio)} · ${fmt(x.fecha)}</small></li>` : `<li><p><a href="${escU(x.url)}" target="_blank" rel="noopener" title="Detectado como debate pero sin ficha en DICEN: enlace a la fuente original">${esc(x.titulo)} ↗</a> <span class="etq" title="Sin analizar en DICEN">debate · sin ficha</span></p><small>${esc(x.medio)} · ${fmt(x.fecha)}</small></li>`;
+      const lDeb = [...dAn.sort((a, b) => b.publicado.localeCompare(a.publicado)).map(filaDeb), ...dSin.map(filaSin)];
+      const filtro = (nEnt || nDeb) ? `<div class="hoy-hx"><span class="hx-pzs">
+          <button type="button" class="hx-pz${modo ? "" : " on"}" data-f="todo" title="Todas las piezas analizadas que nombran a la persona">todo · ${xs.length}</button>
+          ${nEnt ? `<button type="button" class="hx-pz${soloEnt ? " on" : ""}" data-f="ent" title="Solo piezas donde se entrevista a la persona (regla de DICEN, sin verificar)">entrevista · ${nEnt}</button>` : ""}
+          ${nDeb ? `<button type="button" class="hx-pz${modo === "deb" ? " on" : ""}" data-f="deb" title="Debates en los que participa (regla de título, sin verificar); los no analizados enlazan a la fuente original">debate · ${nDeb}</button>` : ""}</span></div>` : "";
+      caja.innerHTML = modo === "deb" ? `${filtro}<ul class="primaria hoy-hx">${lDeb.join("")}</ul>`
+        : !xs.length && !nDeb ? `<p class="nota">Ningún programa analizado la nombra en estas horas.</p>`
+        : `${filtro}<ul class="primaria hoy-hx">${gs.slice(0, 8).map(grupo).join("")}</ul>
+          ${gs.length > 8 ? `<p class="nota">y ${gs.length - 8} programas más que la nombran.</p>` : ""}`;
+      caja.querySelectorAll("button[data-f]").forEach(b => b.onclick = () => pintar(b.dataset.f === "todo" ? "" : b.dataset.f));
+      };
+      pintar("");
+    }
+    // titulares de cada persona: un archivo por persona, al abrir su panel
+    const tits_de = {};
+    const cargar_tits = id => tits_de[id] ??= fetch(`datos/hoy/titulares/${id}.json`).then(r => r.json()).catch(() => ({}));
+    async function abrir(id, arriba = true) {
+      const p = serie[actual].personas.find(x => x.id === id);
+      if (!p) return;
+      const f = hoy.fichas[id], pr = p.primario;
+      abierta = id;
+      const titulares = await cargar_tits(id);
+      if (abierta !== id) return;
+      const prim = [
+        ...lista(pr.declaraciones).map(d => `<li><p>«${esc(d.texto_literal)}»</p>
+            <small>${esc(d.fuente_titulo)} · ${esc(d.fecha_publicacion)} · ${d.nivel ? `nivel ${d.nivel}` : "transcripción oficial, sin verificar"} ·
+            <a href="${escU(d.url_original)}" target="_blank" rel="noopener">fuente ↗</a></small></li>`),
+        ...lista(pr.intervenciones).map(x => `<li><p>Intervención: ${esc(x.asunto ?? x.organo)}</p>
+            <small>${esc(x.organo)} · ${esc(x.sesion)}
+            ${x.url_video ? `· <a href="${escU(x.url_video)}" target="_blank" rel="noopener">vídeo ↗</a>` : ""}
+            ${x.url_pdf ? `· <a href="${escU(x.url_pdf)}" target="_blank" rel="noopener">Diario ↗</a>` : ""}</small></li>`),
+        ...lista(pr.publicaciones).map(x => `<li><p>${esc(limpiar(x.texto))}</p>
+            <small>su cuenta en ${esc(x.plataforma)} · ${fmt(x.publicado_en)} ·
+            <a href="${escU(x.url)}" target="_blank" rel="noopener">publicación ↗</a></small></li>`)
+      ];
+      // por medio: los titulares repetidos a distintas horas van juntos
+      const bloques = lista(p.en_medios).map(m => {
+        const grupos = new Map();
+        lista(m.t).map(k => titulares[k]).filter(Boolean).forEach(t => {
+          const l = leer(t.texto), c = clave(l.texto);
+          if (!grupos.has(c)) grupos.set(c, {...l, url: t.url, ficha: t.url_ficha ?? t.url, horas: [], transcrita: false, citas: [],
+                                             por_que: lista(t.por_que).filter(x => x.ente === p.id), hechos: !!t.hechos});
+          const g = grupos.get(c);
+          g.horas.push(t.fecha);
+          if (t.transcrita && !g.transcrita) { g.transcrita = true; g.citas = lista(t.citas).filter(x => x.ente === p.id); }
+        });
+        return {medio: m.medio, grupos: [...grupos.values()]};
+      }).sort((a, b) => b.grupos.length - a.grupos.length);
+      // Dónde se le nombra dentro del programa (transcripción automática)
+      const mm = s => `${Math.floor(s / 3600) ? Math.floor(s / 3600) + ":" : ""}${String(Math.floor(s % 3600 / 60)).padStart(Math.floor(s / 3600) ? 2 : 1, "0")}:${String(s % 60).padStart(2, "0")}`;
+      const resaltar = (txt, k) => esc(txt).split(esc(k)).join(`<mark>${esc(k)}</mark>`);
+      const citas = t => {
+        if (!t.transcrita) return "";
+        const cs = t.citas.filter(c => c.segundo != null);
+        if (!cs.length) return `<p class="cita-nota">En la transcripción del programa no se le nombra: solo aparece en el título o la descripción.</p>`;
+        const total = cs[0].total;
+        return `<div class="citas">${cs.map(c => `<blockquote class="cita">
+            <a class="ir" href="${escU(c.url)}" target="_blank" rel="noopener" title="Escuchar desde ${mm(c.desde)}">▶ ${mm(c.segundo)}</a>
+            <span class="ctx">${esc(c.antes)}</span> ${resaltar(c.texto, c.clave)} <span class="ctx">${esc(c.despues)}</span></blockquote>`).join("")}
+          <p class="cita-nota">Transcripción automática (Whisper), sin verificar${total > cs.length ? ` · le nombra en ${total} momentos, aquí los ${cs.length} primeros` : ""}. El enlace abre el audio 15 s antes.</p></div>`;
+      };
+      // por qué sale: dónde se le nombra (título, descripción, transcripción) y la frase exacta
+      const por_que = t => {
+        const d = t.por_que.find(x => x.campo === "descripcion" && x.frase);
+        if (d) return `<p class="porque"><span class="pq-et">Se le nombra en la descripción</span> «${resaltar(d.frase, d.clave)}»</p>`;
+        if (t.por_que.some(x => x.campo === "titulo")) return `<p class="porque"><span class="pq-et">Se le nombra en el título</span></p>`;
+        return "";
+      };
+      const linea = (t, cls) => `<li class="${cls}"><details class="tit">
+          <summary>${t.etiquetas.map(e => `<span class="etq">${e}</span>`).join("")}
+            <span class="tit-txt">${esc(t.texto)}</span>
+            <time>${t.horas.map(fmt).join(" · ")}</time></summary>
+          ${por_que(t)}${citas(t)}
+          <p class="tit-enlaces">${t.hechos ? `<a href="dicen.html?u=${encodeURIComponent(t.ficha)}">su ficha en DICEN</a> · ` : ""}<a href="${escU(t.url)}" target="_blank" rel="noopener">abrir la fuente ↗</a></p>
+        </details></li>`;
+      const medios = bloques.map(b => `<section class="medio">
+          <h4>${hoy.medios?.[b.medio]?.icono ? `<img class="ico" src="${esc(hoy.medios[b.medio].icono)}" alt="" title="${esc(hoy.medios[b.medio].dominio)}">` : ""}${esc(b.medio)}${b.grupos.length > 1 ? ` <span class="n">${b.grupos.length}</span>` : ""}</h4>
+          <ul>${linea(b.grupos[0], "principal")}</ul>
+          ${b.grupos.length > 1 ? `<details><summary>${b.grupos.length - 1} más</summary>
+            <ul>${b.grupos.slice(1).map(t => linea(t, "otra")).join("")}</ul></details>` : ""}
+        </section>`).join("");
+      panel.innerHTML = `
+        <button class="cerrar" aria-label="cerrar">×</button>
+        <header>
+          ${f.foto?.url_miniatura ? `<img src="${esc(f.foto.url_miniatura)}" alt="" title="${esc(creditoFoto(f.foto))}">` : ""}
+          <div><h2>${esc(f.nombre)}</h2>
+          <p class="meta">${p.titulares} titulares · ${p.medios} medios · ${dia(serie[actual].desde)} – ${dia(serie[actual].hasta)}</p></div>
+        </header>
+        ${f.foto?.url_miniatura ? `<p class="credito">${f.foto.oficial
+          ? `Foto oficial: <a href="${escU(f.foto.url_pagina)}" target="_blank" rel="noopener">${esc(f.foto.autor)}</a> · <a href="${escU(f.foto.licencia_url)}" target="_blank" rel="noopener">${esc(f.foto.licencia)}</a>`
+          : `<a href="${escU(f.foto.url_pagina)}" target="_blank" rel="noopener">${esc(creditoFoto(f.foto))}</a>`}</p>` : ""}
+        <h3>Fuente primaria</h3>
+        ${prim.length ? `<ul class="primaria">${prim.join("")}</ul>`
+          : `<p class="nota">Nada archivado en estas horas: ni declaración, ni intervención, ni publicación propia.</p>`}
+        <h3>Analizado en DICEN</h3>
+        <div class="hoy-hx-caja"><p class="nota">Cargando…</p></div>
+        <h3>En los medios <span class="n">${bloques.length}</span></h3>
+        ${medios}
+        <p class="ficha"><a href="hacen.html?p=${encodeURIComponent(f.nombre)}">Ficha completa en Hacen →</a></p>`;
+      panel.hidden = false;
+      marcarFila(id);
+      hechos_de(f, serie[actual].desde, serie[actual].hasta, panel.querySelector(".hoy-hx-caja"));
+      if (arriba) panel.scrollTop = 0;
+      panel.querySelector(".cerrar").onclick = cerrar;
+    }
+
+    // ── Buscador de contenido (2026-11-09, usuario): entrevistas y programas
+    // analizados (índice de DICEN, se carga al empezar a escribir), personas del
+    // último mes y titulares; no las páginas de metodología.
+    {
+      const fb = wrap.querySelector(".hoy-buscar"), inp = fb.querySelector("input"), res = fb.querySelector(".hb-res");
+      fb.addEventListener("submit", e => e.preventDefault()); // antes onsubmit en línea (2026-11-17, XSS)
+      const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      let ind = null;
+      const cargar = () => ind ??= fetch("datos/hechos/indice.json").then(r => r.json()).then(j => j.fichas.map(f => ({...f,
+        _t: norm([f.titulo, f.canal, ...lista(f.personas), ...lista(f.resumen), ...lista(f.entrevistas).map(e => e.titulo)].join(" "))})))
+        .catch(() => []);
+      const personas = Object.entries(hoy.fichas).map(([id, f]) => ({id, ...f, _t: norm(f.nombre + " " + (f.corto ?? ""))}));
+      let tits = null; // índice ligero, solo al enfocar el buscador
+      const cargar_t = () => tits ??= fetch("datos/hoy/titulares_busqueda.json").then(r => r.json())
+        .then(j => Object.values(j).map(x => ({...x, _t: norm(x.texto + " " + x.medio)}))).catch(() => []);
+      const casa = (txt, ws) => ws.every(w => txt.includes(w));
+      inp.addEventListener("focus", () => { cargar(); cargar_t(); }, {once: true});
+      let turno = 0;
+      inp.addEventListener("input", async () => {
+        const q = norm(inp.value).trim(), ws = q.split(/\s+/).filter(w => w.length > 1), yo = ++turno;
+        if (!ws.length) { res.hidden = true; return; }
+        const fichas = await cargar(), tits = await cargar_t(); if (yo !== turno) return;
+        const ents = [], progs = [];
+        for (const f of fichas) {
+          const e = lista(f.entrevistas).filter(e => casa(norm(e.titulo), ws));
+          e.forEach(x => ents.push({f, e: x}));
+          if (casa(f._t, ws)) progs.push(f);
+        }
+        progs.sort((a, b) => String(b.publicado).localeCompare(String(a.publicado)));
+        ents.sort((a, b) => String(b.f.publicado).localeCompare(String(a.f.publicado)));
+        const per = personas.filter(p => casa(p._t, ws)).slice(0, 5);
+        const ti = tits.filter(x => casa(x._t, ws)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).slice(0, 5);
+        const grupo = (nombre, filas) => filas.length ? `<p class="hb-g">${nombre}</p><ul>${filas.join("")}</ul>` : "";
+        const hx = u => `dicen.html?u=${encodeURIComponent(u)}`;
+        res.innerHTML = [
+          grupo("Entrevistas", ents.slice(0, 6).map(({f, e}) => `<li><a href="${hx(f.url)}">${esc(e.titulo)}</a>
+            <span class="hb-m">${esc(f.canal)} · ${dia(f.publicado)} · min ${Math.floor((e.t ?? 0) / 60)}</span></li>`)),
+          grupo("Programas y piezas analizadas", progs.slice(0, 6).map(f => `<li><a href="${hx(f.url)}">${esc(f.titulo)}</a>
+            <span class="hb-m">${esc(f.canal)} · ${dia(f.publicado)} · ${f.afirmaciones} frases</span></li>`)),
+          grupo("Personas", per.map(p => `<li><a href="#" data-id="${p.id}">${esc(p.nombre)}</a>
+            <span class="hb-m"><a href="hacen.html?p=${encodeURIComponent(p.corto ?? p.nombre)}">su ficha en HACEN</a></span></li>`)),
+          grupo("Titulares", ti.map(x => `<li><a href="${x.hechos ? hx(x.url_ficha ?? x.url) : escU(x.url)}"${x.hechos ? ' title="Ficha en DICEN"' : ' target="_blank" rel="noopener" title="Sin ficha en DICEN: abre la fuente original"'}>${esc(leer(x.texto).texto.slice(0, 140))}${x.hechos ? "" : " ↗"}</a>
+            <span class="hb-m">${esc(x.medio)} · ${dia(x.fecha)}</span></li>`))
+        ].join("") || `<p class="hb-m">Nada con «${esc(inp.value)}».</p>`;
+        res.hidden = false;
+        res.querySelectorAll("a[data-id]").forEach(a => a.onclick = ev => { ev.preventDefault(); res.hidden = true;
+          const id = a.dataset.id, k = serie.findLastIndex(s => s.personas.some(p => p.id === id));
+          if (k >= 0) { mostrar(k); abrir(id); } else location.href = `hacen.html?p=${encodeURIComponent(hoy.fichas[id].corto ?? hoy.fichas[id].nombre)}`; });
+      });
+      document.addEventListener("click", e => { if (!fb.contains(e.target)) res.hidden = true; });
+      inp.addEventListener("keydown", e => { if (e.key === "Escape") { inp.value = ""; res.hidden = true; } });
+    }
+
+    // ?d=AAAA-MM-DD abre ese día y ?p=Nombre esa ficha (enlaces compartibles)
+    const url = new URLSearchParams(location.search);
+    const di = dias.indexOf(url.get("d"));
+    mostrar(di >= 0 ? di : serie.length - 1);
+    const pedida = url.get("p");
+    const sin = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const enc = pedida && serie[actual].personas.find(p => {
+      const f = hoy.fichas[p.id]; return sin(f.nombre).includes(sin(pedida)) || sin(f.corto).includes(sin(pedida));
+    });
+    if (enc) abrir(enc.id);
+  }
+
+  return wrap;
+}
+```
+
+<section id="metodologia">
+
+## Metodología {.unnumbered}
+
+- **En los medios (ficha de persona):** son titulares que la nombran; nombrar no es citar. Cada medio se compara con los demás y enlaza al original.
+- **Datos:** titulares y entradillas de los medios del catálogo (feeds, programas de radio y pódcast, Bluesky), [fuente primaria](about.html#g-fuente-primaria) sin las cuentas de partidos ni de políticos. El cuerpo de la noticia no entra.
+- **Personas:** las más nombradas en las últimas 72 horas, por número de medios distintos, reconocidas con [reglas](about.html#g-regla) públicas de nombre y alias. Quien sale como contertulio habitual no cuenta por aparecer en el programa.
+- **Ideas fuerza:** los términos que más destacan en esas horas frente a los 60 días anteriores, con al menos 3 titulares de 2 medios distintos; una palabra y sus formas cuentan como una.
+- **Palabras del día:** los 10 términos que salen en más textos en las 24 horas de cada día, sin nombres propios; en negrita, los 3 que más suben.
+- **Fotos:** copia local de Wikimedia Commons con su autor y licencia; si es apaisada o su nombre en Commons es un logo o un escudo, la oficial del Congreso, el Senado o La Moncloa y, si no hay, las iniciales (`regla:hoy-foto-v1`).
+- **Límite:** nombrar a alguien no es opinar a favor ni en contra, y no se califica nada. Las reglas léxicas no entienden el contexto y pueden fallar con nombres comunes que se escriben con mayúscula; todo queda [sin verificar](about.html#g-sin-verificar).
+
+Detalles en [Método de AHORA](about.html#metodo-hoy).
+
+</section>
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}

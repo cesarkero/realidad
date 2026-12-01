@@ -1,0 +1,36 @@
+# Filtro rsync del despliegue al mini PC: lista blanca explícita. Solo viajan
+# código y reglas; lo demás (data/, fuentes/, web/, notas/, .env, claves,
+# bases, .venv, $REALIDAD_PRIVADO…) queda fuera por el «- *» final.
+# Exclusiones primero (valen dentro de lo incluido):
+- .env
+- .env.*
+- .secrets
+- *.sqlite
+- *.sqlite-*
+- *.rds
+- *.jsonl
+- *.pem
+- *.key
+- id_*
+- __pycache__/
+- *.pyc
+- _copias/
+- /procesos/local.env.sh
+- /procesos/99_archivo/
+- /procesos/80_atender/
+- /procesos/90_mantener/minipc/LEEME.md
+- /procesos/90_mantener/servidor/
+- /procesos/90_mantener/programacion/
+- /procesos/90_mantener/_tareas/
+- /modelo/peticiones/
+- /modelo/correo/
+# Lo que viaja:
++ /DESCRIPTION
++ /NAMESPACE
++ /.Rbuildignore
++ /R/***
++ /inst/***
++ /tests/***
++ /modelo/***
++ /procesos/***
+- *

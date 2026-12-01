@@ -1,0 +1,11 @@
+accion,patron,valor,desde,hasta,nota
+# regla:moncloa-hablante-v1 (asistente:claude, sin verificar). R/moncloa_hablante.R
+# excluir: no es declaración del Gobierno (pregunta de periodista, Casa Real...)
+excluir,"\([^)]+\)\s*$",,,,Periodista con su medio entre paréntesis
+excluir,"^Pregunta",,,,Pregunta sin nombre
+excluir,"^(Periodista|Interviene|Intervención)",,,,Otras intervenciones
+excluir,"^(S\.M\.|S\.A\.R\.|SS\.MM\.)",,,,Casa Real
+# presidente: «Presidente» en una intervención suya es el presidente del Gobierno vigente
+presidente,"^Presidente$","Pedro Sánchez Pérez-Castejón",2018-06-02,,intervencion_presidente
+# otro_titulo: título que anuncia a otro mandatario; sin nombrar a la persona, «Presidente» no se atribuye
+otro_titulo,"(?i)conjunta|junto a|primer(a)? ministr|presidente de (la|los|el|[A-Z])|presidenta de|y el presidente|y la presidenta",,,,

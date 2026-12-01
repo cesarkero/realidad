@@ -1,0 +1,5 @@
+"alias","impuesto","accion","eventos","nota"
+"impuesto\s+sobre\s+(?:el\s+)?patrimonio","Impuesto sobre el Patrimonio","suprimir","2008-12-24:suprime:BOE-A-2008-20802;2011-09-17:repone:BOE-A-2011-14809","Ley 4/2008 suprime el gravamen (bonificación del 100 %); RDL 13/2011 lo restablece con carácter temporal, prorrogado después"
+"transacciones\s+financieras|tasa\s+tobin","Impuesto sobre las Transacciones Financieras","crear","2020-10-15:crea:BOE-A-2020-12356","Ley 5/2020"
+"servicios\s+digitales\s+(?:impuesto|tasa)|impuesto\s+(?:sobre|a)\s+(?:los\s+)?servicios\s+digitales|tasa\s+google|tasa\s+digital|impuesto\s+(?:a|sobre)\s+(?:las\s+)?(?:grandes\s+)?(?:empresas|compa[ñn][ií]as)\s+digitales","Impuesto sobre Determinados Servicios Digitales","crear","2020-10-15:crea:BOE-A-2020-12355","Ley 4/2020"
+"impuesto[^.;]{0,25}grandes\s+fortunas|impuesto\s+(?:de\s+)?solidaridad","Impuesto Temporal de Solidaridad de las Grandes Fortunas","crear","2022-12-27:crea:BOE-A-2022-22684","Ley 38/2022 (con el gravamen temporal energético y de entidades de crédito)"

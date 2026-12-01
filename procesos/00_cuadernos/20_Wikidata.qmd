@@ -1,0 +1,91 @@
+---
+title: "20 · Wikidata — propuestas de identificador para diputados"
+subtitle: "Emparejamiento automático persona ↔ QID, pendiente de verificación humana"
+date: today
+lang: es
+format:
+  html:
+    theme:
+      light: [cosmo, ../web/estilo/base.scss]
+      dark: [cosmo, ../web/estilo/base.scss, ../web/estilo/oscuro.scss]
+    toc: true
+    toc-depth: 3
+    self-contained: true
+execute:
+  warning: true
+  message: true
+---
+
+```{r setup}
+#| include: false
+source("../_params.R")
+devtools::load_all(ROOT, quiet = TRUE)
+q <- function(sql, ...) DBI::dbGetQuery(con, sql, ...)
+```
+
+## Propósito
+
+Un QID de Wikidata permite cruzar a cada persona con otras fuentes y
+separar homónimos (el Congreso identifica por «Apellidos, Nombre»). El
+emparejamiento es automático, así que **no se aplica**: se guarda como
+propuesta y solo pasa a `ente.wikidata_qid` con `verificar_identificador()`.
+
+**Método:** personas con el cargo *miembro del Congreso de los Diputados*
+(Q18171345). Candidato si la etiqueta o un alias en español coincide con el
+nombre (normalizado). Puntuación = 0,5 por el nombre + 0,5 × fracción de las
+legislaturas de la persona que también constan en Wikidata.
+
+## Propuestas
+
+```{r proponer}
+con <- db_conectar(DB_SQLITE)
+db_migrar(con)
+wd <- wikidata_diputados()
+nrow(wd)
+wikidata_proponer_diputados(con, wd)
+```
+
+```{r resumen}
+q("SELECT COUNT(DISTINCT e.id) AS personas_diputadas,
+          COUNT(DISTINCT p.ente_id) AS con_propuesta
+   FROM ente e
+   JOIN ente_identificador i ON i.ente_id = e.id AND i.sistema = 'congreso_diputado'
+   LEFT JOIN identificador_propuesta p ON p.ente_id = e.id AND p.sistema = 'wikidata'")
+q("SELECT puntuacion, COUNT(*) AS propuestas FROM identificador_propuesta
+   WHERE sistema = 'wikidata' GROUP BY puntuacion ORDER BY puntuacion DESC LIMIT 12")
+```
+
+### Ambiguas (varios QID para un nombre)
+
+```{r ambiguas}
+q("SELECT e.nombre, p.valor AS qid, p.puntuacion, p.detalle
+   FROM identificador_propuesta p JOIN ente e ON e.id = p.ente_id
+   WHERE p.ente_id IN (SELECT ente_id FROM identificador_propuesta WHERE sistema = 'wikidata'
+                       GROUP BY ente_id HAVING COUNT(*) > 1)
+   ORDER BY e.nombre, p.puntuacion DESC LIMIT 30")
+```
+
+### Sin propuesta, por legislatura
+
+Personas sin candidato en Wikidata: nombre distinto (segundo apellido,
+nombre compuesto…) o sin el cargo registrado. Se resuelven a mano.
+
+```{r sin_propuesta}
+q("SELECT substr(v.detalle, 6, instr(substr(v.detalle, 6), ' ') - 1) AS legislatura,
+          COUNT(DISTINCT e.id) AS sin_propuesta
+   FROM ente e
+   JOIN ente_identificador i ON i.ente_id = e.id AND i.sistema = 'congreso_diputado'
+   JOIN ente_vinculo v ON v.ente_a = e.id AND v.tipo = 'diputado'
+   WHERE e.id NOT IN (SELECT ente_id FROM identificador_propuesta WHERE sistema = 'wikidata')
+   GROUP BY legislatura ORDER BY MIN(v.desde)")
+DBI::dbDisconnect(con)
+```
+
+## Cómo verificar
+
+```r
+# Revisar en https://www.wikidata.org/wiki/<QID> y, si es la misma persona:
+verificar_identificador(con, "<id de la propuesta>", verificador = "tu_nombre")
+# Si no lo es:
+descartar_identificador(con, "<id de la propuesta>", verificador = "tu_nombre")
+```

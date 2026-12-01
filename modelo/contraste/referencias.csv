@@ -1,0 +1,11 @@
+clave,patron,etiqueta,dataset,consulta,medida
+infraestructuras,"infraestructur\w*|carreteras?|ferrocarril\w*|autov[ií]as?|obra p[uú]blica|obras p[uú]blicas","inversión en transporte (infraestructuras)",gov_10a_exp,"na_item=P51G&cofog99=GF0405","inversión (formación bruta de capital fijo) en transporte"
+inversion,"inversi[oó]n(es)? p[uú]blicas?","inversión pública total",gov_10a_main,"na_item=P51G","inversión pública (formación bruta de capital fijo)"
+sanidad,"sanidad|sanitari\w*|hospital\w*|salud","gasto en sanidad",gov_10a_exp,"na_item=TE&cofog99=GF07","gasto en sanidad (COFOG 07)"
+educacion,"educaci[oó]n|educativ\w*|escuel\w*|universidad\w*","gasto en educación",gov_10a_exp,"na_item=TE&cofog99=GF09","gasto en educación (COFOG 09)"
+vivienda,"vivienda\w*|alquiler\w*","gasto en vivienda y servicios comunitarios",gov_10a_exp,"na_item=TE&cofog99=GF06","gasto en vivienda y servicios comunitarios (COFOG 06)"
+social,"protecci[oó]n social|servicios sociales|gasto social|dependencia","gasto en protección social",gov_10a_exp,"na_item=TE&cofog99=GF10","gasto en protección social (COFOG 10)"
+cultura,"cultura|cultural\w*","gasto en cultura y ocio",gov_10a_exp,"na_item=TE&cofog99=GF08","gasto en ocio, cultura y religión (COFOG 08)"
+medioambiente,"medio ambiente|medioambient\w*","gasto en medio ambiente",gov_10a_exp,"na_item=TE&cofog99=GF05","gasto en protección del medio ambiente (COFOG 05)"
+seguridad,"polic[ií]a|seguridad ciudadana|orden p[uú]blico|justicia","gasto en orden público y seguridad",gov_10a_exp,"na_item=TE&cofog99=GF03","gasto en orden público y seguridad (COFOG 03)"
+gasto,"gasto p[uú]blico|gasto total","gasto público total",gov_10a_main,"na_item=TE","gasto público total"

@@ -1,0 +1,124 @@
+---
+title: "14 · Senado — senadores y Diario de Sesiones del Pleno"
+subtitle: "Fichas oficiales de senadores y turnos de palabra del Diario de Sesiones (Pleno y Diputación Permanente)"
+date: today
+lang: es
+format:
+  html:
+    theme:
+      light: [cosmo, ../web/estilo/base.scss]
+      dark: [cosmo, ../web/estilo/base.scss, ../web/estilo/oscuro.scss]
+    toc: true
+    toc-depth: 3
+    self-contained: true
+execute:
+  warning: true
+  message: true
+---
+
+```{r setup}
+#| include: false
+source("../_params.R")
+devtools::load_all(ROOT, quiet = TRUE)
+q <- function(sql, ...) DBI::dbGetQuery(con, sql, ...)
+LEG_SENADO <- "XV"   # legislatura del Senado (cambiarla al constituirse la siguiente)
+```
+
+## Propósito
+
+El Senado no publica un índice de intervenciones con texto. La fuente
+primaria es el **Diario de Sesiones** (PDF oficial), que se parte en turnos
+de palabra con reglas fijas, como en el Congreso:
+
+- **Senadores:** ficha oficial de cada uno (XML de datos abiertos; HTML si
+  el XML no existe). Persona con identificador `senado_senador` (idweb),
+  vínculos `senador`, `miembro_grupo` y `electo_por` con fechas. Quien ya
+  era diputado (mismo nombre completo, sin homónimos) conserva su ente.
+- **Diarios:** `DS_P_<leg>_<núm>.PDF` (Pleno) y `DS_DP_…` (Diputación
+  Permanente), enumerados por número. Cada PDF queda archivado en
+  `fuentes/SENADO/diarios/` con su sha256.
+- **Turnos:** cabeceras «El señor APELLIDOS:» / «La señora CARGO
+  (Apellidos):». El hablante se enlaza solo si los apellidos casan con un
+  único senador de la legislatura o un único miembro del Gobierno; si no,
+  queda la cabecera literal sin enlazar. Nunca se completa ni se adivina.
+- **Sin vídeo ni hora por turno:** el XML de sesiones del Senado que los
+  traía está desfasado (octubre de 2025).
+
+## Carga
+
+```{r cargar}
+con <- db_conectar(DB_SQLITE)
+db_migrar(con)
+senado_actualizar(con, file.path(DIR_RAW, "SENADO"), LEG_SENADO, max_diarios = Inf)
+```
+
+## Cobertura
+
+### Senadores
+
+```{r senadores}
+q("SELECT COUNT(DISTINCT v.ente_a) AS senadores,
+          SUM(v.hasta IS NULL) AS sin_baja,
+          MIN(v.desde) AS primera_alta, MAX(v.desde) AS ultima_alta
+   FROM ente_vinculo v WHERE v.tipo = 'senador' AND v.detalle LIKE ?",
+  params = list(paste0("Leg. ", LEG_SENADO, " ·%")))
+```
+
+Senadores que también tienen identificador del Congreso (mismo ente):
+
+```{r senadores_diputados}
+q("SELECT e.nombre, GROUP_CONCAT(DISTINCT i2.valor) AS literal_congreso
+   FROM ente_identificador i JOIN ente e ON e.id = i.ente_id
+   JOIN ente_identificador i2 ON i2.ente_id = i.ente_id AND i2.sistema = 'congreso_diputado'
+   WHERE i.sistema = 'senado_senador' GROUP BY e.id ORDER BY e.nombre")
+```
+
+Por grupo parlamentario (vínculo vigente o último):
+
+```{r grupos}
+q("SELECT g.nombre AS grupo, COUNT(DISTINCT v.ente_a) AS senadores
+   FROM ente_vinculo v JOIN ente g ON g.id = v.ente_b
+   JOIN ente_identificador i ON i.ente_id = g.id AND i.sistema = 'senado_grupo'
+   WHERE v.tipo = 'miembro_grupo' AND v.detalle LIKE ?
+   GROUP BY g.id ORDER BY senadores DESC", params = list(paste0("Leg. ", LEG_SENADO, " ·%")))
+```
+
+### Diarios y turnos
+
+```{r diarios}
+q("SELECT x.organo, COUNT(DISTINCT x.fuente_id) AS diarios, COUNT(*) AS turnos,
+          ROUND(100.0 * SUM(x.hablante_id IS NOT NULL) / COUNT(*), 1) AS pct_enlazados,
+          MIN(x.sesion) AS desde, MAX(x.sesion) AS hasta
+   FROM intervencion x WHERE x.organo LIKE 'Senado:%' GROUP BY x.organo")
+```
+
+Diarios registrados sin turnos (revisar):
+
+```{r sin_turnos}
+q("SELECT f.titulo, f.fecha_publicacion FROM fuente f
+   WHERE f.origen_id = 'senado_diarios' AND f.url_original LIKE '%/ds/DS_%'
+     AND NOT EXISTS (SELECT 1 FROM intervencion x WHERE x.fuente_id = f.id)")
+```
+
+### Cabeceras sin enlazar
+
+Las más frecuentes. Se revisan para ajustar las reglas (p.ej. cargos de la
+Mesa a secas, comparecientes, homónimos). Nunca se rellenan a mano ni con
+modelos.
+
+```{r sin_enlazar}
+q("SELECT orador_literal, COUNT(*) AS turnos FROM intervencion
+   WHERE organo LIKE 'Senado:%' AND hablante_id IS NULL
+   GROUP BY orador_literal ORDER BY turnos DESC LIMIT 25")
+```
+
+### Quién más interviene en el Pleno del Senado
+
+```{r ranking}
+q("SELECT e.nombre, COUNT(*) AS turnos, COUNT(DISTINCT x.sesion) AS sesiones,
+          SUM(LENGTH(x.texto)) / 1000 AS miles_caracteres
+   FROM intervencion x JOIN ente e ON e.id = x.hablante_id
+   WHERE x.organo LIKE 'Senado:%'
+   GROUP BY e.id ORDER BY turnos DESC LIMIT 20")
+DBI::dbDisconnect(con)
+```

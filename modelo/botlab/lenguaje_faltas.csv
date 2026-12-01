@@ -1,0 +1,19 @@
+id,patron,nota
+aver,\baver\b,«aver» por «a ver» o «haber»
+haber_si,\bhaber si\b,«haber si» por «a ver si»
+a_participio,\b(a|ha ver) (sido|hecho|dicho|pasado|estado|salido|venido|puesto|visto|tenido|habido|vuelto|ganado|perdido)\b,«a + participio» por «ha + participio»
+echo,\b(he|has|ha|han|hemos|habéis|a) echo\b,«echo» por «hecho»
+ay_que,\b(ay|ahi|ahí) que\b,«ay/ahí que» por «hay que»
+hay_ahi,\b(hay|ay) (esta|están|estan|va|van|viene|vienen|fuera|dentro)\b,«hay» por «ahí»
+ahi_hay,\bahi (muchos|muchas|mucho|mucha|un|una|unos|unas|poco|pocos|más|mas)\b,«ahí» por «hay»
+valla,\b(que|ojalá|ojala|se|ya|me|te|no|y) valla\b,«valla» por «vaya»
+tubo_verbo,\b(no|ya|se|que|le|nos|les|me|te|él|el|ella|nunca|siempre) tubo\b(?! de),«tubo» por «tuvo»
+haber_haya,\bque aya\b|\bsi aya\b|\bno aya\b,«aya» por «haya»
+de_que,\b(pienso|creo|digo|opino|dice|dicen|cree|piensa|opina|supongo) de que\b,dequeísmo
+sino_si_no,\bsi no (que|sino)\b,«si no» por «sino»
+a_ver_haber,\b(puede|debe|deben|pueden|va a|van a|podría|debería|podrían) a ver\b,«a ver» por «haber»
+con_migo,\bcon (migo|tigo|sigo)\b,«con migo» por «conmigo»
+echar_hechar,\b(hechar|hechado|hechando)\b,«hechar» por «echar»
+tu_sustantivo,\btú (cara|casa|coche|madre|padre|familia|opinión|opinion|vida|país|pais|culpa|trabajo|forma|manera|voz|boca|lengua|gente|partido|presidente|hijo|hija)\b,regla:lenguaje-v3 · «tú» con tilde por «tu» ante un sustantivo
+por_que_sin_interrogacion,^(?s)(?!.*¿).*\bpor que (no|aquí|aqui|el|la|los|las|es|son|ya|todo|todos|si|se|me|te|lo|han|ha|hay|nos|nadie)\b,regla:lenguaje-v3 · «por que» por «porque» ante artículo o pronombre y sin ¿ en el mensaje
+a_por_ha,\b(se|me|te|le|les|nos|lo|él|ella) a \p{L}+(ado|ido)\b,regla:lenguaje-v3.1 · «a» por «ha» ante un participio (se a ido o me a gustado)

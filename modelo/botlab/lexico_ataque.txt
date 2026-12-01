@@ -1,0 +1,41 @@
+# Ataque a la persona sin insulto de diccionario: fórmulas en segunda persona
+# que juzgan a quien responde («privilegiados como tú», «tú eres más de…»).
+# Autoría: asistente:claude, 2026-11-04, sin verificar. Amplíalo o corrígelo a mano.
+# Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final.
+multiplicate por cero
+hijo* de papa
+estas en el mundo por estar
+no tienes ni idea
+no teneis ni idea
+das pena
+dais pena
+das asco
+dais asco
+callate
+callaos
+vete a la mierda
+vete a tomar por
+vete a freir
+iros a la mierda
+aprende a leer
+vuelve al colegio
+ignorante*
+analfabet*
+# ampliado 2026-11-04 con los mensajes de una cuenta de la base (asistente:claude, sin verificar)
+no tienes verguenza
+no teneis verguenza
+lo necesitas
+necesitas una
+ve al psicologo
+vete al psicologo
+al psiquiatra
+lo eres tu
+eso lo seras tu
+lo diras por ti
+aplicate el cuento
+os faltan
+te faltan
+oink
+a disfrutar lo votado
+
+# Revisión 2026-11-16 (SOCIESCORE v3, muestra de 200 mensajes marcados hostiles; asistente:claude, sin verificar): quitadas/acotadas como tu, como vosotros, tu eres, eres un*, sois un*, sois unos, vete a, iros a, lee un poco, tu tambien

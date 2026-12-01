@@ -1,0 +1,4 @@
+# Clientes de la API de Anthropic (procesos/30_analizar/api_*.py). Se lanzan solo con procesos/90_mantener/api_lanzar.sh,
+# que toma la clave del archivo privado ($REALIDAD_PRIVADO/.env) y exige --tope.
+# Instalar: .venv/bin/pip install -r py/requirements-api.txt
+anthropic>=0.40

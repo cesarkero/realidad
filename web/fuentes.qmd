@@ -1,0 +1,119 @@
+---
+title: "Fuentes"
+subtitle: "Bibliografía única de la web: de dónde sale cada dato, cuántos archivos guardamos y con qué huella."
+---
+
+[← Acerca de](about.qmd){.mp-volver}
+
+Cada fila es una serie o un documento de un organismo. **Archivos** son las copias guardadas en el proyecto; **sha256** es su huella: si alguien cambia el original, se nota. **Modo** dice cómo llegan: **automático** (un conector o una regla fija en la cola), **puntual** (una descarga por encargo), **a mano** o **solo a mano** (cuando la web lo prohíbe a los programas).
+
+```{ojs}
+//| echo: false
+//| output: false
+fu = fetch("datos/fuentes.json").then(r => r.ok ? r.json() : null).catch(() => null)
+num = x => x == null ? "—" : x.toLocaleString("es-ES")
+MODO = ({automatico: "automático", puntual: "puntual", a_mano: "a mano", solo_a_mano: "solo a mano", sin_conector: "sin conector"})
+TIPO_H = ({
+  sin_sha256: "Archivos sin sha256",
+  sin_registro: "En disco, sin registro en la base",
+  sin_url: "Sin URL",
+  sin_documentar: "Se usa sin estar documentado",
+  indicador_sin_serie: "Indicador de DICEN sin serie conectada",
+  organismo_sin_documento: "Organismo citado sin documento archivado",
+  programa_sin_archivo: "Programa electoral sin archivar"
+})
+PESTANAS = ["HOY", "HECHOS", "VERDAD", "OPINIÓN", "METAPOLÍTICA", "BOT-LAB"]
+// 2026-11-13 (usuario): nombres visibles AHORA, DICEN, HACEN, OPINAN (antes HOY, HECHOS, VERDAD, OPINIÓN); las claves de los datos no cambian
+ETIQ = p => ({HOY: "AHORA", HECHOS: "DICEN", VERDAD: "HACEN", "OPINIÓN": "OPINAN", "BOT-LAB": "SOCIAL-LAB"})[p] ?? p
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!fu) return html`<p class="vacio">Sin datos todavía: falta ejecutar fuentes_exportar().</p>`;
+  const r = fu.resumen, h = r.huecos ?? {};
+  const nh = Object.values(h).reduce((a, b) => a + b, 0);
+  return html`<p class="fu-resumen"><b>${num(r.organismos)}</b> organismos · <b>${num(r.series)}</b> series o documentos ·
+    <b>${num(r.archivos)}</b> archivos registrados, <b>${num(r.con_sha)}</b> con sha256
+    (${(100 * r.con_sha / r.archivos).toLocaleString("es-ES", {maximumFractionDigits: 1})} %) ·
+    <a href="#huecos">${num(nh)} huecos</a> · actualizado ${fu.generado.slice(0, 10)}</p>`;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof filtro = {
+  const f = html`<form class="fu-filtros">
+    <div class="buscador"><input type="search" name="q" placeholder="Buscar organismo, serie o uso…" autocomplete="off"></div>
+    <select name="p"><option value="">Todas las pestañas</option>${PESTANAS.map(p => html`<option value="${p}">${ETIQ(p)}</option>`)}</select>
+    <select name="m"><option value="">Todos los modos</option>${Object.entries(MODO).map(([k, v]) => html`<option value=${k}>${v}</option>`)}</select>
+    <label><input type="checkbox" name="h"> solo con huecos</label>
+  </form>`;
+  const leer = () => { f.value = {q: f.q.value.trim().toLowerCase(), p: f.p.value, m: f.m.value, h: f.h.checked};
+                       f.dispatchEvent(new CustomEvent("input")); };
+  f.addEventListener("input", e => { if (e.isTrusted) leer(); });
+  f.addEventListener("change", leer);
+  f.addEventListener("submit", e => e.preventDefault()); // antes onsubmit en línea (2026-11-17, XSS)
+  f.value = {q: "", p: "", m: "", h: false};
+  return f;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!fu) return html``;
+  const conHueco = new Set(fu.huecos.filter(x => x.organismo).map(x => x.organismo + "|" + x.serie));
+  const norm = s => (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const q = norm(filtro.q);
+  const ss = fu.series.filter(s =>
+    (!q || norm([s.organismo, s.serie, s.uso, s.nota, s.url].join(" ")).includes(q)) &&
+    (!filtro.p || (s.pestanas ?? "").split(";").includes(filtro.p)) &&
+    (!filtro.m || s.modo === filtro.m) &&
+    (!filtro.h || conHueco.has(s.organismo + "|" + s.serie)));
+  if (!ss.length) return html`<p class="vacio">Nada coincide con el filtro.</p>`;
+  const grupos = d3.groups(ss, s => s.organismo).sort((a, b) => a[0].localeCompare(b[0], "es"));
+  const enlace = s => !s.url ? html`<span class="fu-falta">sin URL</span>`
+    : s.url === "por_documento" ? html`<span class="ficha-meta">una por documento</span>`
+    : html`<a href=${s.url} target="_blank" rel="noopener">${s.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "").slice(0, 48)}</a>`;
+  const archivos = s => s.archivos == null ? html`<span class="ficha-meta">—</span>`
+    : s.procedencia === "disco" ? html`<span class="fu-falta">${num(s.archivos)} en disco</span>${s.con_sha ? html`<br><span class="ficha-meta">${num(s.con_sha)} sha256 en manifiesto</span>` : ""}`
+    : html`${num(s.archivos)}${s.con_sha < s.archivos ? html`<br><span class="fu-falta">${num(s.archivos - s.con_sha)} sin sha256</span>` : html`<br><span class="ficha-meta">todos con sha256</span>`}`;
+  const fechas = s => !s.desde ? "—" : s.desde === s.hasta ? s.desde : `${s.desde} → ${s.hasta}`;
+  return html`<div class="fu-lista">${grupos.map(([o, xs]) => html`<section class="fu-org">
+    <h3>${o} <span class="ficha-meta">${xs.length}</span></h3>
+    <table class="fu-tabla"><thead><tr><th>Serie o documento</th><th>Archivos</th><th>Fechas</th><th>Pestañas · uso</th><th>Modo</th></tr></thead>
+    <tbody>${xs.map(s => html`<tr class=${conHueco.has(s.organismo + "|" + s.serie) ? "fu-hueco" : ""}>
+      <td>${s.serie}<br>${enlace(s)}${s.nota ? html`<br><span class="ficha-meta">${s.nota}</span>` : ""}</td>
+      <td class="fu-num">${archivos(s)}</td>
+      <td class="fu-fecha">${fechas(s)}</td>
+      <td>${(s.pestanas ?? "").split(";").filter(Boolean).map(p => html`<span class="fu-pestana">${ETIQ(p)}</span>`)}<br>${s.uso ?? ""}</td>
+      <td class="fu-modo fu-modo-${s.modo}">${MODO[s.modo] ?? s.modo ?? ""}</td></tr>`)}</tbody></table></section>`)}</div>`;
+}
+```
+
+## Huecos {#huecos}
+
+Lo que todavía no cumple la regla del proyecto (toda fuente archivada, con sha256 y URL, y documentada aquí). Se calcula solo, cada vez que se exporta.
+
+```{ojs}
+//| echo: false
+{
+  if (!fu) return html``;
+  const g = d3.groups(fu.huecos, x => x.tipo);
+  const orden = Object.keys(TIPO_H);
+  g.sort((a, b) => orden.indexOf(a[0]) - orden.indexOf(b[0]));
+  return html`<div class="fu-huecos">${g.map(([t, xs]) => html`<details>
+    <summary><b>${TIPO_H[t] ?? t}</b> <span class="ficha-meta">${xs.length}</span></summary>
+    <table class="fu-tabla"><tbody>${xs.map(x => html`<tr>
+      <td>${x.organismo ?? html`<span class="ficha-meta">—</span>`}</td><td>${x.serie}</td>
+      <td class="fu-num">${x.n == null ? "" : num(x.n)}</td><td>${x.detalle}</td></tr>`)}</tbody></table></details>`)}</div>`;
+}
+```
+
+## Metodología
+
+La lista la hace `fuentes_exportar()` (R/fuentes.R) sin red y sin modelos: lee la tabla `fuente` agrupada por conector y medio, las tablas que guardan sus propios archivos con sha256, el acervo de documentos con que DICEN contrasta cifras, el inventario de programas electorales y las tablas de retribuciones. Las reglas que asignan cada grupo a un organismo, una serie y unas pestañas son públicas y editables: `modelo/fuentes/series.csv` y `modelo/fuentes/indicadores_regla.csv`. El catálogo de orígenes, con su estado y sus condiciones de uso, está en [Acerca de](about.qmd).
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}

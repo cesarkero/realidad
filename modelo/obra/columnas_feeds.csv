@@ -1,0 +1,19 @@
+id,medio,url_feed,comprobado_en,nota
+elpais_opinion,EL PAÍS,https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/opinion/portada,2026-11-02,Opinión y tribunas; firma en dc:creator.
+eldiario_opinion,elDiario.es,https://www.eldiario.es/rss/opinion/,2026-11-02,
+elmundo_opinion,El Mundo,https://e00-elmundo.uecdn.es/elmundo/rss/opinion.xml,2026-11-02,Solo las últimas piezas.
+abc_opinion,ABC,https://www.abc.es/rss/2.0/opinion/,2026-11-02,
+lavanguardia_opinion,La Vanguardia,https://www.lavanguardia.com/rss/opinion.xml,2026-11-02,
+infolibre_opinion,infoLibre,https://www.infolibre.es/rss/opinion/,2026-11-02,
+20minutos_opinion,20minutos,https://www.20minutos.es/rss/opinion/,2026-11-02,
+theobjective_opinion,The Objective,https://theobjective.com/opinion/feed/,2026-11-02,
+okdiario_opinion,OKDIARIO,https://okdiario.com/opinion/feed,2026-11-02,
+elindependiente_opinion,El Independiente,https://www.elindependiente.com/opinion/feed/,2026-11-02,
+libertaddigital_opinion,Libertad Digital,https://www.libertaddigital.com/opinion/rss.xml,2026-11-02,
+eldebate_opinion,El Debate,https://www.eldebate.com/rss/opinion.xml,2026-11-02,
+lavozdegalicia_opinion,La Voz de Galicia,https://www.lavozdegalicia.es/opinion/index.xml,2026-11-02,
+elcorreo_opinion,El Correo,https://www.elcorreo.com/rss/2.0/?section=opinion,2026-11-02,
+expansion_opinion,Expansión,https://www.expansion.com/rss/opinion.xml,2026-11-02,
+elsalto_opinion,El Salto,https://www.elsaltodiario.com/opinion/feed,2026-11-02,Atom.
+ara_opinio,Ara,https://www.ara.cat/rss/category/section/100200/,2026-11-02,En catalán.
+naciodigital_opinio,Nació Digital,https://naciodigital.cat/rss/opinio,2026-11-02,En catalán.

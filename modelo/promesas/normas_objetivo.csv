@@ -1,0 +1,7 @@
+alias,boe_id,nombre,nota
+"ley\s+mordaza|ley\s+de\s+seguridad\s+ciudadana|ley\s+org[aá]nica\s+4\s*/\s*2015|\bLO\s+4\s*/\s*2015","BOE-A-2015-3442","Ley Orgánica 4/2015, de protección de la seguridad ciudadana","Consolidado archivado en fuentes/PROGRAMAS/normas_objetivo/ (sha256 en manifiesto_sha256.txt)"
+"\bLOMCE\b|ley\s+Wert|mejora\s+de\s+la\s+calidad\s+educativa|ley\s+org[aá]nica\s+8\s*/\s*2013","BOE-A-2013-12886","Ley Orgánica 8/2013, para la mejora de la calidad educativa","El consolidado la marca «[Disposición derogada]»; fecha de derogación = última actualización publicada"
+"ley\s+de\s+secretos\s+oficiales|ley\s+9\s*/\s*1968","BOE-A-1968-444","Ley 9/1968, sobre secretos oficiales",
+"\bLRSAL\b|racionalizaci[oó]n\s+y\s+sostenibilidad\s+de\s+la\s+administraci[oó]n\s+local|ley\s+27\s*/\s*2013","BOE-A-2013-13756","Ley 27/2013, de racionalización y sostenibilidad de la Administración Local",
+"ley\s+de\s+estabilidad\s+presupuestaria|ley\s+Montoro|ley\s+org[aá]nica\s+2\s*/\s*2012","BOE-A-2012-5730","Ley Orgánica 2/2012, de Estabilidad Presupuestaria y Sostenibilidad Financiera",
+"ley\s+de\s+memoria\s+hist[oó]rica|ley\s+de\s+memoria\s+democr[aá]tica|ley\s+52\s*/\s*2007|ley\s+20\s*/\s*2022","BOE-A-2007-22296","Ley 52/2007, de Memoria Histórica (derogada por la Ley 20/2022, de Memoria Democrática)","Sinónimo Memoria Histórica ↔ Memoria Democrática (decisión del principal, 2026-11-14)"

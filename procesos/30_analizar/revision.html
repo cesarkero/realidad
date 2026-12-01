@@ -1,0 +1,82 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión al azar · DICEN</title>
+<style>
+:root{--t:#161616;--s:#6b6b6b;--b:#e3e3e3;--bg:#fff;--si:#1a7f4b;--no:#b3261e;--du:#8a6d00}
+@media (prefers-color-scheme:dark){:root{--t:#eee;--s:#a8a8a8;--b:#333;--bg:#141414;--si:#4cc38a;--no:#ff8a80;--du:#e6c75a}}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--t);background:var(--bg)}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;margin:.2rem 0}
+.meta{color:var(--s);font-size:.8rem}
+.fr{border-left:4px solid var(--t);padding:.7rem .9rem;margin:.8rem 0;font-size:1.12rem;overflow-wrap:anywhere}
+.ctx{background:color-mix(in srgb,var(--b) 35%,transparent);border-radius:6px;padding:.6rem .8rem;font-size:.86rem;color:var(--s);overflow-wrap:anywhere}
+.ctx b{color:var(--t)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.8rem 0}
+@media (max-width:620px){.dos{grid-template-columns:1fr}}
+.et{border:1px solid var(--b);border-radius:6px;padding:.55rem .75rem}
+.et .k{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--s)}
+.et .v{font-size:1rem;font-weight:600;margin:.15rem 0}
+.et .m{font-size:.83rem;color:var(--s)}
+.pq{font-size:.78rem;color:var(--s);margin:.3rem 0}
+.pregunta{margin:1rem 0 .4rem;font-weight:600}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;padding:.6rem 1.2rem;border:2px solid var(--t);background:none;color:var(--t);border-radius:6px;cursor:pointer}
+button.si{border-color:var(--si);color:var(--si)}button.no{border-color:var(--no);color:var(--no)}button.du{border-color:var(--du);color:var(--du)}
+button.sec{border:1px solid var(--b);color:var(--s);padding:.35rem .7rem;font-size:.85rem}
+button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+kbd{font:inherit;font-size:.75rem;border:1px solid currentColor;border-radius:3px;padding:0 .3rem;margin-left:.4rem;opacity:.7}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:.4rem;border:1px solid var(--b);background:none;color:var(--t);margin-top:.6rem}
+table{border-collapse:collapse;width:100%;font-size:.84rem;margin:.4rem 0 1rem}
+th,td{text-align:left;padding:.25rem .5rem;border-bottom:1px solid var(--b)}th{color:var(--s);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:1.4rem}summary{cursor:pointer;color:var(--s)}
+.barra{display:inline-block;height:.55rem;background:color-mix(in srgb,var(--si) 55%,transparent);border-radius:2px;vertical-align:middle}
+.sep{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+</style></head><body><main>
+<div class="sep"><h1>Revisión al azar</h1><span class="meta" id="cont"></span></div>
+<div class="meta">Voluntaria y puntual: responde cuando quieras, salta lo que no te diga nada. Solo local; no se publica.</div>
+<div id="caja"></div>
+<details id="inf"><summary>Cómo van las reglas y la API según tus respuestas</summary><div id="informe"></div></details>
+</main>
+<script>
+const $=s=>document.querySelector(s);let cur=null,saltadas=[];
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function et(k,v,m){const d=E('div','et');d.append(E('div','k',k),E('div','v',v),E('div','m',m||''));return d}
+async function sig(){
+  const r=await (await fetch('/rev/siguiente?saltadas='+saltadas.join(','))).json();const c=$('#caja');c.replaceChildren();
+  if(r.fin){c.append(E('p','',`No quedan afirmaciones sin responder. Respondidas: ${r.respondidas}.`));cur=null;return}
+  cur=r;$('#cont').textContent=`${r.respondidas} respondidas`;
+  c.append(E('div','pq',[r.programa,r.fecha,r.canal,r.tipo_pieza,r.quien?('habla: '+r.quien):'',r.t!=null?('min '+Math.floor(r.t/60)):''].filter(Boolean).join(' · ')));
+  if(r.antes){const x=E('div','ctx');x.append(E('b','','antes: '),document.createTextNode('…'+r.antes));c.append(x)}
+  c.append(E('div','fr',r.literal));
+  if(r.despues){const x=E('div','ctx');x.append(E('b','','después: '),document.createTextNode(r.despues+'…'));c.append(x)}
+  if(r.repite>1)c.append(E('div','pq',`El mismo texto sale ${r.repite} veces en la base.`));
+  const d=E('div','dos');
+  d.append(et('Reglas locales',(r.regla.comprobable?'comprobable / por contrastar':'no comprobable'),r.regla.cat+(r.nota&&r.regla.cat.startsWith('contrastada')?' · '+r.nota.slice(0,200):'')));
+  d.append(et('API (Sonnet)',(r.api.comprobable?'comprobable':'no comprobable')+' · '+r.api.categoria,r.api.motivo));
+  c.append(d);
+  c.append(E('div','pregunta','¿Se puede comprobar con una fuente oficial española (serie, BOE, registro)?'));
+  const b=E('div','btns');
+  for(const [k,t,cl,key] of [['si','Sí','si','S'],['no','No','no','N'],['dudoso','Dudoso','du','D']]){const x=E('button',cl,t);x.append(E('kbd','',key));x.onclick=()=>resp(k);b.append(x)}
+  const sk=E('button','sec','Saltar');sk.append(E('kbd','','␣'));sk.onclick=saltar;b.append(sk);
+  if(r.url){const a=E('a','',' abrir fuente');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='color:var(--s);font-size:.85rem;align-self:center';b.append(a)}
+  c.append(b);const n=E('textarea');n.id='nota';n.rows=2;n.placeholder='Nota opcional (por qué)';c.append(n);
+}
+async function resp(v){if(!cur)return;
+  await fetch('/rev/respuesta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:cur.id,clave:cur.clave,estrato:cur.estrato,regla:cur.regla,api:cur.api,veredicto:v,nota:$('#nota').value})});
+  sig();if($('#inf').open)informe()}
+function saltar(){if(cur)saltadas.push(cur.clave);sig()}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.ctrlKey||e.metaKey)return;
+  const k=e.key.toLowerCase();if(k==='s')resp('si');else if(k==='n')resp('no');else if(k==='d')resp('dudoso');else if(k===' '){e.preventDefault();saltar()}});
+const pc=x=>x?`${Math.round(x[0]*100)} % (${Math.round(x[1]*100)}–${Math.round(x[2]*100)})`:'';
+function tabla(tit,filas){const t=E('table');const h=E('tr');['Grupo','n','Acuerdo contigo (IC 95 %)'].forEach(x=>h.append(E('th','',x)));t.append(h);
+  for(const f of filas){const r=E('tr');r.append(E('td','',f.grupo.join(' → ').replace(/true/,'comprobable').replace(/false/,'no comprobable')),E('td','n',f.n));const c=E('td');
+    const b=E('span','barra');b.style.width=Math.round(f.precision[0]*100)+'px';c.append(b,document.createTextNode(' '+pc(f.precision)));r.append(c);t.append(r)}
+  const w=E('div');w.append(E('b','',tit),t);return w}
+async function informe(){const r=await (await fetch('/rev/informe')).json();const c=$('#informe');c.replaceChildren();
+  c.append(E('p','meta',`${r.respondidas} respuestas · ${r.utiles} con Sí/No · ${r.dudosas} dudosas`
+    +(r.api_global.acuerdo_ponderado!=null?` · acuerdo ponderado por estrato: API ${Math.round(r.api_global.acuerdo_ponderado*100)} %, reglas ${Math.round(r.reglas_global.acuerdo_ponderado*100)} % (cubre el ${Math.round(r.api_global.cobertura*100)} % de la población)`:'')
+    +(Object.keys(r.en_desacuerdo).length?` · cuando discrepan: ${Object.entries(r.en_desacuerdo).map(([k,v])=>k+' '+v).join(', ')}`:'')));
+  c.append(tabla('API por categoría',r.api_por_categoria),tabla('Reglas por categoría',r.reglas_por_categoria))}
+$('#inf').addEventListener('toggle',()=>{if($('#inf').open)informe()});
+sig();
+</script></body></html>

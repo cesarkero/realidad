@@ -1,0 +1,15 @@
+patron,motivo,regla,desde,autor
+"{NM}(?=,\s+(?:un\s+joven\s+investigador|ese\s+autónomo)\b)",Particular presentado con su ocupación y su situación,regla:retirar-nombres-v2,2026-12-01,asistente:claude
+"{NM}(?=,\s+(?:veïn[ao]|vecin[ao])\s+(?:de|d')\s*[A-ZÁÉÍÓÚ])",Vecino o vecina con su residencia (castellano y catalán),regla:retirar-nombres-v2,2026-12-01,asistente:claude
+(?:mientras|que)\s+\K{NM0}(?=\s+pelea\s+para\s+que\s+no\s+la\s+echen),Particular que afronta un desahucio,regla:retirar-nombres-v2,2026-12-01,asistente:claude
+{NM0}(?=\s+es\s+una?\s+(?:persona\s+de\s+[A-ZÁÉÍÓÚ]|mujer\s+de\s+[A-ZÁÉÍÓÚ])),Particular presentado con su situación (a principio de frase),regla:retirar-nombres-v2,2026-12-01,asistente:claude
+(?i:desahuci\w*)\s+(?:de|a)\s+(?:la señora\s+|doña\s+|don\s+|el señor\s+)?\K{NM}(?:\s+y\s+{NM})*,Particular desahuciado (situación personal),regla:retirar-nombres-v2,2026-12-01,asistente:claude
+"(?i:desahuci)[^.]{0,200}?\b(?:como el de|con la señora|con el señor)\s+\K{NM}(?=\s*(?:en\s+[A-ZÁÉÍÓÚ]|,|\s+o\b|;|\.|\s+que\b))",Particular desahuciado citado por su nombre,regla:retirar-nombres-v2,2026-12-01,asistente:claude
+"(?i:personas|familias|casos)[^.,]{0,40},\s+como\s+\K{NM}(?=,\s+en\s+[A-ZÁÉÍÓÚ])","Particular puesto como ejemplo, con su residencia",regla:retirar-nombres-v2,2026-12-01,asistente:claude
+"el de\s+\K{NM}(?=,\s+de\s+{NM},\s+de\s+\d{1,3}\s+años)",Particular con su residencia y su edad,regla:retirar-nombres-v2,2026-12-01,asistente:claude
+"(?i:vecin[oa]s?)\s+\K{NM}(?=,)",Vecino o vecina citado por su nombre (residencia),regla:retirar-nombres-v2,2026-12-01,asistente:claude
+"(?i:gente|personas?|casos?)\s+como\s+\K{NM}(?:\s+y\s+{NM})?(?=,\s+(?:que|esa|ese|una?|de)\b)","Particular puesto como ejemplo, con su situación",regla:retirar-nombres-v2,2026-12-01,asistente:claude
+"(?:pienso\s+(?:también\s+)?en|rostro\s+en|ley\s+es\s+también\s+para|pareja,|suicidio\s+de)\s+\K{NM0}(?:\s*,\s*{NM0})*(?:\s+[yo]\s+{NM0})?",Particular citado por su situación personal,regla:retirar-nombres-v2,2026-12-01,asistente:claude
+"(?:niñas|asesinato del español|le faltaron a|guardias civiles asesinados en Barbate,|pobre señora)\s+\K{NM}(?:\s+y\s+{NM})*",Víctima o particular citado por su nombre,regla:retirar-nombres-v2,2026-12-01,asistente:claude
+"(?:se llama\s+)?(?<!\bde\s)(?<!\ben\s)(?<!\bdel\s)\K{NM}(?:\s+y\s+{NM})*(?=(?:,\s+(?:de|con)|,?\s+tiene|,?\s+tenía)\s+(?:casi\s+)?\d{1,3}(?:\s+o\s+\d{1,3})?\s+años)","Particular con su edad. {NM} = nombre propio (1 a 3 palabras, no a principio de frase); {NM0} = igual, también a principio de frase. Se salta si es una persona pública de la base",regla:retirar-nombres-v2,2026-12-01,asistente:claude
+"(?<!\bde\s)(?<!\bdel\s)\K{NM}(?=,\s+una?\s+(?:vecin[oa]|señora|anciana?o?|mujer|hombre|persona)\s+de\s+(?:casi\s+)?\d{1,3}\s+años)",Particular con su edad,regla:retirar-nombres-v2,2026-12-01,asistente:claude

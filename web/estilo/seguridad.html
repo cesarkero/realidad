@@ -1,0 +1,22 @@
+<!-- DOMPurify 3.4.17 alojado en local, sin CDN (2026-11-17, XSS; notas/plan_seguridad.md). Lo usan la plantilla html segura (_html_seguro.qmd) y md (_md_seguro.qmd). Origen: npm dompurify-3.4.17.tgz, integridad sha512 comprobada; sha256 de purify.min.js: cd37898f9782adf54820c413191b5691803f0f137c799d6edcfd38523b4c2c31 -->
+<script src="estilo/purify.min.js"></script>
+<script>
+// 2026-11-30 (revisión de web/): todo enlace que DOMPurify deja con target="_blank" sale con
+// rel="noopener noreferrer" (la página abierta no puede tocar window.opener ni ve de dónde viene).
+if (window.DOMPurify) DOMPurify.addHook("afterSanitizeAttributes", n => {
+  if (n.getAttribute && n.getAttribute("target") === "_blank") n.setAttribute("rel", "noopener noreferrer");
+});
+// Quarto escribe onclick en línea en el botón del menú (móvil) y en el de modo oscuro. Se pasan a addEventListener
+// y se quita el atributo, para poder prohibir los manejadores en línea con la CSP (script-src-attr 'none'). 2026-11-17, XSS.
+document.addEventListener("DOMContentLoaded", () => {
+  // web/_sin_terceros.R (posrender) ya cambia en el HTML esos onclick por data-onclick-quitado (2026-11-17: si no, la CSP avisa al leer la página)
+  document.querySelectorAll(".navbar-toggler[onclick], .navbar-toggler[data-onclick-quitado]").forEach(b => {
+    b.removeAttribute("onclick");
+    b.addEventListener("click", () => { if (window.quartoToggleHeadroom) window.quartoToggleHeadroom(); });
+  });
+  document.querySelectorAll(".quarto-color-scheme-toggle[onclick], .quarto-color-scheme-toggle[data-onclick-quitado]").forEach(a => {
+    a.removeAttribute("onclick");
+    a.addEventListener("click", e => { e.preventDefault(); window.quartoToggleColorScheme(); });
+  });
+});
+</script>

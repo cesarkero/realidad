@@ -1,0 +1,7 @@
+patron,nota
+MUNICIPAL,«Municipal» o «Municipals» en el nombre
+AYUNTAMIENTO,«Ayuntamiento» en el nombre
+EMPRESA PUBLICA,«Empresa Pública» en el nombre
+SOCIEDAD PUBLICA,«Sociedad Pública» en el nombre
+\bSME\b,sociedad mercantil estatal (S.M.E.)
+\bS ?M ?E\b,sociedad mercantil estatal (S.M.E.)

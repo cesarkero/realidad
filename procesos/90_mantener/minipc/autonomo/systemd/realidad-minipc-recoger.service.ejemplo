@@ -1,0 +1,13 @@
+# SIN ACTIVAR (fase 1). Para el PC principal: copiar a
+# ~/.config/systemd/user/realidad-minipc-recoger.service (sin «.ejemplo»), y
+# llamarlo desde el arranque o la tarea horaria con
+#   systemctl --user start realidad-minipc-recoger.service
+# Solo trae y verifica; la unión a la base es un paso aparte del principal.
+[Unit]
+Description=realidad: recoger la bandeja del mini PC (en seco)
+
+[Service]
+Type=oneshot
+Nice=15
+WorkingDirectory=%h
+ExecStart=/bin/bash <REPO>/procesos/90_mantener/minipc/autonomo/recoger.sh

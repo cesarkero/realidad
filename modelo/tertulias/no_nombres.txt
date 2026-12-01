@@ -1,0 +1,26 @@
+# Expresiones que el extractor toma por nombres de contertulios y no lo son
+# (secciones, programas). Una por línea. asistente:claude, sin verificar.
+Vox Populi
+# 2026-11-09: enlaces de descarga y redes del pie de las descripciones (El Mundo,
+# elDiario.es, canal de la SER) y otras expresiones que salían como contertulios
+Voz Populi
+Apple Store
+Play Store
+Google Play
+App Store
+Apple Podcast
+Apple Podcasts
+Amazon Music
+Spotify Podcasts
+En Facebook
+En Instagram
+En Twitter
+En TikTok
+En YouTube
+Reino Unido
+Actualidad Económica
+Mas Madrid
+Más Madrid
+La Escuela de Vida
+El Análisis
+Izquierda Unida

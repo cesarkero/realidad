@@ -1,0 +1,27 @@
+tipo,valor,idioma,patron,nota
+contexto,,,\b(habla|hablo|idiomas?|lenguas?|domina|dominio|conocimientos? (de|del)|nivel|certificad[oa]|certificate|diploma|first|advanced|proficiency|toefl|ielts|toeic|delf|dalf|goethe|escuela oficial de idiomas|e\.?o\.?i\.?|traduct[oa]r|int[ée]rprete|filolog[íi]a|biling[üu]e|nativ[oa])\b,"Solo cuentan las frases que hablan de saber, estudiar o certificar un idioma. «Sindicato francés» o «traducido al italiano» no cuentan."
+idioma,inglés,,\b(ingl[ée]s|inglesa|english|cambridge|toefl|ielts|toeic|first certificate|advanced certificate|proficiency)\b,
+idioma,francés,,\b(franc[ée]s|francesa|delf|dalf|alliance fran[çc]aise)\b,
+idioma,alemán,,\b(alem[áa]n|alemana|goethe)\b,
+idioma,italiano,,\b(italian[oa])\b,
+idioma,portugués,,\b(portugu[ée]s|portuguesa)\b,
+idioma,árabe,,\b([áa]rabe)\b,
+idioma,chino,,\b(chino|mandar[íi]n)\b,
+idioma,ruso,,\b(ruso|rusa)\b,
+idioma,catalán,,\b(catal[áa]n|catalana|valenci[àa]n?o?)\b,"Catalán y valenciano juntos, como en la biografía cuando los cita."
+idioma,euskera,,\b(euskera|euskara|vasco)\b,
+idioma,gallego,,\b(gallego|galega?)\b,
+nivel,C2,inglés,\b(proficiency|cpe)\b,
+nivel,C2,francés,\b(dalf c2)\b,
+nivel,C2,,\b(c2|traduct[oa]r[a]? (e int[ée]rprete )?jurad[oa]|int[ée]rprete jurad[oa]|biling[üu]e|nativ[oa]|lengua materna)\b,"C2 o equivalente: Proficiency, DALF C2, traducción o interpretación jurada, bilingüe o lengua materna."
+nivel,C1,inglés,\b(advanced|cae)\b,
+nivel,C1,francés,\b(dalf c1)\b,
+nivel,C1,,\b(c1|filolog[íi]a)\b,"C1: Advanced de Cambridge, DALF C1. Una filología en esa lengua se cuenta como C1."
+nivel,B2,inglés,\b(first|fce)\b,
+nivel,B2,francés,\b(delf b2)\b,
+nivel,B2,,\b(b2|nivel avanzado|ciclo superior)\b,"B2: First de Cambridge, DELF B2, nivel avanzado o ciclo superior de la Escuela Oficial de Idiomas."
+nivel,B1,inglés,\b(pet)\b,
+nivel,B1,francés,\b(delf b1)\b,
+nivel,B1,,\b(b1|nivel intermedio)\b,B1.
+nivel,A2,inglés,\b(ket)\b,
+nivel,A2,,\b(a2|nivel b[áa]sico)\b,A2.

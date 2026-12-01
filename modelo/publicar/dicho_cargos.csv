@@ -1,0 +1,23 @@
+patron,motivo,regla,desde,autor
+\bministr[oa],Gobierno de España: ministros y vicepresidentes con cartera (también los anteriores),regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*(ex)?\s*vicepresident[ae]\s+(primer|segund|tercer)\w*\s+del\s+gobierno,Vicepresidencias del Gobierno,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*secretari[oa]s? de estado\b,Secretarías de Estado,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*subsecretari[oa]\b(?!\s+general de las naciones),Subsecretarías de los ministerios,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*secretari[oa] general\s+(de|para)\s+(la\s+|el\s+)?(transportes?\b|movilidad|reto demogr|uni[oó]n europea|ue\b|consumo y juego|agricultura y alimentaci|investigaci[oó]n|innovaci[oó]n|formaci[oó]n profesional),Secretarías generales de la Administración General del Estado,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*director(a)?\s+general\s+.*(\bministerio\b|gobierno de|consejer[ií]a|junta de|servicio de salud),Direcciones generales de ministerios y gobiernos autonómicos,regla:dicho-quien-v1,2026-12-01,asistente:claude
+"^\s*director(a)?\s+general\s+(de\s+)?(tr[aá]fico|agenda 2030|derechos de la infancia|planificaci[oó]n, coordinaci[oó]n|la agencia estatal)",Direcciones generales estatales,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*director(a)?\s+(general\s+)?(de\s+la\s+(de\s+la\s+)?|del\s+|de\s+)?(agencia espa[nñ]ola|autoritat catalana|instituto de las mujeres|instituto de la juventud|departamento de seguridad nacional|gabinete de la presidencia|oficina de asuntos econ[oó]micos|observatorio espa[nñ]ol de las drogas),"Organismos, agencias y gabinetes públicos",regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*director(a)?\s+ejecutiv[oa]\s+de la agencia espa[nñ]ola,Agencias públicas,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*(ex)?president[ae]\s+(interin[oa]\s+|en funciones\s+)?(del\s+tribunal|de la\s+(comisi[oó]n nacional|autoridad independiente|oficina independiente|sociedad estatal de participaciones industriales|corporaci[oó]n)|del\s+consejo\s+(de transparencia|de seguridad nuclear|superior de deportes|econ[oó]mico y social|de la productividad|de administraci[oó]n de la corporaci[oó]n)|del\s+(centro de investigaciones sociol|frob|fondo de reestructuraci[oó]n)|de la\s+c[aá]mara de comptos|de la entidad p[uú]blica empresarial),"Presidencias de tribunales, reguladores y organismos públicos",regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*(ex)?president[ae]\s+(de la\s+)?regi[oó]n de murcia,Presidencias autonómicas,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*(ex)?president[ae]\s+(de la\s+)?(generalitat|junta de|comunidad (de madrid|valenciana|foral)|gobierno de canarias|principado),Presidencias autonómicas,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*expresident[ae]\s+del\s+gobierno,Presidencias del Gobierno y de gobiernos autonómicos,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*gobernador[a]?\s+del\s+banco de espa[nñ]a,Banco de España,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*s[ií]ndic[oa]\s+mayor\b,Sindicatura de Cuentas,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*(delegad[oa]\s+del\s+gobierno|defensor(a)?\s+del\s+pueblo|defensor(a)?\s+de la ciudadan[ií]a|comisionad[oa]\s+(para|del|de la|de)\b),"Delegaciones del Gobierno, defensorías y comisionados públicos",regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*comisari[oa]\s+europe,Comisión Europea,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*vicepresident[ae]\s+ejecutiv[oa]\s+.*comisi[oó]n europea,Comisión Europea,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*(representante\s+(del|de la)\s+(parlamento|asamblea|cortes)|parlamento de|cortes de|cortes castilla|asamblea de),Parlamentos autonómicos,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*(diputad[oa]|senador[a]?)s?\s*$,Cargo parlamentario sin más,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*alcald[ae]s?\b|^\s*vicepresident[ae]\s+.*diputaci[oó]n provincial,Gobiernos locales,regla:dicho-quien-v1,2026-12-01,asistente:claude
+^\s*consejer[oa]\s+(de|del)\s+.*(gobierno de|xunta|junta de|generalitat),Consejerías de gobiernos autonómicos,regla:dicho-quien-v1,2026-12-01,asistente:claude

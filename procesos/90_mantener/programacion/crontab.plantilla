@@ -1,0 +1,12 @@
+# Líneas del proyecto en el crontab del usuario (plantilla, 2026-11-25). __RAIZ__ es la
+# ruta del repositorio: la pone comparar.sh al comparar o instalar. Estas líneas «#» no se
+# instalan. Cada línea entra en la raíz y usa un cerrojo en data/ para no solaparse.
+15 7-23 * * *  cd __RAIZ__ && flock -n -o data/.diario.lock /usr/bin/Rscript procesos/40_publicar/diario.R >> data/registros/medios/cron.log 2>&1  # lectura completa del día (sale enseguida si ya está hecha)
+0  2 * * *  cd __RAIZ__ && flock -o -w 14400 data/.cron.lock /usr/bin/Rscript procesos/20_transcribir/procesar.R 120 sin_yt >> data/registros/medios/cron.log 2>&1  # respaldo de la cola de medios
+0  10,14,18,22 * * 6,0  cd __RAIZ__ && flock -o -n data/.cron.lock /usr/bin/Rscript procesos/20_transcribir/procesar.R 40 sin_yt >> data/registros/medios/cron.log 2>&1  # ídem, fines de semana
+*/10 * * * *  cd __RAIZ__ && flock -n data/.vigia.lock /usr/bin/python3 -I procesos/90_mantener/vigia.py >> data/registros/vigia/vigia.err 2>&1  # vigía de cargas; parar: touch procesos/PARAR_VIGIA
+30 4 * * *  cd __RAIZ__ && flock -n data/.respaldo.lock procesos/90_mantener/respaldo_bd.sh >> data/registros/respaldo/cron.log 2>&1  # respaldo diario de la base (RESPALDO_DEST)
+50 * * * *  cd __RAIZ__ && flock -n data/.aligerar.lock /usr/bin/Rscript procesos/90_mantener/aligerar.R audio --si-toca >> data/registros/respaldo/aligerar.log 2>&1  # aligerado semanal (cada hora mira si toca: 7 días desde el último): audio transcrito con voces a ALIGERAR_DEST
+5 * * * *  cd __RAIZ__ && procesos/40_publicar/tarea_hora.sh  # AHORA, publicación y Wayback, cada hora (cerrojo dentro)
+35 * * * *  cd __RAIZ__ && flock -n data/.respaldo.lock procesos/90_mantener/respaldo_bd.sh si_toca >> data/registros/respaldo/cron.log 2>&1  # respaldo si el equipo estaba apagado a la hora del cron
+30 5 * * *  cd __RAIZ__ && flock -w 600 data/.beta_exportar.lock /usr/bin/nice -n 10 /usr/bin/Rscript procesos/40_publicar/beta_exportar.R >> data/registros/medios/cron.log 2>&1  # datos de nivel «completo» de la beta (web/datos_beta), una vez al día (2026-11-30)

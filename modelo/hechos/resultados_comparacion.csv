@@ -1,0 +1,17 @@
+clave,siglas_2023,tipo,nota
+PP,PP,coalicion,"En 2023 el PP iba solo y UPN iba aparte (1 escaño); en 2026 UPN va en coalición con el PP y se cuenta como candidatura propia (UPN-PP)"
+UPN-PP,UPN,coalicion,"En 2023 UPN iba sola (1 escaño); en 2026 concurre en coalición con el PP"
+PSOE,PSOE;PSC,igual,"Se suma el PSC al PSOE, como hace esta vista en 2026"
+VOX,VOX,igual,
+FA,SUMAR,coalicion,"Marca actual de Sumar; en 2023 Sumar incluía a Compromís y Podemos, que en 2026 concurren aparte"
+ERC,ERC,igual,
+JUNTS,JUNTS,igual,
+EH-BILDU,EH Bildu,igual,
+PNV,EAJ-PNV,igual,
+BNG,BNG,igual,
+CC,CCa,coalicion,"En 2023, CCa; en 2026, Coalición Canaria-Municipalistas Primero Canarias"
+AA,ADELANTE ANDALUCÍA,igual,
+FO,FO,igual,
+PACMA,PACMA,igual,
+COMPROMIS,,incluida,"En 2023 iba dentro de Sumar: no hay cifra propia con la que comparar"
+PODEMOS,,incluida,"En 2023 iba dentro de Sumar: no hay cifra propia con la que comparar"

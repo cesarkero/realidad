@@ -1,0 +1,6 @@
+senal,peso,nota
+O,0.35,ortografía: palabras minúsculas reconocidas por el diccionario español
+P,0.20,puntuación: final, comas en frases largas, sin !! ?? ....
+T,0.15,tildes
+M,0.15,mayúsculas: inicio de frase y no todo en mayúsculas
+A,0.15,signos de apertura ¿ ¡

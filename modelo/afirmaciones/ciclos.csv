@@ -1,0 +1,7 @@
+clave,valor,nota
+rupturas,2008;2020,"Los dos grandes cortes de toda tendencia: crisis de 2008 y covid (decisión del usuario, 2026-11-20). La sparkline los marca con una línea vertical tenue."
+consolidacion_fiscal,2010;2014,"Tramo de la crisis de 2008 con recortes de todos los gobiernos (2010-2014)."
+covid,2020;2021,"Tramo de la covid."
+ventana_pico,2,"Años a cada lado para avisar si el año de partida es un pico (o el de llegada un valle): cifra_ciclo()."
+referencia_territorial,"media de las demás CCAA","Un gasto de una comunidad se compara con la media de las demás CCAA del mismo periodo."
+referencia_nacional,"UE-27 y grandes economías","Un gasto nacional se compara con la UE-27 (mismo concepto y periodo)."

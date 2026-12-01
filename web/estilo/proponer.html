@@ -1,0 +1,167 @@
+<!-- «Proponer un cambio» (2026-11-15, usuario; asistente:claude). Con el servicio de recepción (solo en casa, dirección en
+     datos/peticiones_conf.json) abre el formulario; sin él (web pública) el enlace abre un correo a contacto@realidad.eu
+     (2026-11-16). Sin direcciones ni puertos fijos en el código (2026-11-17). Nada se aplica sin revisión. -->
+<dialog id="pc-dlg" class="pc-dlg" aria-labelledby="pc-tit">
+  <form id="pc-form" method="dialog" novalidate>
+    <h2 id="pc-tit" title="Arrástralo por aquí. La página sigue disponible: puedes copiar textos mientras escribes."><span>Proponer un cambio</span><button type="button" class="pc-x" id="pc-x" aria-label="Cerrar">×</button></h2>
+    <label>Tipo <select name="tipo" id="pc-tipo"></select></label>
+    <label id="pc-cuenta-l" hidden>Enlace a tu cuenta (YouTube o X) <input name="cuenta" id="pc-cuenta" maxlength="300" inputmode="url" placeholder="https://www.youtube.com/@… o https://x.com/…"></label>
+    <label id="pc-texto-l">Qué cambiarías <textarea name="texto" id="pc-texto" rows="5" maxlength="3000" required minlength="10"></textarea></label>
+    <div class="pc-dos">
+      <label>Nombre o seudónimo <span class="pc-opc">(opcional)</span> <input name="nombre" id="pc-nombre" maxlength="80" autocomplete="nickname"></label>
+      <label>Correo para responderte <span class="pc-opc">(opcional, nunca se publica)</span> <input name="correo" id="pc-correo" type="email" maxlength="200" autocomplete="email"></label>
+    </div>
+    <label class="pc-casilla"><input type="checkbox" id="pc-citar"> Quiero aparecer con este nombre en «Mejoras de la comunidad» si se cita mi aportación</label>
+    <label class="pc-casilla"><input type="checkbox" id="pc-edad"> Tengo 14 años o más</label>
+    <p class="pc-priv">Tus datos solo se usan para responderte y, si lo marcas, para citarte. El correo se borra al cerrar la propuesta (como mucho a los 12 meses). Responsable: realidad.eu (<a href="aviso-legal.html" target="_blank" rel="noopener">aviso legal</a>) · <a href="about.html#privacidad-propuestas" target="_blank" rel="noopener">Privacidad</a></p>
+    <label class="pc-trampa" aria-hidden="true">Web <input name="web" id="pc-web" tabindex="-1" autocomplete="off"></label>
+    <p class="pc-estado" id="pc-estado" role="status"></p>
+    <div class="pc-botones"><button type="button" id="pc-cerrar">Cerrar</button><button type="submit" id="pc-enviar">Enviar</button></div>
+  </form>
+</dialog>
+<style>
+.pc-enlace { margin-left: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+/* Cuadro flotante y movible, sin bloquear la página (2026-11-20, usuario: «poder hacer copias de textos y explicarlo en el
+   propio mensaje mientras se redacta»): se abre con show(), no showModal(), y se arrastra por el título. */
+.pc-dlg { position: fixed; inset: auto 1rem 1rem auto; margin: 0; z-index: 2000; width: min(30rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem); overflow: auto; border: 1px solid #bbb; border-radius: 10px; padding: 0 1.1rem .9rem;
+  background: #fff; color: #1a1a1a; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); }
+.pc-dlg h2 { font-size: 1.1rem; margin: 0 -1.1rem .4rem; padding: .7rem 1.1rem .5rem; cursor: move; user-select: none; touch-action: none;
+  border-bottom: 1px solid #e5e5e5; display: flex; justify-content: space-between; align-items: center; }
+.pc-dlg h2 .pc-x { border: 0; background: none; font-size: 1.3rem; line-height: 1; cursor: pointer; color: inherit; padding: 0 .2rem; }
+.pc-dlg h2 small { font-weight: 400; font-size: .72rem; color: #888; margin-left: .5rem; }
+.pc-dlg textarea { resize: vertical; }
+@media (max-width: 600px) { .pc-dlg { inset: auto .5rem .5rem .5rem; width: auto; max-height: 70vh; } }
+.pc-dlg label { display: block; margin: .5rem 0; font-size: .85rem; }
+.pc-dlg select, .pc-dlg textarea, .pc-dlg input { display: block; width: 100%; margin-top: .2rem; font: inherit; font-size: .95rem; padding: .3rem .4rem; box-sizing: border-box; }
+.pc-dlg label[hidden] { display: none; }
+.pc-dlg .pc-trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.pc-botones { display: flex; gap: .6rem; justify-content: flex-end; margin-top: .6rem; }
+.pc-botones button { padding: .3rem .9rem; border: 1px solid currentColor; border-radius: 4px; background: none; color: inherit; cursor: pointer; }
+.pc-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .8rem; } @media (max-width: 520px) { .pc-dos { grid-template-columns: 1fr; } }
+.pc-opc { color: #888; }
+.pc-dlg label.pc-casilla { display: flex; gap: .5rem; align-items: flex-start; margin: .35rem 0; }
+.pc-dlg label.pc-casilla input { display: inline; width: auto; margin: .2rem 0 0; flex: none; }
+.pc-priv { font-size: .78rem; color: #777; margin: .4rem 0 0; }
+.pc-estado { min-height: 1.2em; font-size: .85rem; margin: .3rem 0 0; }
+body.quarto-dark .pc-dlg { background: #1d1d1d; color: #eee; border-color: #444; }
+body.quarto-dark .pc-dlg h2 { border-color: #333; }
+</style>
+<script>
+(() => {
+  // Dirección de recepción: datos/peticiones_conf.json (solo en las copias locales; en la web pública no se sube). Sin ese archivo, solo el correo (2026-11-17: ya no se prueba un puerto fijo del mismo equipo).
+  let BASE = null;
+  const dlg = document.getElementById("pc-dlg"), form = document.getElementById("pc-form"), est = document.getElementById("pc-estado");
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 3000);
+  // abrir sin bloquear la página y arrastrar por el título
+  const abrir = () => { est.textContent = ""; if (!dlg.open) dlg.show(); document.getElementById("pc-texto").focus(); };
+  const tit = document.getElementById("pc-tit");
+  tit.addEventListener("pointerdown", ev => {
+    if (ev.target.closest("button") || innerWidth <= 600) return;
+    const r = dlg.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top;
+    tit.setPointerCapture(ev.pointerId);
+    const mover = m => { const x = Math.min(Math.max(0, m.clientX - dx), innerWidth - r.width), y = Math.min(Math.max(0, m.clientY - dy), innerHeight - 40);
+                         Object.assign(dlg.style, {left: x + "px", top: y + "px", right: "auto", bottom: "auto"}); };
+    const soltar = () => { tit.removeEventListener("pointermove", mover); tit.removeEventListener("pointerup", soltar); };
+    tit.addEventListener("pointermove", mover); tit.addEventListener("pointerup", soltar);
+  });
+  document.getElementById("pc-x").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("keydown", ev => { if (ev.key === "Escape") dlg.close(); });
+  // Sin servicio de recepción (la web pública, 2026-11-16, usuario: «solo habrá un correo»): el enlace abre el correo
+  // del visitante hacia contacto@realidad.eu con el asunto y la página ya puestos. El buzón filtra por «[Propuesta]».
+  // Plantilla del correo (2026-11-20, usuario): asunto con la pestaña, dirección corta (solo la página y el dato que
+  // identifica lo que se veía), campos de fuente y créditos, y pie de una línea. Se compone al pulsar, con la dirección del momento.
+  const PESTANA = {ahora: "AHORA", dicen: "DICEN", hacen: "HACEN", opinan: "OPINAN", metapolitica: "METAPOLÍTICA", "social-lab": "SOCIAL-LAB",
+                   ratios: "METAPOLÍTICA · Ratios", parentescos: "METAPOLÍTICA · Parentescos", tertulias: "METAPOLÍTICA · Activos", activos: "METAPOLÍTICA · Activos",
+                   presencia: "METAPOLÍTICA · Ausencia", cooperacion: "METAPOLÍTICA · Cooperación", listas: "Listas", programas: "Programas", about: "About"};
+  const CLAVES = ["p", "u", "vivo", "medio", "t", "v"];   // parámetros que identifican lo que se estaba viendo; el resto (filtros) se quita
+  const correoHref = () => {
+    const pag = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
+    const nombre = PESTANA[pag] ?? document.title.replace(/\s+[–-]\s+realidad$/i, "");
+    const q = new URLSearchParams(location.search), corta = new URLSearchParams();
+    CLAVES.forEach(k => { const v = q.get(k); if (v) corta.set(k, v.slice(0, 60)); });
+    const url = `${location.host}${location.pathname}${corta.toString() ? "?" + corta : ""}`;
+    const asunto = `[Propuesta] ${nombre}`.slice(0, 120);
+    // Plantilla simplificada (2026-11-23, usuario: «el texto prefijado podría ocupar un solo párrafo sintético… y dejar claro
+    // dónde debe empezar a escribir»): un párrafo entre corchetes (el correo es texto plano: no admite cursiva) y una línea
+    // «Escribe debajo». procesos/80_atender/correo_recoger.py lee la página del párrafo, todo lo de debajo como texto y «Créditos: …» si lo hay.
+    const cuerpo = `[Desde ${url} · Escribe debajo de la línea qué propones o corriges y, si puedes, la fuente. ` +
+      `Para salir en los créditos (14 años o más), termina con «Créditos: tu nombre». ` +
+      `Solo se usa para revisarlo y responderte. Privacidad: realidad.eu/about.html#privacidad-propuestas]\n\n` +
+      `────────── Escribe debajo ──────────\n\n`;
+    return `mailto:contacto@realidad.eu?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  };
+  const alPulsar = a => { a.href = correoHref(); a.addEventListener("click", () => { a.href = correoHref(); }); };
+  const porCorreo = () => {
+    const pie = document.querySelector(".nav-footer-center p") || document.querySelector(".nav-footer-center") || document.querySelector("footer");
+    if (pie) { pie.append(" · "); const a = document.createElement("a"); a.className = "pc-enlace"; alPulsar(a); a.textContent = "Proponer un cambio";
+      a.title = "Escribe a contacto@realidad.eu: un error, una fuente que falta o una mejora. Se revisa a mano antes de cambiar nada. No se publica nada tuyo. Privacidad: About."; pie.append(a); }
+    const menu = document.querySelector('ul.dropdown-menu[aria-labelledby="nav-menu-about"]');
+    if (menu) { const li = document.createElement("li"), m = document.createElement("a"), t = document.createElement("span");
+      m.className = "dropdown-item"; alPulsar(m); t.className = "dropdown-text"; t.textContent = "Proponer un cambio"; m.append(t); li.append(m); menu.append(li); }
+    document.querySelectorAll('a[href="#proponer"]').forEach(alPulsar);
+    // Pedir el análisis de la propia cuenta (2026-11-20, usuario): su propio asunto; entra en la lista solo si se aprueba a mano
+    if (menu) { const li = document.createElement("li"), m = document.createElement("a"), t = document.createElement("span");
+      m.className = "dropdown-item"; t.className = "dropdown-text"; t.textContent = "Pedir el análisis de tu cuenta";
+      m.title = "SOCIAL-LAB: escribe a contacto@realidad.eu con el enlace a tu cuenta de YouTube o X. Se comprueba a mano que es tuya; los particulares salen siempre con seudónimo.";
+      m.href = `mailto:contacto@realidad.eu?subject=${encodeURIComponent("[Análisis] SOCIAL-LAB")}&body=${encodeURIComponent(
+        "[Análisis de tu cuenta en SOCIAL-LAB · Pega debajo de la línea el enlace a tu cuenta de YouTube o X. Se comprueba a mano que es tuya y sale siempre con seudónimo. Solo se usa para eso y para responderte. Privacidad: realidad.eu/about.html#privacidad-propuestas]\n\n────────── Escribe debajo ──────────\n\n")}`;
+      m.append(t); li.append(m); menu.append(li); }
+  };
+  // 2026-11-30 (revisión de web/): el archivo solo existe en las copias locales; fuera de una dirección privada no se
+  // pide (en la web pública daba 404 en cada visita)
+  (/^(127\.|10\.|192\.168\.)/.test(location.hostname)
+    ? fetch("datos/peticiones_conf.json", {cache: "no-cache", signal: ctl.signal}).then(r => r.ok ? r.json() : null)
+    : Promise.resolve(null)).catch(() => null)
+  .then(c => { if (c?.recepcion && /^https?:\/\/[\w.:-]+$/.test(c.recepcion)) BASE = c.recepcion; return BASE ? fetch(`${BASE}/salud`, {signal: ctl.signal}) : null; })
+  .then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+    if (!d?.ok) return porCorreo();
+    const sel = document.getElementById("pc-tipo");
+    Object.entries(d.tipos).forEach(([k, v]) => { const o = document.createElement("option"); o.value = k; o.textContent = v; sel.append(o); });
+    // «Pedir el análisis de mi cuenta»: aparece el enlace a la cuenta y el texto pasa a opcional (2026-11-20, usuario)
+    const verTipo = () => { const an = sel.value === "analisis"; document.getElementById("pc-cuenta-l").hidden = !an;
+      document.getElementById("pc-texto-l").firstChild.textContent = an ? "Algo que quieras añadir (opcional) " : "Qué cambiarías "; };
+    sel.addEventListener("change", verTipo); verTipo();
+    const pie = document.querySelector(".nav-footer-center p") || document.querySelector(".nav-footer-center") || document.querySelector("footer") || document.body;
+    pie.append(" · ");   // en la misma línea que la frase del pie (2026-11-15, usuario)
+    const a = document.createElement("a"); a.className = "pc-enlace"; a.href = "#proponer"; a.textContent = "Proponer un cambio";
+    a.title = "Cuéntanos un error, una fuente que falta o una mejora. Se revisa a mano antes de cambiar nada. No se publica nada tuyo. Privacidad: About.";
+    a.addEventListener("click", e => { e.preventDefault(); abrir(); });
+    pie.append(a);
+    // también en el menú About (2026-11-15, usuario), al final
+    const menu = document.querySelector('ul.dropdown-menu[aria-labelledby="nav-menu-about"]');
+    if (menu) {
+      const li = document.createElement("li"), m = document.createElement("a"), t = document.createElement("span");
+      m.className = "dropdown-item"; m.href = "#proponer"; t.className = "dropdown-text"; t.textContent = "Proponer un cambio";
+      m.append(t); li.append(m); menu.append(li);
+      m.addEventListener("click", e => { e.preventDefault(); abrir(); });
+    }
+    if (location.hash === "#proponer") abrir();
+    addEventListener("hashchange", () => { if (location.hash === "#proponer") abrir(); });
+  }).catch(() => {});
+  document.getElementById("pc-cerrar").addEventListener("click", () => dlg.close());
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const texto = document.getElementById("pc-texto").value.trim();
+    const tipo = document.getElementById("pc-tipo").value, cuenta = document.getElementById("pc-cuenta").value.trim();
+    if (tipo === "analisis" && !/^(https?:\/\/)?(www\.|m\.)?(youtube\.com\/(channel\/UC[\w-]{22}|@[\w.-]{3,30})|(x|twitter)\.com\/@?\w{1,15})\/?$/i.test(cuenta)) {
+      est.textContent = "Pega el enlace a tu cuenta: youtube.com/@… o x.com/…"; return; }
+    if (tipo !== "analisis" && texto.length < 10) { est.textContent = "Escribe al menos 10 caracteres."; return; }
+    const nombre = document.getElementById("pc-nombre").value.trim(), correo = document.getElementById("pc-correo").value.trim();
+    const citar = document.getElementById("pc-citar").checked, edad = document.getElementById("pc-edad").checked;
+    if (citar && !nombre) { est.textContent = "Para citarte, escribe un nombre o seudónimo."; return; }
+    if (citar && !edad) { est.textContent = "Para aparecer con tu nombre hay que tener 14 años o más."; return; }
+    if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) { est.textContent = "Revisa el correo."; return; }
+    const btn = document.getElementById("pc-enviar"); btn.disabled = true; est.textContent = "Enviando…";
+    try {
+      const r = await fetch(`${BASE}/enviar`, {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({tipo, texto, cuenta: tipo === "analisis" ? cuenta : "", nombre, correo, citar, mayor14: edad,
+                              web: document.getElementById("pc-web").value, pagina: location.pathname + location.search})});
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.ok) { est.textContent = `Recibida (nº ${d.id}). Gracias: se revisará a mano.`; form.reset(); }
+      else est.textContent = d.error ? `No se pudo enviar: ${d.error}.` : "No se pudo enviar.";
+    } catch (err) { est.textContent = "No se pudo enviar: el servicio no responde."; }
+    btn.disabled = false;
+  });
+})();
+</script>

@@ -1,0 +1,19 @@
+Bibliotecas y tipografía de terceros servidas desde la propia web (2026-11-17, web sin terceros; asistente:claude).
+Copias sin modificar, con versión fija; el sha256 de cada archivo lo comprueba web/_sin_terceros.py en cada render.
+
+npm/d3@7.8.5/dist/d3.min.js                            d3 7.8.5 · ISC · Mike Bostock
+npm/htl@0.3.1/dist/htl.min.js                          htl 0.3.1 · ISC · Observable, Inc.
+npm/marked@0.3.12/marked.min.js                        marked 0.3.12 · MIT · Christopher Jeffrey
+npm/@observablehq/inputs@0.10.6/dist/inputs.min.js     @observablehq/inputs 0.10.6 · ISC · Observable, Inc.
+mathjax/tex-svg-full.js                                MathJax 3.2.2 (es5/tex-svg-full.js) · Apache-2.0 (mathjax/LICENSE.txt)
+fuentes/Oswald-wght.ttf                                Oswald (google/fonts, ofl/oswald) · SIL Open Font License 1.1 (fuentes/OFL.txt)
+../purify.min.js                                       DOMPurify 3.4.17 · Apache-2.0 o MPL-2.0 (aquí, Apache-2.0) · Cure53 y colaboradores
+
+Origen: cdn.jsdelivr.net (npm) y github.com/google/fonts; sha256 contrastado con la API de jsDelivr.
+Las versiones de npm son las que fija el runtime de OJS de Quarto 1.6 (stdlib); si Quarto cambia de versión,
+_sin_terceros.py avisa de las que falten.
+
+marked 0.3.12 es antigua y deja pasar HTML crudo. Mitigación: ninguna página usa su resultado sin limpiar.
+Las páginas que usan la plantilla md de OJS incluyen web/_md_seguro.qmd, que pasa cada resultado por
+DOMPurify (../purify.min.js) antes de mostrarlo, o solo el texto plano si DOMPurify no carga; Activos
+(tertulias.qmd) carga DOMPurify directamente. Textos completos de las licencias: docs/TERCEROS.md.

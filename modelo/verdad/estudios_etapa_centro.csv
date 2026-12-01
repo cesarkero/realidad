@@ -1,0 +1,3 @@
+orden,patron,etapa,nota
+1,"(?i)\b(sorbona|sorbonne|escuela de gobierno|school of government|colegio de europa|college of europe|coll[eè]ge d'europe|real colegio de espa[ñn]a|escuela de periodismo|estudios agron[óo]micos|escuela nacional superior|harvard|kennedy school)\b",posgrado,"El nombre empieza por «colegio» o «escuela» pero es un centro de posgrado o universitario (Wikidata lo clasifica como «school»). Solo se aplica si la etapa salió escolar, primaria, secundaria o bachillerato. regla:estudios-etapa-centro-v1 (2026-11-13)."
+2,"(?i)artes y oficios",otra,"Escuela de artes y oficios: ni primaria ni bachillerato."

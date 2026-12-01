@@ -1,0 +1,5 @@
+id,medio,grupo,url,tipo,ambito,nota
+rtve,RTVE,Corporación RTVE (público),https://resultados-elecciones.rtve.es/generales/2026/congreso,html_rtve,total,"HTML de su portada de resultados; el robots.txt de rtve.es solo veta .json, .xml, .pdf, etc., no esta ruta"
+elmundo,El Mundo,Unidad Editorial,https://elecciones.unidadeditorial.es/elecciones-generales/resultados/congreso/2026/99.json,json_ue,total y circunscripciones,"El mismo JSON que carga su página de resultados; el servidor no tiene robots.txt (404). Suma UPN-PP en el PP"
+eldiario,elDiario.es,elDiario.es,https://datos.eldiario.es/elecciones/generales/2611/noche/escrutinio/congreso.json,json_ed,total y circunscripciones,"El mismo JSON que carga su mapa de resultados; el servidor no tiene robots.txt (404)"
+lavanguardia,La Vanguardia,Grupo Godó,https://www.lavanguardia.com/elecciones/generales-2026,html_lv,total y circunscripciones,"Tablas HTML de su página de resultados y una por comunidad o provincia; su robots.txt no veta esta ruta"

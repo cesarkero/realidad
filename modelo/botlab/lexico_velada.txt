@@ -1,0 +1,37 @@
+# Amenaza velada en segunda persona (v4.17, propuesta; asistente:claude,
+# sin verificar). Un mensaje que casa con una de estas fórmulas es una amenaza
+# dirigida a quien lee: cuenta como grave (techo de Tono) y pesa 1 en Tono.
+# Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier
+# final. Solo fórmulas que casi nunca aparecen en un uso inocente.
+cualquier noche te
+te puedes encontrar con alguien
+te puedes encontrar a alguien
+te vas a encontrar con alguien
+que te de lo que buscas
+te de lo que buscas
+te acordaras de este comentario
+te acordaras de esto
+te acordaras de lo que has dicho
+ya te pillaremos
+ya te cogeremos
+te pillaremos
+te cogeremos
+ya te encontraremos
+te encontraremos
+te vamos a encontrar
+se donde vives
+sabemos donde vives
+sabemos donde trabajas
+ten mucho cuidado con lo que dices
+cuidado con lo que dices
+cuidado con lo que escribes
+ojo con lo que dices
+ten cuidado que cualquier
+vas a pagar por esto
+lo vas a pagar caro
+te va a costar caro
+te va a pasar algo
+si te veo por la calle
+como te vea por la calle
+si te pillo por la calle
+no saldras bien parado

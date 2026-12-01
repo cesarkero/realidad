@@ -1,0 +1,26 @@
+cod,nombre
+1UN004,FIDA (Fondo Internacional de Desarrollo Agrícola)
+1UN014,PNUD (Programa de la ONU para el Desarrollo)
+1UN017,UNFPA (Fondo de Población de la ONU)
+1UN018,ACNUR (Refugiados)
+1UN019,UNICEF
+1UN022,UNRWA (Refugiados de Palestina)
+1UN024,PMA (Programa Mundial de Alimentos)
+1UN999,Otros organismos de la ONU
+4EU002,Comisión Europea
+4EU003,Fondo Europeo de Desarrollo
+4EU999,Otras instituciones de la UE
+5AFDB001,Banco Africano de Desarrollo
+5AFDB002,Fondo Africano de Desarrollo
+5ASDB01,Banco Asiático de Desarrollo
+5ASDB02,Fondos especiales del Banco Asiático
+5IDB001,Banco Interamericano de Desarrollo
+5IMF01,Fondo Monetario Internacional
+5RDB003,Banco Centroamericano de Integración Económica
+5RDB999,Otros bancos regionales
+5WB001,Banco Mundial (BIRF)
+5WB002,Banco Mundial (AIF)
+5WB003,Banco Mundial (AIF-MDRI)
+5WBG002,Corporación Financiera Internacional
+5WBG003,Otros del Banco Mundial
+9OTH998,Otros multilaterales

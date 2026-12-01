@@ -1,0 +1,6 @@
+clave,valor,nota
+emojis_max,3,regla:lenguaje-v3 · 3 emojis o más en un mensaje: no es «cuidado» (0 = regla apagada; la v2 no la tenía) · pedido del usuario 2026-11-20
+sin_punt_pal,12,regla:lenguaje-v3.2 (v4.8 · 2026-11-21 · aprobada por el usuario) · 12 palabras o más sin ningún signo de puntuación (coma; punto y coma; dos puntos; punto; paréntesis; ! ?): no es «cuidado» (0 = regla apagada; v3 y v3.1: 20)
+euskera_min,0.35,regla:lenguaje-v3.1 · un mensaje con esta parte de palabras en euskera (modelo/botlab/lenguaje_euskera.txt; 2 distintas o más) cuenta como otra lengua y no se puntúa (0 = regla apagada)
+pegado_ext,1,regla:lenguaje-v3.2 · «?» · «!» o «:» pegados a la letra siguiente («¿qué?luego») cuentan como signo pegado (0 = apagado)
+pegado_grave,0,regla:lenguaje-v3.2 · 1 = un signo pegado es falta grave (no se tolera ni uno cada 25 palabras); probado (E2) y no aprobado

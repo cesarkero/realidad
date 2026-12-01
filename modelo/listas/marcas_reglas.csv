@@ -1,0 +1,12 @@
+patron,marca,familia_listas,familias_modelo,nota
+^COMUNS-FRONT AMPLI PER,Comuns-Front Ampli (Frente Amplio),Frente Amplio,Espacio Podemos-Sumar,"Senado, Cataluña"
+^TERCERA EDAD EN ACCION,Tercera Edad en Acción,-,-,Salía como ERC: «TERCERA» contiene «ERC» en el patrón sin anclar de familias.csv
+CHUNTA ARAGONESISTA-FRENTE AMPLIO,Chunta Aragonesista-Frente Amplio Aragón,Frente Amplio,Espacio Podemos-Sumar,"Marca aragonesa del Frente Amplio con CHA; integrantes según siglas del BOE (CHA, IU, MS)"
+^COMUNS-FRONT AMPLI,Comuns-Front Ampli (Frente Amplio),Frente Amplio,Espacio Podemos-Sumar,El BOE solo da «COMUNS-FRONT AMPLI» sin integrantes; Comuns = Catalunya en Comú (en la familia Espacio Podemos-Sumar de familias.csv)
+^ARAMES-FRONT AMPLI,Aramés-Front Ampli (Frente Amplio),Frente Amplio,Espacio Podemos-Sumar,"Junta de Illes Balears (no del Valle de Arán). Integrantes en las siglas del BOE: ARAMÉS, EU, MS"
+^FRENTE AMPLI,Frente Amplio,Frente Amplio,Espacio Podemos-Sumar,Marca actual de Sumar (aviso del usuario 2026-11-13); el BOE solo da «FA» y no lista integrantes. La variante local va en la candidatura
+^PODEMOS - ALIANZA VERDE,Podemos-Alianza Verde,Podemos,Podemos,Aragón 2026
+^PODEMOS,Podemos,Podemos,Podemos,"Concurre por separado de Sumar/Frente Amplio en 2026. Ceuta: el BOE escribe «PODEMOS (PAZ,CASA Y TRABAJO)»: las siglas son atípicas en el texto oficial, la denominación es Podemos"
+^COMPROMIS,Compromís-Front Valencià,-,,"Coalición con EUPV (IU), PODEM (Podemos) y ERPV (ERC valenciana) según siglas del BOE; sin familia propia en familias.csv"
+^UNIDAD DEL PUEBLO CANARIO,Unidad del Pueblo Canario (UPC),-,,"El paréntesis del BOE no son siglas sino los integrantes: NC-BC, Podemos, IU y Sumar. Antes salía con Coalición Canaria por el patrón ^NC de familias.csv"
+^IZQUIERDA UNIDA- ?MOVIMIENTO SUMAR,Izquierda Unida-Movimiento Sumar,PCE e IU,,Aragón 2026

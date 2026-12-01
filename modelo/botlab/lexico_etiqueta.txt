@@ -1,0 +1,34 @@
+# Etiquetas despectivas para el bando contrario, en los dos sentidos.
+# Autoría: asistente:claude, 2026-11-04, sin verificar. Amplíalo o corrígelo a mano.
+# Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final.
+facha*
+fachosfera
+fascista*
+nazi*
+rojeras
+rojos de mierda
+perroflauta*
+feminazi*
+zurdo*
+progre
+progres
+derechona
+espanistan
+podemita*
+pepero*
+sociata*
+golpista*
+vendepatria*
+traidor*
+vendehumo*
+gurus vendehumo
+
+# Revisión 2026-11-16 (SOCIESCORE v3, muestra de 200 mensajes marcados hostiles; asistente:claude, sin verificar): quitadas/acotadas progre*, charo*
+# v3.1 2026-11-16 (caso de mensajes de emojis y consignas; asistente:claude, sin verificar): añadida como etiqueta
+genocida*
+# v3.1b 2026-11-16 (descalificación dirigida al interlocutor; asistente:claude, sin verificar): estereotipo étnico o religioso despectivo
+otro judio
+judio famoso
+judios famosos
+# v3.2 2026-11-16 (caso leído en los datos; asistente:claude, sin verificar): errata frecuente
+facista*

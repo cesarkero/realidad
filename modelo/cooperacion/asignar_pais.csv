@@ -1,0 +1,29 @@
+orden,id,campo,patron,iso,nombre,tipo
+1,p-sin-determinar,pa,sin determinar|sin ambito geografico|^general$,,Sin determinar,sin_asignar
+2,p-benef-organismo,pa,paises beneficiarios de la ayuda que presta,,Aportación a un organismo para sus países beneficiarios,sin_destino
+3,p-acp,pa,"africa, caribe, pacifico|africa caribe pacifico",,"África, Caribe y Pacífico (regional)",region
+4,p-lac,pa,america latina y (el )?caribe|america latina|latinoamerica,,América Latina y el Caribe (regional),region
+5,p-centroamerica,pa,centroamerica,,Centroamérica (regional),region
+6,p-africa-occ,pa,africa occidental|magreb|africa subsahariana|^africa,,África (regional),region
+7,p-pacifico,pa,region del pacifico,,Pacífico (regional),region
+8,a-pal,texto,palestin|territorios palestinos|autoridad nacional palestina|ciudad de gaza,PSE,Palestina,pais
+9,a-saharaui,texto,saharaui|sahara occidental,ESH,Sáhara Occidental,pais
+10,a-cpv,texto,cabo verde,CPV,Cabo Verde,pais
+11,a-stp,texto,sao tome,STP,Santo Tomé y Príncipe,pais
+12,a-rd,texto,r\.? ?dominicana,DOM,República Dominicana,pais
+13,a-guinea-c,texto,guinea conakry,GIN,Guinea,pais
+14,a-timor,texto,timor,TLS,Timor Oriental,pais
+15,a-yugo,texto,yugoslavia,SRB,Serbia (ex Yugoslavia),pais
+16,a-irak,texto,\biraq\b,IRQ,Irak,pais
+17,a-rdc,texto,rd congo|r\.d\. congo|republica democratica del congo,COD,República Democrática del Congo,pais
+18,a-bolivia,texto,bolivia,BOL,Bolivia,pais
+19,a-vanuatu,texto,vanuatu,VUT,Vanuatu,pais
+20,a-kiribati,texto,kiribati,KIR,Kiribati,pais
+21,a-palaos,texto,palaos,PLW,Palaos,pais
+22,a-dominica,texto,\bdominica\b,DMA,Dominica,pais
+23,a-cv,iso2,^CV$,CPV,Cabo Verde,pais
+24,r-298,iati_region,^298$,,África (regional),region
+25,r-498,iati_region,^498$,,América (regional),region
+26,r-489,iati_region,^489$,,América del Sur (regional),region
+27,r-89,iati_region,^89$,,Europa (regional),region
+28,r-998,iati_region,^998$,,Países en desarrollo sin especificar,sin_asignar

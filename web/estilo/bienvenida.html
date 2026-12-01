@@ -1,0 +1,57 @@
+<!-- Aviso de bienvenida (2026-11-15, usuario; asistente:claude). Muestra about/mensaje.md (sale al inicio de
+     About, bloque #mensaje) una sola vez a cada visitante. Si el mensaje cambia, vuelve a salir una vez.
+     No sale en About (ya está arriba), ni en navegadores sin interfaz (capturas de comprobación), ni con
+     ?sin_bienvenida. Lo «visto» se guarda solo en el navegador del visitante.
+     2026-11-30 (revisión de web/): lee datos/bienvenida.json (3 KB, lo escribe web/_sin_terceros.R al
+     renderizar About) en vez de about.html entero (263 KB), y no lo pide más de una vez al día a quien ya
+     lo vio o lo comprobó. -->
+<dialog id="bv-dlg" class="bv-dlg" aria-labelledby="bv-tit">
+  <div class="bv-cuerpo" id="bv-cuerpo"></div>
+  <div class="bv-botones">
+    <a href="about.html" class="bv-mas">Más en About</a>
+    <button type="button" id="bv-ok">Entendido</button>
+  </div>
+</dialog>
+<style>
+.bv-dlg { width: min(36rem, calc(100vw - 2rem)); max-height: 85vh; overflow: auto; border: 1px solid #bbb; border-radius: 8px; padding: 1.1rem 1.3rem .9rem; }
+.bv-dlg::backdrop { background: rgba(0, 0, 0, .5); }
+.bv-cuerpo { font-size: .95rem; line-height: 1.45; }
+.bv-cuerpo p { margin: 0 0 .6rem; }
+.bv-cuerpo ul { margin: 0 0 .7rem; padding-left: 1.1rem; }
+.bv-cuerpo li { margin: .15rem 0; }
+.bv-botones { position: sticky; bottom: -.9rem; background: #fff; padding: .5rem 0 .9rem; display: flex; gap: .8rem; justify-content: flex-end; align-items: center; margin-top: .4rem; }
+.bv-mas { font-size: .85rem; }
+.bv-botones button { padding: .35rem 1rem; border: 1px solid currentColor; border-radius: 4px; background: none; color: inherit; cursor: pointer; font-weight: 600; }
+body.quarto-dark .bv-dlg { background: #1d1d1d; color: #eee; border-color: #444; }
+body.quarto-dark .bv-botones { background: #1d1d1d; }
+@media (max-width: 575.98px) { .bv-cuerpo { font-size: .88rem; } .bv-cuerpo ul { padding-left: .9rem; } }
+</style>
+<script>
+(() => {
+  const pag = location.pathname.split("/").pop() || "index.html";
+  if (pag === "about.html" || /HeadlessChrome/.test(navigator.userAgent) || location.search.includes("sin_bienvenida")) return;
+  const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const hoy = new Date().toISOString().slice(0, 10);
+  // comprobado hoy (visto, o sin mensaje nuevo): no se pide nada
+  if (leer("bienvenida:comprobado") === hoy) return;
+  fetch("datos/bienvenida.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(b => {
+    if (!b || typeof b.html !== "string" || !/^[0-9a-f]{6,64}$/.test(b.huella || "")) return;
+    const clave = "bienvenida:" + b.huella;
+    if (leer(clave)) { guardar("bienvenida:comprobado", hoy); return; }
+    // HTML propio (About), limpiado igualmente con DOMPurify (cargado en la cabecera); sin él, analizado en un
+    // documento inerte (DOMParser no ejecuta scripts)
+    const frag = window.DOMPurify ? DOMPurify.sanitize(b.html, {RETURN_DOM_FRAGMENT: true})
+      : new DOMParser().parseFromString(b.html, "text/html").body;
+    if (!frag.textContent.trim()) return;
+    const dlg = document.getElementById("bv-dlg"), cuerpo = document.getElementById("bv-cuerpo");
+    cuerpo.replaceChildren(...Array.from(frag.childNodes).map(n => document.importNode(n, true)));
+    const cerrar = () => { guardar(clave, hoy); guardar("bienvenida:comprobado", hoy); dlg.close(); };
+    document.getElementById("bv-ok").addEventListener("click", cerrar);
+    dlg.addEventListener("cancel", cerrar);
+    // «propón cambios»: cierra el aviso y abre el formulario (estilo/proponer.html escucha #proponer)
+    cuerpo.querySelectorAll('a[href="#proponer"]').forEach(a => a.addEventListener("click", cerrar));
+    dlg.showModal(); dlg.scrollTop = 0; document.getElementById("bv-ok").focus({preventScroll: true});
+  }).catch(() => {});
+})();
+</script>

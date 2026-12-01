@@ -1,0 +1,1 @@
+Y aquí la lista ordenada de los beneficiarios (identificados). Ojo, no estarían todos, solo los organismo acreditados porque los "pequeños" proyectos quizás se asignan de otra forma.

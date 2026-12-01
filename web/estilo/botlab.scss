@@ -1,0 +1,267 @@
+/*-- scss:defaults --*/
+
+/*-- scss:rules --*/
+// BOT-LAB (web/bot-lab.qmd): se carga después de base.scss solo en esta página.
+
+// Color de cada red: borde de las tarjetas de mensajes
+$bh-claro: lightness($body-bg) > 50%;
+:root {
+    --bh-youtube: #{if($bh-claro, #d9251d, #ff5a4f)};
+    --bh-x: #{$body-color};
+    --bh-bluesky: #{if($bh-claro, #1076e8, #4b9dff)};
+}
+.bh-red-youtube { --bh-red: var(--bh-youtube); }
+.bh-red-x { --bh-red: var(--bh-x); }
+.bh-red-bluesky { --bh-red: var(--bh-bluesky); }
+
+// Buscador (2026-11-16, usuario): el de HACEN y DICEN (.buscador-verdad), arriba a la derecha junto al título
+// (base.scss lo coloca con .con-buscador); solo se ve el de la vista activa (body[data-vista])
+.bh-buscar { margin: 0; }
+.buscador.buscador-verdad {
+    button.bh-azar { font: inherit; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: $secondary; padding: 0 .3rem 0 .6rem;
+        border: 0; border-left: 1px solid $border-color; background: transparent; &:hover { color: $body-color; } } }
+body:not([data-vista="citas"]) .buscador.bl-b-citas, body[data-vista="citas"] .buscador.bl-b-perfiles { display: none; }
+// Selector de vistas: dos botones como LISTAS · PROGRAMAS · CAMPAÑA de la barra (teal, mayúsculas, radio 6); activo relleno, el otro en contorno. Sin animación.
+.bl-vistas { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .8rem;
+    button { box-sizing: border-box; height: 1.9rem; padding: 0 .75rem; border: 1px solid #3d8f99; border-radius: 6px; background: transparent; color: #0b5560;
+        font-family: inherit; font-size: .72rem; font-weight: 600; line-height: 1; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+        animation: none; transition: none;
+        &:hover { background: rgba(11, 85, 96, .1); }
+        &.on { background: #0b5560; color: #fff; &:hover { background: #08424b; } } }
+    @media (max-width: 400px) { gap: .4rem; button { padding: 0 .5rem; letter-spacing: .05em; } } }
+body.quarto-dark .bl-vistas button { border-color: #2a8f96; color: #5fd0d6; &:hover { background: rgba(95, 208, 214, .12); }
+    &.on { background: #5fd0d6; color: #062a2e; &:hover { background: #8ee0e4; } } }
+#vista-citas { display: none; }
+body[data-vista="citas"] { #vista-citas { display: block; } #vista-perfiles { display: none; } }
+
+// Cabecera de la ficha: perfil · cifras · nota, en una franja
+.bh-cab { display: grid; grid-template-columns: minmax(0, 1fr) auto 9.5rem; gap: 1rem 1.6rem; align-items: center;
+    border-top: 3px solid $body-color; border-bottom: 1px solid $border-color; padding: .9rem 0; margin: .8rem 0 1rem;
+    .ficha-meta { margin-top: .2rem; }
+    .bh-literal { font-size: .85rem; margin: .45rem 0 .1rem; } }
+.bh-id { display: flex; gap: 1rem; align-items: center; min-width: 0; }
+// Iniciales en un círculo (como el avatar sin foto de Activos); sin fotos de terceros (2026-11-30)
+.bh-foto { width: 4rem; height: 4rem; border-radius: 50%; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid $border-color; background: $body-bg; font-weight: 300; letter-spacing: .05em; color: $secondary; font-size: 1.3rem; }
+.bh-cab .bh-usuario { font-size: 1.7rem; font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
+.bh-mini { display: grid; grid-template-columns: repeat(2, auto); gap: .6rem 1.4rem;
+    > div { display: flex; flex-direction: column; line-height: 1.15; cursor: default; }
+    b { font-size: 1.35rem; font-weight: 500; }
+    span { font-size: .64rem; text-transform: uppercase; letter-spacing: .08em; margin-top: .1rem; }
+    small { font-size: .7rem; color: $secondary; white-space: nowrap; } }
+
+@media (max-width: 760px) {
+    .bh-cab { grid-template-columns: minmax(0, 1fr) 8.5rem; }
+    .bh-id { grid-column: 1 / -1; } }
+@media (max-width: 440px) {
+    .bh-cab { grid-template-columns: minmax(0, 1fr); } }
+.bh-sub {font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: $secondary; margin: .7rem 0 .2rem; }
+
+// Mensajes literales: plegados, en tarjetas pequeñas con el color de la red
+.bh-mensajes { margin-top: 1.4rem; border-top: 1px solid $border-color;
+    > summary .li-meta { text-transform: none; letter-spacing: .02em; } }
+// en rejilla por filas: se leen de la más reciente a la más antigua
+.bh-tarjetas { list-style: none; padding: 0; margin: .2rem 0 0; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .8rem; align-items: start; }
+.bh-tarjeta { padding: .5rem .65rem .45rem;
+    border: 1px solid color-mix(in srgb, var(--bh-red, #{$border-color}) 45%, transparent);
+    border-left: 3px solid var(--bh-red, #{$border-color});
+    .li-meta { font-size: .72rem; line-height: 1.35; }
+    .bh-tarjeta-txt { margin: .3rem 0; font-size: .88rem; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-line; } }
+
+// Huella social: radar de cinco ejes y su lectura
+.bh-huella-in { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: .5rem 1.6rem; align-items: center; }
+@media (max-width: 640px) { .bh-huella-in { grid-template-columns: minmax(0, 1fr); } .bh-radar { max-width: 380px; margin: 0 auto; } }
+.bh-radar { overflow: visible; }
+.bh-radar-red { fill: none; stroke: $border-color; stroke-width: 1; }
+.bh-radar-ref { fill: $secondary; fill-opacity: .16; stroke: $secondary; stroke-width: 1; stroke-dasharray: 3 3; }
+.bh-radar-yo { fill: var(--bl-1); fill-opacity: .22; stroke: var(--bl-1); stroke-width: 2; }
+.bh-radar-p { fill: var(--bl-1); }
+.bh-radar .bl-etq { font-size: 14px; }
+.bh-veces { color: #c0392b; margin-right: .2rem; }
+.bh-marca { font-size: .68rem; padding: .02rem .35rem; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
+.bh-m-amenaza { color: #c0392b; font-weight: 600; }
+.bh-m-ataque, .bh-m-etiqueta { color: #c26a1b; }
+.bh-m-descalifica { color: #9a6b00; }
+// el desplegable del buscador no debe quedar recortado por la celda de Quarto
+.cell-output-display:has(.bh-buscar), .cell:has(.bh-buscar) { overflow: visible !important; position: relative; z-index: 30; }
+.bh-buscar .sugerencias { z-index: 40; max-height: 60vh; overflow-y: auto; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.bh-rx-mas summary { cursor: pointer; margin-top: .2rem; }
+// «Con quién conversa», compacto: cuentas en línea con sus veces
+.bh-cq { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .55rem; margin: .1rem 0 .45rem; font-size: .8rem;
+    .bh-sub { flex-basis: 100%; margin-bottom: .05rem; }
+    .bh-cq-u { white-space: nowrap; small { margin-left: .2rem; font-size: .68rem; color: var(--bs-secondary-color); } } }
+// aviso por regla junto a la nota (patrón de cuenta amplificadora)
+.bh-alerta { display: flex; flex-direction: column; gap: .1rem; padding: .45rem .6rem; border: 2px solid #c0392b; color: #c0392b;
+    background: color-mix(in srgb, #c0392b 6%, transparent); font-size: .78rem; cursor: help; max-width: 16rem;
+    b { text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; } span { color: var(--bs-body-color); } }
+// la nota y el aviso de amplificador, en una misma columna (el aviso no desplaza la nota)
+.bh-nota-col { display: flex; flex-direction: column; gap: .4rem; align-items: stretch; min-width: 0;
+    .bh-alerta { max-width: none; } }
+.bh-ver-entero { border: 0; background: none; padding: 0; font-size: .75rem; color: var(--bs-link-color); text-decoration: underline; cursor: pointer; }
+
+.bl-mn-graf { grid-template-columns: minmax(0, 1fr); }
+.bl-mn-tres { grid-template-columns: repeat(3, minmax(0, 1fr));
+    @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); } }
+// Coordinación en columna de un tercio: etiqueta a la izquierda y % a la derecha; debajo, la barra a todo el ancho
+.bl-mn-tres .bl-mn-coord { margin: 0; li { grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .5rem; margin: 0 0 .5rem; line-height: 1.3;
+        .bl-mn-v { text-align: right; font-weight: 700; } .bl-mn-pista { grid-column: 1 / -1; } } }
+.bl-mn-tres .bl-mn-lista li { line-height: 1.3; }
+// Ejemplos de citas: 4 líneas y puntos suspensivos; clic para ver el texto entero
+.bh-tarjeta-txt.bh-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; cursor: pointer;
+    &.abierto { display: block; -webkit-line-clamp: unset; line-clamp: unset; } }
+
+// Citas: columnas por día con picos numerados y su motivo; huella social de quienes citan (5 barras como las de Coordinación)
+.bl-cols { max-height: 200px; width: 100%; }
+.bl-col { fill: var(--bl-1); opacity: .8; &:hover, &.on { opacity: 1; } &.on { stroke: $body-color; stroke-width: 1; } }
+.bl-mn-huella { margin: .8rem 0; }
+.bl-hu-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem 1.4rem; margin-top: .3rem;
+    @media (max-width: 760px) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bl-hu-fila { display: flex; justify-content: space-between; font-size: .85rem; line-height: 1.3; margin-bottom: .1rem; b { font-weight: 700; } }
+.bl-hu-cols .bl-mn-pista { position: relative; display: block; height: .55rem; background: color-mix(in srgb, $border-color 45%, transparent);
+    i { position: absolute; left: 0; top: 0; bottom: 0; background: $body-color; opacity: .75; }
+    u { position: absolute; top: -.2rem; bottom: -.2rem; width: 2px; background: var(--bl-2); text-decoration: none; } }
+.bl-quitar { border: 1px solid $border-color; background: transparent; color: $secondary; font: inherit; font-size: .7rem; padding: 0 .4rem; border-radius: 4px; cursor: pointer; &:hover { color: $body-color; } }
+.bl-mn-huella h4 { font-size: .72rem; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: $secondary; margin: 0 0 .35rem; border: 0; }
+
+// SOCIESCORE (2026-11-16, usuario): nota global grande junto al nombre; etiquetas del pentágono con valor y percentil
+.bl-nota { display: flex; align-items: center; gap: .55rem; flex: 0 0 auto; cursor: help; --nc: #{$secondary};
+    .bl-nota-l { font-size: 3.6rem; font-weight: 700; line-height: 1; color: var(--nc); min-width: 2.4rem; text-align: center; }
+    .bl-nota-s { font-size: .72rem; line-height: 1.3; color: $secondary; b { font-size: 1.1rem; font-weight: 600; color: $body-color; } }
+    &.bl-nota-A { --nc: #{$c-ok}; } &.bl-nota-B { --nc: #7fa832; } &.bl-nota-C { --nc: #{$c-rect}; }
+    &.bl-nota-D { --nc: #d9712b; } &.bl-nota-E { --nc: #{$c-ko}; }
+    &.bl-nota-sin .bl-nota-l { font-size: 2.2rem; opacity: .5; } }
+.bh-radar .bl-etq-v { font-size: 12px; fill: $secondary; font-weight: 400; }
+@media (max-width: 560px) { .bl-nota .bl-nota-l { font-size: 2.8rem; min-width: 2rem; } .bh-id { flex-wrap: wrap; } }
+
+// Análisis de citas (2026-11-16, usuario): más aire entre bloques, barras finas y comparativa lado a lado
+.buscador.bl-b-citas2[hidden] { display: none !important; }
+.bl-comparar { font: inherit; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: $secondary; background: transparent;
+    border: 1px solid $border-color; border-radius: 6px; padding: .3rem .6rem; cursor: pointer; white-space: nowrap; &:hover { color: $body-color; border-color: $body-color; } }
+body:not([data-vista="citas"]) .bl-comparar { display: none; }
+.bl-mn-graf { margin: 0 0 1.8rem; }
+.bl-mn-fila { margin: 1.8rem 0; h4 { margin: 0 0 .7rem; } }
+.bl-mn-huella { margin: 2rem 0; h4 { font-size: .72rem; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: $secondary; margin: 0 0 .8rem; border: 0; } }
+.bl-hu-cols { gap: 1.3rem 2rem; margin-top: 0; }
+.bl-hu-fila { font-size: .78rem; margin-bottom: .35rem; }
+.bl-hu-cols .bl-mn-pista, .bl-mn-coord .bl-mn-pista { height: .35rem; }
+.bl-mn-tres .bl-mn-coord li { margin: 0 0 .95rem; }
+.bl-mn-tres .bl-mn-lista li { margin: .3rem 0; }
+.bh-mensajes { margin-top: 1.8rem; }
+// comparativa: dos columnas con los mismos bloques; en móvil, una debajo de otra
+.bl-mn-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 2.4rem; align-items: start;
+    .bl-mn-tres { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
+    .bl-hu-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bl-mn-cifras { flex-wrap: wrap; }
+    @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); } }
+.buscador .bl-comparar { margin: 0 0 0 .6rem; padding: .15rem .5rem; font-size: .66rem; align-self: center; }
+// el segundo buscador (comparar) va debajo del primero, no encima
+#title-block-header.con-buscador .buscador-verdad.bl-b-citas2 { grid-row: 4; margin-top: .7rem; order: 2; }
+@media (max-width: 760px) { #title-block-header.con-buscador .buscador-verdad.bl-b-citas2 { grid-row: auto; } }
+// Sin la línea negra gruesa sobre la cabecera del perfil y de la entidad (2026-11-16, usuario): solo espacio
+.bh-cab, .bl-mn-cab { border-top: 0; }
+.bh-cab { margin-top: 1.2rem; padding-top: .4rem; }
+// Notas finas sobre el gráfico por día, con guía hasta su columna
+.bl-nota-pico { font-size: 11px; fill: $secondary; font-weight: 300; a { fill: $secondary; text-decoration: underline dotted; &:hover { fill: $body-color; } } }
+.bl-guia { stroke: $secondary; stroke-width: .6; stroke-dasharray: 2 2; opacity: .8; }
+.bl-cols { max-height: none; height: auto; }
+.bh-id { align-items: flex-start; }
+.bh-id .bl-nota { margin-top: .2rem; }
+// La nota global va a la derecha de la cabecera (donde estaba la caja de la nota de bot), alineada a la derecha
+.bh-nota-col { align-items: flex-end; .bl-nota { justify-content: flex-end; } }
+.bh-id .bl-nota { margin-top: 0; }
+@media (max-width: 760px) { .bh-nota-col { align-items: flex-start; .bl-nota { justify-content: flex-start; } } }
+.bl-aviso { margin: -.2rem 0 .6rem; }
+
+// v3.1 (usuario): ficha más compacta; «A qué reacciona» a todo el ancho en tarjetas mini (canal, elemento y nº de mensajes)
+.bh-huella-in { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: .2rem 1.4rem; }
+.bh-radar { max-width: 300px; max-height: 250px; }
+.bh-huella { margin-top: .6rem; .bh-h { margin-bottom: .3rem; } }
+.bh-reac { margin: 1.2rem 0; }
+.bh-rx-mas { margin-top: .5rem; summary { cursor: pointer; } }
+
+// Citas (v3.1): postura hacia el citado (estimación con margen) y emergente de «Quién lo cita»
+.bl-mn-postura { margin: 1.4rem 0; .bl-mn-barra { height: 1.5rem; } }
+.bl-postura-l { margin-top: .4rem; display: flex; flex-wrap: wrap; gap: .2rem 1rem; span { white-space: nowrap; } i { display: inline-block; width: .6rem; height: .6rem; margin-right: .3rem; border-radius: 2px; } }
+.bl-quien { font: inherit; color: $body-color; background: none; border: 0; border-bottom: 1px solid $body-color; padding: 0; cursor: pointer; text-align: left; &:hover { color: var(--bl-1); border-color: var(--bl-1); } }
+.bl-pop { margin: .3rem 0 .6rem; padding: .5rem .6rem; border: 1px solid $border-color; border-left: 3px solid var(--bl-1); font-size: .8rem; line-height: 1.3; background: color-mix(in srgb, $border-color 18%, transparent);
+    .bl-pop-nota { display: flex; align-items: baseline; gap: .5rem; margin-bottom: .3rem; }
+    .bl-pop-l { font-size: 1.6rem; line-height: 1; }
+    .bl-pop-ejes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; margin-bottom: .4rem;
+        span { position: relative; display: block; height: 1.1rem; background: color-mix(in srgb, $border-color 45%, transparent); overflow: hidden; }
+        i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bl-1); opacity: .35; } em { position: relative; font-style: normal; font-size: .62rem; padding-left: .2rem; line-height: 1.1rem; } }
+    .bl-pop-m { margin: .25rem 0; color: $secondary; }
+    a { font-size: .75rem; } }
+.bl-pop .bl-nota-A { color: $c-ok; } .bl-pop .bl-nota-B { color: #7fa832; } .bl-pop .bl-nota-C { color: $c-rect; } .bl-pop .bl-nota-D { color: #d9712b; } .bl-pop .bl-nota-E { color: $c-ko; }
+
+// v3.1 (usuario): cabecera de la ficha en UNA fila: nombre y línea de red/actividad · cuatro cifras en línea · nota a la derecha
+.bh-cab { grid-template-columns: minmax(0, 1fr) auto auto; gap: .6rem 1.8rem; padding: .6rem 0; margin: .6rem 0 .8rem;
+    .bh-usuario { font-size: 1.5rem; } }
+.bh-foto { width: 3rem; height: 3rem; }
+.bh-mini { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; align-items: flex-start; }
+.bh-cab .bh-literal { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin: .3rem 0 0; }
+.bh-nota-col { min-width: 0; }
+@media (max-width: 760px) { .bh-cab { grid-template-columns: minmax(0, 1fr) auto; .bh-mini { grid-column: 1 / -1; } } }
+@media (max-width: 640px) { .bh-huella-in { grid-template-columns: minmax(0, 1fr); } .bh-radar { margin: 0 auto; } }
+.bh-rl { list-style: none; margin: 0; padding: 0; font-size: .84rem;
+    li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 2.4rem; gap: .6rem; align-items: baseline; padding: .22rem 0; border-bottom: 1px solid color-mix(in srgb, $border-color 55%, transparent); }
+    .bh-rl-c { color: $secondary; font-size: .66rem; text-transform: uppercase; letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    a, .bh-rl-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: $body-color; }
+    b { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; } }
+.bh-rx-mas[open] summary { margin-bottom: .2rem; }
+.bh-dialoga .bh-cq { display: flex; flex-wrap: wrap; gap: .1rem .7rem; }
+@media (max-width: 760px) { .bh-rl li { grid-template-columns: 6rem minmax(0, 1fr) 2rem; } }
+.bl-mn-fila.bl-mn-postura { grid-template-columns: minmax(0, 1fr); }
+
+// Comparativa de citas (usuario): subtítulo en una sola línea («tipo · cargo · ficha en HACEN →») y secciones alineadas por filas
+// entre las dos columnas (rejilla común), de modo que lo que crece en un lado no desfasa al otro
+.bl-mn-sub { white-space: normal; .bl-mn-ficha { font-size: inherit; margin-left: 0; } }
+@media (min-width: 901px) {
+    .bl-mn-par { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; align-items: start; row-gap: 0; column-gap: 2.4rem;
+        > .bl-mn { display: contents; }
+        > .bl-mn:nth-child(1) > * { grid-column: 1; } > .bl-mn:nth-child(2) > * { grid-column: 2; }
+        .bl-mn-cab { grid-row: 1; } .bl-mn-graf { grid-row: 2; } .bl-mn-postura { grid-row: 3; } .bl-mn-huella { grid-row: 4; }
+        .bl-mn-tres { grid-row: 5; } .bh-mensajes { grid-row: 6; } } }
+
+// 2026-11-19 (usuario): ficha más sintética. Huella social en una sola fila: pentágono | 5 indicadores (nombre, cifra y
+// lo esencial en gris) | «A qué reacciona» y «Con quién dialoga». En móvil, una columna.
+.bh-huella-in { grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: .4rem 1.6rem; align-items: center; }
+.bh-huella-in .bh-reac-col { grid-column: 1; grid-row: 1; min-width: 0; .bh-reac { margin: 0; .bh-h { margin-top: 0; } } .bh-rl { font-size: .82rem; li { grid-template-columns: 6.5rem minmax(0, 1fr) 1.8rem; } } }
+.bh-huella-in .bl-rwrap { grid-column: 2; grid-row: 1; min-width: 0; }
+.bh-huella-in .bh-radar { display: block; width: 100%; max-width: 380px; max-height: none; height: auto; margin: 0 0 0 auto; }
+.bh-huella-in .bh-radar .bl-etq { font-size: 15px; font-weight: 600; } .bh-huella-in .bh-radar .bl-etq-v { font-size: 13px; }
+.bh-radar .bl-etq:hover, .bh-radar .bl-etq:focus { fill: var(--bl-1); outline: none; }
+.bl-rtip { margin: .3rem 0 0; min-height: 2.6em; &:has(> span:empty) { visibility: hidden; } font-size: .78rem; line-height: 1.3; b { color: $body-color; font-weight: 600; } }
+.bh-dial-fila { margin: .5rem 0 0; padding-top: .5rem; border-top: 1px solid color-mix(in srgb, $border-color 55%, transparent); .bh-dialoga { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1.6rem; font-size: .8rem; } .bh-dialoga .bh-h { margin: 0; font-size: .72rem; } .bh-dialoga .bh-cq { margin: 0; .bh-sub { flex-basis: auto; margin: 0 .2rem 0 0; } } .bh-dialoga .vacio { margin: 0; } }
+.bh-lat { min-width: 0; .bh-h { margin-top: 0; } .bh-rl { font-size: .8rem; li { grid-template-columns: 7rem minmax(0, 1fr) 2rem; } } .bh-reac { margin: 0 0 .8rem; } }
+.bh-lat .bh-dialoga .bh-h { margin-top: .6rem; }
+.bh-lat-solo { margin-top: .6rem; }
+.bh-lat-solo { display: block; }
+@media (max-width: 760px) { .bh-huella-in { grid-template-columns: minmax(0, 1fr); } .bh-huella-in .bl-rwrap, .bh-huella-in .bh-reac-col { grid-column: 1; grid-row: auto; } .bh-huella-in .bl-rwrap { order: -1; max-width: 400px; margin: 0 auto; } .bh-huella-in .bh-radar { margin: 0 auto; } .bh-rl li { grid-template-columns: 5.5rem minmax(0, 1fr) 2rem; } }
+
+// ==== Nota 04 (2026-11-19): casos prácticos, aviso de medida exploratoria y figura del test ====
+.bl-caso { border-left: 3px solid #3d8f99; background: rgba(61, 143, 153, .07); padding: .6rem 1rem .4rem; margin: 1rem 0 1.4rem; border-radius: 0 6px 6px 0;
+    > p:first-child { margin-top: 0; } ol, ul { padding-left: 1.3rem; } .MathJax, mjx-container { max-width: 100%; } }
+.bl-aviso { border: 1px dashed #c07a1a; background: rgba(192, 122, 26, .08); padding: .5rem .9rem; margin: .8rem 0 1.2rem; border-radius: 6px; > p { margin: 0; } }
+.bl-fig { margin: 1rem 0; .bl-bar { fill: currentColor; opacity: .3; } .bl-bar-4 { fill: #3d8f99; opacity: 1; } figcaption { font-size: .8rem; opacity: .75; } }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+@media (max-width: 640px) { main table { display: block; overflow-x: auto; max-width: 100%; } .bl-caso { padding: .5rem .7rem .3rem; } }
+.bl-marca { font-size: .64rem; text-transform: uppercase; letter-spacing: .08em; line-height: 1; cursor: help; text-align: right; sup { font-size: .6em; } }
+@media (max-width: 760px) { .bl-marca { text-align: left; } }
+.bh-radar .bl-etq tspan:first-child { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.bh-huella-in .bh-reac-col .bh-reac .bh-rl li, .bh-reac .bh-rl li { grid-template-columns: 1.8rem 6.5rem minmax(0, 1fr); b { order: -1; font-variant-numeric: tabular-nums; text-align: right; } }
+@media (max-width: 760px) { .bh-huella-in .bh-reac-col .bh-reac .bh-rl li, .bh-reac .bh-rl li { grid-template-columns: 1.6rem 5rem minmax(0, 1fr); } }
+
+// ==== Nota 04 (2026-11-19, legibilidad): casos prácticos plegables y ecuaciones aireadas ====
+details.bl-caso { border-left: 3px solid #3d8f99; background: rgba(61, 143, 153, .07); padding: .2rem 1rem .4rem; margin: 1rem 0 1.4rem; border-radius: 0 6px 6px 0; line-height: 1.65;
+    > summary { cursor: pointer; font-weight: 600; padding: .45rem 0; list-style-position: outside; margin-left: 1.1rem; }
+    &[open] > summary { border-bottom: 1px solid rgba(61, 143, 153, .35); margin-bottom: .7rem; }
+    p { margin: .7rem 0; }
+    mjx-container[display="true"] { margin: .9rem 0 !important; padding: .15rem 0; overflow-x: auto; overflow-y: hidden; }
+    table { margin: .8rem 0; font-size: .92em; } }
+@media (max-width: 640px) { details.bl-caso { padding: .1rem .6rem .3rem; } details.bl-caso > summary { margin-left: 1rem; } details.bl-caso mjx-container[display="true"] { font-size: .92em; } }
+// Fórmulas largas (2026-11-19): se desplazan en su caja en vez de encogerse en el móvil
+mjx-container[display="true"] > svg { max-width: none !important; }
+
+// SOCIESCORE v4 (2026-11-19): aviso de coincidencia de textos (antes Independencia) con sus pruebas plegadas
+.bl-coin { margin: 0 0 .8rem; > summary.bl-aviso { cursor: pointer; margin: 0; } ul { margin: .4rem 0 0 1.2rem; padding: 0; font-size: .82rem; line-height: 1.35; } }

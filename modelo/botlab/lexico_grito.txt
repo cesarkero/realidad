@@ -1,0 +1,21 @@
+# SOCIAL-LAB · regla:tono-hostil-v1 (2026-11-23, asistente:claude, sin verificar; pedido del usuario). Insultos a personas que, escritos en MAYÚSCULAS (palabra de 4 letras o más), refuerzan el ataque: peso mínimo de Tono 0,5 (leve). Se buscan en las palabras en mayúsculas del texto original, ya sin tildes; «*» = cualquier final.
+# Probado con 100 mensajes: «MIERDA», «PUTA» y «ASCO» sueltos daban falsos positivos («sin meter MIERDA y odio», «PUTA mafia»); solo cuentan los insultos claros y «de/esta/esa mierda».
+gilipollas
+cabron*
+hijoputa*
+hijo de puta
+hijos de puta
+imbecil*
+idiota*
+subnormal*
+tarado*
+mamon*
+escoria
+rata
+ratas
+cerdo*
+cerdos
+de mierda
+esta mierda
+esa mierda
+este mierda

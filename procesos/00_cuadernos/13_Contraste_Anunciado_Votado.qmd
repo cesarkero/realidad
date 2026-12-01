@@ -1,0 +1,115 @@
+---
+title: "13 · Contraste — anunciado vs votado (Leg. XV)"
+subtitle: "Anuncios de voto en el Pleno frente al voto nominal: candidatas por reglas fijas"
+date: today
+lang: es
+format:
+  html:
+    theme:
+      light: [cosmo, ../web/estilo/base.scss]
+      dark: [cosmo, ../web/estilo/base.scss, ../web/estilo/oscuro.scss]
+    toc: true
+    toc-depth: 3
+    self-contained: true
+execute:
+  warning: true
+  message: true
+---
+
+```{r setup}
+#| include: false
+source("../_params.R")
+devtools::load_all(ROOT, quiet = TRUE)
+con <- db_conectar(DB_SQLITE)
+db_migrar(con)
+q <- function(sql, ...) DBI::dbGetQuery(con, sql, ...)
+```
+
+## Propósito
+
+Primer corpus **sistemático** de VERDAD (ver `notas/metodo_verdad.md`). En
+el debate de una iniciativa, quien habla suele anunciar el voto
+(«votaremos en contra»). La votación nominal de esa iniciativa dice qué
+votó. Las dos mitades son documento oficial: el Diario de Sesiones y el JSON
+de la votación.
+
+- Los anuncios se detectan con reglas fijas y públicas:
+  `modelo/contraste/anuncio_voto.csv` (qué cuenta como anuncio, solo en
+  primera persona o de su grupo) y `anuncio_bloqueo.csv` (negaciones,
+  condicionales, preguntas, voto referido, hipótesis, votos pasados).
+- La iniciativa se enlaza con sus votaciones por el texto oficial, sin el
+  grupo autor, y por la fecha (primer día con votación en los 10 días
+  siguientes).
+- Un anuncio por turno. Los turnos que anuncian votos distintos (por puntos)
+  se saltan.
+- **Nada de esto se publica.** Son candidatas: una persona las revisa en el
+  verificador (pestaña Contrastes) y las convierte en declaración y relación,
+  que siguen su propia verificación.
+
+## Detección
+
+```{r detectar}
+REGLAS_ANUNCIO <- anuncio_reglas(file.path(DIR_MODELO, "contraste"))
+REGLAS_ANUNCIO$version
+contraste_anunciado_votado(con, REGLAS_ANUNCIO)
+```
+
+```{r por_regla}
+q("SELECT regla, resultado, COUNT(*) AS n FROM contraste_candidato
+   GROUP BY regla, resultado ORDER BY regla, resultado")
+```
+
+- **coherente**: votó lo anunciado en todas las votaciones de la iniciativa.
+- **distinto**: no lo votó en ninguna.
+- **mixto**: en unas sí y en otras no. Suele ser por enmiendas o votaciones
+  por puntos, y requiere mirar a qué se refería el anuncio.
+
+## Por grupo
+
+Proporción de anuncios coherentes. El denominador son los anuncios con voto
+claro (coherente o distinto); los mixtos se muestran aparte.
+
+```{r por_grupo}
+q("SELECT g.nombre AS grupo, COUNT(*) AS anuncios,
+          SUM(c.resultado = 'coherente') AS coherentes, SUM(c.resultado = 'distinto') AS distintos,
+          SUM(c.resultado = 'mixto') AS mixtos,
+          ROUND(100.0 * SUM(c.resultado = 'coherente') /
+                NULLIF(SUM(c.resultado IN ('coherente', 'distinto')), 0), 1) AS pct_coherente
+   FROM contraste_candidato c
+   JOIN ente_vinculo m ON m.ente_a = c.hablante_id AND m.tipo = 'miembro_grupo' AND m.detalle = 'Leg. XV'
+   JOIN ente g ON g.id = m.ente_b
+   GROUP BY g.nombre ORDER BY anuncios DESC")
+```
+
+## Por persona: índice de coherencia (borrador, no se publica)
+
+Índice con prior Beta(2, 2), como en `metodo_verdad.md`:
+`(coherentes + 2) / (coherentes + distintos + 4)`, con intervalo de
+credibilidad al 90 %. Solo con 10 o más anuncios evaluados.
+
+**Ojo:** estas cifras salen de candidatas aún **sin revisar**. Un «distinto»
+puede ser un falso positivo de las reglas. Sirve para ver la forma de los
+datos, no para concluir nada sobre nadie.
+
+```{r por_persona}
+p <- q("SELECT e.nombre, SUM(c.resultado = 'coherente') AS coherentes,
+               SUM(c.resultado = 'distinto') AS distintos, SUM(c.resultado = 'mixto') AS mixtos
+        FROM contraste_candidato c JOIN ente e ON e.id = c.hablante_id
+        GROUP BY e.id")
+p$evaluados <- p$coherentes + p$distintos
+p <- p[p$evaluados >= 10, ]
+p$indice <- round((p$coherentes + 2) / (p$evaluados + 4), 3)
+p$ic90_inf <- round(qbeta(0.05, p$coherentes + 2, p$distintos + 2), 3)
+p$ic90_sup <- round(qbeta(0.95, p$coherentes + 2, p$distintos + 2), 3)
+p[order(p$indice), ]
+```
+
+## Los «distintos», para revisar
+
+```{r distintos}
+q("SELECT x.sesion, e.nombre, c.anunciado, c.votos, c.frase
+   FROM contraste_candidato c JOIN ente e ON e.id = c.hablante_id
+   JOIN intervencion x ON x.id = c.intervencion_id
+   WHERE c.resultado = 'distinto' ORDER BY x.sesion DESC")
+DBI::dbDisconnect(con)
+```

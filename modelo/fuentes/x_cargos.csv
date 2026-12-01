@@ -1,0 +1,22 @@
+rango,nivel,cargo,nombre,canal_id,usuario
+1,1,Presidente del Gobierno,Pedro Sánchez Pérez-Castejón,x_sanchezcastejon,sanchezcastejon
+2,2,Vicepresidenta del Gobierno,María Jesús Montero Cuadrado,x_mjmonteroc,mjmonteroc
+3,2,Vicepresidenta del Gobierno,Yolanda Díaz Pérez,x_yolanda_diaz,yolanda_diaz_
+4,2,Líder de la oposición (PP),Alberto Núñez Feijóo,x_nunezfeijoo,nunezfeijoo
+5,3,Ministro de Asuntos Exteriores,José Manuel Albares Bueno,x_jmalbares,jmalbares
+6,3,Ministro de la Presidencia,Félix Bolaños García,x_felixbolanosg,felixbolanosg
+7,3,Ministro de Transportes,Óscar Puente Santiago,x_oscar_puente,oscar_puente_
+8,3,Ministro de Agricultura,Luis Planas Puchades,x_luisplanas,luisplanas
+9,3,Ministro de Política Territorial,Ángel Víctor Torres Pérez,x_avtorresp,avtorresp
+10,3,Ministra de Ciencia,Diana Morant Ripoll,x_dianamorantr,dianamorantr
+11,3,Ministro para la Transformación Digital,Óscar López Águeda,x_oscarlopeztwit,oscarlopeztwit
+12,3,Ministro de Derechos Sociales,Pablo Bustinduy Amador,x_pbustinduy,pbustinduy
+13,4,Líder de Vox,Santiago Abascal Conde,x_santi_abascal,santi_abascal
+14,4,Portavoz de ERC en el Congreso,Gabriel Rufián Romero,x_gabrielrufian,gabrielrufian
+15,4,Portavoz de Junts en el Congreso,Míriam Nogueras i Camero,x_miriamnoguerasm,miriamnoguerasm
+16,4,Portavoz de EH Bildu en el Congreso,Mertxe Aizpurua Arzallus,x_mertxeaizpurua,mertxeaizpurua
+17,4,Portavoz del PNV en el Congreso,Aitor Esteban Bravo,x_aitor_esteban,aitor_esteban
+18,4,Líder de Podemos,Ione Belarra Urteaga,x_ionebelarra,ionebelarra
+19,4,Líder de ERC,Oriol Junqueras Vies,x_junqueras,junqueras
+20,4,Líder de Junts,Carles Puigdemont,x_krls,krls
+21,4,Portavoz del PSOE en el Congreso,Patxi López Álvarez,x_patxilopez,patxilopez

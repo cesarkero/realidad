@@ -1,0 +1,9 @@
+---
+title: "Cooperación · ficha metodológica"
+subtitle: Fuentes, legislaturas, métricas, viviendas, «sin asignar», transparencia, ejecución y concesión directa, con sus techos.
+toc: true
+---
+
+[← Cooperación](cooperacion.qmd) · [Metodología general](about.qmd#metodo-cooperacion)
+
+{{< include ../about/metodo_cooperacion.md >}}

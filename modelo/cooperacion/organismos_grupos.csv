@@ -1,0 +1,6 @@
+orden,patron,grupo
+1,^1UN,Agencias de la ONU
+2,^4EU,Unión Europea
+3,^5WB,Banco Mundial
+4,^5(AFDB|ASDB|IDB|RDB),Bancos regionales
+5,.*,Otros (FMI y otros)

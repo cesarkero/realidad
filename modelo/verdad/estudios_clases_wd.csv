@@ -1,0 +1,37 @@
+clase,etiqueta,etapa,titularidad
+Q875538,universidad pública,universidad,publica
+Q62078547,universidad pública de investigación,universidad,publica
+Q23002039,institución educativa pública de los Estados Unidos,,publica
+Q3807410,instituto de educación secundaria,bachillerato,publica
+Q902104,universidad privada,universidad,privada
+Q23002054,institución educativa privada sin fines de lucro,,privada
+Q23002042,institución educativa privada,,privada
+Q111594067,institución educativa privada de Cataluña,,privada
+Q423208,escuela privada,escolar,privada
+Q557206,universidad católica,universidad,privada_religiosa
+Q2120466,universidad pontificia,universidad,privada_religiosa
+Q110225820,universidad jesuita,universidad,privada_religiosa
+Q3580134,colegio jesuita,escolar,privada_religiosa
+Q1138671,escuela católica,escolar,privada_religiosa
+Q3591588,liceo francés extranjero,escolar,privada
+Q3918,universidad,universidad,
+Q38723,institución educativa universitaria,universidad,
+Q15936437,universidad de investigación,universidad,
+Q1767829,comprehensive university,universidad,
+Q3551775,universidad en Francia,universidad,publica
+Q615150,universidad de concesión de tierras,universidad,
+Q3354859,universidad colegiada,universidad,
+Q123602198,antigua universidad,universidad,
+Q180958,facultad universitaria,universidad,
+Q1321960,facultad de derecho,universidad,
+Q118496730,escuela técnica superior,universidad,
+Q8778195,Escuela Técnica Superior de Arquitectura,universidad,publica
+Q1143635,escuela de negocios,posgrado,
+Q20820271,escuela de postgrado,posgrado,
+Q917182,academia militar,otra,publica
+Q12622609,escuela de candidato a oficial,otra,publica
+Q3914,escuela,escolar,
+Q9842,escuela primaria,primaria,
+Q159334,escuela secundaria,secundaria,
+Q1244442,edificio escolar,escolar,
+Q1664720,instituto,otra,

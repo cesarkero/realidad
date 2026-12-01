@@ -1,0 +1,17 @@
+legislatura,fecha_eleccion,siglas,partido,pagina,patron_enlace,acceso,nota
+XVI,2026-11-29,PP,Partido Popular,https://www.pp.es/,wp-content/uploads/2026/[0-9]+/[^\x22]*(RECONSTRUCCION|PROGRAMA)[^\x22]*\.pdf,auto,Descargado 2026-11-13
+XVI,2026-11-29,EAJ-PNV,Euzko Alderdi Jeltzalea-Partido Nacionalista Vasco,https://www.eaj-pnv.eus/es/programa-elecciones-generales-2026/,adjuntos-agiriak/[0-9]+/pdf/[^\x22]*,auto,Descargado 2026-11-13 (euskera)
+XVI,2026-11-29,PACMA,Partido Animalista (PACMA),https://pacma.es/programa-electoral/,wp-content/uploads/2026/[0-9]+/PE_GENERALES[^\x22]*\.pdf,auto,Descargado 2026-11-13
+XVI,2026-11-29,CC,Coalición Canaria,https://coalicioncanaria.org/programas-electorales/,wp-content/uploads/2026/[0-9]+/[^\x22]*Programa_Electoral[^\x22]*\.pdf,auto,Descargado 2026-11-13
+XVI,2026-11-29,Adelante Andalucía,Adelante Andalucía,https://programa.adelanteandalucia.org/,[^\x22]*programa-29n[^\x22]*\.pdf,auto,Descargado 2026-11-13
+XVI,2026-11-29,BNG,Bloque Nacionalista Galego,https://xerais2026.bng.gal/compromisos/,[^\x22]*\.pdf,auto,Solo hay web (compromisos e ideas) en HTML; sin PDF el 2026-11-13
+XVI,2026-11-29,Junts,Junts per Catalunya,https://junts.cat/,[^\x22]*(programa|29n|generals)[^\x22]*\.pdf,auto,Sin programa generales publicado el 2026-11-13 (el MANIFESTO-EN_WEB.pdf es de la familia europea EFA)
+XVI,2026-11-29,Comuns,Comuns-Front Ampli,https://comuns.cat/transparencia/programes-electorals/,[^\x22]*(29n|generals|congres)[^\x22]*\.pdf,auto,"Sin programa propio 29N el 2026-11-16: concurre como Comuns-Front Ampli (programa del Frente Amplio, HTML)"
+XVI,2026-11-29,EH Bildu,EH Bildu,https://ehbildu.eus/,[^\x22]*(programa|programa-electoral|2026)[^\x22]*\.pdf,auto,Sin programa el 2026-11-13
+XVI,2026-11-29,Compromís,Compromís,https://frontvalencia.org/,[^\x22]*programa[^\x22]*\.pdf,auto,Descargado 2026-11-16 (frontvalencia.org; PDF en valenciano)
+XVI,2026-11-29,PSOE,Partido Socialista Obrero Español,https://www.psoe.es/,,solo_a_mano,"Ya cargado a mano el 2026-11-16 (PROGRAMAPSOE29N26.pdf, descargado por el usuario); Incapsula (anti-bot): no se sortea"
+XVI,2026-11-29,Vox,VOX,https://www.voxespana.es/,,solo_a_mano,"Ya cargado a mano el 2026-11-16 (Programa-completo-A5-1.pdf, descargado por el usuario); Cloudflare 403 en la web"
+XVI,2026-11-29,Podemos,Podemos,https://podemos.info/programa/,,solo_a_mano,"Cargado a mano 2026-11-20: PDF «Paz, casa y trabajo» (descarga directa, 141 p.)"
+XVI,2026-11-29,ERC,Esquerra Republicana de Catalunya,https://www.esquerra.cat/,,solo_a_mano,Cloudflare (cargado a mano 2026-11-23)
+XVI,2026-11-29,Sumar,Sumar,https://movimientosumar.es/,,solo_a_mano,Concurre en el Frente Amplio (frenteamplio.info/quienes-somos/ lo lista; BOE Aragon CHA-IU-MS-FRENTE AMPLIO); robots.txt permite a nuestro agente
+XVI,2026-11-29,FA,Frente Amplio,https://frenteamplio.info/programa/,frenteamplio\.info/[^\x22]*\.pdf,auto,PDF cargado el 2026-11-19 (frenteamplio.info/pdf/ProgramaFrenteAmplio.pdf)

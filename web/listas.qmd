@@ -1,0 +1,273 @@
+---
+title: "Listas"
+subtitle: "Candidaturas proclamadas, provincia a provincia, con enlace a la ficha de cada persona."
+page-layout: full
+description: "Candidaturas proclamadas, provincia a provincia, con enlace a la ficha de cada persona."
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+// Datos de listas_exportar() (R/listas.R): una convocatoria por archivo (datos/listas/<clave>.json),
+// cargada cuando se elige; el índice trae las cifras y la fuente de cada una.
+idx_listas = FileAttachment("datos/listas/indice.json").json()
+// legislatura de cada convocatoria (modelo/legislaturas/elecciones_generales.csv → legislaturas.json)
+leg_listas = FileAttachment("datos/listas/legislaturas.json").json()
+fam_listas = FileAttachment("datos/familias.json").json()
+nl = x => (x ?? 0).toLocaleString("es-ES")
+kn = s => String(s ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['`´’]/g, "").replace(/[^a-z0-9]+/g, " ").trim()
+sin_l = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+```
+
+```{ojs}
+//| echo: false
+// ?e=2026&c=congreso&prov=Madrid&q=Nombre en la URL abre directamente esa lista (enlace compartible).
+listas = {
+  const qs = new URLSearchParams(location.search);
+  const LEG = new Map(leg_listas.map(l => [l.voto, l]));
+  const TIPOS = {generales: "Generales", autonomicas: "Autonómicas"};
+  const E = idx_listas.elecciones.map(x => ({...x, tipo: x.tipo ?? LEG.get(x.voto)?.tipo ?? "generales", leg: x.leg ?? LEG.get(x.voto)?.leg}));
+  const tipos = Object.keys(TIPOS).filter(t => E.some(x => x.tipo === t));
+  const est = {e: E.some(x => x.clave === qs.get("e")) ? qs.get("e") : E[0].clave, c: ["senado", "cortes"].includes(qs.get("c")) ? qs.get("c") : "congreso",
+               prov: qs.get("prov") ?? "Madrid", q: qs.get("q") ?? ""};
+  // cámara de cada tipo: las autonómicas solo tienen la suya (Cortes de Aragón…)
+  const es_aut = x => x?.tipo === "autonomicas";
+  let datos = null, indice = [], marcada = -1, vistas = [], claves = {}, cur = {};
+  const cache = new Map(), kcache = new Map();
+  const fecha_corta = v => new Date(v + "T12:00:00").toLocaleDateString("es-ES", {day: "2-digit", month: "2-digit", year: "numeric"}).replaceAll("/", "-");
+  const fecha = v => new Date(v + "T12:00:00").toLocaleDateString("es-ES", {day: "numeric", month: "short", year: "numeric"});
+  const fechaL = v => new Date(v + "T12:00:00").toLocaleDateString("es-ES", {day: "numeric", month: "long", year: "numeric"});
+  const boe = id => html`<a href="https://www.boe.es/diario_boe/txt.php?id=${id}" target="_blank" rel="noopener">${id}</a>`;
+  const fuente_a = (f, i) => html`${i ? ", " : ""}<a href="${f.url}" target="_blank" rel="noopener" title="Boletín oficial, anuncio de la Junta Electoral Provincial de ${f.id.split("-").pop().replace(/^./, c => c.toUpperCase())}">BOA nº 7 · ${f.id.split("-").pop().replace(/^./, c => c.toUpperCase())}</a>`;
+
+  // --- buscador (arriba a la derecha, como en HACEN): convocatoria + nombre ---
+  const etiqueta = x => [TIPOS[x.tipo], es_aut(x) ? x.ambito : null, x.leg, fecha_corta(x.voto)].filter(Boolean).join(" · ");
+  const form = html`<form class="buscador buscador-verdad" autocomplete="off" role="search">
+    <select class="bv-ambito" aria-label="Convocatoria" title="Convocatoria: tipo, legislatura y fecha de la votación."></select>
+    <span class="bv-caja"><input type="search" placeholder="Buscar candidato/a" aria-label="Buscar candidato/a">
+    <button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <ul class="sugerencias" role="listbox" hidden></ul></span></form>`;
+  const input = form.querySelector("input"), ul = form.querySelector("ul"), selE = form.querySelector("select");
+  const cab = document.querySelector("#title-block-header");
+  if (cab) requestAnimationFrame(() => { cab.classList.add("con-buscador"); cab.appendChild(form); });
+
+  // --- controles ---
+  const root = html`<div class="ls">
+    <div class="ls-ctrl">
+      ${tipos.length > 1 ? html`<div class="ls-seg ls-tipo" role="group" aria-label="Tipo de elecciones">${tipos.map(t => html`<button type="button" data-t="${t}" title="Solo elecciones ${TIPOS[t].toLowerCase()}">${TIPOS[t]}</button>`)}</div>` : ""}
+      <div class="ls-seg ls-cam" role="group" aria-label="Cámara"><button type="button" data-c="congreso">Congreso</button><button type="button" data-c="senado">Senado</button></div>
+      <button type="button" class="ls-flecha" data-d="-1" aria-label="Provincia anterior" title="Provincia anterior">‹</button>
+      <select class="ls-prov" aria-label="Provincia"></select>
+      <button type="button" class="ls-flecha" data-d="1" aria-label="Provincia siguiente" title="Provincia siguiente">›</button>
+    </div>
+    <div class="ls-chips" role="group" aria-label="Provincias"></div>
+    <p class="ls-info"></p>
+    <div class="ls-aviso" hidden></div>
+    <div class="ls-cuerpo"></div>
+  </div>`;
+  const $ = s => root.querySelector(s);
+  const llenar_e = () => { const t = E.find(x => x.clave === est.e)?.tipo;
+    root.querySelector(".ls-cam").hidden = t === "autonomicas";
+    selE.replaceChildren(...E.filter(x => x.tipo === t).map(x => html`<option value="${x.clave}" ${x.clave === est.e ? "selected" : ""}>${etiqueta(x)}</option>`));
+    root.querySelectorAll(".ls-tipo button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); };
+  const selP = $(".ls-prov"), chips = $(".ls-chips"), info = $(".ls-info"), aviso = $(".ls-aviso"), cuerpo = $(".ls-cuerpo");
+
+  // Quien tiene ficha en HACEN enlaza a ella. Quien no, abre aquí su ficha mínima (regla:listas-historial-v1, 2026-11-13):
+  // su puesto, sus otras candidaturas desde 1982 (datos/listas/h/<n>.json), si fue electo y, si existen, cargos y fuentes
+  // localizados (datos/c/<id>.json). Lo que no hay no se muestra.
+  const sh = k => { let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) % 64; return h; };
+  const hcache = new Map(), ccache = new Map(), ctx = new WeakMap();
+  const colorsig = s => /^FA$|FRENTE AMPLI|FRONT AMPLI|FRONTE/i.test(s ?? "") ? "#c9348a" : (fam_listas.find(f => new RegExp(f.patron).test(s ?? ""))?.color ?? "#8a8a8a");   // Frente Amplio: marca de Sumar (modelo/listas/marcas_2026.csv)
+  const tipos_f = {web: "Web", x: "X", facebook: "Facebook", instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", perfil_oficial: "Perfil oficial"};
+  const nombre = x => {
+    if (x.p) return html`<a href="hacen.html?p=${encodeURIComponent(x.p)}" title="Ver la ficha en HACEN">${x.n}</a>`;
+    const b = html`<button type="button" class="ls-ab" aria-expanded="false" title="Ficha mínima: sus candidaturas y lo localizado">${x.n}</button>`;
+    ctx.set(b, {x, c: cur.c, cam: cur.cam, prov: cur.prov, sup: (cur.c?.u ?? []).includes(x)});
+    return x.q ? html`${b}<sup class="ls-q" title="posible: ${x.q} (propuesta de asistente:claude, sin verificar)">?</sup>` : b;
+  };
+  const chip_e = x => x.e ? html`<span class="ls-e" title="${x.e === 1 ? "Electo/a en esas elecciones (vínculo de diputado o senador en su legislatura; regla:listas-electo-v1)" : "Entró después (sustitución) en esa legislatura (regla:listas-electo-v1)"}">${x.e === 1 ? "electo/a" : "sustituto/a"}</span>` : "";
+  const fila = (x, extra) => {
+    const li = html`<li class="lc-fila ls-fila"><span class="ls-o">${x.o}</span><span class="lc-t ls-n">${nombre(x)}${chip_e(x)}</span></li>`;
+    if (extra) li.append(extra);
+    if (est.q && sin_l(x.n) === sin_l(est.q)) li.classList.add("ls-sel");
+    return li;
+  };
+  const boletin = (cl, prov) => {
+    const e = E.find(y => y.clave === cl); if (!e) return "";
+    if (e.fuentes) { const f = e.fuentes.find(y => y.id.endsWith("-" + kn(prov).replace(/ /g, "-"))) ?? e.fuentes[0];
+      return f?.url ? html`<a href="${f.url}" target="_blank" rel="noopener" title="Boletín oficial: anuncio de la Junta Electoral Provincial">BOA</a>` : ""; }
+    const id = [].concat(e.boe)[0];
+    return html`<a href="https://www.boe.es/diario_boe/txt.php?id=${id}" target="_blank" rel="noopener" title="BOE: candidaturas proclamadas (${id})">BOE</a>`;
+  };
+  const panel = async (b) => {
+    const {x, c, cam, prov, sup} = ctx.get(b), cl = est.e;
+    const own = [cl, cam[0], prov, c.s ?? c.c, x.o, sup ? 1 : 0, x.e ?? 0, x.n, 3];
+    const k = kn(x.n); let filas = [own];
+    if (x.h) {
+      const s = sh(k);
+      if (!hcache.has(s)) hcache.set(s, fetch(`datos/listas/h/${s}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+      const g = ((await hcache.get(s))[k] ?? []).find(it => it.some(r => r[0] === own[0] && r[1] === own[1] && r[2] === own[2] && r[4] === own[4] && r[5] === own[5]));
+      if (g) filas = g;
+    }
+    // cargos y fuentes localizados (solo candidatos que repiten en 2026: datos/c/k_<convocatoria>.json → cand_…)
+    const cid = claves[`${prov}|${cam}|${k}`];
+    let cd = null;
+    if (cid) { const kk = cid.slice(5, 7);
+      if (!ccache.has(kk)) ccache.set(kk, fetch(`datos/c/${kk}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+      cd = (await ccache.get(kk))[cid] ?? null; }
+    const cargos = []; const vis = new Set();
+    for (const g of cd?.cargos ?? []) { const kc = [g.cargo, g.institucion, g.desde].join("|"); if (!vis.has(kc)) { vis.add(kc); cargos.push(g); } }
+    const fu = []; const vu = new Set(); for (const f of cd?.fuentes ?? []) { const u = String(f.url).toLowerCase().replace(/^https?:\/\/(www\.)?/, ""); if (!vu.has(u)) { vu.add(u); fu.push(f); } }
+    const w = cd?.wikidata;
+    const ampl = cd && (cargos.length || fu.length || w) ? html`<a class="ls-amp" href="hacen.html?p=${cid}" title="Ficha ampliada en HACEN">ficha ampliada →</a>` : "";
+    const pan = html`<div class="ls-pan" style="--c:${c.col ?? "#8a8a8a"}">
+      <ul class="ls-tray">${filas.map(r => { const e = E.find(y => y.clave === r[0]);
+        return html`<li class="${r[0] === own[0] && r[1] === own[1] && r[4] === own[4] && r[5] === own[5] ? "ls-hoy" : ""}${r[8] < 3 ? " ls-pos" : ""}"
+          title="${r[8] < 3 ? "posible: mismo nombre y solo la provincia o solo el partido coinciden (regla:listas-historial-v1)" : ""}">
+          <span class="ls-tf">${fecha_corta(e?.voto ?? r[0])}</span>
+          <span class="ls-tc"><span class="insignia" style="background:${colorsig(r[3])}">${r[3]}</span>
+            ${r[1] === "s" ? "Senado" : r[1] === "k" ? "Cortes" : "Congreso"} · ${r[2]} · ${r[5] ? "suplente" : "nº"} ${r[4]}${r[6] ? html` <span class="ls-tr">${r[6] === 1 ? "electo/a" : "sustituto/a"}</span>` : ""}</span>
+          <span class="ls-tb">${boletin(r[0], r[2])}</span></li>`; })}</ul>
+      ${cargos.length ? html`<ul class="ls-cargos">${cargos.map(g => html`<li><b>${g.cargo}</b> · ${g.institucion}${g.desde ? html` <span class="li-meta">${g.desde}–${g.hasta ?? "hoy"}</span>` : ""}
+        ${g.url ? html` <a href="${g.url}" target="_blank" rel="nofollow noopener" title="Capturado el ${g.captura} · ${g.regla}">fuente</a>` : ""}</li>`)}</ul>` : ""}
+      ${fu.length || w || ampl ? html`<p class="ls-fu">${w ? html`<a href="${w.url}" target="_blank" rel="nofollow noopener" title="${w.regla}">Wikidata</a>` : ""}${fu.map(f => html`<a href="${f.url}" target="_blank" rel="nofollow noopener" title="${f.regla}">${tipos_f[f.tipo] ?? f.tipo}</a>`)}${ampl}</p>` : ""}
+    </div>`;
+    return pan;
+  };
+  const tarjeta = (c, cam) => {
+    const n_t = c.t?.length ?? 0, n_u = c.u?.length ?? 0;
+    cur = {prov: est.prov, cam, c};
+    const card = html`<article class="ls-card${c.np ? " ls-np" : ""}" style="--c:${c.col ?? "#8a8a8a"}">
+      <header><span class="ls-num">${c.n}</span><div><b class="ls-sigla">${c.s ?? c.c}</b>
+        <span class="ls-cn" title="${c.c}${c.m && c.m !== c.c ? ` · marca: ${c.m}` : ""}">${c.s ? (c.m ?? c.c) : ""}</span></div>
+        <span class="ls-meta">${c.np ? "no proclamada" : `${n_t} titular${n_t === 1 ? "" : "es"}${n_u ? ` · ${n_u} suplente${n_u === 1 ? "" : "s"}` : ""}`}</span></header>
+    </article>`;
+    if (c.np) return card;
+    if (cam === "senado") {
+      // en el Senado cada titular lleva sus suplentes
+      const ol = html`<ol class="lc-ul ls-ol"></ol>`;
+      for (const x of c.t) {
+        const su = (c.u ?? []).filter(u => u.t === x.o);
+        ol.append(fila(x, su.length ? html`<span class="ls-sup">suplentes: ${su.map((u, i) => html`${i ? ", " : ""}<span class="${est.q && sin_l(u.n) === sin_l(est.q) ? "ls-sel" : ""}">${nombre(u)}</span>`)}</span>` : null));
+      }
+      for (const u of (c.u ?? []).filter(u => !c.t.some(x => x.o === u.t)))
+        ol.append(fila({...u, o: "s"}));
+      card.append(ol);
+    } else {
+      card.append(html`<h4>Titulares</h4>`, html`<ol class="lc-ul ls-ol">${c.t.map(x => fila(x))}</ol>`);
+      if (n_u) card.append(html`<h4>Suplentes</h4>`, html`<ol class="lc-ul ls-ol">${c.u.map(x => fila(x))}</ol>`);
+    }
+    return card;
+  };
+
+  cuerpo.addEventListener("click", async e => {
+    const b = e.target.closest?.(".ls-ab"); if (!b) return;
+    const li = b.closest("li"), abierto = li.querySelector(":scope > .ls-pan");
+    if (abierto) { abierto.remove(); b.setAttribute("aria-expanded", "false"); return; }
+    b.setAttribute("aria-expanded", "true");
+    li.append(await panel(b));
+  });
+
+  const url = () => {
+    const p = new URLSearchParams({e: est.e, c: est.c, prov: est.prov}); if (est.q) p.set("q", est.q);
+    history.replaceState(null, "", `?${p}`);
+  };
+
+  const pintar = () => {
+    const el = E.find(x => x.clave === est.e);
+    root.querySelectorAll(".ls-cam button").forEach(b => b.classList.toggle("on", b.dataset.c === est.c));
+    selP.replaceChildren(...datos.provincias.map(p => html`<option value="${p.p}" ${p.p === est.prov ? "selected" : ""}>${p.p}</option>`));
+    chips.replaceChildren(...datos.provincias.map(p => { const b = html`<button type="button" class="${p.p === est.prov ? "on" : ""}">${p.p}</button>`;
+      b.onclick = () => { est.prov = p.p; est.q = ""; pintar(); }; return b; }));
+    const P = datos.provincias.find(p => p.p === est.prov) ?? datos.provincias[0];
+    est.prov = P.p; selP.value = P.p;
+    const lista = P[est.c] ?? [];
+    const n_t = lista.reduce((a, c) => a + (c.t?.length ?? 0), 0), n_u = lista.reduce((a, c) => a + (c.u?.length ?? 0), 0);
+    const total = el.personas, enl = el.enlazadas;
+    info.replaceChildren(html`<b>${est.c === "congreso" ? "Congreso de los Diputados" : est.c === "cortes" ? el.camara : "Senado"} · ${P.p}</b> · elecciones del ${fechaL(el.voto)}${el.leg ? ` (legislatura ${el.leg})` : ""}
+      · ${lista.length} candidatura${lista.length === 1 ? "" : "s"} · ${nl(n_t)} titulares${n_u ? ` y ${nl(n_u)} suplentes` : ""}${est.c === "congreso" && P.escanos ? ` · ${P.escanos} escaños` : ""}
+      · fuente: ${el.fuentes ? el.fuentes.map(fuente_a) : [].concat(el.boe).map((id, i) => html`${i ? ", " : ""}${boe(id)}`)}${el.clave === "2026" ? " (y su corrección de errores)" : ""}.
+      <span class="li-meta">En toda la convocatoria, ${nl(enl)} de ${nl(total)} nombres enlazan con una ficha de HACEN (solo si la coincidencia es segura).</span>`);
+    const esp_e = el.esp_escanos ?? 350, esp_j = el.esp_juntas ?? 52;
+    if (el.ocr) { aviso.hidden = false;
+      aviso.textContent = `Leída por OCR (regla:listas-ocr-v1, sin verificar): el boletín de ${el.voto.slice(0, 4)} solo existe en imagen y su texto se reconoció por columnas, así que hay erratas en los nombres y alguna candidatura sin denominación legible. Solo Congreso. Frente a los ${nl(el.ocr.diputados)} diputados de la legislatura (opendata del Congreso): ${nl(el.ocr.ok)} localizados con el partido correcto y ${nl(el.ocr.mal)} con otro; ${nl(el.ocr.no_localizados)} no se localizan (acierto ${el.ocr.acierto.toString().replace(".", ",")} %, cobertura ${el.ocr.cobertura.toString().replace(".", ",")} %).`;
+    } else if (el.escanos !== esp_e || el.juntas !== esp_j) { aviso.hidden = false;
+      aviso.textContent = `Lectura con errores: este texto del boletín es antiguo y su lectura automática no cuadra (${el.escanos} escaños y ${el.juntas} circunscripciones en vez de ${esp_e} y ${esp_j}). Puede haber nombres perdidos o mal colocados; el original está en el boletín oficial.`;
+    } else aviso.hidden = true;
+    cuerpo.replaceChildren(lista.length ? html`<div class="ls-grid">${lista.map(c => tarjeta(c, est.c))}</div>` : html`<p class="vacio">Sin candidaturas en esta cámara y provincia.</p>`);
+    url();
+    const sel = cuerpo.querySelector(".ls-sel");
+    if (sel) { sel.querySelector(".ls-ab")?.click();   // buscar un nombre abre su ficha mínima
+      requestAnimationFrame(() => sel.scrollIntoView({block: "center", behavior: "smooth"})); }
+  };
+
+  const construir_indice = () => {
+    indice = [];
+    for (const P of datos.provincias) for (const cam of ["congreso", "senado", "cortes"]) for (const c of (P[cam] ?? []))
+      for (const [lst, sup] of [[c.t ?? [], false], [c.u ?? [], true]]) for (const x of lst)
+        indice.push({nombre: x.n, n: sin_l(x.n), prov: P.p, cam, cand: c.s ?? c.c, o: x.o, sup, p: x.p});
+  };
+  const cargar = async clave => {
+    if (!cache.has(clave)) cache.set(clave, fetch(`datos/listas/${clave}.json`).then(r => r.json()));
+    datos = await cache.get(clave); est.e = clave;
+    if (!kcache.has(clave)) kcache.set(clave, fetch(`datos/c/k_${clave}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+    claves = await kcache.get(clave);
+    est.c = es_aut(E.find(x => x.clave === clave)) ? "cortes" : est.c === "cortes" ? "congreso" : est.c;
+    llenar_e(); construir_indice();
+    if (!datos.provincias.some(p => p.p === est.prov)) est.prov = datos.provincias[0].p;
+    pintar();
+  };
+
+  root.querySelectorAll(".ls-tipo button").forEach(b => b.onclick = () => { const x = E.find(y => y.tipo === b.dataset.t); if (x) { est.q = ""; cargar(x.clave); } });
+  root.querySelectorAll(".ls-cam button").forEach(b => b.onclick = () => { est.c = b.dataset.c; est.q = ""; pintar(); });
+  selP.onchange = () => { est.prov = selP.value; est.q = ""; pintar(); };
+  root.querySelectorAll(".ls-flecha").forEach(b => b.onclick = () => {
+    const ps = datos.provincias.map(p => p.p), i = (ps.indexOf(est.prov) + (+b.dataset.d) + ps.length) % ps.length;
+    est.prov = ps[i]; est.q = ""; pintar(); });
+  selE.onchange = () => { est.q = ""; cargar(selE.value); };
+
+  // sugerencias: sin tildes ni mayúsculas, por palabras sueltas
+  const elegir = v => { est.c = v.cam; est.prov = v.prov; est.q = v.nombre; input.value = v.nombre; ul.hidden = true; pintar(); };
+  const pintar_sug = () => ul.querySelectorAll("li").forEach((li, i) => li.classList.toggle("marcada", i === marcada));
+  input.oninput = () => {
+    const t = sin_l(input.value).trim().split(/\s+/).filter(Boolean);
+    vistas = t.length ? indice.filter(p => t.every(w => p.n.includes(w))).sort((a, b) => !!b.p - !!a.p || a.n.length - b.n.length).slice(0, 12) : [];
+    marcada = vistas.length ? 0 : -1;
+    ul.replaceChildren(...vistas.map(v => { const li = html`<li role="option">${v.nombre} <span class="li-meta">${v.prov} · ${v.cam === "congreso" ? "Congreso" : v.cam === "cortes" ? "Cortes" : "Senado"} · ${v.cand} · ${v.sup ? "suplente " : "nº "}${v.o}</span></li>`;
+      li.onmousedown = e => { e.preventDefault(); elegir(v); }; return li; }));
+    ul.hidden = !vistas.length; pintar_sug();
+  };
+  input.onkeydown = e => {
+    if (ul.hidden) return;
+    if (e.key === "ArrowDown") { marcada = Math.min(marcada + 1, vistas.length - 1); pintar_sug(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { marcada = Math.max(marcada - 1, 0); pintar_sug(); e.preventDefault(); }
+    else if (e.key === "Escape") ul.hidden = true;
+  };
+  input.onblur = () => { ul.hidden = true; };
+  form.onsubmit = e => { e.preventDefault(); if (vistas[marcada]) elegir(vistas[marcada]); };
+
+  await cargar(est.e);
+  return root;
+}
+```
+
+## Metodología
+
+```{ojs}
+//| echo: false
+md`- **Fuente (generales):** las «Candidaturas proclamadas para las elecciones al Congreso de los Diputados y al Senado» que publica el BOE, una por convocatoria, con todas las Juntas Electorales Provinciales (las de 2026: ${idx_listas.fuente_2026.map(f => `${f.id} del ${f.fecha}`).join(" y ")}, esta última con la corrección de errores). Cada documento se archiva con su sha256 (\`fuentes/VINCULOS/BOE/\`); el BOE prohíbe en su robots.txt el formato XML, así que se lee la versión HTML (txt.php), con pausa y el User-Agent del proyecto.
+- **Fuente (autonómicas de 2026):** Aragón, las tres certificaciones de las Juntas Electorales Provinciales de Huesca, Teruel y Zaragoza publicadas en el BOA nº 7 del 13 de enero de 2026 (HTML del BOA, sin corrección de errores; archivadas con su sha256 en \`fuentes/VINCULOS/BOA/\`; el robots.txt del BOA no veda esas rutas). Va en mayúsculas y sin tildes en el original, y no numera titulares ni suplentes (van por orden); de cada nombre solo se guarda el nombre (se descarta la adscripción y los apodos entre paréntesis). **Solo a mano:** Castilla y León (el robots.txt del BOCYL veda \`/boletines/\`, \`/html/\` y \`/mhtml/\`, es decir, todo el texto de sus boletines) y Andalucía (los boletines de abril de 2026, nº 66 a 83, no traen las candidaturas proclamadas; la proclamación se publica en los boletines de cada provincia). Las de 2027 no se tocan.
+- **Lectura y correcciones:** se leen por reglas fijas (sin IA). Las correcciones de errores («Donde dice / Debe decir») se aplican también por regla y quedan anotadas (${idx_listas.correcciones_2026.length} entradas). En 2026 los totales cuadran: 350 escaños y 52 circunscripciones, y todas las listas del Congreso tienen tantos titulares como escaños. Las candidaturas «no proclamadas» salen sin nombres. Las legislaturas salen de \`modelo/legislaturas/elecciones_generales.csv\`. Las convocatorias anteriores (1996 a 2023) se leyeron antes con otro lector: las que no cuadran (2008, 1996 y noviembre de 2019) llevan un aviso. Las de 1982, 1986, 1989 y 1993 solo existen en imagen: se leyeron por OCR (tesseract, 300 ppi, por columnas; \`regla:listas-ocr-v1\`), solo el Congreso, y su acierto se mide frente a los diputados de opendata del Congreso (\`R/listas_calidad.R\`); el aviso de cada una da la cifra.
+- **Enlace a la ficha (\`regla:listas-ficha-v1\`):** solo si el nombre del BOE es idéntico al de una persona de HACEN (nombre y dos apellidos), nadie más se llama igual en HACEN ni en la misma convocatoria, y además el nombre es raro (menos de una persona en España con esos nombre y apellidos, según el INE) o lo confirma el partido más un escaño en los cinco años anteriores o posteriores, el escaño por esa provincia o una candidatura anterior en la misma provincia y partido. Sin coincidencia segura, no hay enlace.
+- **Enlace ampliado (\`regla:listas-ficha-v2\`):** además, hay enlace si los dos apellidos finales son iguales, un nombre está contenido en el otro en orden (por ejemplo «Margarita Robles Fernández» y «María Margarita Robles Fernández»), comparten al menos tres palabras, solo una ficha de HACEN lo cumple, ninguna otra candidatura de la convocatoria apunta a ella, y la persona tiene la misma familia de partido y un escaño por esa provincia (en cualquier año), o solo una de las dos cosas si el nombre es poco frecuente (INE). El conector catalán «i» entre apellidos no cuenta («Oriol Junqueras i Vies» = «Oriol Junqueras Vies»). Si algo falla, queda como «posible». El motivo de cada enlace figura en el \`title\` de la insignia de la ficha. Un «?» junto al nombre indica una persona de HACEN que *podría* ser la misma (mismos apellidos y primer nombre): es una propuesta de asistente:claude, sin verificar y sin enlace.
+- **Ficha mínima y historial (\`regla:listas-historial-v1\`, \`regla:listas-electo-v1\`):** quien no tiene ficha en HACEN abre la suya al pulsar su nombre: sus candidaturas en todas las convocatorias archivadas (1982-2026, generales y Aragón) con su boletín, si fue electo y, si existen, cargos y fuentes localizados. Dos puestos son la misma persona si los dos apellidos finales coinciden, un nombre contiene al otro (3 palabras o más) y comparten provincia o partido (si solo comparten uno de los dos, sale atenuado como «posible»); si en una misma convocatoria hay dos puestos con ese nombre, no se muestra historial. «Electo» sale del vínculo de diputado o senador de esa legislatura por esa circunscripción, con el mismo nombre. Medido: 98 % de los pares con la misma ficha de HACEN se unen; 0,6 % de los grupos con dos fichas distintas (casi todos, la misma persona con dos entradas).
+- **Color:** el de la familia de partido de HACEN (PSOE, PP, Vox…), por la sigla de la candidatura; las demás, en gris.
+- **Datos personales:** solo lo que publica el BOE (nombre y lista).
+
+Detalles y límites en [Método](about.qmd#metodo-listas).`
+```
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}
+
+{{< include _md_seguro.qmd >}}

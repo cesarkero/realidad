@@ -1,0 +1,19 @@
+"orden","clave","lrgen_ches","ches_ids","ches_nota","grupo_xv","diputados_xv","angulo_plano","orden_v1","orden_v2_plano","nota"
+1,"PODEMOS",1.562,"525","","GMx",9,7.9,13,8,""
+2,"UPC",1.869,"551;525;504","Sin CHES propia: media de Sumar, Podemos e IU (familias_modelo de su marca: Espacio Podemos-Sumar, PCE e IU)",,,,,,
+3,"COMPROMIS",2.252,"551;525;504;511","Sin CHES propia: media de Sumar, Podemos, IU y ERC (familias_modelo de su marca en marcas_2026.csv: Espacio Podemos-Sumar, PCE e IU, ERC)","GMx",9,-1.1,9,7,"Grupo Mixto (9 diputados); dentro del Mixto, por escaños de 2026 y luego votos"
+4,"FA",2.312,"551","CHES: Sumar (marca actual de Sumar)","GSUMAR",26,-9.5,4,6,"Marca actual de Sumar (modelo/listas/marcas_2026.csv)"
+5,"EH-BILDU",2.375,"524","","GEH Bildu",6,-21.9,7,5,""
+6,"BNG",2.688,"513","","GMx",9,16.4,10,10,""
+7,"ERC",3.4,"511","","GR",7,20.4,5,12,"Empata con Junts: primero la de más votos en 2023"
+8,"PSOE",3.812,"501","","GS",121,-70.3,2,1,"Grupo Socialista (incluye PSC y demás federaciones)"
+9,"CC",6,"517","CHES: Cca","GMx",9,-36.9,11,4,""
+10,"PNV",6.125,"506","","GV (EAJ-PNV)",5,17.5,8,11,""
+11,"JUNTS",6.6,"550","","GJxCAT",7,-39.9,6,2,""
+12,"PP",7.188,"502","","GP",137,58.7,1,13,"Grupo Popular"
+13,"UPN-PP",7.625,"553","CHES: UPN (partido integrante)","GMx",9,-39.6,12,3,"UPN pertenece al Grupo Mixto en la XV legislatura"
+14,"SALF",8.933,"552","CHES: Salf",,,,,,
+15,"VOX",9.375,"527","","GVOX",32,10.5,3,9,""
+,"AA",,"","Sin CHES ni partido integrante: al final, por escaños y votos",,,,,,
+,"FO",,"","Sin CHES ni partido integrante: al final, por escaños y votos",,,,,,
+,"PACMA",,"","Sin CHES ni partido integrante: al final, por escaños y votos",,,,,,

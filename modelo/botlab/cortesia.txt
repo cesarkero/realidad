@@ -1,0 +1,25 @@
+# Cortesía, elogio genérico, pésame, felicitación y saludo (regla:independencia-v3.2; asistente:claude, sin verificar).
+# Una frase que encaje NO cuenta como «equivalente a otra» en Independencia (no se castiga la cortesía ni el duelo).
+# Una expresión regular por línea, sobre el texto normalizado (minúsculas, sin tildes ni signos). Líneas con # = comentario.
+# --- agradecimientos
+\b(muchas|mil|infinitas|muchisimas|tantas) gracias\b
+^gracias\b
+\bgracias (por|a ti|a vosotros|a todos|de corazon|de antemano)\b
+\b(le|te|os) (doy|damos) las gracias\b
+\bagradecid[oa]s?\b
+# --- elogios genéricos al creador, al programa o a la persona
+\b(gran|buen|buena|buenisim[oa]|excelente|magnific[oa]|fantastic[oa]|estupend[oa]|genial|brillante|perfect[oa]|maravillos[oa]|tremend[oa]|increible|espectacular|interesantisim[oa]|muy interesante|muy bueno|muy buena) (directo|programa|trabajo|analisis|video|entrevista|resumen|explicacion|informacion|contenido|debate|periodista|labor|tipo|persona|espacio|canal|reportaje|documental|exposicion|charla|clase)\b
+\b(que|vaya|menudo) (gran|buen|buena|excelente|magnific[oa]|fantastic[oa]) \w+
+\b(honest[oa]|honrad[oa]|buena persona|gran persona|gran tipo|gran profesional|gran comunicador|gran periodista)\b
+\b(sigue|seguid|siga|sigan) (asi|adelante|luchando|trabajando)\b
+\b(a seguir asi|asi se hace|asi se habla|bravo|bravisimo|aplausos|chapeau|enhorabuena)\b
+\b(mucho|mucha|todo el|todos los|un gran|un fuerte|mucha) (animo|fuerza|exito|suerte|abrazo)s?\b
+\btotalmente de acuerdo\b|\bcompletamente de acuerdo\b|\bde acuerdo con (usted|ti|vosotros|todo)\b
+# --- felicitaciones
+\b(felicidades|felicitaciones|felicito|felicitarte|feliz (cumpleanos|navidad|ano|dia))\b
+# --- pésame y duelo
+\b(sentido )?pesame\b|\bcondolencias\b|\bdescans[ae] en paz\b|\ben paz descanse\b|\bq ?e ?p ?d\b|\bd ?e ?p\b|\bmi mas sentido\b|\bacompano en el sentimiento\b|\blo siento (mucho|con todo)\b
+\b(animo|fuerza) (a|para) (las |sus |todas |todos )?(familias|familiares|amigos|victimas|afectad[oa]s)\b
+# --- saludos
+\b(un|muchos|fuerte|gran) (saludo|saludos|abrazo|abrazos|beso|besos)\b
+\b(buenos dias|buenas tardes|buenas noches|hola a todos|saludos desde)\b

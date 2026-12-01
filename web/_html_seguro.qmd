@@ -1,0 +1,88 @@
+```{ojs}
+//| echo: false
+//| output: false
+// html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md). Se incluye en cada página con OJS
+// con el shortcode include de Quarto (no se escribe aquí: Quarto lo expandiría dentro de sí mismo).
+// La plantilla html`` de la stdlib de Observable que trae Quarto mete como HTML el texto interpolado
+// (comentarios, nombres, titulares de terceros). Esta celda la sustituye en el módulo de la página
+// (una definición del módulo tapa a la de la stdlib) por la misma plantilla con un paso más:
+// el HTML se analiza en un <template> inerte, se limpia con DOMPurify (web/estilo/purify.min.js,
+// cargado en la cabecera) y solo después se importa al documento y se colocan los nodos interpolados.
+// Los nodos interpolados (html anidados, Inputs, d3, Plot) los crea el código de la página: no se
+// tocan y conservan sus manejadores. Se quitan scripts, on*=, javascript: y lo que DOMPurify no admite.
+// Si DOMPurify no cargó, el texto interpolado sale escapado (como texto), nunca como HTML.
+// Además, un valor interpolado dentro de un atributo entre comillas (title="${x}") lleva sus comillas
+// escapadas, para que un " del texto no cierre el atributo (antes rompía la etiqueta).
+html = {
+  const P = window.DOMPurify;
+  const reg = window.__html_seguro ??= { llamadas: 0, quitado: [] };
+  const CONF = { IN_PLACE: true, ADD_ATTR: ["target"], ADD_TAGS: ["#comment"] };
+  const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const limpiar = frag => {
+    const caja = frag.ownerDocument.createElement("div");
+    while (frag.firstChild) caja.appendChild(frag.firstChild);
+    P.sanitize(caja, CONF);
+    if (P.removed.length && reg.quitado.length < 200)
+      for (const q of P.removed) reg.quitado.push(q.attribute ? `@${q.attribute.name} en <${q.from?.nodeName?.toLowerCase()}>` : `<${q.element?.nodeName?.toLowerCase()}>`);
+    while (caja.firstChild) frag.appendChild(caja.firstChild);
+  };
+  const render = s => {
+    const t = document.createElement("template");
+    t.innerHTML = s.trim();
+    if (P) limpiar(t.content);
+    return document.importNode(t.content, true);
+  };
+  // estado del analizador al final de lo ya escrito: 0 texto, 1 dentro de una etiqueta,
+  // 2 valor entre comillas dobles, 3 valor entre comillas simples
+  const avanza = (st, s) => {
+    for (let j = 0; j < s.length; j++) {
+      const c = s[j];
+      if (st === 0) { if (c === "<" && (j === s.length - 1 || /[a-zA-Z\/!?]/.test(s[j + 1]))) st = 1; }
+      else if (st === 1) { if (c === '"') st = 2; else if (c === "'") st = 3; else if (c === ">") st = 0; }
+      else if (st === 2) { if (c === '"') st = 1; }
+      else if (c === "'") st = 1;
+    }
+    return st;
+  };
+  // misma lógica que template() de @observablehq/stdlib, con marcador aleatorio por llamada
+  return function (strings) {
+    reg.llamadas++;
+    const marca = "o" + Math.random().toString(36).slice(2) + ":";
+    let string = strings[0], st = avanza(0, string), parts = [], part, root = null, node, k = -1;
+    const pon = x => {
+      x = String(x);
+      if (!P) x = esc(x);
+      else if (st === 2) x = x.replace(/"/g, "&quot;");
+      else if (st === 3) x = x.replace(/'/g, "&#39;");
+      string += x; st = avanza(st, x);
+    };
+    const hueco = () => { string += "<!--" + marca + k + "-->"; };
+    for (let i = 1, n = arguments.length; i < n; ++i) {
+      part = arguments[i];
+      if (part instanceof Node) { parts[++k] = part; hueco(); }
+      else if (Array.isArray(part)) {
+        for (const nd of part) {
+          if (nd instanceof Node) {
+            if (root === null) { parts[++k] = root = document.createDocumentFragment(); hueco(); }
+            root.appendChild(nd);
+          } else { root = null; pon(nd); }
+        }
+        root = null;
+      } else pon(part);
+      string += strings[i]; st = avanza(st, strings[i]);
+    }
+    root = render(string);
+    if (++k > 0) {
+      const nodes = new Array(k), walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT, null);
+      while (walker.nextNode()) {
+        node = walker.currentNode;
+        if (node.nodeValue.startsWith(marca)) nodes[+node.nodeValue.slice(marca.length)] = node;
+      }
+      for (let i = 0; i < k; ++i) if ((node = nodes[i])) node.parentNode.replaceChild(parts[i], node);
+    }
+    return root.childNodes.length === 1 ? root.removeChild(root.firstChild)
+      : root.nodeType === 11 ? ((node = document.createElement("span")).appendChild(root), node)
+      : root;
+  };
+}
+```

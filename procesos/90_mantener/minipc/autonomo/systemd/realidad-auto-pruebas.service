@@ -1,0 +1,19 @@
+[Unit]
+Description=realidad (mini PC): pasar los tests del paquete, informe a la bandeja
+
+[Service]
+Type=oneshot
+Nice=10
+CPUWeight=20
+IOSchedulingClass=idle
+TimeoutStartSec=1h
+Environment=AUTONOMO_RAIZ=%h/autonomo
+ExecStart=/usr/bin/flock -n %h/autonomo/pruebas.lock /usr/bin/Rscript %h/autonomo/codigo/procesos/90_mantener/minipc/autonomo/tareas/pruebas_paquete.R
+# Aislamiento (2026-11-29). El sitio es de solo lectura salvo datos/minipc.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=/srv/realidad
+ReadWritePaths=%h/autonomo/bandeja
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

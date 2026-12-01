@@ -1,0 +1,4 @@
+serie,carpeta,extensiones,hoja,col_codigo,col_nombre,col_anyo,col_mes,col_valor,metrica,nota
+hacienda_eell,hacienda_eell,csv|xlsx,,Código,Entidad,Ejercicio,,Importe,liquidacion_euros,"Mejor el CSV/Excel que da la consulta CONPREL (una fila por entidad, ejercicio y capítulo o concepto). Si el fichero trae varias columnas de importe, dejar una sola o usar el formato largo normalizado (abajo). Ajustar los nombres de columna aquí."
+sepe_paro_municipal,sepe_paro_municipal,csv|xlsx,,Código municipio,Municipio,Año,Mes,Total Paro Registrado,paro_registrado,"Fichero mensual «Paro registrado por municipios» del SEPE."
+seg_afiliacion_municipal,seg_afiliacion_municipal,csv|xlsx,,Código municipio,Municipio,Año,Mes,Total,afiliados_medios,"Fichero municipal de afiliación de la Seguridad Social."

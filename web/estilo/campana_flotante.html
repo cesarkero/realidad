@@ -1,0 +1,44 @@
+<!-- Accesos a LISTAS, PROGRAMAS, CAMPAÑA y RESULTADOS (2026-11-30: tras la votación del 29-N siguen hasta «hasta» de campana_activa.json = campana_botones_fin de modelo/calendario.csv; Resultados añadido). 2026-11-10 como botón flotante; 2026-11-13 (usuario): dentro del banner de arriba,
+     antes de «About», porque el flotante cambiaba de tamaño según la ventana. Solo en precampaña o campaña. -->
+<template id="cf-tpl">
+  <li class="nav-item cf-item"><a class="cf-btn cf-lis" href="listas.html" title="Listas electorales de la convocatoria en curso, provincia a provincia" aria-label="Ir a las listas electorales">Listas</a></li>
+  <li class="nav-item cf-item"><a class="cf-btn cf-prog" href="programas.html" title="Programas electorales de cada convocatoria y el recuento de sus promesas" aria-label="Ir a los programas electorales">Programas</a></li>
+  <li class="nav-item cf-item"><a class="cf-btn cf-camp" href="dicen.html?v=campana" title="Campaña electoral: mítines, propuestas y listas" aria-label="Ir a CAMPAÑA"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>Campaña</a></li>
+  <li class="nav-item cf-item"><a class="cf-btn cf-res" href="dicen.html?v=resultados" title="Resultados de las elecciones generales del 29-N (provisionales)" aria-label="Ir a los resultados electorales">Resultados</a></li>
+</template>
+<style>
+/* teal oscuro (ningún partido), tamaño fijo, latido fino en el marco */
+.cf-item { display: flex; align-items: center; margin-right: .4rem; }
+.navbar a.cf-btn { --cf-bg: #0b5560; --cf-bg-h: #08424b; --cf-fg: #fff; --cf-pulso: 11, 85, 96;
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem; box-sizing: border-box;
+  height: 1.9rem; padding: 0 .65rem !important; margin: 0; border: 1px solid #3d8f99; border-radius: 6px;
+  background: var(--cf-bg); color: var(--cf-fg) !important; font-size: .72rem; font-weight: 600; line-height: 1;
+  letter-spacing: .09em; text-transform: uppercase; text-decoration: none !important; white-space: nowrap;
+  animation: cf-latido 3.2s ease-in-out infinite; transition: background .15s; }
+.navbar a.cf-btn:hover, .navbar a.cf-btn:focus-visible { background: var(--cf-bg-h); }
+.navbar a.cf-btn svg { width: 14px; height: 14px; flex: none; }
+body.quarto-dark .navbar a.cf-btn { --cf-bg: #5fd0d6; --cf-bg-h: #8ee0e4; --cf-fg: #062a2e; --cf-pulso: 95, 208, 214; border-color: #2a8f96; }
+@keyframes cf-latido { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--cf-pulso), .5); } 50% { box-shadow: 0 0 0 4px rgba(var(--cf-pulso), 0); } }
+@media (prefers-reduced-motion: reduce) { .navbar a.cf-btn { animation: none; } }
+@media (max-width: 1440px) { .navbar a.cf-btn svg { display: none; } .navbar a.cf-btn { letter-spacing: .05em; } .cf-item { margin-right: .25rem; } }
+@media (max-width: 991.98px) { .cf-item { margin: .3rem 0; } }
+@media print { .cf-item { display: none; } }
+/* banner sin cortes con los botones: enlaces en una línea y, en pantallas medianas, sin las métricas de Proceso */
+@media (min-width: 992px) { .navbar .nav-link { white-space: nowrap; } }
+@media (min-width: 992px) and (max-width: 1400px) { .navbar .pg-metricas { display: none; } }
+</style>
+<script>
+// Solo en precampaña o campaña (generales o autonómicas): datos/campana_activa.json (R/mitines.R), con la fecha del día.
+(() => { const tpl = document.getElementById("cf-tpl");
+  const hoy = new Date().toISOString().slice(0, 10);
+  fetch("datos/campana_activa.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(d => {
+    const act = (d?.todas ?? []).filter(c => c.desde <= hoy && hoy <= (c.hasta ?? c.votacion));
+    if (!act.length) return;
+    const der = document.querySelector("#navbarCollapse > ul.ms-auto");
+    if (!der) return;
+    const frag = tpl.content.cloneNode(true);
+    frag.querySelector(".cf-camp").title = "Campaña: " + act.map(c => c.nombre).join(" · ");
+    if (!act.some(c => c.tipo === "generales" && c.votacion <= hoy)) frag.querySelector(".cf-res").closest("li").remove();
+    der.insertBefore(frag, der.firstElementChild);
+  }).catch(() => {}); })();
+</script>

@@ -1,0 +1,217 @@
+# Tipo de cada canal de YouTube de la base (para «lo que ve» del eje Variedad del SOCIESCORE).
+# Autoría: asistente:claude, 2026-11-16, sin verificar. Tipos: medio, partido, creador, institucion, tertulia.
+# Cobertura: todos los canales de yt_video con comentarios; tipo «otro» (deporte, motor, ocio) = fuera del cálculo de «lo que ve».
+canal_nombre,tipo
+20minutos,medio
+3Cat,medio
+ADN Chile,medio
+AGENCIA EFE,medio
+Adrian Mercader - NBA en Español,otro
+Agrupación Herreña Independiente A.H.I.,partido
+Ahotsa Info,medio
+Al Mayadeen Español,medio
+Alex El Zurdo,creador
+Alán Barroso,creador
+Antena 3,medio
+Aristegui Noticias,medio
+Atlántico,medio
+BBC News Mundo,medio
+BNG - Bloque Nacionalista Galego,partido
+Bethel Noticias,medio
+Black Valorant en Español,otro
+Blu Radio,medio
+CNN Brasil,medio
+COPE,medio
+CUP PAÏSOS CATALANS,partido
+Cadena SER,medio
+Canal Extremadura,medio
+Canal Iker Jiménez,creador
+Canal Red,medio
+Canal Siete Noticias,medio
+Capital Radio,medio
+CeutaTV,medio
+CityNews,medio
+Contrainformación,medio
+Contrapunto Nacional,creador
+Cortos Supremos,creador
+Crónicas del Desierto,creador
+DISTRITOTV,medio
+Datos A Fondo,medio
+Demócrata,medio
+Diario ABC,medio
+Diario AS,medio
+Diario Público,medio
+Diario de Almería,medio
+Diario de Sevilla,medio
+EL CORREO,medio
+EL ESPAÑOL,medio
+EL PAÍS,medio
+ESdiario TV,medio
+El Canal del Coronel,creador
+El Confidencial,medio
+El Control con María Andrea Nieto,creador
+El Cortafuegos,creador
+El Destape,medio
+El HuffPost,medio
+El Mundo,medio
+El Nacional.cat,medio
+El Peluca Milei,creador
+El Periódico de España,medio
+El Punto Blanco,creador
+El Salto,medio
+El Sol de México,medio
+El diario de Curwen,creador
+El lado izquierdo España,creador
+Esquerra Republicana,partido
+Estrada.Futbol,otro
+Europa Press,medio
+Euskal Herria Bildu,partido
+Expansión,medio
+FRANCE 24 Español,medio
+Grupo Fórmula,medio
+Hank Green,otro
+HazteOir.org,institucion
+Hora 25,medio
+Hoy por Hoy,medio
+Infobae España,medio
+Informa Radio,medio
+Informe Varela,creador
+Itatiaia,medio
+JmMonteBlack,otro
+Juan Ramón Rallo,creador
+Juan Soto Ivars,creador
+Junts per Catalunya,partido
+Kermode and Mayo's Take,otro
+LA SÉPTIMA,medio
+La 7,medio
+La Cafetera de radiocable,medio
+La Moncloa,institucion
+La Noticia Prohibida,creador
+La Opinión de Juana Flores,creador
+La Razón,medio
+La Saga,creador
+La Vanguardia,medio
+La Voz de Galicia,medio
+Latina Noticias,medio
+Latinus_us,medio
+LibertadDigital,medio
+LibreMente Política,creador
+López-Dóriga,medio
+Malaga Hoy,medio
+Marc Vidal,creador
+Marcelo Longobardi,medio
+Mate con Mote,creador
+Mayoría 176,medio
+Mediaset Infinity España,medio
+Motor Deportivo,otro
+Mr Doctor,otro
+NOTICIAS ILUSTRADAS,medio
+NTN24,medio
+Nación Andaluza,partido
+Negocios TV,medio
+Nico Guthmann,creador
+No es el fin del mundo,creador
+NoticiaMx,medio
+Noticias Venevision,medio
+OKDIARIO,medio
+Oficina del Presidente,institucion
+Onda Cero,medio
+PCTE - Partido Comunista,partido
+PEPE GARZA,otro
+PSOE,partido
+PTV Granada,medio
+Pablo Iglesias,creador
+Palabra de Vida Audio,creador
+Periodista Digital,medio
+Periódico Estrella Digital,medio
+Plataforma Víctimas Tren Santiago,institucion
+Podcast Extra Anormal,creador
+Podemos,partido
+Polancoas,creador
+Praza Pública,medio
+ROCA PROJECT,otro
+RTVE Noticias,medio
+RTVE Play,medio
+Radio Libertad,medio
+Radio Universidad de Chile,medio
+Rama's Screen,creador
+Resistencia Salvame,creador
+Revolución Popular Noticias,medio
+Roberto Vaquero,creador
+Rubén Gisbert,creador
+Servimedia,medio
+Soria ¡YA!,partido
+SpanishRevolution,creador
+Sumar,partido
+TEN,medio
+TRECE,medio
+Te lo han contado mal,creador
+Teatro Manzana ,otro
+TeleElx,medio
+Teletrece,medio
+Truck Tropia,otro
+UN ABOGADO CONTRA LA DEMAGOGIA,creador
+Ubietoo,creador
+VOX España,partido
+VideoVlog De Ignacio,creador
+VilaWeb,medio
+Vozpópuli,medio
+YANPOL CARS,otro
+YOLO AVENTURAS,otro
+ZOL FM,medio
+elDiarioes,medio
+esRadio,medio
+la8zaragoza,medio
+laSexta,medio
+laSexta Noticias,medio
+vigo al minuto,medio
+Última Hora Col,medio
+@JUSTICIA CIUDADANA,creador
+La Mentira Pública,creador
+ViOne,creador
+Teatro Manzana,otro
+Antena 3 Noticias,medio
+ElConfidencial,medio
+El Periódico,medio
+Heraldo de Aragón,medio
+Telemadrid,medio
+canalsur,medio
+À Punt Mèdia,medio
+eitb,medio
+Televisión de Galicia,medio
+IB3,medio
+Izquierda Unida,partido
+Más Madrid,partido
+Compromís,partido
+casarealtv,institucion
+Policía Nacional,institucion
+Maldita.es,medio
+Xataka,medio
+QuantumFracture,creador
+CdeCiencia,creador
+Derivando,creador
+Date un Vlog,creador
+Ibai,creador
+IB3 ,medio
+# 2026-11-23 (asistente:claude, sin verificar): tipos nuevos deporte, musica, cultura (arte, cine, libros, ciencia) y ocio (cine/series, tecnología, consumo); entran en «lo que ve» de Variedad.
+Real Madrid,deporte
+FC Barcelona,deporte
+LALIGA EA SPORTS,deporte
+Atlético de Madrid,deporte
+MARCA,deporte
+La Vuelta,deporte
+Rafa Nadal Academy,deporte
+LOS40,musica
+Cadena Dial,musica
+RTVE Música,musica
+Sónar Festival,musica
+Primavera Sound,musica
+Museo Reina Sofía,cultura
+Museo Nacional del Prado,cultura
+La 2,cultura
+Penguin Libros,cultura
+PlanetadeLibros,cultura
+QuantumFracture,cultura
+CdeCiencia,cultura
+Netflix España,ocio
+Mercadona,ocio

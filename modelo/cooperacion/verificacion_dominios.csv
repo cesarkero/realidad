@@ -1,0 +1,10 @@
+pais_iso,tipo,dominios,nota,aportado_por
+ES,prensa nacional,elpais.com;elmundo.es;abc.es;elconfidencial.com;eldiario.es;lavanguardia.com,Medios generalistas; búsqueda por entidad y proyecto,"asistente:claude (catálogo propuesto, sin verificar; editable)"
+ES,sector,cooperacionespanola.es;aecid.es;coordinadoraongd.org;plataformaong.org;elpais.com/planeta-futuro,"Cooperación Española, coordinadora y revistas del sector (Planeta Futuro)","asistente:claude (catálogo propuesto, sin verificar; editable)"
+DO,prensa local,n.com.do;listindiario.com;diariolibre.com;eldia.com.do,Verificado: N Digital,"asistente:claude (catálogo propuesto, sin verificar; editable)"
+MX,prensa local,lavozdelaribera.mx;informador.mx;udgtv.com,Chapala,"asistente:claude (catálogo propuesto, sin verificar; editable)"
+GT,prensa local,prensalibre.com;lahora.gt;republica.gt,Petén Itzá,"asistente:claude (catálogo propuesto, sin verificar; editable)"
+EC,prensa local,eluniverso.com;elcomercio.com;expreso.ec,Portoviejo; UGT,"asistente:claude (catálogo propuesto, sin verificar; editable)"
+MA,prensa local,hespress.com;lematin.ma;aujourdhui.ma;yabiladi.com,Larache,"asistente:claude (catálogo propuesto, sin verificar; editable)"
+EG,prensa local,ahram.org.eg;egyptindependent.com,Egipto,"asistente:claude (catálogo propuesto, sin verificar; editable)"
+*,organismos y evaluación,cooperacionespanola.es;oecd.org/dac/evaluation;iatiregistry.org,Informes de evaluación y registros,"asistente:claude (catálogo propuesto, sin verificar; editable)"

@@ -1,0 +1,12 @@
+parametro,valor,porque
+base,cad,"Cascada de imputación (alternativo → simpatía → cercanía → partido que gustaría que ganase): lógica de cadenas condicionales del CIS (estudio 3263) y variables más predictivas de su árbol de 2023 (estudio 3411)"
+alfa,0.5,"Recuerdo a media fuerza: punto medio entre el CIS actual (0, no pondera) y las casas privadas (1). En 2023 las privadas infraestimaron al PSOE y el CIS sobreestimó a Sumar"
+lambda,300,"Suavizado de la proporción provincial hacia la de la comunidad: con 300 entrevistas, un partido pequeño tiene 3 o 4 votantes recordados"
+tope,3,Los factores de recuerdo se recortan a [1/3; 3]
+part,prob,"Participación ponderada (PROBVOTO/10)^γ: la escala sirve para ordenar, no para medir (solo el 1,7 % dice que no votaría)"
+gamma,2,"Un 10 cuenta 1, un 7 cuenta 0,49 y un 5 cuenta 0,25"
+umbral_pv,9,"Umbral alternativo (solo 9 y 10), como los escenarios F9-F10 del CIS"
+rho,0.5,Quien no votó en 2023 cuenta la mitad
+indecisos,excluir,Los indecisos restantes (2-3 %) se excluyen: reparto proporcional implícito
+semilla,3584,Semilla del bootstrap (la de RCIS)
+B,500,"Réplicas del bootstrap de Poisson (unos 15 min, como en RCIS)"

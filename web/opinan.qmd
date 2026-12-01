@@ -1,0 +1,276 @@
+---
+title: "Opinan"
+subtitle: "Quién opina y de quién, con su fuente."
+description: "Quién opina y de quién, con su fuente."
+---
+
+```{ojs}
+//| echo: false
+// Datos de opinion_exportar() (R/opinion.R): piezas de las secciones de
+// opinión de los medios, con su firma y las personas que nombran
+op = FileAttachment("datos/opinion.json").json()
+familias_partido = FileAttachment("datos/familias.json").json()
+medios_cat = FileAttachment("datos/medios.json").json()
+lista = x => x == null ? [] : [].concat(x)
+// ?medio= (nombre o id de medios.json, cualquier grafía) -> nombre tal como sale en opinion.json; null si no casa
+medio_url = {
+  const cl = s => (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const v = new URLSearchParams(location.search).get("medio");
+  if (!v) return null;
+  const k = cl(v), nombres = lista(op.medios);
+  let r = nombres.find(m => cl(m) === k);
+  if (!r) {
+    const id = (medios_cat.equivalencias ?? {})[k] ?? lista(medios_cat.medios).find(m => m.id === v || cl(m.id) === k)?.id;
+    const m = lista(medios_cat.medios).find(m => m.id === id);
+    if (m) { const ks = new Set([m.nombre, m.opinion?.nombre, ...lista(m.alias)].filter(Boolean).map(cl)); r = nombres.find(n => ks.has(cl(n))); }
+  }
+  return r ? {nombre: r, id: lista(medios_cat.medios).find(m => lista(m.alias).concat(m.nombre, m.opinion?.nombre).filter(Boolean).some(a => cl(a) === cl(r)))?.id} : null;
+}
+persona_de = new Map(lista(op.personas).map(p => [p.id, p]))
+color_familia = new Map(lista(familias_partido).map(f => [f.familia, f.color]))
+```
+
+```{ojs}
+//| echo: false
+// Buscador con el estilo del de HACEN, arriba a la derecha: medio + texto (persona nombrada,
+// firma o título). Pulsar un nombre en los bloques de abajo lo pone en la búsqueda.
+viewof filtro = {
+  const sin = s => (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const medios = lista(op.medios);
+  const nombres = [...new Set([...lista(op.personas).map(p => p.nombre), ...lista(op.piezas).map(p => p.autor).filter(Boolean)])]
+    .map(n => ({nombre: n, n: sin(n)}));
+  const form = html`<form class="buscador buscador-verdad" autocomplete="off" role="search">
+    <select class="bv-ambito" aria-label="Medio"><option value="">Todos los medios (${medios.length})</option>${medios.map(m => html`<option>${m}</option>`)}</select>
+    <span class="bv-caja"><input type="search" placeholder="Persona, firma o título" aria-label="Buscar persona, firma o título">
+    <button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <ul class="sugerencias" role="listbox" hidden></ul></span></form>`;
+  const input = form.querySelector("input"), ul = form.querySelector("ul"), sel = form.querySelector("select");
+  const cab = document.querySelector("#title-block-header");
+  if (cab) requestAnimationFrame(() => { cab.classList.add("con-buscador"); cab.appendChild(form); (cab.querySelector(".subtitle") ?? cab).after(enlace); });
+  const enlace = html`<a class="op-ficha-medio" style="display:block;font-size:.8rem;margin-top:.2rem;opacity:.8" hidden>ficha del medio</a>`;
+  const idm = m => medio_url && m === medio_url.nombre ? medio_url.id : lista(medios_cat.medios).find(x => x.opinion?.nombre === m || x.nombre === m)?.id;
+  const leer = () => { const id = sel.value ? idm(sel.value) : null; enlace.hidden = !id; if (!id) enlace.style.display = "none"; else enlace.style.display = "block"; if (id) enlace.href = `activos.html?medio=${id}#ficha-medio`;
+    form.value = {medio: sel.value, q: sin(input.value).trim()}; form.dispatchEvent(new Event("input", {bubbles: true})); };
+  let marcada = -1, vistas = [];
+  const pintar = () => ul.querySelectorAll("li").forEach((li, i) => li.classList.toggle("marcada", i === marcada));
+  const elegir = n => { input.value = n; ul.hidden = true; leer(); };
+  input.oninput = () => {
+    const t = sin(input.value).trim().split(/\s+/).filter(Boolean);
+    vistas = t.length ? nombres.filter(p => t.every(w => p.n.includes(w))).sort((a, b) => a.n.length - b.n.length).slice(0, 8) : [];
+    marcada = -1;
+    ul.replaceChildren(...vistas.map(p => { const li = html`<li role="option">${p.nombre}</li>`; li.onmousedown = e => { e.preventDefault(); elegir(p.nombre); }; return li; }));
+    ul.hidden = !vistas.length; leer();
+  };
+  input.onkeydown = e => {
+    if (ul.hidden) return;
+    if (e.key === "ArrowDown") { marcada = Math.min(marcada + 1, vistas.length - 1); pintar(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { marcada = Math.max(marcada - 1, 0); pintar(); e.preventDefault(); }
+    else if (e.key === "Escape") ul.hidden = true;
+  };
+  input.onblur = () => { ul.hidden = true; };
+  sel.onchange = leer;
+  form.onsubmit = e => { e.preventDefault(); if (!ul.hidden && vistas[marcada]) elegir(vistas[marcada].nombre); else leer(); };
+  form.poner = n => { input.value = n; leer(); form.scrollIntoView({block: "nearest"}); };
+  if (medio_url) sel.value = medio_url.nombre;
+  form.value = {medio: sel.value, q: ""}; leer();
+  return form;
+}
+```
+
+```{ojs}
+//| echo: false
+piezas = {
+  const sin = s => (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const w = filtro.q.split(/\s+/).filter(Boolean);
+  const casa = p => !w.length || w.every(x => sin(p.titulo).includes(x) || (!p.institucional && sin(p.autor).includes(x)) ||
+    lista(p.menciones).some(id => sin(persona_de.get(id)?.nombre).includes(x)));
+  return lista(op.piezas).filter(p => (!filtro.medio || p.medio === filtro.medio) && casa(p));
+}
+// Identidad de cada medio: color (paleta fija, por orden alfabético) + sigla, para no depender solo del color
+medio_id = {
+  const PAL = ["#2b5d8a", "#c26a1b", "#2f7d48", "#8a3b6e", "#5b6b7a", "#a0522d", "#3d7f86", "#7a6a1f", "#6b4fa0"];
+  const sigla = m => ({"EL PAÍS": "EP", "elDiario.es": "eD", "OKDIARIO": "OK", "La Voz de Galicia": "VG", "La Vanguardia": "LV", "Libertad Digital": "LD",
+    "The Objective": "TO", "El Independiente": "EI", "Nació Digital": "ND", "El Correo": "EC", "El Debate": "ED", "El Salto": "ES", "20minutos": "20",
+    "Expansión": "Ex", "infoLibre": "iL"})[m] ?? m.slice(0, 2);
+  return new Map(lista(op.medios).map((m, i) => [m, {color: PAL[i % PAL.length], sigla: sigla(m)}]));
+}
+etiqueta_medio = m => { const x = medio_id.get(m) ?? {color: "#777", sigla: "?"};
+  return html`<span class="op-medio" style="--m:${x.color}"><b>${x.sigla}</b>${m}</span>`; }
+poner = n => { viewof filtro.poner(n); }
+// Listas largas: 8 filas al cargar y «ver 8 más · quedan N» por tramos (2026-11-16, usuario). En rejilla, 8 filas = 8 × columnas visibles.
+plegable = (cont, filas = 8, aviso = null) => {
+  const caja = html`<div class="op-pleg"></div>`, btn = html`<button type="button" class="op-vermas"></button>`, menos = html`<button type="button" class="op-vermas op-vermenos" style="opacity:.65" hidden>ver menos</button>`;
+  let tramos = 1, ancho = -1;
+  const aplica = () => {
+    const hs = [...cont.children], cs = getComputedStyle(cont);
+    const cols = cs.display === "grid" ? cs.gridTemplateColumns.split(" ").length : 1;
+    const paso = filas * cols, lim = paso * tramos, resto = Math.max(hs.length - lim, 0);
+    hs.forEach((h, i) => { h.hidden = i >= lim; });
+    btn.hidden = resto <= 0; btn.textContent = `ver ${Math.min(paso, resto)} más · quedan ${resto.toLocaleString("es-ES")}`;
+    menos.hidden = tramos <= 1 || hs.length <= paso;
+    if (nota) nota.hidden = resto > 0;
+  };
+  btn.onclick = () => { tramos++; aplica(); };
+  menos.onclick = () => { tramos = 1; aplica(); (caja.closest(".op-bloque")?.querySelector("h2") ?? caja).scrollIntoView({block: "start", behavior: "smooth"}); };
+  const nota = aviso ? html`<p class="li-meta op-aviso" hidden>${aviso}</p>` : null;
+  caja.append(cont, btn, menos); if (nota) caja.append(nota);
+  new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== ancho) { ancho = w; aplica(); } }).observe(caja);
+  return caja;
+}
+info = t => html`<span class="hx-info op-i" tabindex="0" title="${t}">ⓘ</span>`
+// mini foto circular como en AHORA (Wikimedia Commons; si no hay, la oficial del Congreso o La Moncloa,
+// solo enmarcada, sin alterar el fichero; crédito al pasar el ratón); sin foto, la inicial
+cara = id => { const p = persona_de.get(id); if (!p) return "";
+  return p.foto ? html`<img class="op-cara" src="${p.foto}" alt="" loading="lazy" title="${p.nombre} · ${p.foto_credito ?? ""}">`
+    : html`<span class="op-cara op-cara-sin" aria-hidden="true">${(p.nombre ?? "?")[0]}</span>`; }
+// mini foto de una firma que no está en la base: coincidencia por nombre en Wikidata (sin verificar);
+// al pulsarla, su página en Commons, con autoría y licencia
+cara_firma = a => { const f = op.firmas?.[a];
+  if (!f) return html`<span class="op-cara op-cara-sin" aria-hidden="true">${(a ?? "?").replace(/^\W+/, "")[0] ?? "?"}</span>`;
+  const el = html`<a class="op-cara-enl" href="${f.foto_pagina}" target="_blank" rel="noopener"
+    title="${a}${f.descripcion ? ` · ${f.descripcion}` : ""} · foto de Wikimedia Commons (pulsa para ver autoría y licencia) · identificada por el nombre en Wikidata, sin verificar"><img class="op-cara" src="${f.foto}" alt="" loading="lazy"></a>`;
+  el.querySelector("img").onerror = e => e.target.closest("a").remove(); return el; }
+// firmas del propio medio que el feed no marca como institucionales («Redacción…», «Editorial…», «Cartas al director»)
+de_medio = p => p.institucional || /^(redacci[oó]n|editorial|cartas? al director|opini[oó]n|la firma|agencias?)\b/i.test(p.autor ?? "")
+```
+
+```{ojs}
+//| echo: false
+// Línea de tiempo arriba, como en DICEN (2026-11-09, usuario): piezas de opinión por día (las que pasan
+// el filtro), en oscuro las que nombran a alguien de la base; etiquetas: marcas de AHORA e hitos.
+// Al pulsar un día, sus piezas en un cuadro emergente (no empuja la página).
+{
+  const dia_m = t => new Date(t).toLocaleDateString("sv-SE", {timeZone: "Europe/Madrid"});
+  const hoyD = dia_m(Date.now()), fin = new Date(hoyD + "T12:00:00");
+  const dias = d3.timeDays(d3.timeDay.offset(fin, -44), d3.timeDay.offset(fin, 1)).map(d => d.toLocaleDateString("sv-SE"));
+  const con_f = piezas.filter(p => p.fecha);
+  const por = d3.rollup(con_f, v => ({n: v.length, nombra: v.filter(p => lista(p.menciones).length).length, v}), p => dia_m(p.fecha));
+  const marcas = lista(op.marcas).map(m => ({...m, tipo: "auto"})).concat(lista(op.hitos).map(h => ({...h, tipo: "hito"}))).filter(m => dias.includes(m.fecha));
+  const W = Math.min(width, 1100), H = 44, base = 38, alto = 11;
+  const x = d3.scaleBand(dias, [2, W - 2]).paddingInner(0.25);
+  const y = d3.scaleLinear([0, d3.max(dias, d => por.get(d)?.n ?? 0) || 1], [0, alto]);
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "hx-tiempo op-tiempo").attr("role", "img")
+    .attr("aria-label", "Piezas de opinión por día en los últimos 45 días");
+  // Etiquetas sin pisarse (2026-11-09, usuario): dos alturas; cada palabra va a la primera fila donde cabe
+  // (ancho estimado por letras); si no cabe en ninguna, se omite. Primero los hitos, luego las marcas por fecha.
+  // Las de los bordes se anclan hacia dentro. Se dibujan antes todos los palitos y luego las palabras, con un
+  // halo del color de fondo, para que un palito de arriba no tache una palabra de abajo.
+  const fs = width < 700 ? 9 : 8, fila_y = k => k ? fs + 3 : 1, ancho_txt = t => String(t).length * fs * 0.72 + 4;
+  const filas = [[], []], puestas = [];
+  [...marcas].sort((a, b) => (a.tipo === "hito" ? 0 : 1) - (b.tipo === "hito" ? 0 : 1) || a.fecha.localeCompare(b.fecha)).forEach(m => {
+    const cx = x(m.fecha) + x.bandwidth() / 2, w = ancho_txt(m.etiqueta);
+    const ini = Math.min(Math.max(cx - w / 2, 0), W - w), fin = ini + w;
+    const fila = filas.findIndex(f => f.every(([a, b]) => fin < a || ini > b));
+    if (fila < 0) return;
+    filas[fila].push([ini, fin]); puestas.push({m, cx, fila, tx: ini + w / 2});
+  });
+  puestas.forEach(({m, cx, fila}) => svg.append("g").attr("class", "ht-marca " + m.tipo).append("line")
+    .attr("x1", cx).attr("x2", cx).attr("y1", fila_y(fila) + fs + 1).attr("y2", base - alto - 1));
+  puestas.forEach(({m, cx, fila, tx}) => {
+    const g = svg.append("g").attr("class", "ht-marca op-marca-txt " + m.tipo);
+    g.append("text").attr("x", tx).attr("y", fila_y(fila)).attr("dy", "0.8em").text(m.etiqueta)
+      .append("title").text(m.tipo === "hito" ? `${m.fecha} · ${m.etiqueta}` : `${m.fecha} · «${m.etiqueta}»: el término que más irrumpe ese día en los titulares`);
+  });
+  svg.append("line").attr("class", "ht-eje").attr("x1", 2).attr("x2", W - 2).attr("y1", base + .5).attr("y2", base + .5);
+  const g = svg.append("g").selectAll("g").data(dias).join("g").attr("class", d => "ht-dia" + (por.get(d) ? " con" : ""));
+  g.append("rect").attr("class", "ht-hit").attr("x", d => x(d) - 1).attr("width", x.bandwidth() + 2).attr("y", 0).attr("height", H);
+  g.append("rect").attr("class", "ht-bar").attr("x", d => x(d)).attr("width", x.bandwidth())
+    .attr("y", d => base - y(por.get(d)?.n ?? 0)).attr("height", d => y(por.get(d)?.n ?? 0)).attr("rx", Math.min(2, x.bandwidth() / 2));
+  g.append("rect").attr("class", "op-bar-nombra").attr("x", d => x(d)).attr("width", x.bandwidth())
+    .attr("y", d => base - y(por.get(d)?.nombra ?? 0)).attr("height", d => y(por.get(d)?.nombra ?? 0));
+  g.append("title").text(d => `${new Date(d + "T12:00:00").toLocaleDateString("es-ES", {weekday: "short", day: "numeric", month: "short"})} · ${por.get(d)?.n ?? 0} piezas, ${por.get(d)?.nombra ?? 0} nombran a alguien de la base${por.get(d) ? "\nClic: ver las piezas de ese día" : ""}`);
+  // cuadro emergente con las piezas del día, como el de DICEN/Activos (2026-11-09, usuario): no empuja la página;
+  // se cierra con ×, Esc o clic fuera. Cada fila: sigla del medio | título y, debajo, medio · firma · a quién nombra
+  const dlg = html`<dialog class="mp-te-dlg hx-edlg op-dlg"></dialog>`;
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  g.filter(d => por.get(d)).style("cursor", "pointer").on("click", (e, d) => {
+    const ps = por.get(d).v.slice().sort((a, b) => String(a.medio).localeCompare(String(b.medio)));
+    dlg.replaceChildren(html`<div class="mp-te-dlg-in">
+      <button type="button" class="mp-te-dlg-x" aria-label="Cerrar">✕</button>
+      <h3>Opinión del ${new Date(d + "T12:00:00").toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long"})}
+        <small class="li-meta">· ${ps.length} ${ps.length === 1 ? "pieza" : "piezas"}</small></h3>
+      <ul class="op-lista-dlg">${ps.map(p => { const m = medio_id.get(p.medio) ?? {color: "#777", sigla: "?"}; const nom = lista(p.menciones);
+        return html`<li><b class="op-dlg-sig" style="--m:${m.color}" title="${p.medio}">${m.sigla}</b>
+          <span class="op-dlg-txt"><a href="${p.url}" target="_blank" rel="noopener">${p.titulo}</a>
+            <span class="li-meta">${p.medio}${de_medio(p) || !p.autor ? "" : ` · ${p.autor}`}${nom.length ? ` · nombra a ${nom.map(id => persona_de.get(id)?.nombre ?? id).join(", ")}` : ""}</span></span></li>`; })}</ul></div>`);
+    dlg.querySelector(".mp-te-dlg-x").onclick = () => dlg.close();
+    dlg.showModal();
+  });
+  const leyenda = html`<div class="ht-ley"><span><i class="ht-l-bar"></i>piezas de opinión por día${filtro.q || filtro.medio ? " (con el filtro)" : ""}</span>
+    <span><i class="op-l-nombra"></i>nombran a alguien de la base</span>
+    <span class="ht-l-txt">MAYÚSCULAS ${info("Lo que más irrumpe ese día en los titulares. Pasa el ratón por la palabra para ver la fecha.")}</span></div>`;
+  return html`<div class="hx-tiempo-caja">${svg.node()}${leyenda}${dlg}</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// --- De quién se escribe · Quién firma (una fila, dos columnas) y quién escribe de quién ---
+{
+  const total = piezas.length, con = piezas.filter(p => lista(p.menciones).length).length;
+  // De quién se escribe
+  const n = new Map();
+  for (const p of piezas) for (const id of lista(p.menciones)) n.set(id, (n.get(id) ?? 0) + 1);
+  const top = [...n].sort((a, b) => b[1] - a[1]).slice(0, 12), max = top[0]?.[1] ?? 1;
+  const nombre = (txt, extra = "") => { const a = html`<a class="op-nombre" href="#" title="Filtrar por ${txt}${extra}">${txt}</a>`; a.onclick = e => { e.preventDefault(); poner(txt); }; return a; };
+  const de_quien = top.length ? plegable(html`<div class="op-barras">${top.map(([id, k]) => {
+      const p = persona_de.get(id), col = color_familia.get(p?.familia) ?? "var(--bs-secondary-color)";
+      return html`<div class="op-fila"><span class="op-quien">${cara(id)}${nombre(p?.nombre ?? id, p?.partido ? ` · ${p.partido}` : "")}</span>
+        <span class="op-barra"><i style="width:${100 * k / max}%;background:${col}"></i></span><span class="op-n">${k}</span></div>`; })}</div>`)
+    : html`<p class="vacio">Ninguna pieza de este filtro nombra a una persona de la base.</p>`;
+  // Quién firma
+  const g = d3.rollups(piezas.filter(p => !de_medio(p)), v => ({n: v.length, medios: [...new Set(v.map(x => x.medio))], ente: v[0].ente_id, coincidencia: v[0].coincidencia}), p => p.autor)
+    .sort((a, b) => b[1].n - a[1].n);
+  const politicos = g.filter(([, x]) => x.ente), maxf = g[0]?.[1].n ?? 1;
+  const fila_f = ([a, x]) => { const p = x.ente ? persona_de.get(x.ente) : null;
+    return html`<div class="op-fila"><span class="op-quien">${x.ente ? cara(x.ente) : cara_firma(a)}${nombre(a)}</span><span class="op-firma-m">${x.medios.map(etiqueta_medio)}${p ? html`<span class="op-pol" title="Ha tenido escaño en las Cortes${p.partido ? ` (${p.partido})` : ""}${x.coincidencia === "nombre_corto" ? "; posible homónimo" : ""}">escaño${p.partido ? ` · ${p.partido}` : ""}</span>` : ""}</span>
+      <span class="op-barra op-barra-c"><i style="width:${100 * x.n / maxf}%"></i></span><span class="op-n">${x.n}</span></div>`; };
+  const quien_firma = plegable(html`<div class="op-barras">${g.slice(0, 200).map(fila_f)}</div>`, 8, g.length > 200 ? "las demás, con el buscador o filtrando por medio" : null);
+  // Quién escribe de quién: pares firma → persona nombrada
+  const par = d3.rollups(piezas.filter(p => !de_medio(p)).flatMap(p => lista(p.menciones).map(id => ({a: p.autor, id, m: p.medio}))),
+      v => ({n: v.length, medios: [...new Set(v.map(x => x.m))]}), x => x.a, x => x.id)
+    .flatMap(([a, xs]) => xs.map(([id, x]) => ({a, id, ...x}))).sort((x, y) => y.n - x.n).slice(0, 40);
+  const relacion = par.length ? plegable(html`<div class="op-pares">${par.map(r => { const p = persona_de.get(r.id);
+      return html`<div class="op-par">${cara_firma(r.a)}${nombre(r.a)}<span class="op-flecha" aria-hidden="true">→</span>${cara(r.id)}${nombre(p?.nombre ?? r.id)}
+        <span class="op-punto" style="background:${color_familia.get(p?.familia) ?? "var(--bs-secondary-color)"}"></span>
+        <span class="op-n">${r.n}</span>${r.medios.map(etiqueta_medio)}</div>`; })}</div>`) : html`<p class="vacio">Ninguna firma de este filtro nombra a alguien de la base.</p>`;
+  return html`<div class="op-dos">
+      <section class="op-bloque"><h2>De quién se escribe ${info(`${total.toLocaleString("es-ES")} piezas en ${op.dias} días; ${con} nombran en el título o la entradilla a alguien de la base. Nombrar no es criticar ni defender. Color: familia del partido por el que salió elegido/a la última vez.`)}</h2>${de_quien}</section>
+      <section class="op-bloque"><h2>Quién firma ${info(`${g.length} firmas personales (sin editoriales); ${politicos.length} de personas que han tenido escaño en las Cortes.`)}</h2>${quien_firma}</section>
+    </div>
+    <section class="op-bloque op-rel"><h2>Quién escribe de quién ${info("Firmas que nombran más veces a la misma persona en sus piezas. Pulsa un nombre para ver sus piezas.")}</h2>${relacion}</section>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// --- Piezas en tarjetas (cuatro columnas en escritorio) ---------------------------------------
+{
+  const fecha = s => s ? new Date(s).toLocaleDateString("es-ES", {day: "numeric", month: "short"}) : "";
+  const corta = (t, k = 150) => !t ? "" : t.length <= k ? t : t.slice(0, t.lastIndexOf(" ", k) > k * 0.6 ? t.lastIndexOf(" ", k) : k) + "…";
+  const tarjeta = p => html`<article class="op-tarjeta" style="--m:${medio_id.get(p.medio)?.color ?? "#777"}">
+    <div class="op-tar-cab">${etiqueta_medio(p.medio)}<span class="li-meta">${fecha(p.fecha)}</span></div>
+    <a class="op-tar-tit" href="${p.url}" target="_blank" rel="noopener" title="${p.titulo}">${p.titulo}</a>
+    ${p.entradilla ? html`<p class="op-tar-ent">${corta(p.entradilla)}</p>` : ""}
+    <div class="op-tar-pie">${de_medio(p) ? html`<span class="li-meta">${p.institucional ? "editorial" : p.autor}</span>` : html`<span class="op-tar-firma">${p.autor}</span>`}
+      ${lista(p.menciones).length ? html`<span class="li-meta">· nombra a ${lista(p.menciones).map((id, i) => html`${i ? ", " : ""}<a class="op-con-cara" href="hacen.html?p=${encodeURIComponent(persona_de.get(id)?.nombre ?? "")}">${cara(id)}${persona_de.get(id)?.nombre}</a>`)}</span>` : ""}</div>
+  </article>`;
+  const TOPE = 240, vis = piezas.slice(0, TOPE);
+  return html`<section class="op-bloque"><h2>Piezas <small class="li-meta">${piezas.length.toLocaleString("es-ES")}${filtro.medio || filtro.q ? " con este filtro" : ""}</small>
+      ${piezas.length > TOPE ? info(`Se muestran las ${TOPE} más recientes; usa el buscador para el resto.`) : ""}</h2>
+    ${plegable(html`<div class="op-tarjetas">${vis.map(tarjeta)}</div>`)}</section>`;
+}
+```
+
+## Metodología
+
+- **Datos:** las secciones de opinión de 18 medios (feeds públicos, [fuente primaria](about.html#g-fuente-primaria)), de todas las firmas: columnistas, periodistas y tribunas. Se guarda el título, la entradilla, la firma, la fecha y el enlace; el texto se lee en el original.
+- **Línea de tiempo:** cada barra es un día de los últimos 45 y su altura, las piezas de ese día que pasan el filtro; en oscuro, las que nombran a alguien de la base. Las palabras en mayúsculas son el término que más irrumpe ese día en los titulares (las marcas de AHORA). Al pulsar un día, sus piezas salen en un cuadro emergente.
+- **Fotos:** las de Wikimedia Commons que usa AHORA; si no hay, la foto oficial del Congreso o de La Moncloa (reutilización permitida sin alterarla: solo se enmarca en el círculo). Autor o fuente, licencia o fecha de actualización, al pasar el ratón por cada foto. Las de las firmas que no están en la base salen de Wikidata por coincidencia de nombre ([sin verificar](about.html#g-sin-verificar)); al pulsarlas se abre su página en Commons, con autoría y licencia.
+- **Personas:** se reconoce a quien nombra el título o la entradilla, con las mismas [reglas](about.html#g-regla) que AHORA, y a quien firma si ha tenido escaño en las Cortes.
+- **Límite:** nombrar a alguien no es opinar a favor ni en contra; aquí no se califica nada. Los feeds solo dan las últimas piezas, así que esto se recoge desde el 2 de noviembre de 2026.
+
+Detalles, reglas y límites en [Método de OPINAN](about.qmd#metodo-opinion).
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}

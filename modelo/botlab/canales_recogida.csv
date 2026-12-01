@@ -1,0 +1,99 @@
+# Canales de YouTube que SOCIAL-LAB recoge además del catálogo (canal activo) y del panel dirigido (polarizadores).
+# Autoría: asistente:claude, 2026-11-19, sin verificar (petición del usuario: reducir el sesgo hacia temas polarizados).
+# Criterio: (1) audiencia relevante en España; (2) canal oficial comprobado con la API (id, título, país, suscriptores,
+# descripción; los identificadores con nombre parecido pero pocos suscriptores se descartaron por suplantación);
+# (3) equilibrio: generalistas, prensa de varias líneas, televisiones autonómicas, partidos que faltaban,
+# instituciones y divulgación/verificación con otras audiencias. Sin canales de fans ni de clips.
+# Muestra: 2 más comentados + 2 al azar + 2 pequeños de los últimos 30 días (como el resto del catálogo), marcada en
+# yt_video.reglas como «canales nuevos». La recoge procesos/botlab_canales_nuevos.R. Retirar un canal = borrar su fila.
+# 2026-11-20 (asistente:claude, sin verificar; lista aprobada por el usuario; propuesta en procesos/90_mantener/_copias/2026-11-20_amplitud_v44/canales_propuesta.csv):
+# canales nuevos para ampliar la muestra hacia canales con poca cobertura (partidos, medios digitales, creadores). Van antes de los de 2026-11-19 para que, si la cuota no da, se recojan primero (orden de la propuesta).
+# Las agrupaciones de canales se aprenden solo de la audiencia compartida; este fichero no asigna ninguna. Fuera: canales sin cuenta oficial localizada y los ya recogidos por el panel dirigido.
+canal_yt,canal_nombre,handle,tipo,grupo,suscriptores_api,motivo,anotado_en
+UChKkICuJGum2EOahMUL_Asg,Alvise Pérez,@alvise_oficial,creador,politico,334000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCLg_WfqLma_FlHCQ1SwcsjA,Partido Comunista de España,@elpce,partido,partido,22500,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCsRND2OeQMxLgNfBCq8O7SA,SE ACABO LA FIESTA (noticias),@seacabolafiestanoticias,partido,partido,51500,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UC8-UQQHfQzlMo1v-Q_unuTQ,Izquierda Revolucionaria,@izquierdarevolucionaria,partido,partido,2620,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UC2T6NU6-JLWzAzaGdqvNyzA,El Toro TV,@eltoro_tv,medio,digital,329000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCAspwbXL9VDYdIKlMk_vtrQ,PCTE - Partido Comunista,,partido,partido,2100,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCH4Xtyq6ClfbNR7PpoOcDLw,Revuelta,@revuelta_es,creador,digital,5350,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCOY70R9ajkcnpJkPsncTxiw,FE de las JONS / La Falange,@falangeespanola,partido,partido,7320,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCONsn2mRB7JypSlCZ451gaA,La Derecha Diario,@laderechadiario,medio,digital,108000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UC0oux2kiDINhX76StpGpA8g,La Base,@la_base_,medio,digital,660000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCiGUavbroB-DNEQhwK0Wmaw,Fundación Disenso,@fundaciondisenso,institucion,fundacion,22400,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCNqhWkPsfb8JxQbDlVVKryw,Pablo Iglesias,@pabloiglesiasyt,creador,politico,110000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCHBQ9tAE9eexY8UM2NhYkXQ,Santiago Abascal,@santi_abascal,partido,partido,27000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCQlIgtkz4Ugua_clfDJrmcA,Diario Red,@diariored,medio,digital,34500,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UC8FOhz3iXhF1iqqzAFfBjmA,El Debate,@eldebate_com,medio,prensa_nacional,414000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCtK7s89RJ9X9Nv9EQCMu9Lg,Podemos,,partido,partido,169000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCkCYv06O4w0GOfdW2Ey8jvg,The Objective,@theobjective_es,medio,prensa_nacional,173000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCEg-oyYjgbOL0NG5qjtuRFA,Sumar,,partido,partido,11700,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCAvxVrDkn3qgwV637HDWx7A,HazteOir.org,@hazteoir,institucion,activismo,75400,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCispGs-Zec1lVsp32rMgqkg,Hora 25,,medio,radio,121000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCPECDsPyGRW5b5E4ibCGhww,Partido Popular,@partidopopular,partido,partido,123000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCpQHMcz59Xailbshv0HGuuw,Ciudadanos,@ciudadanos,partido,partido,60700,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCrdGjkqTZVMmAOk4YDjFV-w,Periodista Digital,@periodistadigital,medio,digital,992000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UC7QZIf0dta-XPXsp9Hv4dTw,RTVE Noticias,@rtvenoticias,medio,tv_nacional,2700000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCnsvJeZO4RigQ898WdDNoBw,EL PAÍS,@elpais,medio,prensa_nacional,3400000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCh_chnQ7OJPQ8mZ7vbXFpIQ,Europa Press,@europapress,medio,agencia,647000,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCe04maP4YHNTAPayUBIl2Fg,Newtral,@newtral_,medio,verificacion,36200,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCJFTRk2DZ7fybH7cMIW48Rg,NIUS,@niusdiario,medio,digital,5210,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCxy_2pzDLYcQHMCWlMwGOXg,CincoDías,@cincodias,medio,prensa_economica,3970,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UCYZ6TjhJKgyy8EyL7ltuKAQ,elEconomista,@eleconomistaes,medio,prensa_economica,23400,ampliar la muestra hacia canales con poca cobertura,2026-11-20
+UC_Oni82GyYcabEr3rd-eJkg,Antena 3 Noticias,@antena3noticias,medio,tv_nacional,238000,informativo de la mayor cadena privada generalista (pendiente en el catálogo; el canal Antena 3 es otro),2026-11-19
+UCCJs5mITIqxqJGeFjt9N1Mg,laSexta Noticias,@lasextanoticias,medio,tv_nacional,459000,informativo de laSexta (distinto del canal laSexta del catálogo),2026-11-19
+UCvJS-YNyaWyOucx8bGrHVvw,AGENCIA EFE,@efeagenciaefe,medio,agencia,1280000,agencia pública con audiencia amplia y comentarios poco partidistas,2026-11-19
+UChFgb_m6aDftnqrxTYFO5Xw,Diario ABC,@abc_es,medio,prensa_nacional,239000,gran cabecera; solo entraba por casualidad (2 vídeos),2026-11-19
+UC4_KeNFWSKD1Ie1eYzrcvog,La Razón,@la_razon,medio,prensa_nacional,156000,cabecera nacional; solo 2 vídeos hasta ahora,2026-11-19
+UCY2hu_NT5NDbBU-HGxgqMuA,ElConfidencial,@elconfidencialtv,medio,prensa_nacional,658000,digital económico-político de gran audiencia; 5 vídeos hasta ahora,2026-11-19
+UClLLRs_mFTsNT5U-DqTYAGg,La Vanguardia,@lavanguardia,medio,prensa_nacional,2360000,mayor cabecera de Cataluña y de las más leídas del país,2026-11-19
+UC6cnbJpKcEKW_s8nlamIffw,20minutos,@20m,medio,prensa_nacional,254000,gratuito generalista de gran alcance; 2 vídeos hasta ahora,2026-11-19
+UCVimQoXNCZuEnZRVAbuYMiw,Diario Público,@publico_es,medio,prensa_nacional,867000,cabecera nacional de gran audiencia,2026-11-19
+UCp_klYF7iPHX9hIcVuet5Lg,El Periódico,@elperiodico,medio,prensa_nacional,270000,generalista de Prensa Ibérica (Cataluña),2026-11-19
+UCmofP1gcUiGaHR2czdlMINQ,El Periódico de España,@elperidicodeespana,medio,prensa_nacional,39500,edición estatal de Prensa Ibérica; centrista,2026-11-19
+UC9FB2JlX3j3pL80mBtRiEfw,La Voz de Galicia,@lavozdegalicia,medio,prensa_regional,32100,mayor cabecera de Galicia,2026-11-19
+UCfZnmQp92JqFxB3CAlDsrPg,Expansión,@expansion,medio,prensa_economica,166000,prensa económica: público interesado en economía y empresa,2026-11-19
+UCCGN2_UHqJS77WJ5-_eEw7g,Heraldo de Aragón,@heraldodearagon,medio,prensa_regional,15300,mayor cabecera de Aragón; hueco de la España interior,2026-11-19
+UCv2BcgqxHSrl2QQfIkjR5Eg,Telemadrid,@telemadrid,medio,tv_autonomica,1450000,televisión autonómica de la mayor audiencia regional (pendiente en el catálogo),2026-11-19
+UChtLgH7ZJLqLGWJpBnzy9Lg,canalsur,@canalsur,medio,tv_autonomica,1680000,televisión autonómica de la mayor comunidad (descripción: canal oficial),2026-11-19
+UC06jp6UgU3rzTNpuBk0OebQ,À Punt Mèdia,@apuntmedia,medio,tv_autonomica,62100,autonómica valenciana (descripción: canal oficial),2026-11-19
+UCOHCRQDAr9HC5d59XvziJFQ,eitb,@eitbeus,medio,tv_autonomica,967000,autonómica vasca en euskera y castellano (pendiente en el catálogo),2026-11-19
+UCz46p3cffUXUSGUtcnw_Ouw,Televisión de Galicia,@tvg,medio,tv_autonomica,135000,autonómica gallega (descripción: canal oficial; pendiente en el catálogo),2026-11-19
+UCff_CBVJDTHP4wOHPjP5BMg,IB3,@ib3,medio,tv_autonomica,95500,autonómica balear (descripción: grupo público de medios),2026-11-19
+UC7kKUci4lTpIim4LHki10vA,Canal Extremadura,@canalextremadura,medio,tv_autonomica,214000,autonómica extremeña; 1 vídeo hasta ahora,2026-11-19
+UCAj9B0DIVAoS5p-PeaWPKqw,Izquierda Unida,@izquierdaunida,partido,partido,36400,partido de ámbito estatal sin canal en el catálogo,2026-11-19
+UCvD0FFB7_jq06jWbkxy8e-g,Más Madrid,@masmadrid,partido,partido,192000,tercera fuerza de la Asamblea de Madrid; sin canal en el catálogo,2026-11-19
+UC3azT9kI06T_V-VpkybzuaQ,Compromís,@coaliciocompromis,partido,partido,9570,coalición valenciana con grupo en el Congreso (descripción: canal oficial),2026-11-19
+UC7DIwkg2oz6N7_ZVzUG3prA,casarealtv,@casarealtv,institucion,institucion,359000,descripción: Canal Oficial de la Casa de S.M. el Rey,2026-11-19
+UCmUAGTETe2N4ZIaAToIMobw,Policía Nacional,@policia,institucion,institucion,160000,institución con comentarios de público muy general,2026-11-19
+UC2sbPyIvF9U7Rk-6b_MggGw,Maldita.es,@malditaes,medio,verificacion,6380,verificación de bulos; público atento a la desinformación,2026-11-19
+UCUrYBZGlEOSD1_ds_HcNd6A,Xataka,@xatakatv,medio,divulgacion,1820000,tecnología de gran audiencia; comentaristas fuera de la política,2026-11-19
+UCbdSYaPD-lr1kW27UJuk8Pw,QuantumFracture,@quantumfracture,creador,divulgacion,4040000,divulgación científica no polarizada,2026-11-19
+UC52hytXteCKmuOzMViTK8_w,CdeCiencia,@cdeciencia,creador,divulgacion,5160000,divulgación científica no polarizada,2026-11-19
+UCH-Z8ya93m7_RD02WsCSZYA,Derivando,@derivando,creador,divulgacion,1590000,matemáticas y ciencia; comentaristas fuera de la política,2026-11-19
+UCQX_MZRCaluNKxkywkLEgfA,Date un Vlog,@dateunvlog,creador,divulgacion,4740000,divulgación científica de gran audiencia,2026-11-19
+UCaY_-ksFSQtTGk0y1HA_3YQ,Ibai,@ibaillanos,creador,general,17500000,mayor audiencia general en España; línea de base de comentaristas no politizados,2026-11-19
+# 2026-11-23 (asistente:claude, sin verificar; lista aprobada por el usuario, sin «juegos»): canales de temas no políticos para calibrar y detectar otros nichos (deporte, música, arte, cultura, cine, libros, ciencia, tecnología, consumo).
+# Criterio: canal oficial comprobado con la API (forHandle, título y país; descartadas las suplantaciones de 0-470 suscriptores y los canales en inglés), 15.000 suscriptores o más. Van al final: se recogen después de los políticos. Sin resolver (a probar otro handle): Movistar+, DAZN, Eurovisión, Teatro Real, Thyssen, Guggenheim, Google Arts, Filmin, Goya, BNE, Cervantes, NatGeo, cocina, Lonely Planet (inglés).
+UCWV3obpZVGgJ3j9FVhEjF2Q,Real Madrid,@realmadrid,deporte,deporte,21700000,temas no políticos (calibración),2026-11-23
+UC14UlmYlSNiQCBe9Eookf_A,FC Barcelona,@fcbarcelona,deporte,deporte,27900000,temas no políticos (calibración),2026-11-23
+UCTv-XvfzLX3i4IGWAm4sbmA,LALIGA EA SPORTS,@laliga,deporte,deporte,15300000,temas no políticos (calibración),2026-11-23
+UCuzKFwdh7z2GHcIOX_tXgxA,Atlético de Madrid,@atleticodemadrid,deporte,deporte,12900000,temas no políticos (calibración),2026-11-23
+UCop57Z1sYHrtCyxCpE2z2Bg,MARCA,@marca,deporte,deporte,1220000,temas no políticos (calibración),2026-11-23
+UCf7iHZIcKEhiN34-fETtNCA,La Vuelta,@lavueltaes,deporte,deporte,115000,temas no políticos (calibración),2026-11-23
+UCGapAjymmjI5QPXV5NaoAmA,Rafa Nadal Academy,@rafanadalacademy,deporte,deporte,49200,temas no políticos (calibración),2026-11-23
+UCDwjiSF4qEb3aeT3ZLkPc_Q,LOS40,@los40spain,musica,musica,942000,temas no políticos (calibración),2026-11-23
+UCs5HRc6yN3Ce2uF7kDbRhfw,Cadena Dial,@cadenadial,musica,musica,56300,temas no políticos (calibración),2026-11-23
+UC4JKB8aJtR-ExRjxawcSr6g,RTVE Música,@rtvemusica,musica,musica,532000,temas no políticos (calibración),2026-11-23
+UCxFDLnuffx0Aca2eqI9dNtQ,Sónar Festival,@sonarfestival,musica,musica,21800,temas no políticos (calibración),2026-11-23
+UCCEQawv6g9BaBmzHjnCICew,Primavera Sound,@primaverasound,musica,musica,90800,temas no políticos (calibración),2026-11-23
+UCVN2KrN7F1TLTmb5ph27U_A,Museo Reina Sofía,@museoreinasofia,cultura,arte,15100,temas no políticos (calibración),2026-11-23
+UC3jXKn8og2bSmbqLG3B32ow,Museo Nacional del Prado,@museonacionaldelprado,cultura,arte,258000,temas no políticos (calibración),2026-11-23
+UCzFECXtTtodMuin8whWxDqQ,La 2,@la2_rtve,cultura,cultura,143000,temas no políticos (calibración),2026-11-23
+UCtYXk7yXdxtHs-tpwhaTFdA,Penguin Libros,@penguinlibros,cultura,libros,61900,temas no políticos (calibración),2026-11-23
+UCbIfQZ2PNP_17wnY8F36IRg,PlanetadeLibros,@planetadelibros,cultura,libros,40000,temas no políticos (calibración),2026-11-23
+UCbdSYaPD-lr1kW27UJuk8Pw,QuantumFracture,@quantumfracture,cultura,ciencia,4040000,temas no políticos (calibración),2026-11-23
+UC52hytXteCKmuOzMViTK8_w,CdeCiencia,@cdeciencia,cultura,ciencia,5160000,temas no políticos (calibración),2026-11-23
+UCT2UUebPuLke_BShrDh_YEA,Netflix España,@netflixespana,ocio,cine,2180000,temas no políticos (calibración),2026-11-23
+UCUrYBZGlEOSD1_ds_HcNd6A,Xataka,@xatakatv,ocio,tecnologia,1820000,temas no políticos (calibración),2026-11-23
+UCDVurrJorgCaFvc9orfpGyQ,Mercadona,@mercadona,ocio,consumo,64500,temas no políticos (calibración),2026-11-23

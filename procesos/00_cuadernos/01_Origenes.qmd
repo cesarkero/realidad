@@ -1,0 +1,93 @@
+---
+title: "01 · Orígenes de datos — catálogo"
+subtitle: "Validación de origenes.csv, sincronización con la base y espejo para la web"
+date: today
+lang: es
+format:
+  html:
+    theme:
+      light: [cosmo, ../web/estilo/base.scss]
+      dark: [cosmo, ../web/estilo/base.scss, ../web/estilo/oscuro.scss]
+    toc: true
+    toc-depth: 3
+    self-contained: true
+execute:
+  warning: true
+  message: true
+---
+
+```{r setup}
+#| include: false
+source("../_params.R")
+devtools::load_all(ROOT, quiet = TRUE)
+```
+
+## Propósito
+
+El catálogo `modelo/origenes/origenes.csv` dice **de dónde** salen las
+fuentes: instituciones, redes, medios, verificadores, agregadores, datasets
+y referencias de método. Es la fuente de verdad: se edita el CSV (en
+RStudio, LibreOffice o cualquier editor) y se ejecuta este proceso.
+
+1. Valida el CSV (valores permitidos, ids únicos, fechas).
+2. Sincroniza con las tablas `origen` y `origen_pestana`, con historial.
+3. Regenera `modelo/origenes/origenes.md`, que la página About incluye.
+
+### Vocabulario
+
+| Campo | Valores |
+|---|---|
+| `rol` | **primaria**: de aquí salen declaraciones · **descubridor**: apunta a primarias (no se copia su contenido) · **referencia**: método o contexto · **respaldo**: copias de seguridad |
+| `estado` | El origen en el mundo: activo, congelado, historico, desconocido |
+| `integracion` | En este proyecto: referencia, prevista, conectada, descartada |
+| `pestanas` | VERDAD, OPINION, BOT-LAB (varias separadas por `|`) |
+| `comprobado_en` | Fecha de la última comprobación online. Vacío = no comprobado |
+
+## Sincronizar
+
+```{r sincronizar}
+F_ORIGENES <- file.path(DIR_MODELO, "origenes", "origenes.csv")
+
+con <- db_conectar(DB_SQLITE)
+db_migrar(con)
+cambios <- origenes_sincronizar(con, F_ORIGENES)
+cambios[cambios$accion != "igual", ]
+```
+
+## Espejo para la web
+
+```{r espejo}
+origenes_espejo_md(F_ORIGENES, file.path(DIR_MODELO, "origenes", "origenes.md"))
+```
+
+## Resumen
+
+```{r resumen}
+DBI::dbGetQuery(con, "
+    SELECT op.pestana, o.rol, COUNT(*) AS n
+    FROM origen o JOIN origen_pestana op ON op.origen_id = o.id
+    GROUP BY op.pestana, o.rol ORDER BY op.pestana, o.rol")
+```
+
+### Pendiente de comprobar
+
+```{r pendientes}
+DBI::dbGetQuery(con, "
+    SELECT id, nombre, estado, integracion,
+           CASE WHEN url IS NULL THEN 'falta URL' ELSE '' END AS aviso
+    FROM origen
+    WHERE comprobado_en IS NULL OR url IS NULL
+    ORDER BY integracion, id")
+```
+
+### Orígenes previstos que necesitan conector
+
+```{r conectores}
+DBI::dbGetQuery(con, "
+    SELECT id, nombre, acceso, requiere_clave, cuota
+    FROM origen
+    WHERE integracion = 'prevista' AND rol IN ('primaria', 'descubridor')
+      AND conector IS NULL
+    ORDER BY id")
+DBI::dbDisconnect(con)
+```

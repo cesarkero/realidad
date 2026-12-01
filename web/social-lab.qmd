@@ -1,0 +1,802 @@
+---
+title: "Social-Lab"
+subtitle: "Cómo participa y conversa públicamente."
+format:
+  html:
+    theme:
+      light: [cosmo, estilo/base.scss, estilo/botlab.scss]
+      dark: [cosmo, estilo/base.scss, estilo/oscuro.scss, estilo/botlab.scss]
+description: "Cómo participa y conversa públicamente."
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+idx = FileAttachment("datos/botlab/indice.json").json()
+ref = FileAttachment("datos/botlab/referencia.json").json()
+// Índice en trozos (2026-11-30): `indice.json` trae las filas con 10 mensajes o más (las únicas con puntuación); el resto, por posición, en `indice/NNN.json`
+// (`idx.trozo` filas cada uno), que solo se piden al escribir en el buscador, al abrir un vídeo o un enlace a un perfil que no está en la cabeza. Sin `idx.trozos`
+// (formato anterior o demo) todo viene en `filas`. `cola_cargar(trozos)` los mete en `idx.filas` en su posición (huecos hasta entonces).
+CABEZA = idx.filas.length
+cola_cargar = { const memo = {}; return async cs => {
+  const lista = cs ?? [...Array(idx.trozos ?? 0).keys()];
+  await Promise.all(lista.map(c => memo[c] ??= fetch(`datos/botlab/indice/${String(c + 1).padStart(3, "0")}.json`).then(r => r.json())
+    .then(fs => fs.forEach((f, j) => { idx.filas[CABEZA + c * idx.trozo + j] = f; }))));
+}; }
+// Fichas en bloques fijos y puntuaciones aparte (2026-11-20). El bloque de un particular sale del hash de su seudónimo (fila[0]); en cuentas públicas va en la fila
+// (fila[5] = bloque, fila[6] = id de la ficha); `puntos.json` trae, en columnas, lo que depende de la población (ejes suavizados, nota, percentiles y Amplitud) y
+// se une a la ficha al vuelo. Compatibilidad: con el formato anterior (sin `idx.bloques`: bloques por posición y puntuaciones dentro de la ficha) todo sigue igual.
+// (se pide solo al abrir una cuenta con huella, 10 mensajes o más, y se reutiliza; `no-cache` = se revalida y no se queda una versión vieja)
+puntos_cargar = { let prom = null; return () => prom ??= fetch("datos/botlab/puntos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null)
+  .then(p => p ? {p, m: new Map(p.id.map((id, i) => [id, i]))} : null).catch(() => null); }
+// bloque de un seudónimo: el mismo hash que `digest::digest2int(seudónimo, 0L)` de R (Jenkins one-at-a-time, 32 bits) módulo el número de bloques
+bloque_de = s => {
+  let h = 0;
+  for (const c of new TextEncoder().encode(s)) { h = (h + c) >>> 0; h = (h + (h << 10)) >>> 0; h = (h ^ (h >>> 6)) >>> 0; }
+  h = (h + (h << 3)) >>> 0; h = (h ^ (h >>> 11)) >>> 0; h = (h + (h << 15)) >>> 0;
+  return (((h | 0) % idx.bloques) + idx.bloques) % idx.bloques;
+}
+cargar_ficha = async i => {
+  const fila = idx.filas[i];
+  let f;
+  const pp = idx.bloques && fila[2] >= 10 ? puntos_cargar() : null;   // en paralelo con el bloque
+  if (idx.bloques) {
+    const pad = Math.max(3, String(idx.bloques - 1).length), clave = fila[6] ?? fila[0], bq = fila[5] ?? bloque_de(fila[0]);
+    f = await fetch(`datos/botlab/bloques/${String(bq).padStart(pad, "0")}.json`).then(r => r.json()).then(b => b.find(x => x.id === clave));
+  } else {
+    f = await fetch(`datos/botlab/fichas/${String(Math.floor(i / idx.tam)).padStart(3, "0")}.json`).then(r => r.json()).then(b => b[i % idx.tam]);
+  }
+  if (f?.huella && !("puntos" in f.huella)) {          // formato nuevo: unir las puntuaciones de puntos.json
+    const P = await (pp ?? puntos_cargar()), j = P?.m.get(f.id);
+    if (j != null) for (const c of Object.keys(P.p)) if (c !== "id" && c !== "eco" && c !== "generado") f.huella[c] = c === "amp_eco" ? (P.p.amp_eco[j] == null ? null : P.p.eco[P.p.amp_eco[j]]) : P.p[c][j];
+  }
+  return f;
+}
+LUPA = () => html`<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
+RED = ({youtube: "YouTube", x: "X", bluesky: "Bluesky"})
+GRUPOS_BOT = ["bot social", "bot tradicional", "seguidor falso"]
+COLOR = ({"persona": "var(--bl-persona)", "bot social": "var(--bl-1)", "bot tradicional": "var(--bl-2)", "seguidor falso": "var(--bl-3)"})
+num = (x, d = 0) => x == null ? "—" : x.toLocaleString("es-ES", {maximumFractionDigits: d})
+pct = x => x == null ? "—" : `${(100 * x).toLocaleString("es-ES", {maximumFractionDigits: x < 0.1 && x > 0 ? 1 : 0})} %`
+sin = s => (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+fecha = s => s ? new Date(s).toLocaleDateString("es-ES", {day: "numeric", month: "short", year: "numeric"}) : "—"
+fechahora = s => s && s.length === 7 ? new Date(s).toLocaleDateString("es-ES", {month: "long", year: "numeric", timeZone: "UTC"}) : s ? new Date(s).toLocaleString("es-ES", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid"}) : "—"
+dias_txt = d => d == null ? "—" : d < 45 ? `${num(d)} días` : d < 365 ? `${num(d / 30.4)} meses` : `${num(d / 365.25, 1)} años`
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// --- SOCIESCORE: nota de los mensajes de una cuenta en la base (5 ejes de 0 a 100, 100 = ideal; más afuera = mejor)
+HUELLA_EJES = [["variedad", "Variedad"], ["tono", "Tono"], ["elaboracion", "Elaboración"], ["participacion", "Participación"], ["amplitud", "Amplitud"]]
+// Qué mide cada eje (tooltip; el detalle y los techos, en Metodología)
+EJE_TIP = ({
+  variedad: "Variedad: un tercio lo que ve (reparto entre tipos de canal: medio, creador, partido o institución, deporte, música, cultura y ocio; 3 a partes iguales = máximo), un tercio temas de los vídeos donde comenta (con 5 mensajes o más en vídeos con tema; 5 temas a partes iguales = máximo) y un tercio lo que dice: el mínimo de no repetir mensajes (también emojis y muy cortos), no autorrepetirse casi igual y la dispersión de lo que dice. Con más de la mitad de mensajes casi iguales entre sí no pasa de 50; desde la v4.11 tampoco pasa de 100 × (0,3 + lo que dice): comentar en varios tipos de canal no compensa decir siempre lo mismo; si más de la mitad están en un mismo vídeo, resta en proporción. Con pocos mensajes con texto se acerca a la media de la población (suavizado: (n·eje + 5·media)/(n + 5)). Desde la v4.16, sin al menos 10 mensajes con texto (3 palabras o más) no se mide («sin texto suficiente», como Tono). El reparto entre canales lo mide Amplitud. Solo mide lo que recoge el proyecto.",
+  tono: "Tono: gravedad de lo que dice. Solo cuentan los mensajes con un nivel claro de hostilidad según un clasificador local (leve 0,5 · media 1 · grave 1,5; con duda, no suma; regla:tono-cpu-v1, sin verificar), y los que casan con los léxicos de desprecio, humillación, castigo o insulto (por origen o raza, violencia dicha como amenaza), con un peso mínimo (1, 1, 0,5 y 1; el mayor de los dos), venga de quien venga. Desde la v4.11 también cuentan los léxicos de odio por identidad (peso 1) y de apodos despectivos (0,5), y los emojis de desprecio (🤮 💩 🐀 🤡…: uno = leve, dos o más = medio; un mensaje de solo emojis cuenta solo si responde a otro perfil o menciona a alguien). Desde la v4.12, un léxico público de descalificación personal («descerebrado», «sin cerebro», «pelele»…) y algunos apodos despectivos más pesan 0,5, solo en mensajes de menos de 40 palabras: el insulto dentro de una crítica larga y razonada no cuenta. Las acusaciones de hecho («corrupto», «mentiroso») y «hipócrita» no entran. Tono = 100 × (1 − Σpesos / (mensajes evaluables + 10) / 0,50), con los mensajes evaluables = los de 3 palabras o más o con peso hostil, con un tope según la parte de mensajes hostiles: hasta el 5 % no limita y con el 20 % o más no pasa de 40. Sin al menos 10 mensajes con texto (3 palabras o más) no se mide («sin texto suficiente», nunca 100).",
+  elaboracion: "Elaboración: 30 % longitud (mediana de palabras por mensaje; 20 = máximo, igual en todas las redes; los hilos de la misma persona cuentan como un mensaje y un mensaje repetido literalmente cuenta una vez), 10 % riqueza léxica (solo con 100 palabras o más), 25 % «da razones» (conectores causales o de contraste, salvo en una pregunta corta; cifras con unidad, decimal o %, sin @menciones ni años sueltos; y citas entre comillas; mínimo de 8 palabras; 1 de cada 3 mensajes = máximo) y 35 % escritura cuidada: la parte de sus mensajes sin faltas (3 de cada 4 = máximo). Con menos del 15 % de mensajes cuidados, la Elaboración no pasa de 55 (v4.7); desde la v4.8, en la longitud y en las razones un mensaje no cuidado cuenta la mitad (escribir mucho y mal no es elaborar) y la riqueza léxica se acerca a la media con pocas palabras. Un mensaje cuidado no tiene faltas de ortografía ni de tildes más que una por cada 25 palabras, ni minúscula tras punto, espacio antes de un signo, falta de ¿ o ¡, GRITOS ni errores típicos (a ver/haber, echo/hecho, «tú madre», «por que»…); con 3 emojis o más, o 12 palabras o más sin ninguna puntuación, tampoco es cuidado, y «?», «!» o «:» pegados a la letra siguiente cuentan como signo pegado. Salvo esas dos reglas, no depende de la longitud: un mensaje corto y bien escrito vale igual que uno largo. Los nombres propios, @menciones, enlaces, emojis sueltos (menos de 3) y extranjerismos frecuentes no cuentan, ni el texto que no parece español. Mide esfuerzo de redacción, no calidad ni verdad. Con pocos mensajes con texto se acerca a la media de la población.",
+  participacion: "Participación: mitad diálogo (hilos donde vuelve o responde a alguien con texto, frente a «entra, escribe y se va»: 1 de cada 3 hilos = máximo) y mitad valoración (reconocer, agradecer o dar la razón a otras personas o al creador: 10 % de mensajes = máximo; vale igual a quien sea). Discrepar no resta. Un mensaje de solo emojis o de menos de 3 palabras no cuenta, aunque diluye; un mensaje con más emojis que palabras («Gracias ❤❤❤❤❤») tampoco cuenta como diálogo ni como valoración (v4.11); un hilo sostenido solo por mensajes hostiles o descalificadores no cuenta (v4.8), y un mensaje hostil no suma como diálogo ni como valoración; lo hostil ya resta en Tono. Con pocos mensajes con texto se acerca a la media de la población.",
+  amplitud: "Amplitud: si reparte sus comentarios de YouTube (también las respuestas, en el canal del vídeo) entre varios ecosistemas de canales o los concentra en uno, frente a lo que repartiría al azar: 100 = reparte al menos tres cuartos de lo que repartiría al azar. Los ecosistemas salen de los canales que comparten comentaristas (se recalculan cada día) y se nombran por sus canales, sin etiqueta ideológica; dos agrupaciones con público parecido cuentan como cercanas, no como sitios distintos, y desde la v4.11 las que comparten tanto público que su semejanza llega a 0,5 se unen en un solo ecosistema. Necesita 3 comentarios o respuestas; el margen es el intervalo del 90 %. Desde la v4.8 no cuenta el insulto sin argumento (de menos de 40 palabras) en canales de fuera del ecosistema principal de la cuenta: entrar a insultar no amplía. Ser fiel a un canal no es un defecto: describe sus mensajes, no a la persona. Solo YouTube: en X no hay datos suficientes."
+})
+// el percentil no se escribe: va en el tooltip del número (title)
+tip_pct = (p, red) => p == null ? null : `percentil ${Math.round(p)}: puntúa igual o mejor que el ${Math.round(p)} % de las cuentas de ${RED[red]} con 10 mensajes o más`
+function radar(h, ref, red, sel = () => {}) {
+  const W = 300, c = W / 2, R = 100, k = HUELLA_EJES.length;
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / k;
+  const pt = (i, v) => [c + Math.cos(ang(i)) * R * (v ?? 0) / 100, c + Math.sin(ang(i)) * R * (v ?? 0) / 100];
+  // margen en el viewBox para que las etiquetas de los lados no se corten
+  const svg = d3.create("svg").attr("viewBox", [-80, -14, W + 160, W - 8]).attr("class", "bl-svg bh-radar")
+    .attr("role", "img").attr("aria-label", "SOCIESCORE: " + HUELLA_EJES.map(([e, t]) => `${t} ${h[e] == null ? "sin dato" : Math.round(h[e])}`).join(", "));
+  for (const r of [25, 50, 75, 100])
+    svg.append("polygon").attr("points", HUELLA_EJES.map((_, i) => pt(i, r)).join(" ")).attr("class", "bh-radar-red");
+  HUELLA_EJES.forEach(([e, t], i) => {
+    svg.append("line").attr("x1", c).attr("y1", c).attr("x2", pt(i, 100)[0]).attr("y2", pt(i, 100)[1]).attr("class", "bh-radar-red");
+    const [x, y] = pt(i, 118), an = Math.abs(x - c) < 5 ? "middle" : x > c ? "start" : "end";
+    const tx = svg.append("text").attr("x", x).attr("y", y).attr("text-anchor", an).attr("class", "bl-etq");
+    tx.append("tspan").attr("x", x).attr("dy", "-0.2em").text(t);
+    const tv = tx.append("tspan").attr("x", x).attr("dy", "1.15em").attr("class", "bl-etq-v").text(h[e] == null ? (e === "tono" || e === "variedad" ? "sin texto suficiente" : "sin dato") : String(Math.round(h[e])));
+    const tp = h[e] == null ? null : tip_pct(h["pct_" + e], red); if (tp) tv.append("title").text(tp);
+    tx.append("title").text(EJE_TIP[e]);
+    // al pasar el cursor, tocar o pulsar Intro sobre la etiqueta se escribe el detalle bajo el gráfico
+    tx.attr("tabindex", 0).attr("role", "button").style("cursor", "pointer").on("click", () => sel(e)).on("mouseenter", () => sel(e)).on("focus", () => sel(e))
+      .on("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); sel(e); } });
+  });
+  if (ref) svg.append("polygon").attr("points", HUELLA_EJES.map(([e], i) => pt(i, ref[e] ?? 0)).join(" ")).attr("class", "bh-radar-ref");
+  const con = HUELLA_EJES.filter(([e]) => h[e] != null);
+  // un eje sin dato deja el vértice vacío: el polígono solo une los ejes con dato
+  if (con.length >= 3) svg.append("polygon").attr("points", HUELLA_EJES.map(([e], i) => h[e] == null ? null : pt(i, h[e])).filter(Boolean).join(" ")).attr("class", "bh-radar-yo");
+  HUELLA_EJES.forEach(([e], i) => { if (h[e] != null) svg.append("circle").attr("cx", pt(i, h[e])[0]).attr("cy", pt(i, h[e])[1]).attr("r", 3).attr("class", "bh-radar-p"); });
+  return svg.node();
+}
+// Nota global grande junto al nombre: letra A-E, puntuación 0-100 y percentil en pequeño
+// símbolo de marca tras el rótulo SOCIESCORE de la cabecera (solo ahí); cambiar de ™ a ® es un carácter
+MARCA_SOCIESCORE = "™"
+function nota_global(f) {
+  const h = f.huella, red = RED[f.red];
+  const tip = `Nota de sus mensajes en la base, no de la persona: media simple de Variedad, Tono, Elaboración, Participación y Amplitud (mínimo 3 con dato); A 80-100, B 60-79, C 40-59, D 20-39, E 0-19, sobre una regla pública de conducta deseable (100 = ideal). El percentil solo compara con las cuentas de ${red} de la base, no con la sociedad. Método en Metodología.`;
+  if (!h) return html`<div class="bl-nota bl-nota-sin" title="Sin nota: hacen falta 10 mensajes en la base."><span class="bl-nota-l">–</span><span class="bl-nota-s">sin nota</span></div>`;
+  if (h.nota == null) return html`<div class="bl-nota bl-nota-sin" title="Sin nota: hacen falta al menos 3 de los 5 ejes de la nota con dato; ${HUELLA_EJES.filter(([e]) => h[e] == null).map(([, t]) => t).join(", ")} no ${HUELLA_EJES.filter(([e]) => h[e] == null).length === 1 ? "tiene" : "tienen"} dato."><span class="bl-nota-l">–</span><span class="bl-nota-s">sin nota</span></div>`;
+  return html`<div class="bl-nota bl-nota-${h.nota}" title="${tip}"><span class="bl-nota-l">${h.nota}</span>
+    <span class="bl-nota-s"><b title="${tip_pct(h.pct_global, f.red) ?? ""}">${Math.round(h.puntos)}</b>/100</span></div>`;
+}
+function huella_social(f, msj, lateral, reac, dial) {
+  const h = f.huella, ref = ref_huella(f.red), total = f.actividad.comentarios + f.actividad.respuestas;
+  if (!h) return html`<section class="bh-huella">
+    <p class="vacio">Sin huella: hacen falta 10 ${msj} en la base y tiene ${num(total)}.</p>
+    <div class="bh-lat bh-lat-solo">${lateral}</div></section>`;
+  const sitios = f.red === "youtube" ? (h.contextos === 1 ? "canal" : "canales") : (h.contextos === 1 ? "conversación" : "conversaciones");
+  const eco = (h.amp_eco ?? "").split(", ").slice(0, 2).join(", ");
+  const sem = f.actividad.semanas_activa != null && f.actividad.semanas_total ? `activa ${num(f.actividad.semanas_activa)} de ${num(f.actividad.semanas_total)} semanas` : "";
+  const co = f.coincide;
+  const TIPO = {medio: "medios", partido: "partidos", creador: "creadores", institucion: "instituciones", deporte: "canales de deporte", musica: "canales de música", cultura: "canales de cultura", ocio: "canales de ocio"};
+  // lo esencial, en gris y sin frases; la lectura completa va al tooltip de cada indicador
+  const corto = {
+    variedad: h.variedad == null ? "" : h.tema_top ? `tema habitual: ${h.tema_top}` : h.tipo_top ? `ve sobre todo ${TIPO[h.tipo_top] ?? h.tipo_top}` : `repite ${pct(h.repite)}`,
+    tono: h.tono == null ? "" : `hostil ${pct(h.hostil ?? 0)}`,
+    elaboracion: h.lenguaje_cuidada != null ? `escritura cuidada ${pct(h.lenguaje_cuidada)}` : h.riqueza != null ? `riqueza ${num(h.riqueza, 2)}` : `mediana ${num(h.palabras)} palabras`,
+    participacion: `responde ${pct(h.hilos_dialogo ?? 0)}`,
+    amplitud: h.amplitud == null ? "" : `${num(h.amp_fuera)} de ${num(h.amp_k)} fuera de su ecosistema`
+  };
+  const largo = {
+    variedad: h.variedad == null ? `Menos de 10 mensajes con texto: no se puntúa (ve sobre todo ${TIPO[h.tipo_top] ?? h.tipo_top ?? "sin dato"})` : `${h.tipo_top ? `Ve sobre todo ${TIPO[h.tipo_top] ?? h.tipo_top}` : "Tipo de canal sin dato"}${h.tema_top ? ` · tema más habitual: ${h.tema_top}` : ""} · repite el ${pct(h.repite)} de sus mensajes`,
+    tono: h.tono == null ? `Menos de 10 mensajes con texto` : `Peso medio ${num(h.peso_medio ?? 0, 2)} sobre 1,5 · ${num(h.n_graves ?? 0)} mensajes graves · hostil de forma clara en el ${pct(h.hostiles ?? 0)}`,
+    elaboracion: `Mediana de ${num(h.palabras)} palabras por mensaje · ${h.lenguaje_cuidada != null ? `escritura cuidada en el ${pct(h.lenguaje_cuidada)} de sus mensajes (nota media ${num(h.lenguaje_m, 2)})` : "uso del lenguaje sin dato"} · ${h.riqueza != null ? `riqueza léxica ${num(h.riqueza, 2)}` : "riqueza sin dato (menos de 100 palabras)"} · da razones en el ${pct(h.razones ?? 0)} de sus mensajes`,
+    participacion: `Vuelve o responde en el ${pct(h.hilos_dialogo ?? 0)} de sus ${num(h.hilos ?? 0)} hilos · valora en positivo a otras personas el ${pct(h.valora_otros ?? 0)} de sus mensajes (${pct(h.valora ?? 0)} contando al creador)`,
+    amplitud: h.amplitud != null ? `${num(h.amp_fuera)} de ${num(h.amp_k)} comentarios y respuestas fuera del ecosistema de ${eco} · por azar ≈ ${num(h.amp_azar)}${h.amp_margen != null ? ` · margen ±${num(h.amp_margen)}` : ""}${sem ? ` · ${sem}` : ""}`
+      : f.red === "youtube" ? `Menos de 3 comentarios o respuestas: no se puede medir${sem ? ` · ${sem}` : ""}` : "Solo se mide en YouTube (en X no hay datos suficientes)"
+  };
+  const valor = e => h[e] == null ? "sin dato" : String(Math.round(h[e]));
+  const tip = html`<span></span>`;
+  return html`<section class="bh-huella">
+    ${h.sin_texto ? html`<p class="li-meta bl-aviso">mensajes casi sin texto: la lectura es limitada</p>` : (h.n_texto != null && h.n_texto < 20 ? html`<p class="li-meta bl-aviso" title="Con menos de 20 mensajes con texto los ejes se acercan a la media de la población (suavizado) y la nota es poco estable.">lectura limitada: ${h.n_texto} mensajes con texto</p>` : "")}
+    ${h.rep_tope ? html`<p class="li-meta bl-aviso" title="Con 20 mensajes con texto o más y el 90 % o más casi iguales entre sí, la nota no pasa de E (regla v4.20). Describe los mensajes; no es una conclusión sobre quién los escribe.">repite el mismo mensaje: la nota no pasa de E</p>` : ""}
+    <div class="bh-huella-in"><div class="bh-reac-col">${reac}</div>
+      <div class="bl-rwrap">${radar(h, ref, f.red, e => { tip.textContent = ""; const b = document.createElement("b"); b.textContent = `${HUELLA_EJES.find(x => x[0] === e)[1]} ${valor(e)}`; tip.append(b, ` · ${corto[e] ? corto[e] + " · " : ""}${largo[e]}`); })}
+        <p class="li-meta bl-rtip" aria-live="polite">${tip}</p></div></div>
+    ${co ? html`<details class="mas bl-coin"><summary class="li-meta bl-aviso" title="Frases de 30 letras o más escritas tal cual por 5 cuentas o más de la misma red. Señala coincidencia, no coordinación demostrada, y no puntúa.">comparte frases idénticas con ${num(co.cuentas)} ${co.cuentas === 1 ? "cuenta" : "cuentas"}</summary>
+      <ul>${(co.ej ?? []).map(e => html`<li>«${e.t}» <span class="li-meta">· ${num(e.n)} cuentas</span></li>`)}</ul></details>` : ""}
+    <div class="bh-dial-fila">${dial}</div>
+</section>`;
+}
+// la cuenta típica solo con 10 cuentas o más de esa red
+ref_huella = red => (ref.huella_ref?.[red]?.n ?? 0) >= 10 ? ref.huella_ref[red] : null
+```
+
+```{ojs}
+//| echo: false
+// Dos vistas: «Análisis de perfiles» (por defecto) y «Análisis de citas» (?v=citas, #menciones o ?m=…)
+viewof vista = {
+  const q = new URLSearchParams(location.search);
+  const V = [["perfiles", "Análisis de perfiles", "Cómo participa una cuenta en la conversación: dónde, con quién y con qué tono."],
+             ["citas", "Análisis de citas", "Qué se dice de una persona, un partido o un tema en YouTube, X y Bluesky."]];
+  const wrap = html`<div class="bl-vistas" role="tablist">${V.map(([id, et, nota]) => html`<button type="button" role="tab" data-v="${id}" data-nota="${nota}">${et}</button>`)}</div>`;
+  const poner = (v, url = true) => {
+    wrap.value = v; document.body.dataset.vista = v;
+    wrap.querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.v === v); b.setAttribute("aria-selected", b.dataset.v === v); });
+    if (url) { const p = new URLSearchParams(location.search); v === "citas" ? p.set("v", "citas") : p.delete("v"); history.replaceState(null, "", `${location.pathname}${p.size ? `?${p}` : ""}${location.hash}`); }
+  };
+  // pulsar la vista en la que ya estás no cambia nada; volver a perfiles conserva el último perfil visto
+  wrap.querySelectorAll("button").forEach(b => b.onclick = () => { if (wrap.value === b.dataset.v && b.dataset.v === "perfiles") return; poner(b.dataset.v); if (b.dataset.v === "citas") dispatchEvent(new CustomEvent("bl-azar-cita")); });
+  addEventListener("hashchange", () => { if (location.hash === "#menciones") poner("citas"); else if (location.hash === "#buscar") poner("perfiles"); });
+  poner(q.get("v") === "citas" || q.has("m") || location.hash === "#menciones" ? "citas" : "perfiles", false);
+  return wrap;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Densidad de las notas SOCIESCORE (solo recuentos agregados; sin play, 2026-11-27).
+densidad_dibujar = (idx, todas, filas_sel) => {
+  const NB = 20, S = 1.1, W = 300, H = 30;
+  const dens = html`<div class="bl-dens" role="group" aria-label="Distribución de las notas SOCIESCORE" hidden><span class="bl-dens-g"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">${[1, 2, 3, 4].map(k => `<line class="bl-dens-corte" x1="${k * W / 5}" x2="${k * W / 5}" y1="0" y2="${H}"/>`).join("")}<path class="bl-dens-area"/><path class="bl-dens-lin"/><line class="bl-dens-med" y1="0" y2="${H}"/></svg>${["E", "D", "C", "B", "A"].map((l, k) => `<i class="bl-dens-let" style="left:${(k + .5) * 20}%">${l}</i><i class="bl-dens-num" style="left:${(k + .5) * 20}%"></i>`).join("")}</span><span class="bl-dens-n"></span></div>`;
+  const svg = dens.querySelector("svg"), rot = dens.querySelector(".bl-dens-n");
+  const [area, lin, med] = ["area", "lin", "med"].map(c => svg.querySelector(`.bl-dens-${c}`));
+  const suave = h => { const t = h.reduce((a, b) => a + b, 0) || 1; return Array.from({length: 61}, (_, k) => { const x = k / 60 * NB; let s = 0; h.forEach((v, j) => { s += v * Math.exp(-((x - j - .5) ** 2) / (2 * S * S)); }); return s / t; }); };
+  const por_u = new Map(); todas.forEach((f, i) => { por_u.set(f.u, f); const g = idx.filas[i][6]; if (g) por_u.set(g, f); });
+  let h_v = null, pts = null, vivo = null, ymax = 1, clave = "todas|todos", n_v = 0, med_v = null;
+  const ruta = (v, cerrar) => { let d = ""; v.forEach((y, k) => { d += `${k ? "L" : "M"}${(k / 60 * W).toFixed(1)} ${(H - 1 - y / ymax * (H * .6)).toFixed(1)}`; }); return cerrar ? `${d}L${W} ${H}L0 ${H}Z` : d; };
+  const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const lets = [...dens.querySelectorAll(".bl-dens-let")], nums = [...dens.querySelectorAll(".bl-dens-num")], RANGO = ["0-19", "20-39", "40-59", "60-79", "80-100"];
+  // perfiles por letra (E = tramos 0-3 de 5 puntos, … A = 16-19); la suma es el total de la derecha
+  const letras = h => { const c = lets.map((_, k) => h.slice(k * 4, k * 4 + 4).reduce((a, b) => a + b, 0)); lets.forEach((e, k) => { nums[k].textContent = fmt(c[k]); e.title = nums[k].title = `${e.textContent}: ${RANGO[k]} puntos, ${fmt(c[k])} perfiles`; }); return c; };
+  const pinta = (v, mediana, h) => {
+    if (h) letras(h);
+    area.setAttribute("d", ruta(v, true)); lin.setAttribute("d", ruta(v, false));
+    if (mediana != null) { med.setAttribute("x1", mediana / 100 * W); med.setAttribute("x2", mediana / 100 * W); med.style.display = ""; } else med.style.display = "none";
+  };
+  const actualiza = () => {
+    if (!pts) return;
+    clave = `${filas_sel[0]?.value ?? "todas"}|${filas_sel[1]?.value ?? "todos"}`;
+    const [r, t] = clave.split("|"), h = new Array(NB).fill(0), nota = [];
+    pts.id.forEach((id, i) => { const f = por_u.get(id), v = pts.puntos[i]; if (!f || v == null) return; if ((r !== "todas" && f.red !== r) || (t !== "todos" && f.np !== (t === "nopolitica"))) return; h[Math.min(NB - 1, Math.floor(v / 5))]++; nota.push(v); });
+    nota.sort((a, b) => a - b); n_v = nota.length; med_v = n_v ? nota[Math.floor(n_v / 2)] : null;
+    vivo = n_v >= 20 ? suave(h) : null; h_v = h;
+    ymax = Math.max(1e-9, ...(vivo ?? []));
+    dens.hidden = !vivo;
+    if (vivo) pinta(vivo, med_v, h);
+    rot.textContent = fmt(n_v); rot.title = "Perfiles puntuados con los filtros activos";
+    svg.setAttribute("aria-label", `Notas de ${n_v} perfiles; mediana ${med_v ?? "sin dato"}`);
+    dens.title = `Distribución de las notas SOCIESCORE (0 a 100) de ${fmt(n_v)} perfiles; la raya marca la mediana (${med_v ?? "sin dato"}). Sigue a los filtros de red y tema.`;
+  };
+  puntos_cargar().then(p => { pts = p?.p ?? null; actualiza(); });
+  filas_sel.forEach(s => s?.addEventListener("change", actualiza));
+  return dens;
+}
+```
+
+::: {#vista-perfiles .bl-vista}
+
+```{ojs}
+//| echo: false
+// Título y buscador en la misma línea. Desplegable propio: sin tildes ni mayúsculas.
+// Los particulares solo se buscan por su seudónimo o por el vídeo en el que comentan (nunca por su
+// @usuario ni su nombre, que no están en el índice); las cuentas de relevancia pública, por su nombre.
+// ?u=<seudónimo o @usuario público> en la URL abre esa ficha (enlace compartible).
+viewof elegido = {
+  const nop = new Set(idx.no_politica ?? []);   // posiciones de los perfiles cuyo canal más habitual es de un tema no político
+  const todas = [];
+  const sincroniza = () => idx.filas.forEach((f, i) => { if (!todas[i]) todas[i] = {i, u: f[0] ?? "", nom: f[1] ?? "", n: f[2], dp: !!f[4], np: nop.has(i), red: idx.redes[f[3]], k: sin(`${f[0]} ${f[1] ?? ""}`)}; });
+  sincroniza();
+  const cargar_cola = async cs => { await cola_cargar(cs); sincroniza(); };
+  let cola_pedida = false;
+  const videos = Object.entries(idx.videos).map(([id, v]) => ({id, tit: v[0] ?? "", canal: v[1] ?? "", k: sin(`${v[0]} ${v[1]}`)}));
+  let por_video = null;
+  const wrap = html`<div class="bh-buscar" id="buscar">
+    <form class="buscador buscador-verdad bl-b-perfiles" autocomplete="off" role="search">
+    ${idx.redes.length > 1 ? html`<select class="bv-ambito" aria-label="Red">${[["todas", "Todas las redes"], ...idx.redes.map(r => [r, RED[r]])].map(([v, t]) => html`<option value="${v}">${t}</option>`)}</select>` : ""}
+    ${nop.size ? html`<select class="bv-ambito bv-tema" aria-label="Tema del canal" title="Tema de los canales donde comenta: política o no política (deporte, música, cultura, ocio)">${[["todos", "Todos los temas"], ["politica", "Política"], ["nopolitica", "No política"]].map(([v, t]) => html`<option value="${v}">${t}</option>`)}</select>` : ""}
+    <span class="bv-caja"><input type="search" placeholder="Buscar perfil" aria-label="Buscar perfil por seudónimo, por vídeo o por nombre de una cuenta pública" title="Seudónimo (Perfil-…), vídeo o cuenta pública">
+    <button type="submit" aria-label="Ver perfil">${LUPA()}</button>
+    <button type="button" class="bh-azar" title="Otro perfil al azar">Al azar</button>
+    <ul class="sugerencias" role="listbox" hidden></ul></span></form>
+    <div class="bh-video-cuentas" hidden></div></div>`;
+  const form = wrap.querySelector("form"), input = form.querySelector("input"), ul = form.querySelector("ul"), sel = form.querySelector("select:not(.bv-tema)"),
+        caja_v = wrap.querySelector(".bh-video-cuentas");
+  { const cab = document.querySelector("#title-block-header"); if (cab) requestAnimationFrame(() => { cab.classList.add("con-buscador"); cab.appendChild(form); }); } // arriba a la derecha, como HACEN y DICEN
+  const sel_t = form.querySelector(".bv-tema");
+  // densidad de las notas bajo el buscador (2026-11-27): sigue a los filtros
+  { const d = densidad_dibujar(idx, todas, [sel, sel_t]); const cab = document.querySelector("#title-block-header"); if (cab) requestAnimationFrame(() => cab.appendChild(d)); }
+  const filas = () => todas.filter(f => (!sel || sel.value === "todas" || f.red === sel.value) && (!sel_t || sel_t.value === "todos" || f.np === (sel_t.value === "nopolitica")));
+  let marcada = -1, vistas = [];
+  // por defecto, un perfil al azar entre los que tienen todas las señales (20 mensajes o más)
+  // (si la red tiene menos de 10 así, entre todos los suyos: en X casi nadie llega a 20)
+  const al_azar = () => {
+    const fs = filas(), c = fs.filter(f => f.n >= 20), pool = c.length >= 10 ? c : fs;
+    return pool[Math.floor(Math.random() * pool.length)];
+  };
+  const q0 = new URLSearchParams(location.search), inicial = q0.get("id") ?? q0.get("u"); // ?id=Perfil-… (también el antiguo ?u=)
+  const url_perfil = f => { const q = new URLSearchParams(location.search); q.delete("u"); q.set("id", f.u); history.replaceState(null, "", `${location.pathname}?${q}${location.hash}`); };
+  // origen: «busqueda» (escrito en el buscador) se anota; «enlace» y «azar», no
+  const con_origen = (f, origen) => f ? {...f, origen} : null;
+  const en_cabeza = inicial ? todas.find(f => sin(f.u) === sin(inicial)) : null;
+  wrap.value = con_origen(en_cabeza, "enlace") ?? (inicial && idx.trozos ? null : con_origen(al_azar(), "azar"));
+  if (inicial && !en_cabeza && idx.trozos) cargar_cola().then(() => { const f = todas.find(x => sin(x.u) === sin(inicial)); elegir(f ?? al_azar(), f ? "enlace" : "azar"); });
+  if (wrap.value) { input.value = wrap.value.u; url_perfil(wrap.value); } // la dirección refleja el perfil que se ve (también el del azar)
+  // al escribir no cambia la ficha: solo avisa el perfil elegido
+  form.addEventListener("input", e => e.stopPropagation());
+  const elegir = (f, origen = "busqueda") => {
+    if (!f) return;
+    input.value = f.u; wrap.value = con_origen(f, origen); ul.hidden = true; caja_v.hidden = true;
+    url_perfil(f);
+    wrap.dispatchEvent(new Event("input", {bubbles: true}));
+  };
+  const pintar = () => ul.querySelectorAll("li").forEach((li, i) => li.classList.toggle("marcada", i === marcada));
+  input.oninput = () => {
+    if (idx.trozos && !cola_pedida) { cola_pedida = true; cargar_cola().then(() => input.oninput()); }
+    const t = sin(input.value).replace(/^@/, "").trim().split(/\s+/).filter(Boolean);
+    const ps = t.length ? filas().filter(f => t.every(w => f.k.includes(w)))
+      .sort((a, b) => sin(b.u).replace("@", "").startsWith(t[0]) - sin(a.u).replace("@", "").startsWith(t[0]) || b.n - a.n).slice(0, 10) : [];
+    // vídeos (3 letras o más): al elegir uno salen los perfiles que han comentado en él
+    const vs = t.join("").length >= 3 && sel?.value !== "x" ? videos.filter(v => t.every(w => v.k.includes(w))).slice(0, 4).map(v => ({...v, video: true})) : [];
+    vistas = [...ps, ...vs];
+    marcada = vistas.length ? 0 : -1;
+    ul.replaceChildren(...vistas.map(f => {
+      if (f.video) {
+        const li = html`<li role="option">▶ ${f.tit} <span class="li-meta">· vídeo · ${f.canal}</span></li>`;
+        li.onmousedown = e => { e.preventDefault(); ver_video(f); };
+        return li;
+      }
+      const li = html`<li role="option">${f.u} <span class="li-meta">${f.nom && f.nom !== f.u.replace(/^@/, "") ? `· ${f.nom} ` : ""}· ${RED[f.red]} · ${num(f.n)} ${f.red === "x" ? (f.n === 1 ? "publicación" : "publicaciones") : (f.n === 1 ? "comentario" : "comentarios")}</span>${f.dp ? html` <span class="bl-datos" title="Datos retirados de la web; los mensajes originales se conservan como prueba.">comparte datos</span>` : ""}</li>`;
+      li.onmousedown = e => { e.preventDefault(); elegir(f); };
+      return li;
+    }));
+    ul.hidden = !vistas.length; pintar();
+  };
+  const ver_video = async v => {
+    ul.hidden = true; input.value = v.tit;
+    por_video ??= await fetch("datos/botlab/videos_cuentas.json").then(r => r.json()).catch(() => ({}));
+    const a = por_video[v.id] ?? [], fs = [];
+    if (idx.trozos) await cargar_cola([...new Set(a.filter((p, j) => j % 2 === 0 && p >= CABEZA).map(p => Math.floor((p - CABEZA) / idx.trozo)))]);
+    for (let j = 0; j < a.length; j += 2) fs.push({...todas[a[j]], c: a[j + 1]});
+    caja_v.hidden = false;
+    caja_v.replaceChildren(html`<div class="li-meta">Perfiles que comentan en «${v.tit}» (${v.canal})${fs.length >= 150 ? " · los 150 con más comentarios" : ""}</div>`,
+      html`<ul class="bl-mn-lista">${fs.slice(0, 60).map(f => { const li = html`<li><a href="#buscar">${f.u}</a> <span class="li-meta">${num(f.c)} ${f.c === 1 ? "comentario" : "comentarios"}</span></li>`;
+        li.querySelector("a").onclick = e => { e.preventDefault(); elegir(f); }; return li; })}</ul>`);
+  };
+  // al cambiar de red, un perfil al azar de esa red
+  if (sel) sel.onchange = () => { if (sel.value !== "todas") elegir(al_azar(), "azar"); else input.oninput(); };
+  if (sel_t) sel_t.onchange = () => { if (sel_t.value !== "todos") elegir(al_azar(), "azar"); else input.oninput(); };
+  input.onkeydown = e => {
+    if (ul.hidden) return;
+    if (e.key === "ArrowDown") { marcada = Math.min(marcada + 1, vistas.length - 1); pintar(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { marcada = Math.max(marcada - 1, 0); pintar(); e.preventDefault(); }
+    else if (e.key === "Escape") ul.hidden = true;
+  };
+  input.onblur = () => { ul.hidden = true; };
+  form.querySelector(".bh-azar").onclick = () => elegir(al_azar(), "azar");
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (idx.trozos) await cargar_cola();
+    const t = sin(input.value).trim();
+    const v = !ul.hidden && vistas[marcada];
+    if (v?.video) return ver_video(v);
+    elegir(v || filas().find(f => sin(f.u) === t || sin(f.u) === `@${t}`));
+  };
+  return wrap;
+}
+```
+
+
+
+```{ojs}
+//| echo: false
+ficha = elegido == null ? null : cargar_ficha(elegido.i)
+```
+
+```{ojs}
+//| echo: false
+// --- Ficha en un vistazo -----------------------------------------------------
+// Cabecera (perfil, cifras y nota) · marcadores · reacciona y conversa · mensajes
+{
+  if (!ficha) return html`<p class="vacio">Escribe un seudónimo, el título de un vídeo o el nombre de una cuenta pública.</p>`;
+  const f = ficha, a = f.actividad;
+  // YouTube y X no enseñan lo mismo: cambian las cifras, las señales y los textos
+  const yt = f.red === "youtube", msj = yt ? "comentarios" : "publicaciones";
+  const total = a.comentarios + a.respuestas;
+  const edad_hoy = f.alta ? (Date.now() - new Date(f.alta)) / 864e5 : null;
+  const vid = v => idx.videos[v] ?? [v, "", null];
+  const plural = (n, uno, varios) => `${num(n)} ${n === 1 ? uno : varios}`;
+  const MARCA = {amenaza: "amenaza", velada: "amenaza velada", ataque: "ataque a la persona", replica: "réplica con descalificación", etiqueta: "etiqueta de bando", descalifica: "descalifica", desprecio: "desprecio", humilla: "humillación", castigo: "deseo de castigo"};
+  // el mismo texto publicado varias veces va en una sola tarjeta, con cuántas y cuándo
+  const sin_mencion = t => sin(t).replace(/[​]/g, "").replace(/@[\w.-]+/g, "").replace(/\s+/g, " ").trim();
+  const grupos = d3.groups(f.ultimos, c => sin_mencion(c.texto)).map(([, cs]) => ({...cs[0], veces: cs.length, todas: cs}));
+  // mensajes largos plegados a unos 200 caracteres (cortados en un espacio): las tarjetas
+  // quedan parejas y la ficha no se alarga; «ver entero» abre el texto completo (2026-11-06)
+  const texto_plegado = (t, max = 200) => {
+    t = t ?? "";
+    if (t.length <= max + 40) return html`<p class="bh-tarjeta-txt">${t}</p>`;
+    const corte = t.lastIndexOf(" ", max), corto = t.slice(0, corte > max * 0.6 ? corte : max).trimEnd();
+    const p = html`<p class="bh-tarjeta-txt">${corto}… <button type="button" class="bh-ver-entero">ver entero</button></p>`;
+    p.querySelector("button").onclick = e => { e.stopPropagation(); p.replaceWith(html`<p class="bh-tarjeta-txt">${t}</p>`); };
+    return p;
+  };
+  const tarjeta = c => html`<li class="bh-tarjeta">
+    <div class="li-meta">${c.veces > 1 ? html`<b class="bh-veces" title="${c.todas.map(x => fechahora(x.t)).join("\n")}">×${c.veces}</b> la misma, entre ${fechahora(c.todas.at(-1).t)} y ${fechahora(c.t)}` : fechahora(c.t)} · ${c.tipo ?? (c.r ? "respuesta" : "comentario")}${c.me_gusta ? ` · ${num(c.me_gusta)} me gusta` : ""}
+      ${[].concat(c.marcas ?? []).map(m => html` <span class="bh-marca bh-m-${m}">${MARCA[m] ?? m}</span>`)}</div>
+    ${texto_plegado(c.texto)}
+    <div class="li-meta">${c.v ? `en «${vid(c.v)[0]}» (${vid(c.v)[1]}) · ` : c.ctx ? `${c.ctx} · ` : ""}${c.url ? html`<a href="${c.url}" target="_blank" rel="noopener">ver en ${RED[f.red]}</a>` : ""}</div></li>`;
+  // Cuándo escribe: sus mensajes por hora (hora de Madrid), como un marcador más
+  const cuando = (() => {
+    const W = 560, H = 62, x = d3.scaleBand(d3.range(24), [22, W - 22]).padding(0.15), y = d3.scaleLinear([0, d3.max(a.horas) || 1], [H - 16, 2]);
+    const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "bl-svg bh-svg");
+    svg.selectAll("rect").data(a.horas).join("rect").attr("x", (_, i) => x(i)).attr("width", x.bandwidth())
+      .attr("y", d => y(d)).attr("height", d => y(0) - y(d)).attr("class", "bl-peso").append("title").text((d, i) => `${i}:00 · ${d}`);
+    svg.append("g").attr("transform", `translate(0,${H - 14})`).attr("class", "bl-eje")
+      .call(d3.axisBottom(x).tickValues([0, 6, 12, 18]).tickFormat(h => `${h} h`).tickSize(3)).call(g => g.select(".domain").remove());
+    const pico = d3.maxIndex(a.horas);
+    return html`<div class="bh-tira"><div class="bh-tira-cab"><b>Cuándo escribe</b><span class="bh-valor">${total ? `${total > 1 ? "más " : ""}a las ${pico} h` : "—"}</span></div>
+      ${svg.node()}<div class="li-meta">hora de Madrid · ${fecha(a.primero)} – ${fecha(a.ultimo)}</div></div>`;
+  })();
+  const mini = (v, et, sub, tit) => html`<div title="${tit}"><b>${v}</b><span>${et}</span><small>${sub}</small></div>`;
+  const persona = c => html`<li><span>${c.u}</span><span class="li-meta">${plural(c.n, "vez", "veces")}</span></li>`;
+  const reac = html`
+    <section class="bh-reac"><h3 class="bh-h">A qué reacciona</h3>
+      ${(() => {
+        // lista compacta: canal o cuenta (versalitas grises) · elemento (título con enlace) · nº de mensajes a la derecha
+        const rs = f.reacciona;
+        const fila = r => {
+          const [tit, canal, url] = r.v ? [vid(r.v)[0], vid(r.v)[1], `https://www.youtube.com/watch?v=${r.v}`]
+                                        : [r.t, r.s ? `búsqueda «${r.s}»` : RED[f.red], r.u];
+          return html`<li title="${tit}${canal ? ` · ${canal}` : ""} · ${plural(r.n, "mensaje", "mensajes")}"><span class="bh-rl-c">${canal}</span>
+            ${url ? html`<a href="${url}" target="_blank" rel="noopener">${tit}</a>` : html`<span class="bh-rl-t">${tit}</span>`}<b>${num(r.n)}</b></li>`;
+        };
+        return rs.length ? html`<ul class="bh-rl">${rs.slice(0, 6).map(fila)}</ul>
+          ${rs.length > 6 ? html`<details class="bh-rx-mas"><summary class="li-meta" title="Pulsa de nuevo para plegar">y ${num(rs.length - 6)} más</summary><ul class="bh-rl">${rs.slice(6).map(fila)}</ul></details>` : ""}`
+          : html`<p class="vacio">Sin mensajes en la base.</p>`;
+      })()}
+    </section>`;
+  const dial = html`
+    <section class="bh-dialoga"><h3 class="bh-h">Con quién dialoga</h3>
+      ${(() => {
+        // en línea, compacto: cuenta y veces; las 8 primeras de cada grupo y el resto plegado
+        const grupo = (et, xs, extra = c => `×${num(c.n)}`) => xs?.length ? html`<p class="bh-cq"><span class="bh-sub">${et}</span>
+          ${xs.slice(0, 8).map(c => html`<span class="bh-cq-u" title="${c.u}: ${typeof extra === "function" ? extra(c) : ""}">${c.u}<small>${extra(c)}</small></span>`)}
+          ${xs.length > 8 ? html`<span class="li-meta">y ${num(xs.length - 8)} más</span>` : ""}</p>` : "";
+        const vacio = !f.responde_a.length && !f.le_responden.length;
+        return html`${grupo("Responde a", f.responde_a)}${grupo("Le responden", f.le_responden)}
+          ${vacio ? html`<p class="vacio">No responde a nadie ni le responden en ${yt ? "los vídeos recogidos" : "las publicaciones recogidas"}.</p>` : ""}`;
+      })()}
+    </section>`;
+  const lateral = html`${reac}${dial}`;
+  return html`<article class="bh-ficha bh-red-${f.red}">
+  <header class="bh-cab">
+    <div class="bh-id">
+      <span class="bh-foto" aria-hidden="true" title="Iniciales; el proyecto no muestra fotos de perfil ajenas">${(f.publica ? (f.nombre || f.usuario) : f.usuario.replace(/^Perfil-/, "")).replace(/^@/, "").split(/[\s_.-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?"}</span>
+      <div><div class="bh-usuario" title="${f.publica ? "Cuenta de relevancia pública, con su nombre." : "Seudónimo estable: el nombre real de las cuentas de particulares no se publica."}">${f.usuario}</div>
+        <div class="ficha-meta">${f.nombre && f.nombre !== f.usuario.replace(/^@/, "") ? `${f.nombre} · ` : ""}${RED[f.red]}${f.pais ? ` · ${f.red === "x" ? "lugar" : "país"} declarado: ${f.pais}` : ""}
+          · ${f.estado === "activa" ? "cuenta activa" : f.estado ?? "estado desconocido"} el ${fecha(f.consultado)}
+          ${f.url ? html` · <a href="${f.url}" target="_blank" rel="noopener">ver perfil</a>` : ""}</div>
+        <div class="li-meta bl-retirada"><a href="mailto:contacto@realidad.eu?subject=${encodeURIComponent(`[Retirada] SOCIAL-LAB ${f.id} (${f.red})`)}&body=${encodeURIComponent("Enlace a tu cuenta, para comprobar que es tuya:\n\n\n—\nSolo se usa para comprobarlo y responderte; no se publica. Privacidad: realidad.eu/about.html#privacidad-propuestas")}" title="Si esta cuenta es tuya, escribe y se retirará de SOCIAL-LAB (ficha, listas y menciones). Cómo funciona: Metodología.">¿Es tu cuenta? Pide su retirada</a></div>
+        ${f.descripcion && f.publica ? html`<blockquote class="bh-literal">${f.descripcion}</blockquote>` : ""}
+        ${[].concat(f.enlaces ?? []).length ? html`<div class="li-meta">Enlaces: ${[].concat(f.enlaces).map(u => html`<a href="${u}" target="_blank" rel="noopener nofollow">${u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40)}</a> `)}</div>` : ""}</div>
+    </div>
+    <div class="bh-mini">
+      ${mini(f.alta ? new Date(f.alta).getFullYear() : "—", "Alta", dias_txt(edad_hoy), f.publica ? fecha(f.alta) : `desde ${new Date(f.alta).getFullYear()}`)}
+      ${mini(num(total), "Mensajes", `${yt ? `en ${plural(a.videos, "vídeo", "vídeos")}` : `de ${num(f.publicaciones)} en total`}${a.desaparecidos ? ` · ${num(a.desaparecidos)} borr.` : ""}${a.semanas_total ? ` · activa ${num(a.semanas_activa)} de ${num(a.semanas_total)} sem.` : ""}`,
+        `${yt ? `${num(a.comentarios)} comentarios y ${num(a.respuestas)} respuestas` : `${num(a.comentarios)} publicaciones propias o citas y ${num(a.respuestas)} respuestas`} en la base · ${plural(a.dias, "día", "días")}, hasta ${num(a.max_dia)} en uno${a.desaparecidos ? ` · ${num(a.desaparecidos)} desaparecidos` : ""}`)}
+      ${yt ? mini(num(f.seguidores), "Suscriptores", plural(f.videos ?? 0, "vídeo", "vídeos"), `${num(f.videos)} vídeos publicados · ${num(f.vistas)} visualizaciones`)
+        : mini(num(f.seguidores), "Seguidores", `sigue a ${num(f.siguiendo)}`, `${num(f.seguidores)} seguidores · sigue a ${num(f.siguiendo)} cuentas`)}
+      ${mini(num(a.me_gusta), "Me gusta", plural(a.respuestas_recibidas, "respuesta", "respuestas"), "Me gusta y respuestas que han recibido sus mensajes de la base")}
+    </div>
+    <div class="bh-nota-col">
+    ${f.huella ? html`<span class="bl-marca" title="Nota de sus mensajes en la base (SOCIESCORE), no de la persona. Cada eje va de 0 a 100 y 100 es lo ideal, no lo típico. El percentil compara con las cuentas de ${RED[f.red]} de la base, no con la sociedad. En azul, el perfil; en gris, la mediana de ${ref_huella(f.red) ? num(ref_huella(f.red).n) : "las"} cuentas con 10 mensajes o más. Método y techos en Metodología.">SOCIESCORE${MARCA_SOCIESCORE}</span>` : ""}
+    ${nota_global(f)}
+    ${f.graves?.comparte_datos ? html`<div class="bh-alerta bh-grave" title="Datos retirados de la web; los mensajes originales se conservan como prueba. Es el indicador más grave del perfil.">
+        <b>Comparte datos personales</b><span>${f.graves.comparte_datos} ${f.graves.comparte_datos === 1 ? "mensaje" : "mensajes"}${[].concat(f.graves.tipos ?? []).length ? " · " + [].concat(f.graves.tipos).map(t => ({telefono: "teléfono", email: "correo", dni_nie: "DNI/NIE", iban: "IBAN", matricula: "matrícula", direccion: "domicilio", vinculo: "trabajo o familia"})[t] ?? t).join(", ") : ""}</span></div>` : ""}
+    </div>
+  </header>
+  ${huella_social(f, msj, lateral, reac, dial)}
+  ${f.ultimos.length ? html`<details class="mas bh-mensajes" open><summary>Sus mensajes, en texto literal
+      <span class="li-meta">· ${f.ultimos.length < total ? `los ${num(f.ultimos.length)} más recientes de ${num(total)}` : num(total)}</span></summary>
+    <ul class="bh-tarjetas">${grupos.map(tarjeta)}</ul></details>` : ""}
+  </article>`;
+}
+```
+
+
+:::
+
+
+::: {#vista-citas .bl-vista}
+
+```{ojs}
+//| echo: false
+//| output: false
+// --- Menciones: buscar a quién o qué se cita (capas de detección en modelo/botlab/) ---
+mi = FileAttachment("datos/botlab/menciones/indice.json").json()
+// postura por entidad (estimación con una muestra clasificada por un modelo, con su margen y n) y equivalencias de medios (alias → id de su ficha)
+INDICE_PERFILES = idx   // (dentro de bloque_cita «idx» es el número de columna)
+POSTURA = FileAttachment("datos/botlab/menciones/postura.json").json().catch(() => ({}))
+MEDIOS_EQ = FileAttachment("datos/medios.json").json().then(m => m.equivalencias ?? {}).catch(() => ({}))
+norm_medio = s => (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "")
+CAPAS = [
+  {id: "a", et: "Nombre", col: "var(--bl-1)", tip: "Método A: cita su nombre completo o una variante, un alias de Wikidata o del proyecto, su @cuenta o una #etiqueta."},
+  {id: "b1", et: "Mote", col: "var(--bl-2)", tip: "Método B1: lo llama por un mote repetido en el corpus (lista pública modelo/botlab/apodos.csv, con la primera aparición)."},
+  {id: "b2", et: "Cargo", col: "var(--bl-3)", tip: "Método B2: lo llama por su cargo («el presidente del Gobierno», «la ministra de Hacienda»), resuelto por la fecha del mensaje. Los casos de «el presidente» o «el rey» sin más van marcados como implícitos."},
+  {id: "c", et: "Sentido", col: "var(--bl-c)", tip: "Método C: no lo nombra, pero el mensaje se parece en sentido (embeddings multilingual-e5 con un umbral alto) a los que sí lo nombran o a las palabras del tema. Es el más flojo: precisión medida al pie."}
+]
+VIA = ({nombre: "nombre", variante: "variante del nombre", alias: "alias", alias_wd: "alias de Wikidata", cuenta: "@cuenta", etiqueta: "#etiqueta", apodo: "mote", cargo: "cargo", semantica: "parecido de sentido", palabra: "palabra clave"})
+TIPO_M = ({persona: "persona", partido: "partido", grupo_parlamentario: "grupo", institucion: "institución", medio: "medio", programa: "programa", podcast: "pódcast", tema: "tema"})
+RED_M = ({yt: "youtube", x: "x", bs: "bluesky"})
+RED_M_TXT = ({yt: "YouTube", x: "X", bs: "Bluesky"})
+pct1 = x => x == null ? "—" : `${(100 * x).toLocaleString("es-ES", {maximumFractionDigits: x < 0.1 ? 1 : 0})} %`
+```
+
+```{ojs}
+//| echo: false
+buscador_citas = (param, nulo) => {
+  const todas = mi.entes.map(r => ({id: r[0], nombre: r[1], tipo: r[2], n: r[3], desc: r[7], k: sin(`${r[1]} ${r[8].join(" ")}`)}));
+  const wrap = html`<div class="bh-buscar" ${nulo ? "" : `id="menciones"`}>
+    <form class="buscador buscador-verdad bl-b-citas ${nulo ? "bl-b-citas2" : ""}" autocomplete="off" role="search">
+    <span class="bv-caja"><input type="search" placeholder="${nulo ? "Comparar con…" : "Buscar persona, partido o tema"}" aria-label="${nulo ? "Entidad con la que comparar" : "Buscar a quién o qué se cita"}" title="Persona, partido, tema o mote (p. ej. Feijóo, vivienda, Sanxe)">
+    <button type="submit" aria-label="Ver menciones">${LUPA()}</button><ul class="sugerencias" role="listbox" hidden></ul></span>${nulo ? "" : html`<button type="button" class="bh-azar" title="Otra entidad al azar">Al azar</button>`}</form></div>`;
+  const form = wrap.querySelector("form"), input = form.querySelector("input"), ul = form.querySelector("ul");
+  wrap.formulario = form;
+  { const cab = document.querySelector("#title-block-header"); if (cab) requestAnimationFrame(() => { cab.classList.add("con-buscador"); cab.appendChild(form); }); } // arriba a la derecha, como HACEN y DICEN
+  let marcada = -1, vistas = [];
+  const q0 = new URLSearchParams(location.search), inicial = q0.get(param);
+  // entidades con datos suficientes (200 menciones o más) para el azar; en la comparativa, distinta de la segunda
+  const elegibles = todas.filter(f => f.n >= 200);
+  const azar = excluir => { const c = elegibles.filter(f => f.id !== excluir); return c[Math.floor(Math.random() * c.length)]; };
+  wrap.value = todas.find(f => f.id === inicial || sin(f.nombre) === sin(inicial ?? ""))
+    ?? (nulo ? null : (!inicial && q0.get("v") === "citas" ? azar(q0.get("m2")) : todas[0]));
+  if (!nulo && !inicial && q0.get("v") === "citas") { q0.set("m", wrap.value.id); history.replaceState(null, "", `?${q0}${location.hash}`); }
+  input.value = wrap.value?.nombre ?? "";
+  if (nulo) form.hidden = !wrap.value;
+  form.addEventListener("input", e => e.stopPropagation());
+  const elegir = (f, empujar = false) => {
+    if (!f) return;
+    input.value = f.nombre; wrap.value = f; ul.hidden = true;
+    const q = new URLSearchParams(location.search); q.set(param, f.id); history[empujar ? "pushState" : "replaceState"](null, "", `?${q}`);
+    wrap.dispatchEvent(new Event("input", {bubbles: true}));
+  };
+  if (!nulo) {
+    // pulsar «Análisis de citas» o «Al azar»: otra entidad al azar (empuja la URL: el «atrás» vuelve a la anterior); la segunda se mantiene
+    const otra = () => elegir(azar(new URLSearchParams(location.search).get("m2")), true);
+    addEventListener("bl-azar-cita", otra);
+    form.querySelector(".bh-azar").onclick = otra;
+  }
+  addEventListener("popstate", () => {   // «atrás»: se lee de nuevo la entidad de la URL
+    const id = new URLSearchParams(location.search).get(param), f = todas.find(x => x.id === id);
+    if (nulo) { form.hidden = !f; if (!f) { input.value = ""; wrap.value = null; wrap.dispatchEvent(new Event("input", {bubbles: true})); return; } }
+    if (f && f !== wrap.value) { input.value = f.nombre; wrap.value = f; wrap.dispatchEvent(new Event("input", {bubbles: true})); }
+  });
+  const pintar = () => ul.querySelectorAll("li").forEach((li, i) => li.classList.toggle("marcada", i === marcada));
+  input.oninput = () => {
+    const t = sin(input.value).trim().split(/\s+/).filter(Boolean);
+    vistas = t.length ? todas.filter(f => t.every(w => f.k.includes(w)))
+      .sort((a, b) => sin(b.nombre).startsWith(t[0]) - sin(a.nombre).startsWith(t[0]) || b.n - a.n).slice(0, 12) : [];
+    marcada = vistas.length ? 0 : -1;
+    ul.replaceChildren(...vistas.map(f => {
+      const li = html`<li role="option">${f.nombre} <span class="li-meta">· ${TIPO_M[f.tipo] ?? f.tipo} · ${num(f.n)} menciones${f.desc ? ` · ${f.desc}` : ""}</span></li>`;
+      li.onmousedown = e => { e.preventDefault(); elegir(f); };
+      return li;
+    }));
+    ul.hidden = !vistas.length; pintar();
+  };
+  input.onfocus = () => { input.select(); };
+  input.onkeydown = e => {
+    if (ul.hidden) return;
+    if (e.key === "ArrowDown") { marcada = Math.min(marcada + 1, vistas.length - 1); pintar(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { marcada = Math.max(marcada - 1, 0); pintar(); e.preventDefault(); }
+    else if (e.key === "Escape") ul.hidden = true;
+  };
+  input.onblur = () => { ul.hidden = true; };
+  form.onsubmit = e => {
+    e.preventDefault();
+    const t = sin(input.value).trim();
+    elegir(!ul.hidden && vistas[marcada] ? vistas[marcada] : todas.find(f => sin(f.nombre) === t));
+  };
+  return wrap;
+}
+viewof m_elegido = buscador_citas("m", false)
+viewof m2_elegido = buscador_citas("m2", true)
+// «+ comparar»: muestra u oculta el segundo buscador; al quitarlo, se vuelve a la vista de una entidad
+comparar_btn = {
+  const b = html`<button type="button" class="bl-comparar" title="Comparar con otra persona, partido o tema, lado a lado">+ comparar</button>`;
+  const f2 = (viewof m2_elegido).formulario;
+  const ajusta = () => { b.textContent = f2.hidden ? "+ comparar" : "× quitar"; };
+  b.onclick = () => {
+    f2.hidden = !f2.hidden; ajusta();
+    if (f2.hidden) { const q = new URLSearchParams(location.search); q.delete("m2"); history.replaceState(null, "", `?${q}`);
+      (viewof m2_elegido).value = null; (viewof m2_elegido).dispatchEvent(new Event("input", {bubbles: true})); }
+    else f2.querySelector("input").focus();
+  };
+  { const cab = document.querySelector("#title-block-header"); requestAnimationFrame(() => { ajusta(); const base = (viewof m_elegido).formulario; if (cab && base) { base.appendChild(b); } }); }
+  return b;
+}
+
+```
+
+```{ojs}
+//| echo: false
+ficha_m = fetch(`datos/botlab/menciones/e/${m_elegido.id}.json`).then(r => r.json())
+```
+
+```{ojs}
+//| echo: false
+bloque_cita = (f, tip, comp, idx) => {
+  const B = mi.base, N = f.n;
+  const sel = new Set(["a", "b1", "b2"]);
+  let dia_sel = null;
+  const raiz = html`<article class="bl-mn"></article>`;
+
+  // Gráfica de líneas por capa: una serie por capa elegida
+  const linea = (xs, S, fmt_x, ticks) => {
+    const W = 560, H = 150, m = {l: 34, r: 8, t: 8, b: 20};
+    const capas = CAPAS.filter(c => sel.has(c.id) && d3.sum(S[c.id]) > 0);
+    const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "bl-svg");
+    if (xs.length < 2 || !capas.length) return null;
+    const x = d3.scaleLinear([0, xs.length - 1], [m.l, W - m.r]);
+    const y = d3.scaleLinear([0, d3.max(capas, c => d3.max(S[c.id])) || 1], [H - m.b, m.t]).nice();
+    svg.append("g").attr("class", "bl-eje").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickSize(-(W - m.l - m.r))).call(g => g.select(".domain").remove())
+      .call(g => g.selectAll(".tick line").attr("stroke-opacity", 0.35));
+    svg.append("g").attr("class", "bl-eje").attr("transform", `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).tickValues(ticks).tickFormat(i => fmt_x(xs[i])).tickSize(3)).call(g => g.select(".domain").remove());
+    for (const c of capas) {
+      svg.append("path").attr("d", d3.line().x((_, i) => x(i)).y(d => y(d)).curve(d3.curveMonotoneX)(S[c.id]))
+        .attr("fill", "none").style("stroke", c.col).attr("stroke-width", 1.8);
+      if (xs.length <= 70) svg.append("g").selectAll("circle").data(S[c.id]).join("circle").attr("cx", (_, i) => x(i)).attr("cy", d => y(d)).attr("r", 1.8).style("fill", c.col);
+    }
+    const cur = svg.append("line").attr("class", "bl-cursor").attr("y1", m.t).attr("y2", H - m.b).style("display", "none");
+    svg.append("rect").attr("x", m.l).attr("y", 0).attr("width", W - m.l - m.r).attr("height", H - m.b).attr("fill", "transparent")
+      .on("mousemove", ev => {
+        const [px] = d3.pointer(ev), i = Math.max(0, Math.min(xs.length - 1, Math.round(x.invert(px))));
+        cur.style("display", null).attr("x1", x(i)).attr("x2", x(i));
+        tip.style("display", "block").style("left", `${ev.clientX + 12}px`).style("top", `${ev.clientY + 12}px`)
+          .html(`<b>${fmt_x(xs[i], true)}</b><br>${capas.map(c => `<i style="background:${c.col}"></i>${c.et}: ${num(S[c.id][i])}`).join("<br>")}`);
+      })
+      .on("mouseleave", () => { cur.style("display", "none"); tip.style("display", "none"); });
+    return svg.node();
+  };
+  const ticks = (n, k) => n <= k ? d3.range(n) : d3.range(k).map(i => Math.round(i * (n - 1) / (k - 1)));
+  const dia_txt = (d, largo) => largo ? fecha(d) : `${+d.slice(8)}/${+d.slice(5, 7)}`;
+  const mes_txt = (d, largo) => largo ? new Date(d + "-01").toLocaleDateString("es-ES", {month: "long", year: "numeric"}) : (d.slice(5) === "01" || largo ? d.slice(0, 4) : d.slice(5));
+
+  const et_capa = c => f.tipo === "tema" && c.id === "a" ? "Palabras clave" : c.et;
+  let pintar = () => {
+    // Columnas por día: total de las capas marcadas, un solo color; picos numerados con su motivo; clic = ejemplos de ese día
+    const tot_dia = f.dias.map((_, i) => d3.sum(CAPAS.filter(c => sel.has(c.id)), c => f.serie_dia[c.id]?.[i] ?? 0));
+    const picos = [];
+    d3.range(f.dias.length).sort((a, b) => tot_dia[b] - tot_dia[a]).forEach(i => {
+      if (picos.length < 3 && tot_dia[i] >= 5 && picos.every(j => Math.abs(j - i) >= 4)) picos.push(i);
+    });
+    picos.sort((a, b) => tot_dia[b] - tot_dia[a]);
+    // misma escala vertical en las dos columnas cuando se compara
+    comp.ymax[idx] = d3.max(tot_dia) || 0;
+    const ym = Math.max(1, ...comp.ymax);
+    const g1 = (() => {
+      if (!tot_dia.some(v => v > 0)) return null;
+      const W = Math.max(300, Math.min(800, (document.querySelector("main")?.clientWidth ?? 800) * (comp.mx != null && window.innerWidth > 900 ? 0.48 : 1))), np_ = picos.length, FILA = 14, H = 190 + 3 * FILA, m = {l: 34, r: 6, t: 14 + 3 * FILA, b: 20};
+      const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "bl-svg bl-cols");
+      const x = d3.scaleBand(d3.range(f.dias.length), [m.l, W - m.r]).paddingInner(0.12);
+      const y = d3.scaleLinear([0, ym], [H - m.b, m.t]).nice();
+      svg.append("g").attr("class", "bl-eje").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickSize(-(W - m.l - m.r))).call(g => g.select(".domain").remove())
+        .call(g => g.selectAll(".tick line").attr("stroke-opacity", 0.35)).call(g => g.selectAll("text").attr("font-size", 10));
+      svg.append("g").attr("class", "bl-eje").attr("transform", `translate(0,${H - m.b})`)
+        .call(d3.axisBottom(x).tickValues(ticks(f.dias.length, W < 500 ? 4 : 7)).tickFormat(i => dia_txt(f.dias[i])).tickSize(3)).call(g => g.select(".domain").remove())
+        .call(g => g.selectAll("text").attr("font-size", 10));
+      svg.append("g").selectAll("rect").data(d3.range(f.dias.length)).join("rect").attr("class", i => `bl-col${f.dias[i] === dia_sel ? " on" : ""}`)
+        .attr("x", i => x(i)).attr("width", x.bandwidth()).attr("y", i => y(tot_dia[i])).attr("height", i => y(0) - y(tot_dia[i]))
+        .style("cursor", "pointer").on("click", (_, i) => { dia_sel = dia_sel === f.dias[i] ? null : f.dias[i]; pintar(); })
+        .on("mousemove", (ev, i) => tip.style("display", "block").style("left", `${ev.clientX + 12}px`).style("top", `${ev.clientY + 12}px`)
+          .html(`<b>${fecha(f.dias[i])}</b><br>${num(tot_dia[i])} menciones<br>Clic: ejemplos de ese día`))
+        .on("mouseleave", () => tip.style("display", "none"));
+      // Notas finas sobre el gráfico (2026-11-16, usuario): una por pico, en la franja superior, con una guía hasta su columna;
+      // el vídeo que más menciones generó ese día (título truncado, enlace) y su canal. Filas escalonadas para que no se solapen.
+      if (np_) {
+        const corto = W < 560, cx = i => x(i) + x.bandwidth() / 2, cw = 4.1;
+        const dm = d => `${+d.slice(8)}/${+d.slice(5, 7)}`;
+        const items = picos.map(i => { const mo = f.motivo?.[f.dias[i]];
+          const tit = mo?.t ? (corto ? (mo.c ?? mo.t).slice(0, 22) : `${mo.t.length > 46 ? mo.t.slice(0, 44) + "…" : mo.t}${mo.c ? ` · ${mo.c}` : ""}`) : "";
+          const txt = corto ? `${dm(f.dias[i])} ${tit}`.trim() : `${num(tot_dia[i])} · ${dm(f.dias[i])}${tit ? " · " + tit : ""}`;
+          const w = txt.length * cw, cxi = cx(i), fin = cxi + 4 + w > W - 4;
+          return {i, mo, txt, w, cxi, fin, x0: fin ? cxi - 4 - w : cxi + 4, x1: fin ? cxi - 4 : cxi + 4 + w}; });
+        // fila de cada nota (0 = arriba): la permutación donde ninguna guía atraviesa el texto de otra nota
+        const perms = a => a.length < 2 ? [a] : a.flatMap((v, k) => perms([...a.slice(0, k), ...a.slice(k + 1)]).map(r => [v, ...r]));
+        let mejor = null, pm = 1e9;
+        for (const pr of perms(d3.range(items.length))) {   // pr[k] = nota en la fila k
+          let c = 0;
+          pr.forEach((a, ra) => pr.forEach((b, rb) => { if (a !== b && rb < ra && items[b].cxi > items[a].x0 - 2 && items[b].cxi < items[a].x1 + 2) c++; }));
+          if (c < pm) { pm = c; mejor = pr; }
+        }
+        mejor.forEach((k, fila) => {
+          const it = items[k], yy = 10 + fila * FILA;
+          svg.append("line").attr("class", "bl-guia").attr("x1", it.cxi).attr("x2", it.cxi).attr("y1", yy + 3).attr("y2", y(tot_dia[it.i]) - 1);
+          const t = svg.append("text").attr("class", "bl-nota-pico").attr("x", it.fin ? it.cxi - 4 : it.cxi + 4).attr("y", yy).attr("text-anchor", it.fin ? "end" : "start");
+          if (it.mo?.t) t.append("a").attr("href", `https://www.youtube.com/watch?v=${it.mo.v}`).attr("target", "_blank").attr("rel", "noopener").text(it.txt)
+            .append("title").text(`${fecha(f.dias[it.i])} · ${num(tot_dia[it.i])} menciones · ${it.mo.t}${it.mo.c ? ` · ${it.mo.c}` : ""}`);
+          else t.text(it.txt);
+        });
+      }
+      return svg.node();
+    })();
+    const lista_picos = "";
+    const C = f.coordinacion;
+    // escala común a las cuatro barras (la barra es el valor; la marca, la base de todos los mensajes)
+    const mx = Math.max(mx_coord(f), comp.mx ?? 0);
+    const fila = (et, v, b, tit) => {
+      const p = C.n ? v / C.n : null;
+      return html`<li title="${tit} Rayita: base de todos los mensajes, ${pct1(b)}. En naranja: el doble de lo habitual o más."><span class="bl-mn-et">${et}</span><span class="bl-mn-v${p != null && p >= 2 * b && v >= 3 ? " alto" : ""}">${p == null ? "—" : pct1(p)}</span>
+        <span class="bl-mn-pista"><i style="width:${100 * (p ?? 0) / mx}%"></i><u style="left:${100 * b / mx}%"></u></span></li>`;
+    };
+    const coord = C.n >= 30 ? html`<ul class="bl-mn-coord">
+        ${fila("Texto repetido", C.repetido, B.repetido, "Mensajes equivalentes por significado (multilingual-e5, coseno 0,94 o más, sin cortesías) a los de otras 2 cuentas o más de la misma red en 14 días.")}
+        ${fila("Texto compartido", C.compartido, B.compartido, "Mensajes equivalentes por significado a los de otras 4 cuentas o más de la misma red en 14 días.")}
+        ${fila("Cuenta nueva", C.nueva, B.nueva, "Mensajes de cuentas creadas menos de 30 días antes de escribirlos.")}</ul>`
+      : html`<div class="li-meta">solo ${num(C.n)} menciones en YouTube y X: pocas para medir coordinación</div>`;
+    // «Quién lo cita»: al pulsar un perfil se abre un emergente con su extracto SOCIESCORE, 2-3 mensajes y el enlace a su ficha
+    const emergente = (a) => {
+      const pop = html`<div class="bl-pop" hidden></div>`; let hecho = false;
+      const btn = html`<button type="button" class="bl-quien" title="Ver su extracto SOCIESCORE y sus mensajes sobre esta entidad">${a.nombre}</button>`;
+      btn.onclick = async () => {
+        pop.hidden = !pop.hidden; if (pop.hidden || hecho) return; hecho = true; pop.textContent = "cargando…";
+        if (INDICE_PERFILES.trozos) await cola_cargar();
+        const i = INDICE_PERFILES.filas.findIndex(r => r[0] === a.nombre);
+        const fi = i < 0 ? null : await cargar_ficha(i).catch(() => null);
+        const h = fi?.huella, msj = f.ejemplos.filter(e => e.autor === a.nombre).slice(0, 6);
+        const bruto = (msj.length ? msj.map(e => e.texto) : (fi?.ultimos ?? []).slice(0, 2).map(u => u.texto)).map(x => x.length > 160 ? x.slice(0, 158) + "…" : x);
+        const txt = [...new Set(bruto)].slice(0, 3);
+        pop.replaceChildren(html`<div>
+          ${h ? html`<div class="bl-pop-nota"><b class="bl-pop-l bl-nota-${h.nota ?? "sin"}">${h.nota ?? "–"}</b>
+              <span>${h.puntos != null ? html`<b title="${tip_pct(h.pct_global, fi.red) ?? ""}">${Math.round(h.puntos)}</b>/100` : "sin nota"}· ${num(h.n)} mensajes</span></div>
+            <div class="bl-pop-ejes">${HUELLA_EJES.map(([e, t]) => html`<span title="${t}"><i style="width:${h[e] ?? 0}%"></i><em>${t.slice(0, 4)} ${h[e] == null ? "–" : Math.round(h[e])}</em></span>`)}</div>`
+            : html`<div class="li-meta">sin extracto: menos de 10 mensajes en la base</div>`}
+          ${txt.map(x => html`<p class="bl-pop-m">${x}</p>`)}
+          <a href="?u=${encodeURIComponent(a.nombre)}#buscar">ver su ficha →</a></div>`);
+      };
+      return html`<li>${btn} <span class="li-meta">${a.red} · ${num(a.n)}</span>${pop}</li>`;
+    };
+    const cuentas = f.autores.length ? html`<ul class="bl-mn-lista">${f.autores.map(emergente)}</ul>` : html`<div class="li-meta">ninguna cuenta</div>`;
+    const medios = f.medios.length ? html`<ul class="bl-mn-lista">${f.medios.map(a => { const id = MEDIOS_EQ[norm_medio(a.nombre)];
+      return html`<li>${id ? html`<a href="activos.html?medio=${encodeURIComponent(id)}#ficha-medio" title="Ficha del medio en ACTIVOS">${a.nombre}</a>` : a.nombre} <span class="li-meta">${num(a.n)}</span></li>`; })}</ul>` : html`<div class="li-meta">ningún medio</div>`;
+    // postura hacia el citado: estimación con una muestra (margen IC 95 % y n), no un recuento de todas las menciones
+    const PS = POSTURA[f.id];
+    const POS = [["apoyo", "apoyo", "var(--bl-3)"], ["neutro", "neutro", "var(--bl-c)"], ["critica", "crítica", "#e0a43a"], ["hostil", "hostil", "var(--bl-2)"]];
+    const postura = PS ? html`<div class="bl-mn-fila bl-mn-postura"><section><h4>Postura hacia ${f.nombre}</h4>
+        <div class="bl-mn-barra" title="Estimación con ${num(PS.n)} menciones al azar de ${num(PS.universo)} clasificadas por un modelo (Claude Opus 5.5) según su postura hacia ${f.nombre}; margen = intervalo de confianza del 95 %. Sin verificar por una persona.">
+          ${POS.map(([k, , col]) => html`<span style="width:${100 * (PS.reparto[k] ?? 0)}%;background:${col}">${(PS.reparto[k] ?? 0) >= 0.1 ? `${Math.round(100 * PS.reparto[k])} %` : ""}</span>`)}</div>
+        <div class="li-meta bl-postura-l">${POS.map(([k, et, col]) => html`<span><i style="background:${col}"></i>${et} ${Math.round(100 * (PS.reparto[k] ?? 0))} % ± ${Math.round(100 * (PS.margen[k] ?? 0))}</span>`)} · n = ${num(PS.n)}</div></section></div>` : "";
+    const ejs = f.ejemplos.filter(e => sel.has(e.capa) && (!dia_sel || (e.fecha ?? "").slice(0, 10) === dia_sel));
+    const tarjeta = e => {
+      const c = CAPAS.find(c => c.id === e.capa);
+      const t = e.texto;
+      return html`<li class="bh-tarjeta bh-red-${RED_M[e.f]}">
+        <div class="li-meta">${fechahora(e.fecha)} · ${e.f === "bs" ? e.autor : html`<a href="?u=${encodeURIComponent(e.autor)}#buscar">${e.autor}</a>`}
+          <span class="bl-mn-met" style="--c:${c.col}" title="${c.tip}">${e.via === "palabra" ? "Palabra clave" : `${c.et}${["apodo", "cargo"].includes(e.via) ? "" : `: ${VIA[e.via] ?? e.via}`}`}${e.via === "semantica" ? ` ${e.clave.slice(2)}` : e.clave && e.via !== "palabra" ? ` «${e.clave}»` : ""}${e.implicito ? " · implícito" : ""}</span>
+          ${e.homonimo ? html`<span class="bl-mn-met bl-mn-hom" title="El nombre coincide con el de otras personas y el mensaje no trae contexto político: puede ser un homónimo.">¿homónimo?</span>` : ""}
+        ${(p => (p.addEventListener("click", () => p.classList.toggle("abierto")), p))(html`<p class="bh-tarjeta-txt bh-clamp" title="Clic para ver entero">${t}</p>`)}
+        <div class="li-meta">${e.url ? html`<a href="${e.url}" target="_blank" rel="noopener">ver en ${RED_M_TXT[e.f]}</a>` : ""}</div></li>`;
+    };
+    const bq = dia_sel ? html`<button type="button" class="bl-quitar" title="Quitar el filtro por día">× día</button>` : null;
+    if (bq) bq.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); dia_sel = null; pintar(); });
+    raiz.replaceChildren(html`<div class="bl-mn-cab">
+        <div><h3>${f.nombre}</h3>
+          <div class="li-meta bl-mn-sub">${TIPO_M[f.tipo] ?? f.tipo}${f.desc ? ` · ${f.desc}` : ""}${f.tipo === "persona" && f.id.startsWith("ent_") ? html` · <a class="bl-mn-ficha" href="hacen.html?p=${encodeURIComponent(f.nombre)}">ficha en HACEN →</a>` : ""}</div></div>
+        <div class="bl-mn-cifras"><div title="Mensajes que lo mencionan por alguna de las capas, sin contar los marcados «¿homónimo?»${f.n_homonimo ? ` (${num(f.n_homonimo)} más)` : ""}"><b>${num(f.n_total)}</b><span>menciones</span></div>
+          ${["yt", "x"].filter(k => f.fuente[k]).map(k => html`<div><b>${num(f.fuente[k])}</b><span>${k === "bs" ? "medios en Bluesky" : RED_M_TXT[k]}</span></div>`)}</div></div>`,
+      html`<div class="bl-mn-graf"><div><div class="li-meta">YouTube y X · por día</div>${g1 ?? html`<div class="li-meta">sin menciones</div>`}${lista_picos}</div></div>`,
+      postura,
+      f.huella ? html`<div class="bl-mn-huella"><h4 title="SOCIESCORE: mediana de cada eje (0-100, 100 = ideal) entre los ${num(f.huella.n)} perfiles que lo citan y tienen huella (cada perfil cuenta una vez). La marca es la mediana de los perfiles de YouTube de la base. Describe mensajes, no personas.">Huella social de quienes lo citan</h4>
+        <div class="bl-hu-cols">${f.huella.ejes.filter(e => EJE_TIP[e.id]).map(e => html`<div title="${EJE_TIP[e.id]}${e.med != null ? ` Mediana ${e.med} sobre ${num(e.n)} perfiles` : ` Sin dato: menos de 5 de los ${num(f.huella.n)} perfiles lo tienen`}${e.ref != null ? ` · mediana de la base ${e.ref}` : ""}."><div class="bl-hu-fila"><span>${e.et}</span><b>${e.med == null ? "sin dato" : Math.round(e.med)}</b></div>
+          <span class="bl-mn-pista">${e.med != null ? html`<i style="width:${e.med}%"></i>` : ""}${e.ref != null ? html`<u style="left:${e.ref}%"></u>` : ""}</span></div>`)}</div></div>` : "",
+      html`<div class="bl-mn-fila bl-mn-tres"><section><h4 title="Sobre ${num(C.n)} menciones en YouTube y X. La barra marca la base de todos los mensajes.">Coordinación</h4>${coord}</section><section><h4>Quién lo cita</h4>${cuentas}</section><section><h4>Medios</h4>${medios}</section></div>`,
+      html`<details class="mas bh-mensajes" open><summary>Ejemplos <span class="li-meta">· ${num(ejs.length)}${dia_sel ? ` del ${fecha(dia_sel)}` : " identificados"}</span>${bq ? [" ", bq] : ""}</summary>
+        <ul class="bh-tarjetas">${ejs.map(tarjeta)}</ul></details>`);
+  };
+  const pintar0 = pintar;
+  pintar = () => { pintar0(); const ym = Math.max(1, ...comp.ymax); comp.usado[idx] = ym;
+    const o = comp.pintar[1 - idx]; if (o && !comp.busy && comp.usado[1 - idx] !== ym) { comp.busy = true; o(); comp.busy = false; } };
+  comp.pintar[idx] = pintar;
+  pintar();
+  return raiz;
+}
+mx_coord = f => { const C = f.coordinacion, B = mi.base; return Math.max(...["repetido", "compartido", "nueva"].flatMap(k => [C.n ? C[k] / C.n : 0, B[k] ?? 0]), 0.02) * 1.15; }
+
+```
+
+```{ojs}
+//| echo: false
+ficha_m2 = m2_elegido ? fetch(`datos/botlab/menciones/e/${m2_elegido.id}.json`).then(r => r.json()) : null
+```
+
+```{ojs}
+//| echo: false
+{
+  const tip = d3.select(document.body).selectAll(".bl-tip.bl-mn-tip").data([0]).join("div").attr("class", "bl-tip bl-mn-tip").style("display", "none");
+  invalidation.then(() => tip.remove());
+  const comp = {ymax: [0, 0], usado: [0, 0], pintar: [], mx: ficha_m2 ? Math.max(mx_coord(ficha_m), mx_coord(ficha_m2)) : null};
+  const a = bloque_cita(ficha_m, tip, comp, 0);
+  if (!ficha_m2) return a;
+  const b = bloque_cita(ficha_m2, tip, comp, 1);
+  return html`<div class="bl-mn-par">${a}${b}</div>`;
+}
+```
+
+:::
+
+## Metodología
+
+```{ojs}
+//| echo: false
+md`- **Qué es:** una herramienta estática. El buscador enseña ${num(idx.total ?? idx.filas.length)} perfiles: ${num(idx.por_red?.youtube ?? idx.filas.filter(f => idx.redes[f[3]] === "youtube").length)} que han comentado en los vídeos de YouTube que recoge el proyecto (${num(Object.keys(idx.videos).length)} vídeos) y ${num(idx.por_red?.x ?? idx.filas.filter(f => idx.redes[f[3]] === "x").length)} de X, autores de las muestras diarias de publicaciones sobre los temas que irrumpen en AHORA (API oficial). La web no consulta ninguna red en directo.
+- **[Seudónimos](about.html#g-seudonimo)**: las cuentas de particulares salen con un seudónimo estable («Perfil-…»), sin usuario, nombre, foto, descripción, lugar ni enlace a su perfil, y no se buscan por su @usuario sino por su seudónimo, por un vídeo en el que comentan o por un tema (*Qué se dice de…*). El seudónimo es un HMAC-SHA256 de la red y el identificador de la cuenta con una sal secreta guardada fuera del repositorio: no se puede deshacer, ni rehacer sin la sal. Salen con su nombre las cuentas de relevancia pública (reglas públicas: canales que vigila el proyecto, cuentas de X y canales de entes con ficha en Wikidata, canales que publican los vídeos recogidos), y alguna excepción manual con su motivo. Los mensajes se citan con su análisis y, **solo si la cuenta es de relevancia pública**, con enlace al original; los \`@usuario\` de terceros dentro de un texto se sustituyen por «@[usuario]» salvo que sean de cuentas públicas.
+- **Citas: huella social de quienes lo citan:** [mediana](about.html#g-mediana) de cada uno de los 5 ejes del SOCIESCORE (variedad, tono, elaboración, participación y amplitud, 0-100; cada uno solo si 5 perfiles o más tienen dato) entre los perfiles de YouTube y X que citan a la entidad y ya tienen huella (mínimo de mensajes del pentágono). Cada perfil cuenta una vez, sin ponderar por número de menciones, para que una cuenta muy activa no decida; con menos de 5 perfiles no se enseña. La marca es la mediana de los perfiles de YouTube de la base, y el tooltip da el número de perfiles. Describe mensajes, no juzga a personas. Se calcula en \`procesos/30_analizar/botlab_menciones.py\` (lista \`EJES_HUELLA\`) a partir de las huellas ya publicadas; desde el 2026-11-16 esa lista son los ejes del SOCIESCORE.
+- **Citas: columnas por día y picos:** total de menciones de las capas marcadas; los 3 días más altos (separados al menos 4 días) se numeran y debajo se lista el vídeo de YouTube que más menciones generó ese día (título y canal; nunca perfiles de particulares). Pulsar una columna filtra los ejemplos a ese día.
+- **Perfiles excluidos:** quedan fuera de la web (ficha, buscador y menciones) los perfiles que se declaran menores de 18 años y los que declaran en su descripción o en un mensaje salud, orientación sexual, religión o afiliación sindical (categorías especiales, art. 9 RGPD). Reglas públicas en \`modelo/botlab/exclusion_perfiles.csv\`; medida de [precisión y exhaustividad](about.html#g-precision-recall) en \`notas/plan_botlab.md\`. No excluyen a las cuentas con nombre.
+- **Sin probabilidad de bot (también fuera de los datos desde el 2026-11-16):** la ficha ya no da probabilidad de bot ni señales de bot. Describe los mensajes (dónde participa, con quién conversa, tono); la nota propia es el SOCIESCORE (abajo), que describe los mensajes de una cuenta, no a la persona.
+- **Temas no políticos (2026-11-23):** para calibrar la nota y detectar otros nichos, la muestra incluye canales de deporte, música, arte y cultura, libros, ciencia, cine, tecnología y consumo (cuentas oficiales de instituciones, medios y clubes con 15.000 suscriptores o más; lista en \`modelo/botlab/canales_recogida.csv\`). Los perfiles que comentan sobre todo ahí se publican como el resto, con seudónimo; el buscador permite filtrar por «Política» o «No política» según el tema de sus canales más habituales. Aún son pocos mensajes: sus notas pueden cambiar cuando la muestra crezca.
+- **[SOCIESCORE](about.html#g-sociescore) · huella social** (v4.9, 2026-11-21; la v4.2 la decidió el principal por delegación del usuario; \`regla:sociescore-v4.9\` ([regla automática](about.html#g-regla)); definiciones y pesos del asistente, [sin verificar](about.html#g-sin-verificar); paso a paso en la [Nota 04 del Cuaderno](nota-04-sociescore.html)): nota de los **mensajes** de una cuenta en la base, no de la persona. **Nota** = media simple de cinco ejes (Variedad, Tono, Elaboración, Participación y Amplitud) con dato en al menos 3, sin restas; A 80-100 (desde la v4.19, con al menos 4 ejes con dato), B 60-79, C 40-59, D 20-39, E 0-19 (cortes fijos). Cada eje va de 0 a 100 y **100 = conducta deseable según una regla pública**, no lo típico. Un **[mensaje con texto](about.html#g-mensaje-con-texto)** no es solo emojis y tiene 3 palabras o más; los ejes piden 10 mensajes (Tono, 10 con texto: si no, «sin texto suficiente», nunca 100). *Variedad*: un tercio lo que ve (reparto entre tipos de canal, 3 a partes iguales = máximo; \`canales_tipo.csv\`; el reparto entre canales ya no entra: lo mide Amplitud), un tercio temas de los vídeos (por su título, con embeddings locales cuando hay y con \`temas.csv\` si no; exige 5 mensajes en vídeos con tema) y un tercio lo que dice (el mínimo de no repetir mensajes, no autorrepetirse casi igual y la dispersión; con más de la mitad de mensajes casi iguales entre sí, tope 50; con más de la mitad en un mismo vídeo, resta en proporción). **Repetición (v4.20, v4.21):** con 20 mensajes con texto o más y el 90 % o más casi iguales entre sí, la nota no pasa de E (no se aplica a canales públicos); la ficha lo dice como «repite el mismo mensaje». *Tono*: gravedad de lo que dice: un clasificador local (regla:tono-cpu-v1; \`procesos/30_analizar/tono_local.py\`, entrenado con etiquetas de un modelo) da a cada mensaje la probabilidad de nivel leve, medio o grave; **solo cuenta el nivel más probable si su probabilidad llega al umbral** (0,5 en las dos redes, fijado con una validación externa con la API; con duda, 0) con peso 0,5 · 1 · 1,5, y, desde la v4.6, **tres léxicos públicos** (desprecio, humillación y castigo: \`lexico_desprecio.txt\`, \`lexico_humilla.txt\`, \`lexico_castigo.txt\`) y, desde la v4.8, un cuarto de insulto (\`lexico_insulto.txt\`: por origen o raza, violencia dicha como amenaza) dan un peso mínimo de 1, 1, 0,5 y 1 (el mayor entre el del clasificador y el del léxico, **venga de quien venga**; comprobados con una muestra nueva de 30 mensajes revisada a mano: 3 falsos positivos), y Tono = 100 × (1 − Σpesos/(n + 10)/0,50), con un tope según la parte de mensajes hostiles: hasta el 5 % no limita y con el 20 % o más no pasa de 40. *Elaboración*: 30 % longitud (mediana de palabras por mensaje, 20 = máximo, igual en todas las redes; los hilos de la misma persona cuentan como un mensaje y un mensaje repetido literalmente cuenta una vez), 10 % riqueza léxica (ventana de 100 palabras, solo con 100 palabras o más; si no, su peso se reparte; escala fija de 0,62 a 0,77), 25 % «da razones» (conectores de \`lexico_razones.txt\`, salvo en una pregunta corta; cifras con unidad, decimal o %, sin @menciones ni #etiquetas ni años sueltos; y citas entre comillas; mínimo de 8 palabras; 1 de cada 3 mensajes = máximo; los enlaces no cuentan) y 35 % **escritura cuidada** (\`regla:lenguaje-v3\`, \`R/botlab_lenguaje.R\`; todo local): la parte de mensajes cuidados (3 de cada 4 = máximo); **desde la v4.7, una cuenta con menos del 15 % de mensajes cuidados tiene un techo de 55 en Elaboración** (\`elab_techo\`; la longitud y las razones no compensan escribir casi siempre con faltas) y, **desde la v4.8, en la longitud y las razones un mensaje no cuidado cuenta la mitad** y la riqueza se acerca a la media con pocas palabras (escribir mucho y mal no es elaborar). De cada mensaje con 3 palabras o más en español se miran: ortografía (palabras reconocidas por el diccionario español hunspell y una lista de errores típicos, \`lenguaje_faltas.csv\`), puntuación (punto o signo final, comas en frases de 12 palabras o más, sin «!!», «??» ni «....», sin espacio antes de ! ? , ; ni signos pegados a la palabra siguiente), tildes, mayúsculas (inicio de frase también tras punto, no todo en mayúsculas, sin mayúsculas indebidas a mitad de frase) y signos de apertura ¿ ¡. **Un mensaje es «cuidado»** si su nota es de 0,85 o más (media ponderada de esas señales: 35, 20, 15, 15 y 15 %), no tiene ninguna falta grave (errores de la lista, GRITOS, falta de ¿ ¡, espacio antes de un signo, minúscula tras punto) y, de las que se toleran por densidad (ortografía, tildes, mayúsculas indebidas, signos pegados), no más de una por cada 25 palabras, para no castigar la longitud. Faltar el punto final o las comas no impide ser cuidado, salvo en un mensaje de 12 palabras o más sin ninguna puntuación (desde la v4.8; antes 20), y «?», «!» o «:» pegados a la letra siguiente cuentan como signo pegado; desde la v3 tampoco es cuidado un mensaje con 3 emojis o más, y la lista de errores suma «tú» + sustantivo y «por que» por «porque». Fuera: nombres propios, siglas, @menciones, enlaces, emojis, extranjerismos frecuentes (\`modelo/botlab/lenguaje_extra.txt\`) y el texto en otra lengua o escritura. *Participación*: mitad diálogo (hilos donde vuelve o responde con texto; un hilo sostenido solo por mensajes hostiles o descalificadores no cuenta, y un mensaje hostil no suma en mensajes por hilo, desde la v4.8) y mitad valoración (reconocer, agradecer o dar la razón a otras personas o al creador, entera, salvo en un mensaje hostil; discrepar no resta); los mensajes sin texto no cuentan, aunque diluyen. *Amplitud*: si reparte sus comentarios de YouTube entre ecosistemas de canales o los concentra en uno, frente al azar: 100 × mín(1, Q/0,75), con Q el cociente frente al azar (validación cruzada en 5 partes, fijas por cuenta según el md5 de su identificador, pertenencia gradual de los canales sueltos y, desde la v4.5, semejanza entre agrupaciones igual al coseno de sus perfiles de audiencia en lugar de 0 (comentar en dos agrupaciones cercanas amplía menos que en dos lejanas); \`R/botlab_amplitud.R\`, comunidades de Leiden con \`igraph\`); desde la v4.8 no cuenta el insulto sin argumento (de menos de 40 palabras) en canales de fuera del ecosistema principal de la cuenta (entrar a insultar no amplía); necesita 3 comentarios de YouTube, de primer nivel o respuestas (v4.3: una respuesta también muestra en qué canal comenta la cuenta; se usa el canal del vídeo, y el mapa de ecosistemas se sigue aprendiendo solo con el primer nivel para conservar su número y sus nombres; X queda sin Amplitud: de sus 1.190 respuestas, solo 10 cuentas tienen 3 o más a medios con canal de YouTube, frente a las 100 que haría falta, \`procesos/30_analizar/botlab_amplitud_x.R\`) y se muestra con su margen (intervalo del 90 %); los ecosistemas, que se recalculan cada día y se emparejan con los del día anterior (mismos canales en al menos la mitad) para conservar número y nombre, se nombran por sus canales y nunca con etiquetas ideológicas. **[Suavizado](about.html#g-suavizado) por pocos mensajes:** Variedad, Elaboración, Participación y Amplitud se acercan a la media de la población según los mensajes n: eje = (n·eje + 5·media)/(n + 5) (el Tono ya usa n + 10); por debajo de 20 mensajes con texto la ficha avisa «lectura limitada». **Coincidencia de textos:** ya no puntúa (antes, Independencia): si la cuenta escribe tal cual frases de 30 letras o más que escriben 5 cuentas o más, la ficha lo avisa con sus pruebas («comparte frases idénticas con N cuentas»); señala coincidencia, no coordinación demostrada. **Constancia:** «activa 6 de 7 semanas» (semanas con algún mensaje desde que se recoge la red; solo un dato). **[Percentil](about.html#g-percentil)**: entre las cuentas de la misma red (empates en el rango medio; X solo con 100 cuentas puntuadas); la población es la base del proyecto, no la sociedad. Léxicos públicos y revisables (\`modelo/botlab/lexico_*.txt\`, del asistente, sin verificar). **Techos:** el clasificador de tono es una aproximación sin verificar por una persona; Variedad y Amplitud dependen de los canales y vídeos que recoge el proyecto, y los ecosistemas son un mapa de este momento; Elaboración mide esfuerzo, no calidad (el uso del lenguaje no sabe de catalán, gallego, euskera ni portugués: los deja sin dato si los reconoce por marcas muy comunes, y puede penalizar el habla coloquial); los canales prioritarios del proyecto se eligieron en torno a temas muy polarizados, así que las medianas de los ejes describen esa población, no la sociedad: los máximos son fijos y no se mueven al ampliar la muestra, pero los percentiles sí; Participación baja no es un defecto; ser fiel a un canal no es un defecto. Desde la v4.4 (provisional) los ecosistemas de canales se unen cada día si al menos la mitad de los comentaristas del menor comentan también en el otro, para que el mapa no dependa de cómo se parte la muestra ([detalle](nota-04-sociescore.html#amplitud-fusion)); con la muestra de hoy no se une ninguno. Sin inteligencia artificial generativa en el cálculo de cada perfil (el clasificador local se entrenó con etiquetas de un modelo).
+- **Datos personales de terceros:** si un mensaje da el domicilio de otra persona (calle o plaza con su número), el perfil lleva un aviso en rojo, el más grave. La dirección no se publica: en el texto literal aparece «[dirección retirada]». El original queda archivado, sin publicar, por si hiciera falta como prueba.
+- **Privacidad:** los correos, teléfonos, direcciones y números de cuenta que un perfil o un mensaje escribe se sustituyen por «[dato personal retirado]» (regla pública \`modelo/botlab/datos_personales.csv\`; en la base no se borra nada). **Retirada a petición:** quien sea titular de una cuenta puede pedir su retirada con el enlace de su ficha (correo a contacto@realidad.eu, indicando el enlace a su cuenta para comprobar que es suya; el seudónimo se resuelve en local); las cuentas retiradas se omiten por completo (ficha, buscador, listas y menciones); la lista de cuentas retiradas es local y no se publica. Los comentarios borrados se cuentan, pero su texto no se enseña.
+- **Análisis a petición** (2026-11-20): quien quiera ver el análisis de su propia cuenta de YouTube o X puede pedirlo (menú About, «Pedir el análisis de tu cuenta», o correo a contacto@realidad.eu con el asunto «[Análisis] SOCIAL-LAB» y el enlace a su cuenta). Antes de añadirla se comprueba a mano que la cuenta es suya; después su recogida va primero, por orden de llegada y con los mismos topes (en X, sus últimas publicaciones; en YouTube, solo sus comentarios en los vídeos que ya recoge el proyecto, porque la API no da los comentarios de una cuenta). La ficha sale igual que las demás: los particulares, con seudónimo.
+- **Análisis de citas** (antes «Qué se dice de…», 2026-11-13): busca en ${num(mi.base.corpus.yt)} comentarios de YouTube, ${num(mi.base.corpus.x)} publicaciones de X y ${num(mi.base.corpus.bs)} publicaciones de medios en Bluesky quién cita a una persona, un partido o un tema. Cada mención lleva su capa: **A**, el nombre completo o sus variantes, los alias de Wikidata y del proyecto (\`alias.csv\`), la @cuenta oficial o una #etiqueta; **B1**, un mote repetido en el corpus (\`apodos.csv\`, con su primera aparición; algunos son despectivos y se muestran tal cual, marcados); **B2**, el cargo resuelto por la fecha del mensaje con Wikidata y el BOE (\`cargos.csv\`). **Cuentan por igual y siempre** las menciones por nombre o alias, por mote y por cargo; las deducidas solo por el contexto (parecido de sentido con embeddings multilingual-e5), menos precisas (22 de 30 frente a 27-30 de 30 en la muestra del asistente), **no cuentan** por ahora. Si una misma mención sale por varias capas, cuenta la primera. Un apellido suelto («Sánchez») no vale tras otro nombre de pila («Marta Sánchez») y un nombre con homónimos en Wikidata sin contexto político va marcado «¿homónimo?» y no cuenta en el total. YouTube y X son los que ve el resto de SOCIAL-LAB (sin los vídeos fuera de ámbito ni los comentarios borrados); el tono hacia el citado se retiró el 2026-11-16 (juzgaba el mensaje entero, no la postura hacia la entidad citada) y se sustituyó el 2026-11-17 por la **postura hacia el citado** (apoyo, neutro, crítica u hostil), solo en las entidades con datos: la clasifica un modelo de la API de Anthropic (Claude Opus 5.5) sobre mensajes ya públicos, sin usuario ni datos de la cuenta; es una estimación con una muestra al azar de menciones, con su intervalo de confianza del 95 % y su n, no un recuento de todas; sin verificar por una persona (asistente:claude). La coordinación se mide sobre esos mensajes con las reglas de arriba: *texto repetido* (la misma frase propia de 30 letras o más en 3 cuentas o más), *texto compartido* (5 o más) y *cuenta nueva* (creada menos de 30 días antes); la marca naranja de cada barra es el valor en todos los mensajes de YouTube y X. **[Precisión](about.html#g-precision-recall) medida** por el asistente sobre una [muestra](about.html#g-muestra) de 30 mensajes de cada capa, [sin verificar](about.html#g-sin-verificar) por una persona: ${(mi.precision?.capas ?? []).map(c => `${c.nombre.split(" · ")[0]} ${c.nombre.split(" · ")[1] ?? ""}: ${c.ok}/${c.n}`).join("; ")}. ${mi.precision?.techo ?? ""} Los textos se publican sin direcciones, correos ni teléfonos, y las cuentas se muestran como en el resto de SOCIAL-LAB (seudónimo si son particulares).
+- **Densidad de las notas (2026-11-27):** la curva bajo el buscador es la distribución de la nota SOCIESCORE (0 a 100) de los perfiles puntuados con los filtros de red y tema (a la derecha, cuántos); las rayas marcan los cortes de letra (E, D, C, B, A) y la raya central, la mediana. Solo recuentos por tramos de 5 puntos, nada por perfil.
+- **Código:** \`R/botlab.R\` (\`botlab_exportar_perfiles()\`, incremental: cada día solo rehace las cuentas con cambios y una vez por semana lo rehace todo; las fichas van a bloques fijos por hash del seudónimo y las puntuaciones, que dependen de toda la población, a \`puntos.json\`, que la página une a la ficha), \`R/botlab_lenguaje.R\` y \`R/botlab_amplitud.R\`; menciones: \`procesos/30_analizar/botlab_menciones.py\` (etapas detectar, embeber, semantica y exportar).
+
+Reglas y límites en [Método de SOCIAL-LAB](about.qmd#metodo-botlab).`
+```
+
+{{< include _html_seguro.qmd >}}
+
+{{< include _md_seguro.qmd >}}

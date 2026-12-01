@@ -1,0 +1,20 @@
+clave,partido,marca,color,id,id_ue,alias_rtve,alias_lv,compuesto,nac,prov,nota
+PP,PP,PP,#1f6fb8,0007,,PP,PP,,1,0,"Sin UPN-PP (RTVE, elDiario.es y La Vanguardia lo separan; El Mundo lo suma al PP)"
+UPN-PP,UPN-PP,Unión del Pueblo Navarro en Coalición con el Partido Popular,#6c9fd6,0067,,UPN-PP,UPN-PP,,1,0,
+PP+UPN-PP,PP (con UPN-PP),PP,#1f6fb8,,0007,,,PP;UPN-PP,0,1,En las circunscripciones el PP y UPN-PP (Navarra) van juntos: es la candidatura del PP en cada una
+PSOE,PSOE,PSOE,#d6202a,0001,0001,PSOE,PSOE;PSC,,1,1,
+VOX,Vox,Vox,#62a744,0006,0006,VOX,Vox,,1,1,
+FA,Frente Amplio,Frente Amplio,#c9348a,0013,0013,F. AMPLIO,FA,,1,1,
+ERC,ERC,Esquerra Republicana de Catalunya,#e0a400,0043,0043,ERC,ERC,,1,1,
+EH-BILDU,EH Bildu,Euskal Herria Bildu,#5aa8a0,0133,0133,EH BILDU,Bildu;EH Bildu,,1,1,
+JUNTS,Junts,Junts per Catalunya,#1aa6a0,0042,0042,JUNTS,Junts,,1,1,
+AA,Adelante Andalucía,Adelante Andalucía,#4aa36b,0004,0004,AA,AA,,1,1,
+COMPROMIS,Compromís-Front Valencià,Compromís-Front Valencià,#e8641b,0077,0077,COMP-FV,COMPROMIS-EUPV-PODEM-ERPV;Compromís;COMPROMIS,,1,1,
+BNG,BNG,BNG,#3d8fc4,0109,0109,BNG,BNG,,1,1,
+PNV,PNV,Euzko Alderdi Jeltzalea-Partido Nacionalista Vasco,#3b7d3b,0070,0070,PNV,PNV;EAJ-PNV,,1,1,
+CC,Coalición Canaria,Coalición Canaria-Municipalistas Primero Canarias,#c9b400,0028,0028,CCA,CC;CCa;CCA,,1,1,
+SALF,Se Acabó la Fiesta,Se Acabó la Fiesta,,0003,0003,SALF,SALF,,1,1,
+PODEMOS,Podemos,Podemos,#6c3a8c,0012,0012,PODEMOS,Podemos,,1,1,
+FO,Frente Obrero,Frente Obrero,,0002,0002,FO,FO,,1,1,
+PACMA,PACMA,PACMA,,0005,0005,PACMA,PACMA,,1,1,
+UPC,Unidad del Pueblo Canario,Unidad del Pueblo Canario (UPC),#2e8b57,0030,0030,UPC,UPC,,1,1,

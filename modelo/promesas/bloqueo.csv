@@ -1,0 +1,8 @@
+id,patron,motivo
+pregunta,"[¿?]","Pregunta, no compromiso."
+negacion,"\b(no|nunca|jamás|tampoco)\s+((lo|la|los|las|le|les|se|nos|me)\s+)?(vamos a|voy a|va a|\w+remos|\w+rá)\b","Compromiso negado («no vamos a subir…»)."
+condicional,"(^|[,;:]\s*)(si|siempre que|en caso de que|salvo que|a no ser que|cuando)\s","Compromiso condicionado."
+cita,"\b(dice|dicen|dijo|dijeron|decía|decían|ha dicho|han dicho|afirma|afirman|acusa|acusan|pretende|pretenden|plantea|plantean)\b[^.]{0,30}\bque\b","Refiere lo que dicen otros."
+hipotesis,"\b(podríamos|deberíamos|tendríamos que|habría que|ojalá|quisiéramos|querríamos)\b","Hipótesis o deseo."
+votar,"\b(votar|votaremos|abstener)\b","Anuncio de voto: va por la regla de anuncio y voto."
+cita_directa,"\b(dice|dicen|dijo|dijeron|decía|decían|le dicen|nos dicen)\s*:","Cita en estilo directo de lo que dicen otros."

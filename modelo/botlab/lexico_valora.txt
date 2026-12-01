@@ -1,0 +1,176 @@
+# Valoraciones positivas y cortesía en comentarios en español (uno por línea).
+# Autoría: asistente:claude, 2026-11-03, sin verificar. Amplíalo o corrígelo a mano.
+# Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final.
+gracias
+muchas gracias
+enhorabuena
+felicidades
+felicitaciones
+genial
+buenisim*
+excelente*
+estupend*
+fantastic*
+maravillos*
+preciosa
+precioso
+preciosas
+preciosos
+que bonito
+que bonita
+muy bonito
+muy bonita
+me encanta*
+encantad*
+me gusta mucho
+me ha gustado
+interesant*
+he aprendido
+aprendi
+aprendo mucho
+recomiendo
+recomendable
+brillante*
+magnific*
+impresionante
+emocionante
+me emociona*
+admiro
+admirable
+un placer
+que gusto
+bravo
+animos
+mucho animo
+tienes razon
+tiene razon
+buen video
+gran video
+gran trabajo
+buen trabajo
+buena reflexion
+bien explicado
+muy bien
+que bueno
+obra maestra
+joya
+de puta madre
+# Ampliación 2026-11-16 (SOCIESCORE, Participación): valorar el trabajo de otros (música, cine, obras, periodismo)
+# Fuera las fórmulas de cortesía («un abrazo», «saludos»): saludan, no valoran.
+bien hecho
+buen articulo
+gran articulo
+buena entrevista
+gran entrevista
+buen debate
+buena cancion
+gran cancion
+preciosa cancion
+buena musica
+buen disco
+gran disco
+buena pelicula
+gran pelicula
+gran obra
+buena obra
+gran documental
+buen documental
+buen periodismo
+gran periodista
+gran labor
+buena labor
+gran profesional
+grande entre los grandes
+merecido
+merecidisimo
+te lo mereces
+os lo merecies
+mis respetos
+todo mi respeto
+que talento
+que voz
+vaya voz
+gran artista
+gran musico
+sigue asi
+seguid asi
+gracias por el trabajo
+gracias por el esfuerzo
+gracias por compartir
+gracias por el video
+gracias por la cancion
+gracias por la informacion
+es un crack
+eres un crack
+sois unos cracks
+mereces mas
+merece mas reconocimiento
+que bien explicas
+que bien lo explica
+que bien suena
+me ha encantado
+me encantó
+me encanto
+una maravilla
+un lujo
+un placer escucharte
+un placer escucharle
+# Ampliación 2026-11-16 (revisión del SOCIESCORE, decisión 8): hallado en una muestra de 200 mensajes de cuentas con valoración 0
+# y 400 al azar (asistente:claude, sin verificar). Reconocimiento del trabajo, de la persona o apoyo explícito.
+brav*
+lo has clavado
+lo ha clavado
+de lo mejor
+sois imprescindibles
+eres imprescindible
+imprescindible*
+es un diez
+eres un diez
+gran directo
+gran programa
+gran analisis
+gran entrevista
+gran discurso
+eres grande
+eres lo mejor
+sois lo mejor
+que orgullo
+orgullo de presidente
+fenomeno*
+lindo demais
+magistral*
+toda la razon
+teneis razon
+tenes razon
+llevas razon
+lleva razon
+muy buena
+muy buen*
+buenisim*
+me hizo reir
+bien dicho
+buena respuesta
+buenas respuestas
+muy bien dicho
+muy acertad*
+acertad*
+me encanta*
+que buenas cosas
+mereces un premio
+un premio hay que darle
+buen programa
+buen resumen
+buen discurso
+buen video
+buenos videos
+que buen*
+mejor video
+mejores videos
+mejor programa
+heroe*
+gloria a
+tan elegante
+animo
+mucho animo
+buen periodista
+gran periodista

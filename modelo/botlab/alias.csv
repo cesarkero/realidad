@@ -1,0 +1,69 @@
+alias,ente,sensible,nota
+Sánchez,Pedro Sánchez Pérez-Castejón,no,"Apellido solo; dominante en el corpus. Se descarta si va tras otro nombre propio (Marta Sánchez)."
+Sánchez Castejón,Pedro Sánchez Pérez-Castejón,no,
+Feijóo,Alberto Núñez Feijóo,no,"Alias de modelo/medios/alias.csv; Feijoo/Feijóo con y sin tilde."
+Feijo,Alberto Núñez Feijóo,no,"Grafía sin la segunda o, repetida en el corpus (819 mensajes de YouTube y X, 2026-11-13)."
+Abascal,Santiago Abascal Conde,no,"Apellido solo; se descarta si va tras otro nombre propio (Ana María Abascal)."
+Rufián,Gabriel Rufián Romero,no,
+Ayuso,Isabel Díaz Ayuso,no,
+Puigdemont,Carles Puigdemont,no,
+Marlaska,Fernando Grande-Marlaska,no,
+Mazón,Carlos Mazón,no,
+Illa,Salvador Illa,si,"Mayúscula exacta: «illa» es «isla» en catalán."
+Almeida,José Luis Martínez-Almeida,no,
+Page,Emiliano García-Page,si,"Mayúscula exacta: «page» es inglés."
+Aznar,José María Aznar López,no,
+Rajoy,Mariano Rajoy Brey,no,
+Zapatero,José Luis Rodríguez Zapatero,si,"Mayúscula exacta: «zapatero» es el oficio."
+Ábalos,José Luis Ábalos Meco,no,
+Koldo,Koldo García,si,
+Cerdán,Santos Cerdán León,no,
+Tellado,Miguel Tellado Filgueira,no,
+Bolaños,Félix Bolaños García,no,
+Robles,Margarita Robles Fernández,si,"Mayúscula exacta; apellido frecuente."
+Belarra,Ione Belarra Urteaga,no,
+Broncano,David Broncano,no,
+Trump,Donald Trump,no,
+Biden,Joe Biden,no,
+Putin,Vladímir Putin,no,
+Zelenski,Volodímir Zelenski,no,
+Zelensky,Volodímir Zelenski,no,
+Netanyahu,Benjamín Netanyahu,no,
+Milei,Javier Milei,no,
+Miley,Javier Milei,no,"Grafía con y, repetida en el corpus (564 mensajes de YouTube y X, 2026-11-13)."
+Lula,Lula da Silva,no,
+Bolsonaro,Jair Bolsonaro,no,
+Maduro,Nicolás Maduro,si,"Mayúscula exacta: «maduro» es adjetivo."
+Macron,Emmanuel Macron,no,
+Meloni,Giorgia Meloni,no,
+Musk,Elon Musk,no,
+Franco,Francisco Franco,si,"Mayúscula exacta; apellido frecuente. Se descarta si va tras otro nombre propio."
+Felipe VI,Felipe VI,no,
+Juan Carlos,Juan Carlos I,si,"Mayúscula exacta."
+PP,PP,si,
+PSOE,PSOE,no,
+Vox,Vox,no,
+Podemos,Podemos,si,"Mayúscula exacta: «podemos» es el verbo."
+Sumar,SUMAR,si,"Mayúscula exacta: «sumar» es el verbo."
+ERC,ERC,si,
+Junts,JxCAT-JUNTS,si,
+Bildu,EH Bildu,no,
+PNV,EAJ-PNV,si,
+BNG,BNG,si,
+Partido Popular,PP,no,
+Partido Socialista,PSOE,no,
+Colau,Ada Colau,no,"Apellido solo (2026-11-23, usuario)."
+Frente Amplio,Frente Amplio,si,"Mayúscula exacta: «frente amplio» es también expresión genérica; el partido homónimo de Uruguay queda como ambigüedad conocida."
+Frente Obrero,Frente Obrero,si,"Mayúscula exacta (2026-11-23, usuario)."
+Chunta,Chunta Aragonesista,no,"Candidatura del 29-N con escaño actual (2026-11-23, usuario)."
+CHA,Chunta Aragonesista,si,"Mayúscula exacta (sigla)."
+IU,Izquierda Unida,si,"Mayúscula exacta (sigla); candidatura Izquierda Unida-Movimiento Sumar."
+Izquierda Unida,Izquierda Unida,no,
+Compromís,Compromís per València,no,"Mítines en la vista de campaña."
+Teruel Existe,¡Teruel Existe!,no,"Mítines en la vista de campaña."
+UPL,Unión del Pueblo Leonés,si,"Mayúscula exacta (sigla)."
+Unión del Pueblo Leonés,Unión del Pueblo Leonés,no,
+CC,Coalición Canaria,si,"Mayúscula exacta (sigla)."
+Coalición Canaria,Coalición Canaria,no,
+UPN,Unión del Pueblo Navarro,si,"Mayúscula exacta (sigla)."
+Unión del Pueblo Navarro,Unión del Pueblo Navarro,no,

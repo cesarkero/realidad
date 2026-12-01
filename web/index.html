@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>realidad · la hemeroteca abierta</title>
+<meta name="description" content="Hemeroteca pública de fuentes primarias: qué dicen y hacen personas públicas, partidos y medios, con su contraste.">
+<link rel="canonical" href="https://realidad.eu/ahora.html">
+<!-- La raíz entra en AHORA; los enlaces antiguos con ?consulta o #ancla van a
+     hacen.html. Sin noindex: es la puerta de entrada y lleva al buscador a
+     AHORA (canonical y redirección). -->
+<script>
+(function () {
+  var destino = (location.search || location.hash)
+    ? "hacen.html" + location.search + location.hash : "ahora.html";
+  location.replace(destino);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=ahora.html"></noscript>
+</head><body><p><a href="ahora.html">realidad · la hemeroteca abierta</a></p></body></html>

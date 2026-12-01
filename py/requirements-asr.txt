@@ -1,0 +1,11 @@
+# Captura y transcripción (yt-dlp, faster-whisper, pyannote): procesos/20_transcribir/transcribir.py, procesos/20_transcribir/asr_servidor.py, procesos/20_transcribir/diarizar.py, procesos/20_transcribir/directo_vivo.py.
+# Instalar: python3 -m venv .venv && .venv/bin/pip install -r py/requirements-asr.txt
+# torch para Blackwell (RTX 50xx) necesita CUDA 12.8: se instala antes desde
+#   --index-url https://download.pytorch.org/whl/cu128
+yt-dlp[default]       # incluye yt-dlp-ejs (retos de JavaScript de YouTube)
+deno                  # intérprete de JavaScript que necesita yt-dlp para YouTube
+faster-whisper
+av<16                 # faster-whisper 1.2 usa open(metadata_errors=), retirado en PyAV 16
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*
+pyannote.audio

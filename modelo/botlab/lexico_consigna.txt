@@ -1,0 +1,72 @@
+# Consignas y posturas generales de violencia (v4.17, propuesta;
+# asistente:claude, sin verificar). No son una amenaza dirigida a un perfil:
+# siguen pesando en Tono (léxicos de violencia y amenaza) pero no ponen techo.
+# Mismo formato que los demás léxicos de `modelo/botlab/`.
+muerte a
+pena de muerte*
+paredon*
+al paredon
+a la horca
+a la guillotina
+hay que matar*
+hay que fusilar
+hay que ejecutar
+hay que colgar
+hay que linchar
+hay que ahorcar
+hay que exterminar*
+hay que aniquilar a
+habria que fusilar
+habria que matar
+habria que colgar
+hubiera fusilado
+hubiese fusilado
+habria fusilado
+hubieran fusilado
+hubiesen fusilado
+ya los hubiera
+fusilar*
+fusilamiento*
+fusilarlo*
+fusilarlos
+fusilaremos
+fusiladlos
+linchar*
+linchamiento*
+linchadlo
+linchadlos
+ahorcar*
+ahorcarlo
+instaurar la pena de muerte
+instaurarla
+restablecer la pena de muerte
+restituir la pena de muerte
+volver a instaurar la pena de muerte
+volver a instaurarla
+que los maten
+que los fusilen
+que lo fusilen
+que la fusilen
+que los cuelguen
+que lo cuelguen
+que los ejecuten
+ojala los maten
+ojala lo maten
+ojala los fusilen
+matarlos a todos
+matarlos todos
+quemarlos*
+exterminarlos
+exterminadlos
+para colgarlos
+para colgarlo por
+a todos al paredon
+# expresiones del léxico de amenaza que en uso corriente no amenazan a nadie
+# («iban a morir», «de rodillas», «darle una oportunidad», «la pedrada» como
+# metáfora): pesan en Tono según el clasificador, pero no ponen techo
+a morir
+de rodillas
+darle una
+darles una
+a la cuneta
+pedrada*

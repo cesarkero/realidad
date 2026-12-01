@@ -1,0 +1,9 @@
+cargo,concepto,importe_anual,mensualidades,fuente,nota
+presidente,total,90010.20,12,https://www.boe.es/buscar/act.php?id=BOE-A-2022-22128#a21,"Ley 31/2022 (PGE 2023), art. 21.Uno: referido a doce mensualidades, sin pagas extraordinarias, sin la antigüedad"
+vicepresidente,total,84600.72,12,https://www.boe.es/buscar/act.php?id=BOE-A-2022-22128#a21,"Ley 31/2022, art. 21.Uno"
+ministro,total,79415.16,12,https://www.boe.es/buscar/act.php?id=BOE-A-2022-22128#a21,"Ley 31/2022, art. 21.Uno"
+secretario_estado,sueldo,15090.48,12,https://www.boe.es/buscar/act.php?id=BOE-A-2022-22128#a21,"Ley 31/2022, art. 21.Dos: sueldo en doce mensualidades"
+secretario_estado,complemento_destino,24528.84,12,https://www.boe.es/buscar/act.php?id=BOE-A-2022-22128#a21,"Ley 31/2022, art. 21.Dos: complemento de destino en doce mensualidades"
+secretario_estado,complemento_especifico,38273.86,1,https://www.boe.es/buscar/act.php?id=BOE-A-2022-22128#a21,"Ley 31/2022, art. 21.Dos: complemento específico anual"
+secretario_estado,extras_sueldo,1523.74,2,https://www.boe.es/buscar/act.php?id=BOE-A-2022-22128#a21,"Ley 31/2022, art. 21.Dos: pagas de junio y diciembre, 761,87 € de sueldo cada una"
+secretario_estado,extras_destino,4088.14,2,https://www.boe.es/buscar/act.php?id=BOE-A-2022-22128#a21,"Ley 31/2022, art. 21.Dos: las pagas extra incluyen además el complemento de destino mensual (24.528,84 / 12) cada una. No incluye la productividad (variable, la asigna el ministro)"

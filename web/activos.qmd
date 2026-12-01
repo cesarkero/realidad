@@ -1,0 +1,303 @@
+---
+title: "Activos"
+subtitle: "Contertulios habituales de radio y televisión con un vínculo documentado con un partido o un gobierno."
+description: "Contertulios habituales de radio y televisión con un vínculo documentado con un partido o un gobierno."
+---
+
+[← Metapolítica](metapolitica.qmd){.mp-volver}
+
+```{ojs}
+//| echo: false
+//| output: false
+md = fetch("datos/medios.json").then(r => r.ok ? r.json() : null).catch(() => null)
+medio_sel = new URLSearchParams(location.search).get("medio")
+TIPO_MEDIO = ({tv: "Televisión", radio: "Radio", prensa: "Prensa", digital: "Medios digitales", agencia: "Agencias", institucional: "Institucional"})
+```
+
+```{ojs}
+//| echo: false
+// ficha de un medio (activos.html?medio=<id>, ids en modelo/medios/fichas.csv): si el id no existe, aviso y enlace al catálogo
+{
+  if (!medio_sel) return html``;
+  const f = md?.medios?.find(m => m.id === medio_sel);
+  if (!f) return html`<div class="mp-md-ficha"><p class="vacio">No hay ficha del medio «${medio_sel}». <a href="#catalogo-medios">Ver el catálogo</a>.</p></div>`;
+  const n = x => (x ?? 0).toLocaleString("es-ES");
+  const logo = f.logo_url ? logo_seguro(f.logo_url, f.nombre, {clase: "mp-md-logo", titulo: "Logo de Wikimedia Commons", lazy: false, quitar: true}) : "";
+  const cifras = [];
+  if (f.estado === "analizado") {
+    if (f.opinion) cifras.push(html`<li>${n(f.opinion.piezas)} piezas de opinión de ${n(f.opinion.firmas)} firmas · <a href="opinan.html?medio=${encodeURIComponent(f.opinion.nombre)}">en OPINAN</a></li>`);
+    if (f.tertulias) cifras.push(html`<li>${n(f.tertulias.contertulios)} contertulios habituales (${n(f.tertulias.vinculados)} con vínculo documentado) en ${n(f.tertulias.programas)} programas · <a href="#mp-mosaico">ver abajo</a></li>`);
+    if (f.dicen) cifras.push(html`<li>En DICEN: ${[f.dicen.programas && `${n(f.dicen.programas)} programas o emisiones`, f.dicen.canales_youtube && `${n(f.dicen.canales_youtube)} canal de YouTube`, f.dicen.cuentas && `${n(f.dicen.cuentas)} cuentas en redes`].filter(Boolean).join(" · ") || "sin programas todavía"}</li>`);
+    if (f.menciones) cifras.push(html`<li>${n(f.menciones)} mensajes suyos en el análisis de citas de SOCIAL-LAB</li>`);
+    if (!cifras.length) cifras.push(html`<li class="li-meta">Todavía no hay nada analizado de este medio.</li>`);
+  }
+  return html`<div class="mp-md-ficha" id="ficha-medio">
+    <div class="mp-md-cab">${logo}<div><h2>${f.nombre}</h2>
+      <p class="li-meta">${TIPO_MEDIO[f.tipo] ?? f.tipo}${f.grupo ? html` · <span title="${f.grupo_fuente ?? ""}">${f.grupo}</span>` : ""}${f.web ? html` · <a href="${f.web}" target="_blank" rel="noopener">web oficial ↗</a>` : ""}${f.alias.length > 1 ? ` · también: ${f.alias.filter(a => a !== f.nombre).join(", ")}` : ""}</p></div></div>
+    ${f.estado === "sin_analisis" ? html`<p class="mp-md-tdm" title="${f.motivo}">${f.motivo.startsWith("Reserva") ? "Sin análisis por reserva de minería de textos" : "Sin análisis por condiciones de uso"} <span class="li-meta">· comprobado el ${f.comprobado}</span></p>` : html`<ul class="mp-md-cifras">${cifras}</ul>`}
+    <p class="li-meta"><a href="#catalogo-medios">Catálogo de medios ↓</a> · <a href="activos.html">Quitar la ficha</a></p></div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// por qué faltan activos: medios con reserva de minería de textos y datos (modelo/medios/tdm.csv, vía tertulias.json)
+{
+  const rs = [].concat(te?.reservas ?? []);
+  const lista = rs.map(r => r.url && r.url.startsWith("http") ? html`<a href="${r.url}" target="_blank" rel="noopener">${r.medio}</a>` : html`${r.medio}`);
+  const unir = xs => xs.flatMap((x, i) => i === 0 ? [x] : [i === xs.length - 1 ? " y " : ", ", x]);
+  return html`<p>Faltan contertulios porque varios medios se reservan el análisis automático de sus emisiones (minería de textos y datos, art. 67.3 del RDL 24/2021) y este proyecto lo respeta: sus tertulias no se transcriben ni se cuentan aquí${rs.length ? html`. Tienen esa reserva ${unir(lista)}` : ""}. Son datos que ya se emiten en abierto, como quién participa en cada programa, y aun así no pueden recogerse.</p>`;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+mp = FileAttachment("datos/metapolitica.json").json()
+num = (x, d = 2) => x == null ? "—" : x.toLocaleString("es-ES", {maximumFractionDigits: d})
+pct = x => x == null ? "—" : `${(100 * x).toLocaleString("es-ES", {maximumFractionDigits: 2})} %`
+NIVEL = ["", "secundaria", "bachillerato o FP medio", "FP superior", "carrera", "doctorado"]
+METRICAS = [
+  {k: "estudios", c: "Estudios", n: "estudios_n", t: "Estudios del diputado medio", fmt: v => `${num(v)} (${NIVEL[Math.round(v)]})`, ajustar: true, tick: v => Number.isInteger(v) ? `${v} ${NIVEL[v]}` : num(v, 1),
+   nota: "Nivel de formación más alto que cita la biografía oficial: 1 secundaria, 2 bachillerato o FP de grado medio, 3 FP de grado superior, 4 carrera, 5 doctorado. Media de quienes lo indican; quien no lo indica no cuenta (no es «sin estudios»)."},
+  {k: "ratio_pp", c: "Privada / política", n: "ratio_pp_n", t: "Experiencia privada / política", fmt: v => num(v), ref: 1, ref_t: "mitad y mitad",
+   nota: "Años de empleo fuera de la política divididos entre años de cargo público o de partido, acumulados hasta el inicio de la legislatura. 1 es mitad y mitad; por debajo de 1, más política que vida profesional fuera de ella, y cuanto más bajo, peor. Las biografías rara vez fechan los empleos: solo cuentan quienes fechan alguno, por eso la muestra es pequeña (puntos huecos: menos de 10 personas)."},
+  {k: "edad", c: "Edad media", n: "edad_n", t: "Edad media", fmt: v => `${num(v, 1)} años`,
+   nota: "Edad media de los diputados al empezar la legislatura. La fecha de nacimiento es la de Wikidata, de su identificador verificado o, si no lo está, de la única propuesta que coincide en nombre exacto y legislatura. Se usa solo para medias por grupo; ninguna edad individual se publica con un identificador sin verificar. Quien no tiene fecha no cuenta."},
+  {k: "permanencia", c: "Permanencia", n: "permanencia_n", t: "Permanencia en el escaño: diputadas / diputados", fmt: v => num(v), ref: 1, ref_t: "igual",
+   extra: f => `diputadas ${num(f.legislaturas_mujeres, 1)} legislaturas de media · diputados ${num(f.legislaturas_hombres, 1)}`,
+   nota: "Legislaturas como diputada, hasta esa incluida, entre las de los diputados del mismo grupo. 1 es igual; por debajo de 1, las mujeres llevan menos tiempo en el escaño que los hombres de su grupo."},
+  {k: "voto_distinto", c: "Voto distinto", n: "votos", t: "Voto distinto al de su grupo", fmt: pct, dom0: true,
+   nota: "Votos nominales (sí, no, abstención) distintos de la mayoría de su propio grupo, entre todos los que emite. Por ahora solo están cargadas las votaciones de la legislatura XV."},
+  {k: "contradicciones", c: "Contradicciones", n: "n", t: "Contradicciones por diputado", fmt: v => num(v), dom0: true,
+   nota: "Contradicciones verificadas por una persona, por diputado. Todavía no hay ninguna verificada: el método de declaraciones está en revisión."}
+]
+POR_DEFECTO = ["PSOE", "PP"]
+color = Object.fromEntries(mp.familias.map(f => [f.familia, f.color]))
+
+```
+
+No solo políticos: también periodistas, analistas o consultores que han ido en una lista electoral, han tenido un nombramiento en el BOE o figuran en Wikidata con militancia o cargo. Para cada medio: cuántos contertulios habituales se identifican y cuántos tienen ese vínculo, con el documento que lo prueba.
+
+```{ojs}
+//| echo: false
+te = fetch("datos/tertulias.json").then(r => r.ok ? r.json() : null).catch(() => null)
+op = fetch("datos/opinion_firmas.json").then(r => r.ok ? r.json() : null).catch(() => null)
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!te || !te.medios?.length) return html`<p class="vacio">Sin datos de tertulias todavía.</p>`;
+  const ps = [].concat(te.parlamentarios ?? []), vs = [].concat(te.vinculos ?? []);
+  const doc = v => [].concat(v.vinculos ?? []).filter(x => x.estado === "documentado" && x.fuente_tipo === "primaria" && x.tipo !== "descrito_medio");
+  // lo que dice el propio programa en su web: se ve aparte, no es un registro oficial
+  const med = v => [].concat(v.vinculos ?? []).filter(x => x.estado === "documentado" && x.tipo === "descrito_medio");
+  // lo que dice la propia persona en antena (capa «autodeclarado»): aparte, nunca vínculo oficial
+  const auto = v => [].concat(v.vinculos ?? []).filter(x => x.estado === "documentado" && x.fuente_tipo === "autodeclarado");
+  const W = Math.min(width, 1250), est = true /* 2026-11-23: la nota va siempre bajo la barra */, fila = 46, H = te.medios.length * fila + 8, et = W < 520 ? 100 : 130; // est: móvil, la nota de cada medio pasa debajo de la barra
+  const x = d3.scaleLinear([0, d3.max(te.medios, m => m.contertulios)], [et, W - 12]);
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "bl-svg mp-te-svg");
+  // rayado de «según el programa»: patrón diagonal, sin borde
+  svg.append("defs").append("pattern").attr("id", "te-rayado").attr("width", 4).attr("height", 4)
+    .attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)")
+    .call(p => { p.append("rect").attr("width", 4).attr("height", 4).attr("class", "te-rayado-fondo");
+                 p.append("rect").attr("width", 2).attr("height", 4).attr("class", "te-rayado-raya"); });
+  // puntos de «lo dice la propia persona»
+  svg.select("defs").append("pattern").attr("id", "te-puntos").attr("width", 3).attr("height", 3).attr("patternUnits", "userSpaceOnUse")
+    .call(p => { p.append("rect").attr("width", 3).attr("height", 3).attr("class", "te-puntos-fondo");
+                 p.append("circle").attr("cx", 1.5).attr("cy", 1.5).attr("r", .8).attr("class", "te-puntos-punto"); });
+  te.medios.forEach((m, i) => {
+    const y = i * fila + 6, g = svg.append("g"), w1 = x(1) - x(0);
+    // nombres largos («Onda Regional de Murcia») se recortan para no pisar la barra; entero al pasar el ratón
+    g.append("text").attr("x", 0).attr("y", y + 13).attr("class", "bl-etq").text(m.medio.length > 16 ? m.medio.slice(0, 14).trim() + "…" : m.medio)
+      .append("title").text(m.medio);
+    g.append("rect").attr("x", et).attr("y", y + 2).attr("width", x(m.contertulios) - et).attr("height", 14).attr("rx", 3).attr("class", "mp-te-total")
+      .append("title").text(`${m.medio}: ${m.contertulios} contertulios habituales en ${m.programas} programas`);
+    // un tramo por grupo, sin huecos: primero los que tuvieron escaño, por
+    // familia de partido; después otros vínculos documentados y lo que dice
+    // el programa. Al pasar el ratón, los nombres de cada tramo.
+    let x0 = et;
+    const tramo = (xs, attrs, cab, linea) => {
+      if (!xs.length) return;
+      const r = g.append("rect").attr("x", x0).attr("y", y + 2).attr("width", xs.length * w1).attr("height", 14);
+      for (const [k, v] of Object.entries(attrs)) r.attr(k, v);
+      r.append("title").text(`${cab} (${xs.length}):\n${xs.map(linea).join("\n")}`);
+      x0 += xs.length * w1;
+    };
+    for (const [fam, xs] of d3.groups(ps.filter(p => p.medio === m.medio), p => p.familia ?? "otros"))
+      tramo(xs, {fill: color[fam] ?? "#9a9a9a"}, `Tuvieron escaño · ${fam}`,
+            p => `${p.nombre}: ${p.partido ?? "?"}, hasta la Leg. ${p.ultima_leg ?? "?"}`);
+    tramo(vs.filter(v => v.medio === m.medio && !v.parlamentario && doc(v).length), {class: "mp-te-vinculo"}, "Otro vínculo documentado",
+          v => `${v.nombre}: ${[...new Set(doc(v).map(d => d.organizacion ?? d.cargo))].join(" · ")}`);
+    tramo(vs.filter(v => v.medio === m.medio && !v.parlamentario && !doc(v).length && auto(v).length), {fill: "url(#te-puntos)"}, "Lo dice la propia persona en antena",
+          v => `${v.nombre}: ${[...new Set(auto(v).map(d => d.organizacion))].join(" · ")}`);
+    tramo(vs.filter(v => v.medio === m.medio && !v.parlamentario && !doc(v).length && !auto(v).length && med(v).length), {fill: "url(#te-rayado)"}, "Según el propio programa",
+          v => `${v.nombre}: ${[...new Set(med(v).map(d => d.cargo))].join(" · ")}`);
+    g.append("text").attr("x", est ? et : x(m.contertulios) + 6).attr("y", est ? y + 32 : y + 13).attr("class", "bl-nota")
+      .text(est ? `${m.vinculados ?? m.parlamentarios} de ${m.contertulios} con vínculo documentado` : `${m.vinculados ?? m.parlamentarios} de ${m.contertulios} con vínculo documentado${m.vinculados_autodeclarado ? ` · ${m.vinculados_autodeclarado} lo dice la persona` : ""}${m.vinculados_medio ? ` · ${m.vinculados_medio} más según el programa` : ""}`);
+    if (est) g.select("text.bl-nota").append("title").text(`${m.vinculados ?? m.parlamentarios} de ${m.contertulios} con vínculo documentado${m.vinculados_autodeclarado ? ` · ${m.vinculados_autodeclarado} lo dice la persona` : ""}${m.vinculados_medio ? ` · ${m.vinculados_medio} más según el programa` : ""}`);
+  });
+  // foto circular: la oficial de la base (si es persona de la base) o la de Wikidata (la de Activos o la de OPINAN,
+  // por coincidencia de nombre, sin verificar); si no, iniciales como en AHORA
+  const iniciales = n => n.split(/\s+/).filter(w => /^\p{Lu}/u.test(w)).slice(0, 2).map(w => w[0]).join("") || n[0];
+  const avatar = v => {
+    const wd = v.foto_wd ? {foto: v.foto_wd, descripcion: v.wd_descripcion} : op?.[v.nombre];
+    const src = v.ente_id ? `datos/fotos/${v.ente_id}.jpg` : wd?.foto;
+    const sin = html`<span class="mp-te-av mp-te-av-sin" aria-hidden="true">${iniciales(v.nombre)}</span>`;
+    if (!src) return sin;
+    const quien = v.ente_id
+      ? `${v.ente_por_nombre ? "foto oficial · persona de la base identificada por el nombre (revisión del asistente, sin verificar)" : "foto oficial"}${v.foto_fuente ? ` · © ${{congreso: "Congreso de los Diputados", moncloa: "La Moncloa"}[v.foto_fuente] ?? v.foto_fuente}, uso con cita de la fuente (Ley 37/2007)${v.foto_fecha ? ` · consultada el ${v.foto_fecha}` : ""}` : ""}`
+      : `${wd.descripcion ? `${wd.descripcion} · ` : ""}foto de Wikimedia Commons · identificada por el nombre en Wikidata, sin verificar`;
+    const img = html`<img class="mp-te-av" src="${src}" alt="" loading="lazy" title="${v.nombre} · ${quien}">`;
+    img.onerror = () => { if (wd?.foto && img.src.indexOf(wd.foto) < 0 && v.ente_id) { img.src = wd.foto; img.title = `${v.nombre} · foto de Wikimedia Commons · identificada por el nombre en Wikidata, sin verificar`; } else img.replaceWith(sin); };
+    return img;
+  };
+  // cuadro con los documentos de una persona (sin deformar la rejilla)
+  const dlg = html`<dialog class="mp-te-dlg"></dialog>`;
+  dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+  const abrir = (v, d, tipos) => {
+    dlg.replaceChildren(html`<div class="mp-te-dlg-in">
+      <button type="button" class="mp-te-dlg-x" aria-label="Cerrar">✕</button>
+      <div class="mp-te-dlg-cab">${avatar(v)}<div><h3>${v.nombre}</h3><p class="li-meta">${v.medio} · ${tipos.join(", ")}</p>
+        <p class="li-meta">${v.programas} · ${v.dias} días entre ${v.desde} y ${v.hasta}${v.voz_dias ? ` · en antena ${v.voz_dias} ${v.voz_dias === 1 ? "día" : "días"}` : ""}</p></div></div>
+      <p class="hx-et">${d.length} ${d.length === 1 ? "documento" : "documentos"}</p>
+      <ul>${d.map(x => html`<li class="${x.fuente_tipo === "autodeclarado" ? "mp-te-li-auto" : ""}"><span class="li-meta">${x.fecha ?? ""}${x.hasta ? `–${x.hasta}` : ""}</span> ${x.cargo ?? ""}${x.organizacion ? ` · ${x.organizacion}` : ""}
+        ${x.tipo === "descrito_medio" ? html`<span class="li-meta">(lo dice el programa, sin registro oficial)</span>` : ""}
+        ${x.fuente_tipo === "autodeclarado" ? html`<span class="mp-te-capa">lo dice la propia persona en antena · sin registro oficial</span>` : ""}
+        · <a href="${x.fuente_url}" target="_blank" rel="noopener">fuente ↗</a></li>`)}</ul></div>`);
+    dlg.querySelector(".mp-te-dlg-x").onclick = () => dlg.close();
+    dlg.showModal();
+  };
+  const TIPO = {parlamentario: "escaño", candidato: "candidatura", alto_cargo: "alto cargo", gobierno: "Gobierno", designado_cortes: "designación de las Cortes", descrito_medio: "lo dice el programa",
+    representante_partido: "representante de partido", sindicato_cargo: "cargo sindical", cargo_confianza: "cargo de confianza",
+    candidato_local: "candidatura local", autodeclarado: "lo dice la persona"};
+  const grupos = d3.groups(vs.filter(v => doc(v).length || auto(v).length || med(v).length), v => v.medio);
+  const refs = vs.filter(v => !doc(v).length && !auto(v).length && !med(v).length && [].concat(v.vinculos ?? []).some(x => x.fuente_tipo === "referencia"));
+  // mosaico de medios con su logo; al pulsar uno, sus activos en círculos; al pulsar uno, el cuadro
+  const tarjeta = v => { const d = doc(v).concat(auto(v), med(v)), tipos = [...new Set(d.map(x => TIPO[x.tipo] ?? x.tipo))];
+    const b = html`<button type="button" class="mp-te-cara" title="Ver los documentos">
+      ${avatar(v)}<b class="mp-te-nom">${v.nombre}</b><span class="li-meta">${tipos.join(", ")} · ${v.dias} días</span>
+      <span class="li-meta mp-te-ndoc">${d.length} ${d.length === 1 ? "documento" : "documentos"}</span></button>`;
+    b.onclick = () => abrir(v, d, tipos); return b; };
+  const por_medio = new Map(grupos), panel = html`<div class="mp-te-panel"></div>`;
+  const logo = m => m.logo_url
+    ? logo_seguro(m.logo_url, m.medio)
+    : html`<span class="mp-te-logo-txt">${m.medio}</span>`;
+  const losas = te.medios.filter(m => por_medio.has(m.medio)).map(m => {
+    const b = html`<button type="button" class="mp-te-losa" aria-pressed="false" title="${m.medio}: ${por_medio.get(m.medio).length} con vínculo o mención${m.logo_pagina ? " · logo de Wikimedia Commons" : ""}">
+      <span class="mp-te-logo">${logo(m)}</span><span class="li-meta">${por_medio.get(m.medio).length} activos</span></button>`;
+    b.onclick = () => {
+      const ya = b.getAttribute("aria-pressed") === "true";
+      losas.forEach(x => x.setAttribute("aria-pressed", "false"));
+      if (ya) { panel.replaceChildren(); return; }
+      b.setAttribute("aria-pressed", "true");
+      panel.replaceChildren(html`<p class="hx-et">${m.medio} · ${por_medio.get(m.medio).length} activos</p>`, html`<div class="mp-te-caras">${por_medio.get(m.medio).map(tarjeta)}</div>`);
+    };
+    return b; });
+  const mosaico = html`<div class="mp-te-mosaico" id="mp-mosaico">${losas}</div>${panel}`;
+  const pre = medio_sel && md?.medios?.find(f => f.id === medio_sel)?.tertulia;
+  const ini = pre ? te.medios.filter(m => por_medio.has(m.medio)).findIndex(m => m.medio === pre) : -1;
+  if (losas.length) losas[ini >= 0 ? ini : 0].click();
+  return html`${dlg}${svg.node()}
+  <p class="li-meta"><i class="mp-te-punto" style="background:#9a9a9a"></i> color de la familia: tuvo escaño en las Cortes ·
+    <i class="mp-te-punto mp-te-vinculo"></i> otro vínculo documentado (lista electoral, alto cargo, representante de un partido, cargo sindical) ·
+    <i class="mp-te-punto mp-te-auto"></i> lo dice la propia persona en antena («el único carnet que tengo es el de UGT»), sin registro oficial ·
+    <i class="mp-te-punto mp-te-programa"></i> según el propio programa («la exdiputada de Podemos», «(Vox)» tras el nombre), sin registro oficial · gris claro: sin vínculo encontrado.</p>
+  ${mosaico}
+  ${refs.length ? html`<p class="li-meta">Solo en Wikidata (referencia, no cuenta): ${refs.map(v => v.nombre).join(", ")}.</p>` : ""}`;
+}
+```
+
+```{ojs}
+//| echo: false
+ce = fetch("datos/activos_censo.json").then(r => r.ok ? r.json() : null).catch(() => null)
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!ce) return html`<p class="vacio">El censo todavía no está exportado.</p>`;
+  const s = ce.resumen, n = x => (x ?? 0).toLocaleString("es-ES");
+  const TIPO = {parlamentario: "escaño", gobierno: "Gobierno", candidato: "candidatura", alto_cargo: "alto cargo", designado_cortes: "designación de las Cortes", sindicato_cargo: "cargo sindical"};
+  const logos = new Map((te?.medios ?? []).map(m => [m.medio, m.logo_url]));
+  const vtxt = v => `${v.fecha ?? ""} ${TIPO[v.tipo] ?? v.tipo}: ${v.cargo ?? ""}${v.organizacion ? ` · ${v.organizacion}` : ""}`.trim();
+  // tarjeta pequeña: nombre, medios (logo o nombre), vínculo principal en una línea; el resto, en el tooltip
+  const tarjeta = p => {
+    const vs = [].concat(p.vinculos ?? []).sort((a, b) => (b.fecha ?? "").localeCompare(a.fecha ?? ""));
+    const medios = [...new Set((p.rastro ?? []).map(r => r.medio))];
+    const chip = m => logos.get(m) ? html`<img class="mp-ce-logo" src="${logos.get(m)}" alt="${m}" title="${m}" loading="lazy">` : html`<span class="mp-ce-medio">${m}</span>`;
+    const tip = [p.medios_propios, p.desde ? `${p.desde}${p.hasta && p.hasta !== p.desde ? ` – ${p.hasta}` : ""}` : "", p.como ? `identidad: ${p.como}` : "", ...vs.map(vtxt)].filter(Boolean).join("\n");
+    const fu = vs.find(v => v.fuente_url)?.fuente_url;
+    return html`<div class="mp-ce-tarj" title="${tip}">
+      <b class="mp-ce-nom">${p.nombre}</b>
+      <span class="mp-ce-medios">${medios.slice(0, 4).map(chip)}${medios.length > 4 ? html`<span class="li-meta">+${medios.length - 4}</span>` : ""}</span>
+      ${vs.length ? html`<span class="li-meta mp-ce-1">${fu ? html`<a href="${fu}" target="_blank" rel="noopener">${vtxt(vs[0])}</a>` : vtxt(vs[0])}${vs.length > 1 ? ` (+${vs.length - 1})` : ""}</span>` : ""}
+    </div>`; };
+  const grupo = (xs, cab) => html`<details class="mp-ce-det"><summary>${cab} (${xs.length})</summary><div class="mp-ce-rejilla">${xs.map(tarjeta)}</div></details>`;
+  const mp = s.medios_propios ?? {};
+  const cifras = `${n(s.en_medios)} personas con papel propio en un medio archivado · ${n((mp["2"] ?? 0) + (mp["3"] ?? 0) + (mp["4+"] ?? 0))} en dos medios o más · ${n(s.vinculados_otros_en_medios)} con vínculo documentado sin ser contertulios habituales. Wikidata añade ${n(s.solo_referencia)} perfiles sin rastro en lo archivado (no se enseñan). ${n(s.ambiguos)} candidaturas con nombre frecuente y sin segundo dato: no cuentan.`;
+  return html`<div class="mp-ce-todo">
+    ${grupo(ce.vinculados_otros, "Con vínculo documentado, sin ser contertulios habituales")}
+    ${grupo(ce.multimedio, "En dos medios o más")}
+    ${(ce.x_destacados ?? []).length ? html`<details class="mp-ce-det"><summary>Cuentas de X con más seguidores (${ce.x_destacados.length})</summary>
+      <p class="mp-ce-x">${ce.x_destacados.map(x => html`<span><a href="${x.wikidata}" target="_blank" rel="noopener">${x.nombre}</a> <span class="li-meta">@${x.usuario} · ${n(x.seguidores)}</span></span>`)}</p></details>` : ""}
+  </div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// catálogo de medios (modelo/medios/fichas.csv, datos/medios.json): analizados y sin análisis por reserva de minería de textos
+{
+  if (!md?.medios?.length) return html`<p class="vacio">El catálogo de medios todavía no está exportado.</p>`;
+  const n = x => (x ?? 0).toLocaleString("es-ES");
+  const resumen = m => {
+    if (m.estado === "sin_analisis") return html`<span class="mp-md-marca">${m.motivo?.startsWith("Reserva") ? "sin análisis · reserva de minería de textos" : "sin análisis · condiciones de uso"}</span>`;
+    const t = [m.opinion && `${n(m.opinion.piezas)} piezas de opinión`, m.tertulias && `${n(m.tertulias.programas)} programas con tertulia`,
+               m.dicen?.programas && `${n(m.dicen.programas)} programas`, m.dicen?.canales_youtube && "YouTube", m.menciones && `${n(m.menciones)} menciones`].filter(Boolean);
+    return html`<span class="li-meta">${t.length ? t.join(" · ") : "catalogado"}</span>`;
+  };
+  const losa = m => html`<a class="mp-md-losa ${m.estado === "sin_analisis" ? "mp-md-sin" : ""} ${m.id === medio_sel ? "mp-md-act" : ""}" href="activos.html?medio=${m.id}#ficha-medio"
+      title="${m.estado === "sin_analisis" ? `${m.motivo} Comprobado el ${m.comprobado}.` : m.nombre}">
+    <span class="mp-te-logo">${m.logo_url ? logo_seguro(m.logo_url, m.nombre) : html`<span class="mp-te-logo-txt">${m.nombre}</span>`}</span>
+    <b class="mp-md-nom">${m.nombre}</b>${m.grupo ? html`<span class="li-meta" title="${m.grupo_fuente ?? ""}">${m.grupo}</span>` : ""}${resumen(m)}</a>`;
+  const por = d3.group(md.medios, m => m.tipo);
+  const bloques = Object.keys(TIPO_MEDIO).filter(t => por.has(t)).map(t => html`<h3 class="mp-md-h">${TIPO_MEDIO[t]} <span class="li-meta">(${por.get(t).length})</span></h3><div class="mp-md-rejilla">${por.get(t).map(losa)}</div>`);
+  const otros = md.otros ?? [];
+  return html`<h2 id="catalogo-medios">Medios del proyecto</h2>
+    <p class="li-meta">${n(md.medios.length)} medios con ficha · ${n(md.medios.filter(m => m.estado === "sin_analisis").length)} sin análisis por reserva de minería de textos y datos (art. 67.3 del RDL 24/2021) o por condiciones de uso.</p>
+    ${bloques}
+    ${otros.length ? html`<details class="mp-ce-det"><summary>Otros medios con canal en el catálogo, sin ficha todavía (${otros.length})</summary><p class="mp-md-otros">${otros.map(o => html`<span class="li-meta" title="${o.plataformas.join(", ")}">${o.nombre}</span>`)}</p></details>` : ""}`;
+}
+```
+
+## Metodología
+
+- **Qué es un activo:** una persona que participa de forma habitual en un medio como tertuliano, colaborador fijo, columnista o presentador, no alguien a quien se entrevista de vez en cuando. Hacen falta 3 días distintos en un año (2 en la radio) repartidos en al menos 4 semanas, o 15 días con turno de voz en antena. Una mención, una cita o una entrevista, aunque sean muchas, no bastan: quedan fuera los canales de noticias (`modelo/tertulias/canales_no_mesa.txt`), los clips que presentan a la persona por su cargo o candidatura, y quien solo aparece en clips (sin mesa de 3 días ni turno de voz) y en el 30 % o más de ellos como político con cargo. Reglas `regla:activo-participacion-v1` y `-v2` (2026-11-24).
+- **Más allá de las tertulias:** el censo une, sin descargas nuevas, a los contertulios, las firmas de columnas y tribunas, los presentadores, el extracto local de Wikidata (ocupación de medios y nacionalidad española, o plantilla de un medio español) y las cuentas de X, Bluesky y YouTube que Wikidata les da y que ya están en la base. La identidad va por Wikidata o por la persona de la base; un nombre solo se une a una persona de Wikidata si no hay otra igual en el censo y, además, el nombre es poco frecuente, es único en Wikidata o comparten medio. Los vínculos son los que se pueden leer de lo archivado: escaño o Gobierno, listas electorales del BOE y nombramientos o ceses de alto cargo cuyo nombre va en el título del BOE (sumarios diarios desde 1977), con la misma regla de nombres frecuentes. Entran también, como «aparición suelta», quienes salen en la lista de la mesa de un programa menos de 3 días en un año (por debajo del umbral de habitual) y no coinciden con ninguna persona de la base: no son contertulios, pero sí perfiles que pasan por los medios (regla `aparicion-suelta-v1`; se descartan las listas con un solo nombre o solo nombres de pila). Los nombramientos que solo dan el nombre dentro del texto y los convenios del BOE piden búsquedas nuevas: todavía no se han hecho para el censo.
+- **Mesa:** sale de las listas de invitados («con A, B y C», «A, B y C analizan…»; en catalán, «Anàlisi amb A, B, C i D», con reglas públicas en `modelo/tertulias/mesa_catala.csv`) y los clips que publican los programas (webs de laSexta, con archivo desde 2013, Antena 3 y Telemadrid), los pódcast oficiales de esRadio (Herrero, Cuesta, La Trinchera de Llamas, Federico) y de Radio Libertad («junto a A, B y C», «contamos con A y B»), y de nuestras transcripciones. En la radio catalana los «bon dia» de la mañana son a corresponsales, no a la mesa: no cuentan. Sin fuente automática legal (solo a mano): Telecinco y Cuatro (Mediaset), las tertulias de Canal Sur, À Punt y EITB. Catalunya Ràdio y RAC1 se retiraron el 15-11-2026 por su reserva expresa de minería de textos y datos. Habitual es quien va al menos tres días dentro de un mismo año (dos en la radio transcrita, que tiene menos listas): con archivos de más de diez años, tres apariciones sueltas no hacen una mesa fija. «En antena» cuenta los días en que el presentador le dio la palabra por su nombre completo en la grabación: lo corrobora, no añade nombres.
+- **Vínculos:** hechos con documento oficial: escaños, listas electorales y nombramientos de altos cargos del BOE, representantes designados por un partido ante la Junta Electoral Central y representación de un sindicato en convenios y comisiones negociadoras (BOE III). Con nombres frecuentes hace falta un segundo dato. Lo que dice la propia persona en antena sobre su afiliación (título del clip) va en una capa aparte, con puntos: no es un registro oficial. Los cargos de confianza y las candidaturas municipales no tienen fuente que se pueda leer automáticamente: solo a mano. Lo que dice el propio programa de cada uno se muestra aparte. Solo cuenta si el título del vídeo da su nombre completo y, además, la sigla va tras el nombre («Andrea Levy (PP)») o la descripción lo presenta con su cargo justo delante de su nombre («La portavoz de Más Madrid…, Rita Maestre»). Si la descripción habla primero de otra persona, o el título solo da un apellido, no se atribuye nada.
+- **Fotos:** la oficial si la persona está en la base, también cuando se la reconoce solo por el nombre (completo, o nombre y primer apellido que no valga para nadie más con cargo); los homónimos se revisan a mano y los dudosos se quedan sin foto. Si no está en la base, la de Wikidata por coincidencia de nombre, sin verificar. Al pasar el ratón por la foto se dice de dónde sale.
+- **Medios:** el catálogo y las fichas salen de `modelo/medios/fichas.csv` (id estable, alias, grupo, web), los recuentos de lo ya exportado (OPINAN, tertulias, DICEN, citas de SOCIAL-LAB) y el estado de `modelo/medios/tdm.csv`. El grupo empresarial que no consta en una fuente del proyecto lo pone el asistente sin verificar (se ve al pasar el ratón). Los medios con reserva de minería de textos y datos salen sin contenido, solo con la marca y la fecha de comprobación. COPE, con reserva solo en robots.txt contra bots de IA, sale únicamente con citas cortas analizadas y enlace al original, sin transcripción ni tramos.
+- **Límite:** no tener vínculo documentado no significa no tenerlo; solo que no consta en esas fuentes.
+
+Detalles, reglas y límites en [Activos en las tertulias](about.qmd#metodo-tertulias).
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}
+
+```{ojs}
+//| echo: false
+//| output: false
+// <img> de logo con su respaldo por addEventListener, no con onerror en línea (2026-11-17, XSS)
+logo_seguro = (src, alt, {clase = "", titulo = "", lazy = true, quitar = false} = {}) => {
+  const i = html`<img src="${src}" alt="${alt}">`;
+  if (clase) i.className = clase;
+  if (titulo) i.title = titulo;
+  if (lazy) i.loading = "lazy";
+  i.addEventListener("error", () => quitar ? i.remove()
+    : i.replaceWith(Object.assign(document.createElement("span"), {className: "mp-te-logo-txt", textContent: i.alt})));
+  return i;
+}
+```

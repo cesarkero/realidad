@@ -1,0 +1,37 @@
+# SOCIAL-LAB · regla:lenguaje-v3 / tono (2026-11-20, asistente:claude, sin verificar). Deseo o insinuación de castigo o encierro para una persona, en forma de deseo o mandato (la violencia física ya está en lexico_amenaza.txt).
+# Depurado tras la muestra de revisión: fuera los sustantivos sueltos («cadena perpetua», «pena de muerte», «entre rejas», «a la cárcel» a secas), que aparecen al comentar noticias o criticar el propio ritual de pedir cárcel.
+que lo encierren
+que la encierren
+que los encierren
+que las encierren
+que lo metan en la carcel
+que la metan en la carcel
+que los metan en la carcel
+que lo pudran
+que los pudran
+encerradlo
+encerradla
+encerradlos
+metedlo en la carcel
+metedla en la carcel
+metedlos en la carcel
+a la carcel ya
+a la carcel todos
+a la carcel con
+al talego
+a la trena
+al trullo
+a chirona
+al calabozo
+rincon del preso
+a pudrirse
+a pudrirse en la carcel
+a galeras
+deberia* estar en la carcel
+deberia* estar entre rejas
+merece* la carcel
+merece* estar en la carcel
+merece* pudrirse
+# v4.14 (regla:tono-hostil-v1, 2026-11-23, asistente:claude, sin verificar): deseo de humillación o derrota violenta de un grupo o partido (peso 0,5).
+arrastrad* por los suelos
+arrastrar* por los suelos

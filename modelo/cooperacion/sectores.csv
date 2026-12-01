@@ -1,0 +1,24 @@
+codigo,sector,grupo
+110,Educación,Servicios sociales
+120,Salud,Servicios sociales
+130,Población y salud reproductiva,Servicios sociales
+140,Agua y saneamiento,Servicios sociales
+150,Gobierno y sociedad civil,Servicios sociales
+160,Otros servicios sociales,Servicios sociales
+210,Transporte y almacenamiento,Infraestructura económica
+220,Comunicaciones,Infraestructura económica
+230,Energía,Infraestructura económica
+240,Banca y servicios financieros,Infraestructura económica
+250,Empresas y otros servicios,Infraestructura económica
+310,Agricultura y pesca,Sectores productivos
+320,Industria y construcción,Sectores productivos
+331,Comercio,Sectores productivos
+332,Turismo,Sectores productivos
+410,Medio ambiente,Transversal
+430,Otros multisectorial,Transversal
+510,Apoyo presupuestario general,Programas y deuda
+520,Ayuda alimentaria,Programas y deuda
+530,Otra ayuda en especie,Programas y deuda
+600,Deuda,Programas y deuda
+700,Ayuda humanitaria,Humanitaria
+998,Sin asignar,Sin asignar

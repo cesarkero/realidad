@@ -1,0 +1,2 @@
+# Marcas de un tramo de llamada de oyentes (modelo/hechos/oyentes.csv, clase nombre): las reglas de nombres solo se aplican a ±4 frases de una de ellas. Una expresión regular, sin mayúsculas.
+\b(al tel[eé]fono|oyente|escuchante|nos llama|te llamo|llamada|llam[oó] desde|llama desde|en l[ií]nea con|l[ií]nea (uno|dos|tres|cuatro|\d)|whatsapp|nos escribe|tel[eé]fono de la (radio|cadena|emisora|casa))\b

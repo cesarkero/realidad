@@ -1,0 +1,6 @@
+tipo,patron,nota
+presupuestos,"\b(los |unos |sus |nuevos )?presupuestos\b","Presupuestos Generales del Estado (en plural: «un presupuesto social» no lo es)."
+real_decreto,"\breal(es)? decretos?(-| )?(leyes|ley)?\b","Real decreto o real decreto-ley."
+ley,"\b(anteproyecto de |proyecto de )?ley(es)?\b","Una ley (o su proyecto)."
+plan,"\b(plan|estrategia|programa)\b","Plan, estrategia o programa."
+cuantitativo,"[0-9][0-9.,]*\s?(%|por ciento|euros|millones|viviendas|plazas|kilómetros)","Cifra concreta (sin regla de comprobación todavía)."

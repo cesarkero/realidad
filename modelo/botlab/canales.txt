@@ -1,0 +1,2 @@
+# Canales o personas polarizadores para el panel dirigido de YouTube: uno por línea
+# (nombre, @canal o enlace). El asistente los identifica y los pasa a panel_dirigido.csv.

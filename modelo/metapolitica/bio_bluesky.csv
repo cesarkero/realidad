@@ -1,0 +1,14 @@
+papel,patron,necesita_medio
+periodista,"\b(periodista|periodistes|journalist)\b",0
+redactor,"\bredact(or|ora|ores)\b",1
+colaborador,"\bcolaborador(a|es|as)?\b|\bcol·laborador(a)?\b",1
+columnista,"\b(columnista|articulista)\b",0
+director,"\bdirector(a)?\b|\bdirectora\b|\bsubdirector(a)?\b|\bdirectiu\b",1
+corresponsal,"\bcorresponsal(es)?\b",0
+presentador,"\bpresentador(a)?\b|\bpresentadora\b",0
+locutor,"\blocutor(a)?\b",0
+tertuliano,"\btertuli(ano|ana)\b|\btertúlia\b",0
+analista político,"\banalista pol[ií]tic[oa]\b|\bpolitólog[oa]\b",0
+editor,"\beditor(a)?\b|\bjefe de (opini[oó]n|redacci[oó]n|secci[oó]n)\b|\bjefa de (opini[oó]n|redacci[oó]n|secci[oó]n)\b",1
+reportero,"\breporter[oa]\b|\bcronista\b",0
+comunicación política,"\b(jefe|jefa|director|directora|responsable) de (comunicaci[oó]n|prensa)\b|\bportavoz\b|\bdircom\b",1

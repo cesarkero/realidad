@@ -1,0 +1,9 @@
+id,zona,patron,motivo
+cita_previa,antes_cerca,"\b(dice|dicen|dijo|dijeron|decía|decían|afirma|afirman|afirmó|asegura|aseguró|sostiene|sostienen|cito|citaré|leo|leeré|textualmente|literalmente|según|como diría|en palabras de|han dicho|ha dicho|ha escrito|escribió|escribe|tuitea|tuiteó|publicó)\b[^.?!]*[:,]?\s*$","Lo que sigue puede ser una cita de otra persona."
+cita_usted,antes_cerca,"\b(usted|ustedes|su señoría|sus señorías|el señor|la señora|el ministro|la ministra|el presidente|la presidenta|el gobierno|el partido)\b[^.?!]{0,40}\b(dice|dicen|dijo|afirma|afirman|sostiene|sostienen|plantea|plantean|propone|proponen|pretende|pretenden|quiere|quieren)\b( que)?[^.?!]*$","Describe lo que dice otra persona."
+pregunta,fragmento,"[¿?]","Contiene una pregunta: no es una afirmación."
+hipotesis,fragmento,"^(si|supongamos|imaginen|imagínense|imaginemos|pongamos que|en el supuesto)\b","Empieza como hipótesis."
+ironia_risas,despues_cerca,"^\s*\((risas)","La reacción de la sala (risas) puede indicar ironía."
+replica_inmediata,despues_cerca,"^\s*(pues no|eso no es (así|verdad|cierto)|mentira|falso|nada más lejos|no es verdad|eso es lo que (dicen|ustedes))\b","La frase siguiente contradice lo anterior."
+otro_orador,fragmento,"\b(el|la) señor(a)? (presidente|presidenta|vicepresidente|vicepresidenta)\b\s*:|\b(el|la) señor(a)? (?-i:[A-ZÁÉÍÓÚÑ ]{3,})\s*(\([^)]*\))?\s*:","Incluye texto de otra persona del Diario."
+cita_en_fragmento,fragmento,"^[^.?!]{0,60}\b(usted|ustedes|su señoría|sus señorías|el señor|la señora|el ministro|la ministra|el presidente|la presidenta|el gobierno|el partido|algunos|hay quien|hay quienes)\b[^.?!]{0,40}\b(dice|dicen|dijo|dijeron|afirma|afirman|sostiene|sostienen|plantea|plantean|cree|creen|piensa|piensan)\b( que)?","El fragmento resume lo que dice otra persona."

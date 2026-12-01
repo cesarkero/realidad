@@ -1,0 +1,58 @@
+nombre,ente,partido,patron,nota
+Pedro Sánchez,Pedro Sánchez Pérez-Castejón,PSOE,"\b(?:Pedro\s+)?Sánchez\b(?!\s+(?:Díaz|Mazcuñán|Llibre))|\b[Ss]anchis(?:mo|ta|tas)\b","Formas cortas de personas que se nombran en los mítines. «ente» es su nombre en la base (vacío si no está: se cuenta sin enlace). «sanchismo» cuenta como Sánchez. regla:mitin-v1 (2026-11-10; asistente:claude)."
+José Luis Rodríguez Zapatero,José Luis Rodríguez Zapatero,PSOE,"\bZapatero\b",
+José Luis Ábalos,José Luis Ábalos Meco,PSOE,"\bÁbalos\b",
+Santos Cerdán,Santos Cerdán León,PSOE,"\bCerdán\b",
+Koldo García,,PSOE,"\bKoldo\b",
+María Jesús Montero,María Jesús Montero Cuadrado,PSOE,"\bMar[íi]a Jes[úu]s Montero\b|(?<!Irene )\bMontero\b","«Montero» solo, sin «Irene» delante, es María Jesús Montero."
+Óscar Puente,Óscar Puente Santiago,PSOE,"\bÓscar Puente\b|\b(?:ministro|señor) Puente\b",
+Fernando Grande-Marlaska,Fernando Grande-Marlaska Gómez,PSOE,"\bMarlaska\b",
+Félix Bolaños,Félix Bolaños García,PSOE,"\bBolaños\b",
+Salvador Illa,Salvador Illa i Roca,PSOE,"\bIlla\b",
+Pilar Alegría,Pilar Alegría Continente,PSOE,"\bPilar Alegría\b|(?<![.!?¿¡] )(?<!^)(?<!qué )(?<!Qué )\bAlegría\b","«Alegría» con mayúscula y no a principio de frase."
+Diana Morant,Diana Morant Ripoll,PSOE,"\bMorant\b",
+Emiliano García-Page,Emiliano García-Page,PSOE,"\bGarc[íi]a[- ]Page\b",
+Teresa Ribera,Teresa Ribera Rodríguez,PSOE,"\bTeresa Ribera\b",
+Carlos Martínez,,PSOE,"\bCarlos Martínez\b","Candidato del PSOE en Castilla y León; no está en la base."
+Carles Puigdemont,,Junts,"\bPuigdemont\b",
+Oriol Junqueras,Oriol Junqueras Vies,ERC,"\bJunqueras\b",
+Gabriel Rufián,Gabriel Rufián Romero,ERC,"\bRufián\b",
+Arnaldo Otegi,,Bildu,"\bOtegi\b",
+Yolanda Díaz,Yolanda Díaz Pérez,Sumar,"\bYolanda(?: Díaz)?\b",
+Marta Abengochea,,Sumar,"\bAbengochea\b",
+Ione Belarra,Ione Belarra Urteaga,Podemos,"\bBelarra\b",
+Irene Montero,,Podemos,"\bIrene Montero\b",
+Pablo Iglesias,Pablo Iglesias Turrión,Podemos,"\bPablo Iglesias\b",
+Santiago Abascal,Santiago Abascal Conde,Vox,"\bAbascal\b",
+Alvise Pérez,,SALF,"\bAlvise\b",
+Alberto Núñez Feijóo,Alberto Núñez Feijóo,PP,"\bFeijóo\b",
+Isabel Díaz Ayuso,,PP,"\bAyuso\b",
+Carlos Mazón,,PP,"\bMazón\b",
+Juanma Moreno,Juan Manuel Moreno Bonilla,PP,"\bJuanma(?:\s+Moreno)?\b|\bMoreno Bonilla\b",
+Jorge Azcón,,PP,"\bAzcón\b",
+Alfonso Fernández Mañueco,,PP,"\bMañueco\b",
+María José Catalá,María José Catalá Verdet,PP,"\bCatalá\b",
+Juan Francisco Pérez Llorca,,PP,"\bP[ée]rez[- ]Llorca\b",
+Vicente Mompó,,PP,"\bMompó\b",
+Alfonso Rueda,Alfonso Rueda Valenzuela,PP,"\bAlfonso Rueda\b|\bRueda\b(?!\s+de\s+prensa)",
+Ana Pontón,Ana Belén Pontón Mondelo,BNG,"\bPontón\b",
+Miguel Tellado,,PP,\bTellado\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Elías Bendodo,,PP,\bBendodo\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Cuca Gamarra,,PP,\bGamarra\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Alma Ezcurra,,PP,\bEzcurra\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Ester Muñoz,,PP,\bEster\s+Muñoz\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Ignacio Garriga,,Vox,\bGarriga\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Jorge Buxadé,,Vox,\bBuxad[ée]\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Rocío Monasterio,,Vox,\bMonasterio\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Javier Ortega Smith,,Vox,\bOrtega\s+Smith\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Ernest Urtasun,,Sumar,\bUrtasun\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Míriam Nogueras,,Junts,\bNogueras\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Aitor Esteban,,PNV,"\bAitor\s+Esteban\b|\bEsteban\b(?=\s*,?\s+(?:presidente|portavoz))","Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Andoni Ortuzar,,PNV,\bOrtuzar\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Arkaitz Rodríguez,,Bildu,\bArkaitz\s+Rodr[ií]guez\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Idurre Bideguren,,Bildu,\bBideguren\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Néstor Rego,,BNG,\bN[ée]stor\s+Rego\b,"Añadida 2026-11-12 (asistente:claude, campana): líder o portavoz de campaña de su partido; el enlace a la persona sale de la base si existe."
+Oskar Matute,,Bildu,(?i:\boskar\s+matute),"Añadida 2026-11-16 (asistente:claude, campana): la regla no veía los títulos en MAYÚSCULAS con sufijo euskera («OSKAR MATUTEren hitzartzea»)."
+Oihana Etxebarrieta,,Bildu,(?i:\boihana\s+etxebarrieta),"Añadida 2026-11-16 (asistente:claude, campana): idem."
+Gorka Elejabarrieta,Gorka Elejabarrieta Díaz,Bildu,(?i:\bgorka\s+elejabarrieta),"Añadida 2026-11-16 (asistente:claude, campana): idem."
+Maddalen Iriarte,,Bildu,(?i:\bmaddalen\s+iriarte),"Añadida 2026-11-16 (asistente:claude, campana): idem."

@@ -1,0 +1,20 @@
+# Locuciones de relleno de titular (AHORA). Se quitan del texto ANTES de sacar
+# términos, así «cara a cara» no enlaza a nadie por «cara». Una por línea, en
+# minúsculas; admite expresiones regulares (stringi). Editable.
+cara a cara
+de cara a
+cara al
+cara a la
+cara a los
+cara a las
+recta final
+a fondo
+en directo
+en vivo
+última hora
+ultima hora
+al detalle
+en profundidad
+todo lo que
+lo que hay que saber
+claves de

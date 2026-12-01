@@ -1,0 +1,28 @@
+name: Fallo de la web
+description: Algo que no funciona o se ve mal en realidad.eu.
+title: "[Web] "
+labels: ["web"]
+body:
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      placeholder: https://realidad.eu/…
+    validations:
+      required: true
+  - type: textarea
+    id: pasa
+    attributes:
+      label: Qué pasa
+      description: Qué hiciste, qué esperabas y qué viste. Una captura ayuda (tapa cualquier dato personal).
+    validations:
+      required: true
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador y dispositivo
+      placeholder: Firefox 140 en Android, 390 px de ancho
+  - type: markdown
+    attributes:
+      value: |
+        Si el fallo es de seguridad (inyección de código, datos expuestos), **no lo publiques aquí**: escribe a contacto@realidad.eu (ver .github/SECURITY.md).

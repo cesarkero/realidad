@@ -1,0 +1,5 @@
+orden,patron,familia,nota
+10,Grupo (Parlamentario )?(del )?(Partido )?Popular,PP,Grupo Popular o Grupo Parlamentario Popular (Congreso o parlamento autonómico).
+20,Grupo (Parlamentario )?Socialistas?,PSOE,Grupo Socialista o Grupo Parlamentario Socialista (incluye Socialistas Vascos).
+30,Grupo (Parlamentario )?Vasco,PNV,Grupo Parlamentario Vasco (EAJ-PNV) del Congreso.
+40,Grupo (Parlamentario )?Republicano,ERC,Grupo Parlamentario Republicano.

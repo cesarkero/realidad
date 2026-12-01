@@ -1,0 +1,248 @@
+---
+title: "Programas"
+subtitle: "Programas electorales de cada convocatoria, con el recuento de sus promesas."
+page-layout: full
+description: "Programas electorales de cada convocatoria, con el recuento de sus promesas."
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+// Catálogo de programas (2026-11-15, usuario): los datos/programas/*.json que publica exportar_publico().
+// El recuento es el mismo que el de las tarjetas de HACEN (hacen.qmd, programa_bloque): una promesa, una categoría.
+ARCH = ["XVI_PP", "XVI_BNG", "XVI_CC", "XVI_EAJ_PNV", "XVI_PACMA", "XVI_Adelante_Andaluc_a", "XV_PSOE", "XIV_PSOE", "XIV_UP", "XII_PSOE", "XII_PP", "X_PP", "IX_PSOE", "VIII_PSOE", "VII_PP", "VI_PP", "V_PSOE", "IV_PSOE", "III_PSOE", "II_PSOE", "PE-2024_BNG", "PE-2019_BNG", "PE-2014_BNG", "PE-2014_PP", "PE-2009_BNG", "PE-1999_BNG"]
+familias_partido = FileAttachment("datos/familias.json").json()
+// colores de familias que aún no están en modelo/ (familias.csv): propuesta al principal
+COL_EXTRA = ({"BNG": "#6fb3d9", "PACMA": "#5aa65a", "ADELANTE ANDALUCIA": "#2e9b5f", "FO": "#8c1d1d", "FRENTE OBRERO": "#8c1d1d"})  // sin escaño: color solo aquí; BNG ya está en modelo/metapolitica/familias.csv
+sin_ac = s => (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+col = s => familias_partido.find(f => new RegExp(f.patron).test(s ?? ""))?.color ?? COL_EXTRA[sin_ac(s).toUpperCase()] ?? "#8a8a8a"
+voto_leg = FileAttachment("datos/listas/legislaturas.json").json().then(L => new Map(L.filter(x => x.tipo === "generales").map(x => [x.leg, x.voto])))
+pend_leg = FileAttachment("datos/listas/legislaturas.json").json().then(L => new Set(L.filter(x => x.tipo === "generales" && x.voto > new Date().toISOString().slice(0, 10)).map(x => x.leg)))
+progs = fetch("datos/programas/indice.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : ARCH).catch(() => ARCH).then(lista => Promise.all(lista.map(a => fetch(`datos/programas/${a}.json`).then(r => r.json()).catch(() => null)))).then(xs => xs.filter(p => p && typeof p.siglas === "string"))  // solo programas (2026-11-16: el índice llegó a incluir estado_29n)
+// Estado de los partidos sin programa cargado (2026-11-16, usuario; de `fuentes`, plan_programas.md): modelo/programas/estado_29n.csv; sin el JSON, la página sigue igual
+estado29 = fetch("datos/programas/estado_29n.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : []).catch(() => []).then(xs => (Array.isArray(xs) ? xs : []).filter(x => x.estado !== "publicado"))
+ROM = ["Constituyente", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII"]
+fecha_c = v => v ? v.slice(8, 10) + "-" + v.slice(5, 7) + "-" + v.slice(0, 4) : ""
+// etiqueta corta de la convocatoria (la fecha de votación sale de los datos)
+tconv = l => /^PE-/.test(l) ? `Europeas ${l.slice(3)}` : `Leg. ${l}${voto_leg.get(l) ? " · " + fecha_c(voto_leg.get(l)) : ""}`
+conv = l => /^PE-/.test(l) ? {k: l, t: `Europeas ${l.slice(3)}`, o: 3100 - +l.slice(3)} : {k: l, t: l === "XVI" ? "Generales · Leg. XVI (29-N 2026)" : (l === "Constituyente" ? "Generales · Constituyente (1977)" : `Generales · Leg. ${l}`), o: 100 - ROM.indexOf(l)}
+txt_estado = e => ({no_publicado: `Sin programa visible en su web a ${fecha_c(e.comprobado_en)}`, solo_a_mano: "Sin comprobar: su web no permite lectura automática", publicado_en_web: "Medidas en su web, sin PDF", en_coalicion: "Concurre con Frente Amplio", sin_localizar: "Sin web localizada"})[e.estado] ?? e.estado
+ng_prom = p => /no formó Gobierno|no gobernó/.test(`${p.motivo_d ?? ""} ${p.expl_d ?? ""}`)
+vaga_prom = p => /no fija un objeto, cifra ni norma/.test(`${p.motivo_d ?? ""} ${p.expl_d ?? ""}`)
+etiqueta_nm = p => ng_prom(p) ? "de un partido que no gobernó" : vaga_prom(p) ? "sin objeto comprobable" : "medible, aún sin comprobar"
+// Etiquetas de análisis de cada promesa (color sobrio por tipo; reglas en modelo/programas/ y programas_comprobar)
+ETQ = ({normativa: {t: "norma", c: "#3f6fa3", d: "pide una ley, real decreto o presupuesto"}, institucional: {t: "organismo", c: "#7b5ea7", d: "crea, reforma o dota un organismo o plan"}, cuantitativa: {t: "meta con cifra", c: "#2f8a68", d: "fija una cifra u objetivo numérico"}, presupuestaria: {t: "presupuesto", c: "#a8782a", d: "compromete una partida o gasto"}})
+ETQ.negativa = {t: "promesa negativa", c: "#a5483f", d: "promete no hacer algo (no subir impuestos, no indultar…)"}
+ETM = ({med: {t: "medible", c: "#1f7a7a", d: "tiene un objetivo comprobable"}, inm: {t: "inmedible", c: "#8a8f98", d: "sin objetivo comprobable (impulsar, fomentar, mejorar sin referencia)"}})
+// E: etiquetas medible/inmedible del programa (regla:programa-medible-v1, datos/programas/etiquetas/); sin E solo sale el tipo
+tags = (p, E) => [ETQ[p.tipo_d] ? {k: p.tipo_d, ...ETQ[p.tipo_d]} : null,
+  E ? (E[p.frase] ? {k: "med", ...ETM.med, t: E[p.frase][1], d: E[p.frase][2]} : {k: "inm", ...ETM.inm}) : null].filter(Boolean)
+tipo_leg = p => ETQ[p.tipo_d]?.t ?? ""
+ETD = ({cumplida: ["cumple", "vd-si"], incumplida: ["incumple", "vd-no"], parcial: ["parcial", "vd-abs"], vencida: ["vencida: plazo pasado sin prueba", "vd-nv"], en_plazo: ["en plazo", "vd-plazo"], no_medible: ["no medible", "vd-nv"]})
+ORDEN = ({cumplida: 0, parcial: 1, incumplida: 2, vencida: 3, en_plazo: 4, no_medible: 5})
+// una promesa, una categoría; suma siempre el total
+cuenta = ps => {
+  const n = (f) => ps.filter(f).length, d = e => p => p.desenlace === e;
+  const nm = ps.filter(d("no_medible")), ng = nm.filter(ng_prom).length, v = nm.filter(p => !ng_prom(p) && vaga_prom(p)).length;
+  const suma = p => p.cuenta_desenlace ? 1 : 0;
+  return {tot: ps.length,
+    c: n(p => ["cumplida", "parcial"].includes(p.desenlace) && suma(p)), i: n(p => p.desenlace === "incumplida" && suma(p)),
+    ns: n(p => ["cumplida", "parcial", "incumplida"].includes(p.desenlace) && !suma(p)),
+    v: n(d("vencida")), p: n(d("en_plazo")), vaga: v, ng, med: nm.length - v - ng};
+}
+CATS = [["c", "cumplidas", "con norma o cifra oficial que las cumple"], ["i", "incumplidas", "con prueba oficial en contra"], ["ns", "con resultado sin sumar", "su tipo no supera el umbral de precisión (80 %)"], ["v", "vencidas sin prueba", "plazo pasado sin prueba a favor ni en contra; neutro, no es incumplida"], ["p", "en plazo", "su legislatura sigue"], ["vaga", "sin objeto comprobable", "no fija objeto, cifra ni norma"], ["med", "medibles aún sin comprobar", "ley sin nombre, sin serie oficial conectada…"], ["ng", "de un partido que no gobernó", "no hay acto de Gobierno que comprobar"]]
+nf = n => n.toLocaleString("es-ES")
+fila_prom = (x, url, leg, E) => { const pend = x.desenlace === "en_plazo" && pend_leg.has(leg), tg = tags(x, E);
+  // clic con addEventListener, no en línea (2026-11-17, XSS)
+  const li = html`<li class="ap-fila"><span class="vd-f">${x.pagina ? html`<a href="${url ? `${url}#page=${x.pagina}` : "#"}" target="_blank" title="Página del programa">p. ${x.pagina}</a>` : ""}</span>
+  <span class="ap-t" title="${x.frase}${x.motivo_d && !pend ? `\n${x.motivo_d}` : ""}">${x.ev_url ? html`<a href="${x.ev_url}" target="_blank" title="${x.ev_titulo ?? "Fuente oficial"}">${x.frase}</a>` : x.frase}</span>
+  ${tg.length || !pend ? html`<span class="pg-et">${tg.map(t => html`<span class="pg-tag" style="--c:${t.c}" title="${t.d}">${t.t}</span>`)}${pend ? "" : html`<span class="vd-c ${ETD[x.desenlace]?.[1] ?? "vd-nv"}" title="${x.motivo_d ?? ""}">${x.desenlace === "no_medible" ? etiqueta_nm(x) : (ETD[x.desenlace]?.[0] ?? x.desenlace ?? "sin determinar")}</span>`}</span>` : ""}</li>`;
+  li.addEventListener("click", e => { if (!e.target.closest("a")) li.classList.toggle("abierta"); });
+  return li; }
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Legislaturas de generales con campaña en curso (desde <= hoy <= votación, la misma prueba que campana_flotante.html): se ven solas; el resto, plegado
+ACT = fetch("datos/campana_activa.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+  const hoy = new Date().toISOString().slice(0, 10), fechas = new Set((d?.todas ?? []).filter(c => c.tipo === "generales" && c.desde <= hoy && hoy <= c.votacion).map(c => c.votacion));
+  return new Set([...voto_leg].filter(([l, v]) => fechas.has(v)).map(([l]) => l));
+})
+```
+
+```{ojs}
+//| echo: false
+// Programa cumplido (2026-11-30, usuario; de METAPOLÍTICA/RATIOS a HACEN): índice de regla:programa-indice-v3 por partido de Gobierno y legislatura.
+// Solo partidos que gobernaron (papel presidente o socio); con menos de 20 evaluables, solo el recuento; sin recta de tendencia (pocas legislaturas con base).
+{
+  const j = await fetch("datos/programas_indice.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
+  const xs = (j?.programas ?? []).filter(x => x.papel && x.papel !== "oposicion" && /^[IVX]+$/.test(x.legislatura))
+    .sort((a, b) => ROM.indexOf(a.legislatura) - ROM.indexOf(b.legislatura) || a.siglas.localeCompare(b.siglas));
+  if (!xs.length) return html`<section id="cumplido"></section>`;
+  const cum = x => (x.cumplida ?? 0) + (x.cumplida_propuesta ?? 0), pc = n => `${Math.round(100 * n)} %`;
+  const fila = x => { const ev = x.evaluables ?? 0, sg = x.siglas.replace(/_/g, "-"), c = cum(x);
+    const tip = `${c} cumplidas de ${ev} evaluables (${nf(x.total)} promesas). Las vencidas sin prueba (${x.sin_evidencia ?? 0}) son neutras: no entran y se muestran para ver cuántas promesas medibles siguen sin resolver.${x.ic95 ? ` Intervalo 95 %: ${pc(x.ic95[0])}–${pc(x.ic95[1])}.` : ""}`;
+    return html`<tr><td title="${tconv(x.legislatura)}">Leg. ${x.legislatura}</td><td><i class="pg-pt" style="background:${col(sg)}"></i><b>${sg}</b></td><td class="pc-n">${x.papel === "socio" ? "socio" : "Gobierno"}</td>
+      <td class="pc-n" title="${tip}"><b>${ev >= 20 ? pc(x.indice) : ev ? `${c} de ${ev}` : "sin evaluables"}</b></td><td class="pc-n" title="${tip}">${nf(x.sin_evidencia ?? 0)}</td><td class="pc-n">${pc(x.cobertura ?? 0)}</td></tr>`; };
+  return html`<section id="cumplido" class="pc-sec"><style>
+    .pc-sec { margin: 0 0 1.6rem; } .pc-t { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .pc-t th { text-align: left; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; padding: .25rem .5rem .25rem 0; border-bottom: 2px solid currentColor; }
+    .pc-t td { padding: .28rem .5rem .28rem 0; border-bottom: 1px solid rgba(128,128,128,.25); } .pc-n { text-align: right; white-space: nowrap; } .pc-t th.pc-n { text-align: right; }
+    @media (max-width: 500px) { .pc-t { font-size: .78rem; } .pc-t th { letter-spacing: 0; font-size: .64rem; padding-right: .3rem; } .pc-t td { padding-right: .3rem; } .pc-t td:nth-child(3), .pc-t th:nth-child(3) { display: none; } }
+  </style><h3 class="pg-gt">Programa cumplido<span class="pg-gn">partidos que gobernaron · cumplidas entre evaluables</span></h3>
+  <table class="pc-t"><thead><tr><th>Leg.</th><th>Partido</th><th class="pc-n">Papel</th><th class="pc-n" title="cumplidas entre evaluables; con menos de 20, solo el recuento (cumplidas de evaluables)">Índice</th><th class="pc-n" title="Vencidas sin prueba: promesas medibles con el plazo pasado y sin prueba a favor ni en contra. Son neutras y se muestran para ver cuántas siguen sin resolver">Sin prueba</th><th class="pc-n" title="evaluables entre el total de promesas del programa">Cobertura</th></tr></thead><tbody>${xs.map(fila)}</tbody></table></section>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// Buscador como el de HACEN y OPINAN (.buscador-verdad, arriba a la derecha): un desplegable (todo · convocatoria · partido) y el texto
+viewof filtro = {
+  const sin = s => (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const sg = p => p.siglas.replace(/_/g, "-");
+  const convs = [...new Map(progs.map(p => [p.legislatura, conv(p.legislatura)])).values()].sort((a, b) => a.o - b.o);
+  const partidos = [...new Set(progs.map(sg))].sort((a, b) => a.localeCompare(b));
+  const form = html`<form class="buscador buscador-verdad" autocomplete="off" role="search">
+    <select class="bv-ambito" aria-label="Convocatoria o partido">${ACT.size ? html`<option value="act">Campaña en curso</option>` : ""}<option value="">Todos los programas (${progs.length})</option>
+      <optgroup label="Convocatoria">${convs.map(c => html`<option value="c:${c.k}">${tconv(c.k)}</option>`)}</optgroup>
+      <optgroup label="Partido">${partidos.map(x => html`<option value="p:${x}">${x}</option>`)}</optgroup></select>
+    <span class="bv-caja"><input type="search" placeholder="Buscar en las promesas" aria-label="Buscar en las promesas">
+    <button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span></form>`;
+  const input = form.querySelector("input"), sel = form.querySelector("select");
+  const cab = document.querySelector("#title-block-header");
+  if (cab) requestAnimationFrame(() => { cab.classList.add("con-buscador"); cab.appendChild(form); });
+  const leer = () => { form.value = {sel: sel.value, q: sin(input.value).trim()}; form.dispatchEvent(new Event("input", {bubbles: true})); };
+  input.oninput = leer; sel.onchange = leer;
+  form.onsubmit = e => { e.preventDefault(); leer(); };
+  if (ACT.size) sel.value = "act";
+  form.value = {sel: sel.value, q: ""};
+  return form;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+vis = {
+  const sin = s => (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const q = filtro?.q ?? "", [k, v] = (filtro?.sel ?? "").split(":");
+  // programas aún sin reglas aplicadas (solo `estado`): sus promesas «en plazo» cuentan como tales
+  const norm = p => ({...p, promesas: p.promesas.map(x => x.desenlace ? x : {...x, desenlace: x.estado === "en_plazo" ? "en_plazo" : x.desenlace})});
+  const todos = progs.map(norm).filter(p => !v || k !== "p" && k !== "c" || (k === "c" ? p.legislatura === v : p.siglas.replace(/_/g, "-") === v))
+    .map(p => ({...p, hit: q ? p.promesas.filter(x => sin(x.frase).includes(q)) : p.promesas, K: cuenta(p.promesas), id: `pg-${p.legislatura}-${p.siglas.replace(/[^A-Za-z0-9]+/g, "_")}`}))
+    .filter(p => p.hit.length)
+    .sort((a, b) => conv(a.legislatura).o - conv(b.legislatura).o || a.siglas.localeCompare(b.siglas));
+  // «act»: la campaña en curso a la vista y lo anterior plegado; cualquier otra elección, sin pliegue
+  return filtro?.sel === "act" ? {main: todos.filter(p => ACT.has(p.legislatura)), prev: todos.filter(p => !ACT.has(p.legislatura))} : {main: todos, prev: []};
+}
+// partes de la barra: la misma para la vista general y las tarjetas
+partes = K => { const pe = K.pend; return [[K.c, "ma-si", "cumplidas"], [K.i, "ma-no", "incumplidas"], [K.ns, "ma-abs", "con resultado sin sumar"], [K.v, "ma-plazo", "vencidas sin prueba"], [K.p, "ma-plazo", pe ? "pendientes de las elecciones" : "en plazo"], [K.vaga + K.med + K.ng, "ma-nv", "no medibles"]]; }
+barra = K => { const ps = partes(K).filter(x => x[0]); return html`<span class="mini-apilada">${ps.map(x => html`<i class="${x[1]}" style="flex:${x[0]}" title="${x[2]}: ${nf(x[0])} (${Math.round(100 * x[0] / K.tot)} %)"></i>`)}</span>`; }
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Remaquetación sobria (2026-11-16, usuario): una tabla por convocatoria, una fila por partido (siglas · programa · promesas · estado · original),
+// la convocatoria dicha una sola vez como encabezado; el color de partido solo es un punto junto a las siglas.
+ghead = l => /^PE-/.test(l) ? `Elecciones europeas ${l.slice(3)}` : `Elecciones generales · Leg. ${l}${voto_leg.get(l) ? " · " + fecha_c(voto_leg.get(l)) : ""}`
+corto = e => ({no_publicado: `sin programa visible en su web a ${fecha_c(e.comprobado_en).slice(0, 5)}`, solo_a_mano: "sin comprobar: su web no permite lectura automática", publicado_en_web: "medidas en su web, sin PDF", en_coalicion: "concurre con Frente Amplio", sin_localizar: "sin web localizada"})[e.estado] ?? e.estado
+estado_txt = (K, pe) => {
+  if (pe) return "pendientes";
+  const t = [[K.c, "cumplidas"], [K.i, "incumplidas"]].filter(x => x[0]).map(x => `${nf(x[0])} ${x[1]}`);
+  return t.length ? t.join(" · ") : "sin comprobar";
+}
+// Lista de promesas con una fila de filtros por etiqueta (chips con contador), combinable con el buscador (ord ya viene filtrado por él)
+lista = (ord, p) => {
+  const sel = new Set(); let E = null;
+  const arch = `${p.legislatura}_${p.siglas.replace(/[^A-Za-z0-9]+/g, "_")}`;
+  const ul = html`<ul class="vd-lista ap-todo"></ul>`, caja = html`<div class="pg-cuerpo"><div class="pg-filtros"></div>${ul}</div>`;
+  const pintar = () => { const v = sel.size ? ord.filter(x => tags(x, E).some(t => sel.has(t.k))) : ord;
+    ul.replaceChildren(...v.map(x => fila_prom(x, p.programa_url, p.legislatura, E))); };
+  const chips = () => { const nt = {}; ord.forEach(x => tags(x, E).forEach(t => { (nt[t.k] ??= {...t, n: 0}).n++; }));
+    // el chip lleva el nombre del tipo, no el del indicador concreto
+    if (nt.med) { nt.med.t = "medible"; nt.med.d = ETM.med.d; }
+    const ks = Object.values(nt).sort((a, b) => ({med: 1, inm: 2}[a.k] ?? 0) - ({med: 1, inm: 2}[b.k] ?? 0) || b.n - a.n);
+    caja.querySelector(".pg-filtros").replaceChildren(...ks.map(t => { const b = html`<button type="button" class="pg-tag pg-chip${sel.has(t.k) ? " on" : ""}" style="--c:${t.c}" title="${t.d}">${t.t} <b>${nf(t.n)}</b></button>`;
+      b.onclick = () => { sel.has(t.k) ? sel.delete(t.k) : sel.add(t.k); b.classList.toggle("on", sel.has(t.k)); pintar(); }; return b; })); };
+  chips(); pintar();
+  // medible/inmedible: se carga aparte; si falta, la lista sigue sin esas etiquetas
+  fetch(`datos/programas/etiquetas/${arch}.json`).then(r => r.ok ? r.json() : null).then(e => { if (e) { E = e; chips(); pintar(); } }).catch(() => {});
+  return caja;
+}
+tabla = vis => {
+  const q = filtro?.q ?? "";
+  if (!vis.length) return html``;
+  const grupos = [...new Set(vis.map(p => p.legislatura))];
+  return html`${grupos.map(l => { const ps = vis.filter(p => p.legislatura === l).sort((a, b) => a.siglas.localeCompare(b.siglas)), pe = pend_leg.has(l);
+    return html`<section class="pg-grupo"><h3 class="pg-gt">${ghead(l)}<span class="pg-gn">${nf(ps.length)} programas · ${nf(ps.reduce((s, p) => s + p.promesas.length, 0))} promesas</span></h3>
+    <div class="pg-tabla">${ps.map(p => {
+      const sg = p.siglas.replace(/_/g, "-"), K = {...p.K, pend: pe};
+      const ord = p.hit.slice().sort((a, b) => (ORDEN[a.desenlace] ?? 6) - (ORDEN[b.desenlace] ?? 6) || (a.pagina ?? 0) - (b.pagina ?? 0));
+      const d = html`<details class="pg-r${pe ? " pg-sinest" : ""}" id="${p.id}"><summary><span class="pg-s"><i class="pg-pt" style="background:${col(sg)}"></i><b>${sg}</b></span><span class="pg-p">${(p.programa ?? "").replace(/_/g, " ")}</span><span class="pg-n">${nf(K.tot)} promesas${q ? html` <em>(${nf(p.hit.length)} con la búsqueda)</em>` : ""}</span>${pe ? "" : html`<span class="pg-e">${barra(K)}${estado_txt(K, pe)}</span>`}${p.programa_url ? html`<a class="pg-o" href="${p.programa_url}" target="_blank" rel="noopener" title="Programa original archivado">documento original</a>` : html`<span></span>`}</summary><div class="pg-cuerpo li-meta">cargando…</div></details>`;
+      d.addEventListener("toggle", () => { if (!d.open || d.dataset.ok) return; d.dataset.ok = "1";
+        d.querySelector(".pg-cuerpo").replaceWith(lista(ord, p)); });
+      if (q) d.open = true;
+      return d; })}</div></section>`; })}`;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Partidos de la convocatoria en curso sin programa cargado: una línea de texto gris (solo si la vista incluye la XVI y no hay búsqueda de texto)
+sin_programa = vis => {
+  if (!estado29.length || (filtro?.q ?? "") || !vis.some(p => p.legislatura === "XVI")) return html``;
+  const cargados = new Set(vis.filter(p => p.legislatura === "XVI").map(p => sin_ac(p.siglas.replace(/_/g, "-")).toUpperCase()));
+  const xs = estado29.filter(e => e.legislatura === "XVI" && !cargados.has(sin_ac(e.siglas).toUpperCase()));
+  if (!xs.length) return html``;
+  return html`<p class="pg-sinlista"><b>Sin programa cargado:</b> ${xs.map((e, i) => { const t = corto(e), enlace = ["solo_a_mano", "publicado_en_web", "en_coalicion"].includes(e.estado) && e.url;
+    return html`<span title="${e.nota ?? ""}">${e.siglas} (${enlace ? html`<a href="${e.url}" target="_blank" rel="noopener">${t}</a>` : t})</span>`; })}</p>`;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const {main, prev} = vis;
+  if (!main.length && !prev.length) return html`<p class="vacio">Ningún programa con ese filtro.</p>`;
+  const q = filtro?.q ?? "";
+  const pleg = prev.length ? html`<details class="vd-mas pg-prev"><summary>Convocatorias anteriores (${nf(prev.length)} programas)</summary>${tabla(prev)}</details>` : "";
+  if (q && prev.length) pleg.open = true;
+  return html`${tabla(main)}${sin_programa(main)}${pleg}`;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Ancla a una tarjeta (2026-11-30, usuario): #pg-<leg>-<siglas> abre la tarjeta (y «Convocatorias anteriores» si la contiene) y baja hasta ella;
+// si el filtro la oculta, lo pone en «todos». Se repite al cambiar el hash y cuando la vista se vuelve a pintar.
+{
+  vis;
+  const ir = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id.startsWith("pg-")) return;
+    const d = document.getElementById(id);
+    if (!d) { const sel = document.querySelector(".buscador-verdad select"); if (sel && sel.value !== "") { sel.value = ""; sel.onchange(); } return; }
+    const prev = d.closest("details.pg-prev"); if (prev) prev.open = true;
+    d.open = true; d.scrollIntoView({block: "start"});
+  };
+  setTimeout(ir, 80);
+  addEventListener("hashchange", ir);
+  invalidation.then(() => removeEventListener("hashchange", ir));
+}
+```
+
+## Metodología
+
+- **Datos:** los programas electorales tal como los publica cada partido (enlace al documento original), troceados en promesas por [reglas](about.html#g-regla) públicas.
+- **Recuento:** cada promesa cae en una sola categoría y las cifras suman el total. Cumplidas e incumplidas solo cuentan si su tipo supera el umbral de [precisión](about.html#g-precision-recall); las que lo tienen pero no lo superan van aparte. «Vencida sin prueba» es neutra, no es incumplida. Los programas de partidos que no gobernaron no se miden, y los de la convocatoria en curso están «en plazo».
+- **Programa cumplido:** índice de cumplimiento (`regla:programa-indice-v3`, desde el 1-12-2026, sobre la misma medición que las tarjetas y las fichas; la v1 metía las vencidas en el denominador): promesas cumplidas con norma o cifra oficial entre las cumplidas e incumplidas (evaluables), solo de los tipos que superan el umbral de precisión, con su cobertura (evaluables entre el total); con menos de 20 evaluables solo el recuento. Solo los partidos que gobernaron; los demás no se miden. Las vencidas sin prueba son neutras: ni suman ni restan, igual que en las tarjetas, y se muestran en su columna para ver cuántas promesas medibles siguen sin resolver; una ley aprobada con otro nombre cae ahí. Sin recta de tendencia: pocas legislaturas tienen base.
+- **Límite:** automático y [sin verificar](about.html#g-sin-verificar); una ley aprobada con otro nombre cuenta como «vencida sin prueba».
+
+Detalles y reglas en [Método de HACEN](about.qmd#metodo-verdad).
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}

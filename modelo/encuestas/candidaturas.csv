@@ -1,0 +1,21 @@
+cand,nombre,ambito,marca,color_propio,nota
+PSOE,PSOE,,Partido Socialista Obrero Español,#d7263d,
+PP,PP,,Partido Popular,#1f5fa8,UPN-PP (Navarra) se suma al PP: es su candidatura en esa provincia
+VOX,VOX,,Vox,#5aa02c,
+FA,Frente Amplio,,Frente Amplio,#c2185b,
+ERC,ERC-Podemos,9,Esquerra Republicana de Catalunya,#f2b134,"El CIS publica «ERC-Podemos» con el voto directo de ERC sola en los microdatos (2,4 %); se sigue su criterio"
+PODEMOS,Podemos,,Podemos,#6a3d9a,
+SALF,Se Acabó La Fiesta,,,#7a5c3e,
+BILDU,EH Bildu,15|16,Euskal Herria Bildu,#6fae9a,
+COMPROMIS,Compromís: Front Valencià,10,,#e5804b,
+ADELANTE,Adelante Andalucía,1,,#2f9e5b,
+JUNTS,Junts,9,Junts per Catalunya,#20b0b0,
+BNG,BNG,12,Bloque Nacionalista Galego,#8fb8de,
+PNV,EAJ-PNV,16,Euzko Alderdi Jeltzalea-Partido Nacionalista Vasco,#2e7d32,
+UPC,UPC,5,,#e6c229,
+ARAMES,Ara Més-Front Ampli,4,Aramés-Front Ampli (Frente Amplio),#b05aa0,
+CC,CC-Municipalistas Primero Canarias,5,Coalición Canaria-Municipalistas Primero Canarias,#f4d35e,
+TE,Teruel Existe,2,,#4b6a88,
+SORIAYA,Soria Ya!,8,,#3f4b8c,
+OTROS,Otros partidos,,,#a8a8a8,Cuentan como voto válido (suben la barrera del 3 %) pero no optan a escaño como bloque
+BLANCO,En blanco,,,#e4e4e4,Voto válido (LOREG art. 96.5)

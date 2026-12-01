@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Si usas este código o sus reglas, cítalo así."
+title: "realidad: hemeroteca de fuentes primarias y análisis de la conversación pública"
+abstract: "Paquete R, reglas públicas y web estática de una hemeroteca de fuentes primarias: qué dicen y hacen las personas públicas, los partidos y los medios, con su contraste con datos oficiales."
+type: software
+authors:
+  - given-names: "César"
+    family-names: "Arquero Cabral"
+    affiliation: "realidad.eu"
+    email: "contacto@realidad.eu"
+version: "0.1.0"
+date-released: "2026-12-01"
+license:
+  - EUPL-1.2
+  - CC-BY-4.0
+url: "https://realidad.eu"
+repository-code: "https://github.com/cesarkero/realidad"
+keywords:
+  - hemeroteca
+  - fuentes primarias
+  - verificación
+  - datos abiertos
+  - R

@@ -1,0 +1,15 @@
+seccion,hito,hecho,nota
+verdad,Fichas de diputados con biografía y cargos,1,
+verdad,Contrastes de anuncio y voto nominal,1,
+verdad,Promesas del Gobierno y de los grupos comprobadas,1,
+verdad,Fichas del Senado con lo que cobra cada senador,1,
+verdad,Registros de colegiados (abogados y médicos) para los títulos,0,solo a mano: reCAPTCHA (médicos) y acceso con clave (abogados)
+metapolitica,Ratios por legislatura,1,
+metapolitica,Perfiles de parte en las tertulias,1,
+metapolitica,Transcripción parcial de COPE y SER (primeros minutos de cada hora),0,
+metapolitica,Árbol de parentescos,1,
+botlab,Herramienta: buscador y formulario,1,
+botlab,Perfiles de X en el buscador,1,
+botlab,Reconsulta de cuentas a los 30-90-180 días,0,Preparada x_reconsultar() (sin lanzar); primeras cuentas tocan el 3-12
+opinion,Columnas de opinión de 18 medios,1,
+opinion,Pronunciamientos sobre personas y obras (más allá de la política),0

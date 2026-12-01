@@ -1,0 +1,4 @@
+Este puede ser un gráfico controvertido porque no tener evidencia no significa culpabilidad. 
+Doy por hecho que los proyectos se realizan y dan enormes frutos. Lo que pasa es que nos gustaría saberlo. Eso implica hacer balances, medir al final y en el tiempo, documentar, contar, explicar, etc. 
+Aquí se intenta reflejar varios parámetros de los proyectos midiendo si el dinero se destina a proyectos concretos, si se refleja el país, si la propuesta es clara o es una vaguedad, si se ha encontrado evaluación publicada y si es visible.
+Sé que falta trabajo aquí, pero encantado de incorporar a alguien que tire del hilo ;-).

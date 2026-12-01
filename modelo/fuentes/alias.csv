@@ -1,0 +1,10 @@
+patron,organismo
+^BOE\b,Boletín Oficial del Estado
+^INE\b,INE
+^Banco de España\b,Banco de España
+^Seguridad Social\b,Seguridad Social
+^SEPE\b,SEPE (Ministerio de Trabajo)
+^Ministerio del Interior\b,Ministerio del Interior
+^CIS\b,CIS
+^Balance oficial,(varios organismos)
+^el organismo citado,(varios organismos)

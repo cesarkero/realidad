@@ -1,0 +1,39 @@
+# Amenaza o deseo de violencia contra alguien. Es el eje más grave: un solo mensaje cuenta.
+# Autoría: asistente:claude, 2026-11-04, sin verificar. Amplíalo o corrígelo a mano.
+# Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final.
+pedrada*
+darle una
+darles una
+a hostias
+lo vamos a estar esperando
+os estaremos esperando
+te estaremos esperando
+de rodillas
+paredon
+fusilar*
+fusilamiento*
+ahorcar*
+linchar*
+linchamiento*
+que se pudra*
+ojala se muera*
+ojala le pase
+ojala la palme
+un tiro en la nuca
+pegarle un tiro
+hay que matar*
+que los maten
+a la cuneta
+# ampliado 2026-11-04 (asistente:claude, sin verificar)
+a morir
+muerete
+ojala te mueras
+que te maten
+saquen los ojos
+sacar los ojos
+te rajo
+te reviento
+
+# Revisión 2026-11-16 (SOCIESCORE v3, muestra de 200 mensajes marcados hostiles; asistente:claude, sin verificar): quitadas/acotadas paliza*, a palos, a por el, a por ella, a por ellos
+# v3.1 2026-11-16 (caso de mensajes de emojis y consignas; asistente:claude, sin verificar): añadida
+muerte a

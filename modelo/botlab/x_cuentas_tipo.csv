@@ -1,0 +1,9 @@
+# Tipo de las cuentas de X a las que se responde y que NO tienen canal de YouTube equivalente en x_medios_canales.csv (Variedad de SOCIESCORE, «lo que ve»).
+# Autoría: asistente:claude, 2026-11-23, sin verificar. Mismos tipos que canales_tipo.csv. Los de x_medios_canales.csv heredan el tipo de su canal.
+usuario_x,tipo
+la1_tve,medio
+informativost5,medio
+espejopublico,medio
+aragontv,medio
+elchiringuitotv,otro
+lgtbigob,institucion

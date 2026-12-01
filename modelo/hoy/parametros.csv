@@ -1,0 +1,2 @@
+clave,valor,nota
+df_max,0.05,"Fracción máxima de titulares de la foto (72 h) en que puede aparecer un término para enlazar personas o ser palabra del día. Más alto = deja pasar más términos de contexto. Vacío o 1 = sin filtro."

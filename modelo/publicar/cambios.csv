@@ -1,0 +1,3 @@
+fecha,cambio
+2026-11-30,"Primera versión documentada. Fuera: 3 comparecientes (posibles menores y un particular sin cargo), la fecha de nacimiento completa y el estado civil de la trayectoria, 4 fotos sin autor, piezas de medios retirados, obra emparejada solo por nombre, redes personales sin cargo vigente y las tablas vacías. Nuevas columnas en relaciones: regla y verificacion."
+2026-11-30,"Fuera también los particulares que comparecen por su situación personal (1 persona) y, de la trayectoria, la residencia actual y el colegio de la infancia (regla:trayectoria-personal-v2)."

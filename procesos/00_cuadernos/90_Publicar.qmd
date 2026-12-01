@@ -1,0 +1,52 @@
+---
+title: "90 · Publicar — exportación y web"
+subtitle: "Vistas públicas → web/datos (Parquet + fichas JSON) → sitio Quarto"
+date: today
+lang: es
+format:
+  html:
+    theme:
+      light: [cosmo, ../web/estilo/base.scss]
+      dark: [cosmo, ../web/estilo/base.scss, ../web/estilo/oscuro.scss]
+    toc: true
+    self-contained: true
+---
+
+```{r setup}
+#| include: false
+source("../_params.R")
+devtools::load_all(ROOT, quiet = TRUE)
+```
+
+## Qué se publica
+
+Solo lo que sale de las vistas `v_publico_*`:
+
+- **Declaraciones y relaciones verificadas** (fragmentos literales de fuentes
+  primarias revisados por una persona).
+- **Datos oficiales estructurados**: cargos y pertenencias con fechas, e
+  intervenciones parlamentarias (metadatos, vídeo y página del Diario). El
+  texto extraído de las intervenciones **no** se publica.
+
+Los entes y fuentes de ejemplo (ficticios) quedan fuera.
+
+## Exportar
+
+```{r exportar}
+con <- db_conectar(DB_SQLITE)
+db_migrar(con)
+exportar_publico(con, DIR_EXPORT, reglas = file.path(DIR_MODELO, "trayectoria", "reglas.csv"),
+                 formacion = file.path(DIR_MODELO, "trayectoria", "formacion.csv"))
+hoy_exportar(con, DIR_EXPORT, vacias = file.path(DIR_MODELO, "hoy", "palabras_vacias.txt"),
+             familias = file.path(DIR_MODELO, "hoy", "familias.csv"),
+             alias = file.path(DIR_MODELO, "medios", "alias.csv"))
+DBI::dbDisconnect(con)
+```
+
+## Renderizar la web
+
+```{r web}
+#| eval: false
+# Desde la terminal, en la carpeta web/:
+#   quarto render
+```

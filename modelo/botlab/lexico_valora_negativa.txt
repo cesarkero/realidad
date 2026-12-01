@@ -1,0 +1,56 @@
+# Valoración negativa de un trabajo o de una persona que habla, en comentarios en español (una por línea).
+# Autoría: asistente:claude, 2026-11-16, sin verificar. Amplíalo o corrígelo a mano.
+# Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final.
+# Solo cuenta en Participación los mensajes que NO están ya marcados como hostiles en Tono
+# (lexico_descalifica/ataque/etiqueta/amenaza): una frase resta en un solo eje.
+vaya mierda
+menuda mierda
+que mierda
+mierda de trabajo
+mierda de video
+mierda de programa
+mierda de pelicula
+mierda de cancion
+mierda de articulo
+vaya basura
+que basura
+es basura
+esto es basura
+pura basura
+vaya porqueria
+menuda porqueria
+que porqueria
+vaya truño
+que asco de
+que asco
+mal trabajo
+vaya trabajo mas malo
+trabajo malisimo
+pesim*
+horrible*
+patetic*
+lamentable*
+penos*
+callate
+callaos
+callaros
+cierra la boca
+calla ya
+que te calles
+no tienes ni idea
+no tiene ni idea
+no teneis ni idea
+perdida de tiempo
+tiempo perdido
+no vale nada
+no sirve para nada
+no sabes hacer tu trabajo
+no saben hacer su trabajo
+dejad de hacer el ridiculo
+verguenza de trabajo
+que verguenza de
+aburrid*
+no hay quien lo vea
+no hay quien lo escuche
+no hay quien lo aguante
+insoportable*

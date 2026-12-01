@@ -1,0 +1,10 @@
+campo,patron,motivo,regla,desde,autor
+cargo,\bCEPIA\b,"Consejo Estatal de Participación de la Infancia y la Adolescencia: reúne a menores de 8 a 17 años (art. 8 RGPD; art. 84 LOPDGDD)",regla:hablantes-excluidos-v1,2026-11-30,asistente:claude
+cargo,Consejo Estatal de Participaci[oó]n de la infancia,"Ídem, por el nombre completo del consejo",regla:hablantes-excluidos-v1,2026-11-30,asistente:claude
+cargo,^\s*joven\b,"Particular sin cargo descrito por su edad o situación personal (art. 5.1.c RGPD)",regla:hablantes-excluidos-v1,2026-11-30,asistente:claude
+cargo,\bmenor(es)? de edad\b,"Posible menor de edad (art. 8 RGPD)",regla:hablantes-excluidos-v1,2026-11-30,asistente:claude
+cargo,^\s*(alumn[oa]|estudiante)s? de (primaria|secundaria|bachillerato|la ESO|instituto|colegio),"Posible menor de edad (art. 8 RGPD)",regla:hablantes-excluidos-v1,2026-11-30,asistente:claude
+cargo,"^\s*(v[ií]ctimas?|afectad[oa]s?|superviviente|sobreviviente|familiar(es)?|madre|padre|hij[oa]|viud[oa]|herman[oa]|paciente|enferm[oa]|particular|testimonio|ciudadan[oa]|persona (afectada|con|en situaci))\b","Particular que comparece por su situación personal (víctima, afectado, familiar, paciente…): el cargo empieza por esa situación. Quien habla por una asociación (presidente, portavoz, representante) no casa y se publica (art. 5.1.c RGPD; art. 9 si revela salud)",regla:hablantes-excluidos-v1,2026-11-30,asistente:claude
+cargo,\ba t[ií]tulo (personal|particular)\b,"Comparece a título personal, sin cargo (art. 5.1.c RGPD)",regla:hablantes-excluidos-v1,2026-11-30,asistente:claude
+cargo,^\s*Para informar en relación con el objeto de la Comisión\s*$,Compareciente sin cargo público en una comisión de investigación; sin cargo descrito (art. 5.1.c RGPD),regla:hablantes-excluidos-v1,2026-12-01,asistente:claude
+cargo,^\s*empresari[oa]\s*$,Particular sin cargo público descrito solo como empresario; la comparecencia versa sobre asuntos personales (art. 5.1.c y 10 RGPD; art. 10 LOPDGDD),regla:hablantes-excluidos-v1,2026-12-01,asistente:claude

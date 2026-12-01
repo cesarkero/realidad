@@ -1,0 +1,64 @@
+# Calificativos y acusaciones sueltas (insulto o descalificación sin argumento) que la Variedad trata como UNA sola clase.
+# Autoría: asistente:claude, 2026-11-24, sin verificar; regla:autorepeticion-v3 (aprobada por el usuario). Lo lee `botlab_autorepeticion()`
+# (R/botlab_autorepeticion.R), junto con lexico_descalifica, insulto, denigra, deshumaniza, apodo, apodo_nuevo, burla, desprecio y humilla.
+# Sirve solo para medir cuánto se repite el fondo de lo que dice un perfil: un mensaje que se reduce a esta clase y a nombres de actores
+# no añade variedad. No juzga a nadie ni suma al Tono. Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final.
+# Criterio de entrada: aparece de forma suelta en mensajes cortos de varios perfiles distintos (minado en el corpus, 2026-11-24).
+# Sin etiquetas políticas ni palabras que también sirvan para describir (zurdo, facha, perro, loco, falso…): no entran, para no confundir una autodefinición con un insulto.
+verguenza
+sinverguenza*
+asco
+asqueroso*
+repugnante*
+miserable*
+mentiroso*
+mentira*
+miente
+tonto*
+idiota*
+ignorante*
+ignorancia
+cobarde*
+payaso*
+payasa*
+impresentable*
+corrupto*
+corrupta*
+corrupcion
+criminal*
+delincuente*
+delincuencia
+ladron*
+mafia
+mafioso*
+traidor*
+traicion
+psicopata*
+asesino*
+genocida*
+inutil*
+patetico*
+ridiculo*
+lamentable
+vergonzoso*
+hipocrita*
+hipocresia
+cinico*
+cinismo
+caradura*
+gentuza
+basura
+borrego*
+burro*
+buitre*
+desgraciado*
+tirano*
+dictador*
+farsa
+fraude
+estafa*
+canalla*
+cabron*
+sinvergonzon*
+vago
+vagos

@@ -1,0 +1,65 @@
+---
+title: "Metapolítica"
+subtitle: "Todo lo necesario para entender los porqués."
+description: "Todo lo necesario para entender los porqués."
+image: img/tarjetas/metapolitica.png
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+mp = FileAttachment("datos/metapolitica.json").json()
+// ENCUESTAS (2026-11-24, subagente encuestas): cifra de la tarjeta
+enc = fetch("datos/encuestas/cis_3584_cobertura_prov.json").then(r => r.ok ? r.json() : null).catch(() => null)
+num = (x, d = 0) => x == null ? "—" : x.toLocaleString("es-ES", {maximumFractionDigits: d, useGrouping: "always"})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="mp-tarjetas">
+  <a class="mp-tarjeta" href="cooperacion.html">
+    <img src="img/mp_cooperacion.png?v=20261123" alt="Mapa del mundo con la ayuda oficial al desarrollo española por país receptor">
+    <span class="mp-t-tit">Cooperación</span>
+    <span class="mp-t-txt">Dinero público de cooperación internacional: adónde va, en qué, cuánto pesa frente al resto del gasto y los documentos oficiales que lo recogen.</span>
+    <span class="mp-t-n">${mp.portada?.cooperacion ? `AOD ${mp.portada.cooperacion.anio}: ${num(mp.portada.cooperacion.aod_eur / 1e6)} M€` : ""}</span></a>
+  <a class="mp-tarjeta" href="ratios.html">
+    <img src="img/mp_ratios.png?v=20261123" alt="Gráfico de líneas: estudios del diputado medio por partido y legislatura">
+    <span class="mp-t-tit">Ratios</span>
+    <span class="mp-t-txt">Estudios, experiencia privada frente a política, edad, permanencia y voto distinto del diputado medio de cada partido, legislatura a legislatura.</span>
+    <span class="mp-t-n">${num(mp.cobertura.personas)} diputados desde 1977</span></a>
+  <a class="mp-tarjeta" href="activos.html">
+    <img src="img/mp_tertulias.png?v=20261123" alt="Barras por medio: contertulios habituales y cuántos tienen vínculo documentado">
+    <span class="mp-t-tit">Activos</span>
+    <span class="mp-t-txt">Contertulios habituales de radio y televisión con un vínculo documentado con un partido o un gobierno, medio a medio.</span>
+    <span class="mp-t-n">${mp.portada?.tertulias ? `${num(mp.portada.tertulias.contertulios)} contertulios en ${mp.portada.tertulias.medios} medios` : ""}</span></a>
+  <a class="mp-tarjeta" href="parentescos.html">
+    <img src="img/mp_parentescos.png?v=20261123" alt="Red de familias: políticos unidos por parentesco">
+    <span class="mp-t-tit">Parentescos</span>
+    <span class="mp-t-txt">Qué políticos están emparentados entre sí: padres, hijos, cónyuges, hermanos y otros parientes, con un buscador.</span>
+    <span class="mp-t-n">${mp.portada?.parentescos ? `${num(mp.portada.parentescos.familias)} familias · ${num(mp.portada.parentescos.politicos)} políticos` : ""}</span></a>
+  <a class="mp-tarjeta" href="ausencia.html">
+    <img src="img/mp_presencia.png?v=20261123" alt="Barras por grupo: parte de las votaciones del Congreso sin voto registrado">
+    <span class="mp-t-tit">Ausencia</span>
+    <span class="mp-t-txt">Qué parte de los votos de cada grupo no se emite en el escaño (sin votar o a distancia), por día de la semana y por tema.</span>
+    <span class="mp-t-n">votaciones nominales desde 2012</span></a>
+  <a class="mp-tarjeta" href="encuestas.html">
+    <img src="img/mp_encuestas.png?v=20261124" alt="Mapa de provincias coloreado según cuánto se aparta el recuerdo de voto de la muestra del CIS del resultado de 2023">
+    <span class="mp-t-tit">Encuestas</span>
+    <span class="mp-t-txt">Herramienta educativa: quién responde a una encuesta frente a la población, cómo se pondera y cómo reparte D'Hondt los escaños provincia a provincia.</span>
+    <span class="mp-t-n">${enc ? `CIS 3584: ${num(enc.provincias.reduce((a, p) => a + p.n, 0))} entrevistas en 52 provincias` : "resultado oficial de 2023 y CIS 3584"}</span></a>
+</div>`
+```
+
+## Metodología
+
+- **Ratios:** los diputados desde 1977 según los datos abiertos del Congreso, con [reglas automáticas](about.html#g-regla) sobre sus biografías oficiales.
+- **Activos:** la mesa de cada tertulia sale de lo que publican los programas y de nuestras transcripciones; los vínculos, de documentos (escaños, listas del BOE, nombramientos).
+- **Ausencia:** votaciones nominales del Congreso desde 2012; votos sin emitir por grupo, sin valoración (no se sabe por qué falta nadie).
+- **Cooperación:** OCDE-CAD, Eurostat y resoluciones del BOE, con cifras del BOE leídas del texto y [sin verificar](about.html#g-sin-verificar); no mide el efecto.
+- **Encuestas:** microdatos públicos del CIS (solo agregados), resultado oficial de 2023 de la Junta Electoral Central y población del INE; D'Hondt y barrera del 3 % de la LOREG, provincia a provincia. No es una predicción.
+- **Parentescos:** Wikidata, tomada como [referencia](about.html#g-referencia), no como fuente primaria, con los identificadores verificados por la fecha de nacimiento oficial o las legislaturas.
+
+Detalles en [Método de METAPOLÍTICA](about.qmd#metodo-metapolitica), [Activos](about.qmd#metodo-tertulias), [Parentescos](about.qmd#metodo-parentescos) y [Encuestas](about.qmd#metodo-encuestas).
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}

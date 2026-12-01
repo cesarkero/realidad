@@ -1,0 +1,4 @@
+clave,etiqueta,fecha_inicio,mes_base,valido_desde,nota
+gobierno_2018,inicio del Gobierno actual (junio de 2018),2018-06-02,2018-05,2018-06-02,Toma de posesión de Pedro Sánchez el 2 de junio de 2018. La base es el mes anterior (el nivel que se hereda).
+legislatura_xv,inicio de la legislatura actual (investidura de noviembre de 2023),2023-11-16,2023-10,2023-11-16,Investidura el 16 de noviembre de 2023 (XV legislatura). Base: mes anterior.
+crisis_precios_2021,inicio de la crisis de precios (2021),2021-01-01,2020-12,2021-01-01,La subida de precios arranca a lo largo de 2021: se toma diciembre de 2020 como base (acumulado desde el 1 de enero de 2021).

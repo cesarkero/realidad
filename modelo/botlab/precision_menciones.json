@@ -1,0 +1,49 @@
+{
+ "fecha": "2026-11-13",
+ "juez": "asistente:claude, sin verificar (30 mensajes leídos por capa; no es una verificación humana)",
+ "capas": [
+  {
+   "id": "a",
+   "nombre": "A · nombre, alias, @cuenta, #etiqueta",
+   "ok": 60,
+   "n": 60,
+   "nota": "30 al azar proporcional al corpus y 30 uno por entidad (entidades con 5 menciones o más); sin fallos. Con 60 de 60, la precisión es 0,94 o más al 95 %. El techo de A es el recuerdo, que no se mide: no ve grafías no listadas («Feijo», «Miley» se añadieron al verlas), motes ni alusiones."
+  },
+  {
+   "id": "b1",
+   "nombre": "B1 · mote",
+   "ok": 27,
+   "n": 30,
+   "nota": "Fallos: «sociata» dicho a un comentarista y «pinocho» en una frase hecha. «Pedrito» es el más dudoso de la lista."
+  },
+  {
+   "id": "b2",
+   "nombre": "B2 · cargo con su nombre completo («presidente de Argentina», «ministra de Hacienda»…)",
+   "ok": 28,
+   "n": 30,
+   "nota": "Fallos: «anterior ministro de Transportes» y «ministro de transportes chino». Se resuelve por fecha con Wikidata y el BOE."
+  },
+  {
+   "id": "b2r",
+   "nombre": "B2 · «el rey» sin más",
+   "ok": 30,
+   "n": 30,
+   "nota": "Solo si no sigue un nombre propio ni «de», y no hay señales de otra monarquía."
+  },
+  {
+   "id": "b2p",
+   "nombre": "B2 · «el presidente» sin más (retirado)",
+   "ok": 17,
+   "n": 30,
+   "nota": "Precisión 0,57: se mezcla con presidentes de otros países, de empresas y de equipos. Se probó y se retiró; no sale en la herramienta."
+  },
+  {
+   "id": "c",
+   "nombre": "C · parecido de sentido (p ≥ 0,97)",
+   "ok": 22,
+   "n": 30,
+   "nota": "Temas: 9 de 15. Entidades: 13 de 15, pero en 8 de esas 13 el mensaje sí nombra a la entidad con una grafía que A no recoge («franco», «feijo», «elon»), así que C también delata los huecos de A. A p ≥ 0,90 la precisión bajaba a 0,5 en una primera muestra, por eso el umbral."
+  }
+ ],
+ "techo": "Lo que no se ve: mensajes que hablan de alguien sin nombrarlo, sin mote listado ni cargo (ironías, «este tipo», «el de siempre») y los que solo se entienden con el contexto del vídeo. C es el único que busca algo de eso y acierta a medias."
+}

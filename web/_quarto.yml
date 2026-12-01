@@ -1,0 +1,118 @@
+project:
+  type: website
+  output-dir: _site
+  # solo las páginas .qmd (2026-11-25): sin esto, LEEME.md salía como página
+  # pública (_site/LEEME.html, en el sitemap y el buscador)
+  render:
+    - "*.qmd"
+  # tras cada render (también el de una página): OJS sin CDN, sin polyfill y comprobación de que nada viene de fuera
+  # (2026-11-17, web sin terceros; web/_sin_terceros.R, en R desde el 2026-11-25)
+  post-render: "Rscript _sin_terceros.R"
+  resources:
+    - datos/
+    - img/
+    - icono/
+    - manifest.webmanifest
+    # robots.txt (2026-11-20, usuario; revisión jurídica 9): permite todo salvo /datos/botlab/ (perfiles de SOCIAL-LAB
+    # con seudónimo) y anuncia el sitemap; el resto de /datos/ sí se puede rastrear (corregido el 2026-11-30)
+    - robots.txt
+    - sw.js
+    # DOMPurify local para la plantilla html segura (2026-11-17, XSS)
+    - estilo/purify.min.js
+    # bibliotecas de OJS, MathJax y Oswald servidas desde la propia web, con versión fija (2026-11-17, web sin terceros)
+    - estilo/terceros/
+    # 2026-12-01: módulos que las páginas cargan con import() dinámico
+    # (Quarto ya no los detecta solo)
+    - js/
+    # direcciones antiguas de las pestañas (2026-11-13): redirigen a las nuevas
+    - hoy.html
+    # 2026-11-19 (usuario): «Cómo identificar un bot» pasa al cuaderno como Nota 05
+    - about-bots.html
+    - hechos.html
+    - opinion.html
+    - index.html
+    - habla.html
+    - haz.html
+    - opina.html
+    - bot-lab.html
+    # 2026-11-24 (usuario): ACTIVOS se llama activos.html
+    - tertulias.html
+    # 2026-12-01 (usuario): Presencia se llama ausencia.html
+    - presencia.html
+
+website:
+  title: "realidad"
+  # Indexación y tarjetas para redes (2026-11-23, usuario: «lanza las mejoras para indexación»): site-url activa el
+  # sitemap.xml de Quarto; descripción e imagen para Google, Open Graph y la tarjeta grande de X.
+  site-url: "https://realidad.eu"
+  description: "La hemeroteca abierta: lo que dicen y hacen con fuente primaria."
+  image: img/tarjeta.png
+  open-graph:
+    image: img/tarjeta.png
+    locale: es_ES
+    site-name: "realidad.eu"
+  twitter-card:
+    card-style: summary_large_image
+    image: img/tarjeta.png
+    site: "@realidad_eu"
+  # sin el buscador de Quarto: solo encontraba las páginas de metodología (el contenido se carga con datos); cada sección tiene el suyo (2026-11-09)
+  search: false
+  navbar:
+    left:
+      - href: ahora.qmd
+        text: Ahora
+      - href: dicen.qmd
+        text: Dicen
+      - href: hacen.qmd
+        text: Hacen
+      - href: opinan.qmd
+        text: Opinan
+      - href: metapolitica.qmd
+        text: Metapolítica
+      - href: social-lab.qmd
+        text: Social-Lab
+    right:
+      - text: About
+        menu:
+          - href: about.qmd
+            text: Acerca del proyecto
+          - href: cuaderno.qmd
+            text: Cuaderno metodológico
+          - href: fuentes.qmd
+            text: Fuentes
+          - href: aviso-legal.qmd
+            text: Aviso legal
+      # 2026-11-23 (usuario): seguir en X, discreto; enlace simple, sin scripts de X
+      - icon: twitter-x
+        href: https://x.com/realidad_eu
+        aria-label: "Seguir a @realidad_eu en X"
+        target: _blank
+        rel: noopener noreferrer
+  page-footer:
+    center: "realidad.eu · la hemeroteca abierta (en construcción) · [Aviso legal](aviso-legal.qmd) · contacto@realidad.eu"
+
+lang: es
+
+format:
+  html:
+    theme:
+      light: [cosmo, estilo/base.scss]
+      dark: [cosmo, estilo/base.scss, estilo/oscuro.scss]
+    toc: false
+    # Enlaces externos (fuentes) en pestaña nueva, sin dejar la página
+    # (2026-11-24, usuario). Quarto añade target=_blank y rel=noopener.
+    link-external-newwindow: true
+    # MathJax local con versión fija (3.2.2, salida SVG: sin fuentes aparte), en vez de jsdelivr + polyfill de cdnjs (2026-11-17)
+    html-math-method:
+      method: mathjax
+      url: "estilo/terceros/mathjax/tex-svg-full.js"
+    page-layout: article
+    include-in-header:
+      - estilo/pwa.html
+      - estilo/seguridad.html
+    include-after-body:
+      - estilo/metodologia.html
+      - estilo/progreso.html
+      - estilo/campana_flotante.html
+      - estilo/proponer.html
+      - estilo/bienvenida.html

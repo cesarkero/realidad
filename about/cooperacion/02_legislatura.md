@@ -1,0 +1,5 @@
+Comenzamos contando la historia legislatura a legislatura. Todo desde que hay registros democráticos. Las barras de la ayuda oficial al desarrollo (AOD) suelen mostrarse en fracción del PIB, por porcentaje de gastos, etc.
+Para entenderlo de otra forma, este dinero, vaya a donde vaya, sale de los trabajadores. Por lo tanto lo más relevante es ver a cuánto tocamos por trabajador y año. ¿Donarías casi 200€ al año a causas random? Si los donarías, ¿a qué lo harías? 
+Mientras sigues trabajando que sepas que ya los has donado.
+
+Después tenemos el gráfico habitual pero con dos ejes. En las barras verás el porcentaje del PIB destinado a AOD. Parece que en los gobiernos socialistas las barras son más altas, ¿no? Pero la línea naranja muestra algo que no se debe perder de vista: la deuda. Hacer cosas endeudándose puede estar bien, si construyes una fábrica. Pero si se la pagas a otros, ¿de qué te sirve a ti? ¿No sería mejor dar menos y producir más? ¿Y si aprovecháramos este dinero para dejar de tener deudas?

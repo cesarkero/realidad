@@ -1,0 +1,12 @@
+# Formato de Python (CLAUDE.md: 4 espacios y 80 columnas salvo que no quede
+# otra; 2026-11-25). Se usa con «.venv/bin/ruff format <archivo>» sobre una
+# copia y se comprueba con procesos/90_mantener/formato_py_comprobar.py.
+line-length = 80
+indent-width = 4
+target-version = "py312"
+extend-exclude = ["procesos/99_archivo", "procesos/90_mantener/_copias",
+                  "web/_site", "sitio_beta"]
+
+[format]
+# comillas tal cual: el cambio es solo de aspecto
+quote-style = "preserve"

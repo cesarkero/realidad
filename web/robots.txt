@@ -1,0 +1,8 @@
+# realidad — datos y textos propios con licencia CC BY 4.0 (about.html#licencias).
+# Los fragmentos, fotos y logos de terceros conservan sus derechos.
+# Los perfiles de SOCIAL-LAB (con seudónimo) no se recogen en bloque.
+User-agent: *
+Allow: /
+Disallow: /datos/botlab/
+
+Sitemap: https://realidad.eu/sitemap.xml

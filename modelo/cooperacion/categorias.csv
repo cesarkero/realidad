@@ -1,0 +1,10 @@
+orden,patron,categoria,cuenta_en_suma
+1,"lector|lectora|lectorado|becas|beca |cursos de|movilidad|estancias|intercambio","Becas, lectorados y ayudas a personas",no
+2,"partidos pol","Fundaciones de partidos (actividad internacional)",si
+3,"concesi[oó]n directa.*cultur|cooperaci[oó]n cultural|promoci[oó]n del arte|acci[oó]n cultural","Cooperación cultural",si
+4,"congresos|seminarios|jornadas","Congresos, seminarios y jornadas",si
+5,"organizaciones no gubernamentales|ONGD|proyectos y programas de cooperaci|proyectos de cooperaci|convenios de cooperaci|cooperaci[oó]n para el desarrollo","ONGD y proyectos de desarrollo",si
+6,"investigaci[oó]n|proyectos conjuntos","Investigación y universidades",si
+7,"Convenio|convenio","Convenios",si
+8,"Real Decreto","Subvenciones directas (Real Decreto)",si
+9,".","Otras ayudas de cooperación",si

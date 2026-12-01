@@ -1,0 +1,88 @@
+id,tipo,ambito,institucion,ccaa,host
+dip_almeria,diputacion,provincial,dip_almeria,Andalucía,dipalme.org
+dip_cadiz,diputacion,provincial,dip_cadiz,Andalucía,www.dipucadiz.es
+dip_cordoba,diputacion,provincial,dip_cordoba,Andalucía,www.dipucordoba.es
+dip_granada,diputacion,provincial,dip_granada,Andalucía,www.dipgra.es
+dip_huelva,diputacion,provincial,dip_huelva,Andalucía,www.diphuelva.es
+dip_jaen,diputacion,provincial,dip_jaen,Andalucía,www.dipujaen.es
+dip_malaga,diputacion,provincial,dip_malaga,Andalucía,www.malaga.es
+dip_sevilla,diputacion,provincial,dip_sevilla,Andalucía,www.dipusevilla.es
+dip_huesca,diputacion,provincial,dip_huesca,Aragón,www.dphuesca.es
+dip_teruel,diputacion,provincial,dip_teruel,Aragón,www.dpteruel.es
+dip_zaragoza,diputacion,provincial,dip_zaragoza,Aragón,www.dpz.es
+dip_albacete,diputacion,provincial,dip_albacete,Castilla-La Mancha,www.dipualba.es
+dip_ciudadreal,diputacion,provincial,dip_ciudadreal,Castilla-La Mancha,www.dipucr.es
+dip_cuenca,diputacion,provincial,dip_cuenca,Castilla-La Mancha,www.dipucuenca.es
+dip_guadalajara,diputacion,provincial,dip_guadalajara,Castilla-La Mancha,www.dguadalajara.es
+dip_toledo,diputacion,provincial,dip_toledo,Castilla-La Mancha,www.diputoledo.es
+dip_avila,diputacion,provincial,dip_avila,Castilla y León,www.diputacionavila.es
+dip_burgos,diputacion,provincial,dip_burgos,Castilla y León,www.diputaciondeburgos.es
+dip_leon,diputacion,provincial,dip_leon,Castilla y León,www.dipuleon.es
+dip_palencia,diputacion,provincial,dip_palencia,Castilla y León,www.diputaciondepalencia.es
+dip_salamanca,diputacion,provincial,dip_salamanca,Castilla y León,www.lasalina.es
+dip_segovia,diputacion,provincial,dip_segovia,Castilla y León,www.dipsegovia.es
+dip_soria,diputacion,provincial,dip_soria,Castilla y León,www.dipsoria.es
+dip_valladolid,diputacion,provincial,dip_valladolid,Castilla y León,www.diputaciondevalladolid.es
+dip_zamora,diputacion,provincial,dip_zamora,Castilla y León,www.diputaciondezamora.es
+dip_barcelona,diputacion,provincial,dip_barcelona,Cataluña,www.diba.cat
+dip_girona,diputacion,provincial,dip_girona,Cataluña,www.ddgi.cat
+dip_lleida,diputacion,provincial,dip_lleida,Cataluña,www.diputaciolleida.cat
+dip_tarragona,diputacion,provincial,dip_tarragona,Cataluña,www.dipta.cat
+dip_alicante,diputacion,provincial,dip_alicante,Comunitat Valenciana,www.diputacionalicante.es
+dip_castellon,diputacion,provincial,dip_castellon,Comunitat Valenciana,www.dipcas.es
+dip_valencia,diputacion,provincial,dip_valencia,Comunitat Valenciana,www.dival.es
+dip_badajoz,diputacion,provincial,dip_badajoz,Extremadura,www.dip-badajoz.es
+dip_caceres,diputacion,provincial,dip_caceres,Extremadura,www.dip-caceres.es
+dip_coruna,diputacion,provincial,dip_coruna,Galicia,www.dacoruna.gal
+dip_lugo,diputacion,provincial,dip_lugo,Galicia,www.deputacionlugo.gal
+dip_ourense,diputacion,provincial,dip_ourense,Galicia,www.depourense.es
+dip_pontevedra,diputacion,provincial,dip_pontevedra,Galicia,www.depontevedra.gal
+dforal_bizkaia,diputacion foral,provincial,dforal_bizkaia,País Vasco,www.bizkaia.eus
+dforal_gipuzkoa,diputacion foral,provincial,dforal_gipuzkoa,País Vasco,www.gipuzkoa.eus
+dforal_araba,diputacion foral,provincial,dforal_araba,País Vasco,web.araba.eus
+cab_tenerife,cabildo,provincial,cab_tenerife,Canarias,www.tenerife.es
+cab_grancanaria,cabildo,provincial,cab_grancanaria,Canarias,www.grancanaria.com
+cab_fuerteventura,cabildo,provincial,cab_fuerteventura,Canarias,www.cabildofuer.es
+cab_lanzarote,cabildo,provincial,cab_lanzarote,Canarias,www.cabildodelanzarote.com
+cab_lapalma,cabildo,provincial,cab_lapalma,Canarias,www.cabildodelapalma.es
+cab_gomera,cabildo,provincial,cab_gomera,Canarias,www.lagomera.es
+cab_hierro,cabildo,provincial,cab_hierro,Canarias,www.elhierro.es
+cons_mallorca,consell insular,provincial,cons_mallorca,Illes Balears,www.conselldemallorca.cat
+cons_menorca,consell insular,provincial,cons_menorca,Illes Balears,www.conselldemenorca.cat
+cons_eivissa,consell insular,provincial,cons_eivissa,Illes Balears,www.conselldeivissa.es
+cons_formentera,consell insular,provincial,cons_formentera,Illes Balears,www.consellinsulardeformentera.cat
+gob_andalucia,gobierno autonomico,autonómico,gob_andalucia,Andalucía,www.juntadeandalucia.es
+gob_aragon,gobierno autonomico,autonómico,gob_aragon,Aragón,www.aragon.es
+gob_asturias,gobierno autonomico,autonómico,gob_asturias,Asturias,www.asturias.es
+gob_baleares,gobierno autonomico,autonómico,gob_baleares,Illes Balears,www.caib.es
+gob_canarias,gobierno autonomico,autonómico,gob_canarias,Canarias,www.gobiernodecanarias.org
+gob_cantabria,gobierno autonomico,autonómico,gob_cantabria,Cantabria,www.cantabria.es
+gob_clm,gobierno autonomico,autonómico,gob_clm,Castilla-La Mancha,www.castillalamancha.es
+gob_cyl,gobierno autonomico,autonómico,gob_cyl,Castilla y León,www.jcyl.es
+gob_cataluna,gobierno autonomico,autonómico,gob_cataluna,Cataluña,govern.cat
+gob_valencia,gobierno autonomico,autonómico,gob_valencia,Comunitat Valenciana,www.gva.es
+gob_extremadura,gobierno autonomico,autonómico,gob_extremadura,Extremadura,www.juntaex.es
+gob_galicia,gobierno autonomico,autonómico,gob_galicia,Galicia,www.xunta.gal
+gob_madrid,gobierno autonomico,autonómico,gob_madrid,Madrid,www.comunidad.madrid
+gob_murcia,gobierno autonomico,autonómico,gob_murcia,Murcia,www.carm.es
+gob_navarra,gobierno autonomico,autonómico,gob_navarra,Navarra,www.navarra.es
+gob_euskadi,gobierno autonomico,autonómico,gob_euskadi,País Vasco,www.euskadi.eus
+gob_rioja,gobierno autonomico,autonómico,gob_rioja,La Rioja,www.larioja.org
+parl_asturias,parlamento,autonómico,parl_asturias,Asturias,www.jgpa.es
+parl_murcia,parlamento,autonómico,parl_murcia,Murcia,www.asambleamurcia.es
+parl_cyl,parlamento,autonómico,parl_cyl,Castilla y León,www.ccyl.es
+parl_extremadura,parlamento,autonómico,parl_extremadura,Extremadura,www.asambleaex.es
+parl_euskadi,parlamento,autonómico,parl_euskadi,País Vasco,www.legebiltzarra.eus
+parl_baleares,parlamento,autonómico,parl_baleares,Illes Balears,www.parlamentib.es
+part_psoe,partido,estatal,part_psoe,,www.psoe.es
+part_pp,partido,estatal,part_pp,,www.pp.es
+part_vox,partido,estatal,part_vox,,www.voxespana.es
+part_sumar,partido,estatal,part_sumar,,movimientosumar.es
+part_podemos,partido,estatal,part_podemos,,podemos.info
+part_erc,partido,estatal,part_erc,,www.esquerra.cat
+part_junts,partido,estatal,part_junts,,junts.cat
+part_pnv,partido,estatal,part_pnv,,www.eaj-pnv.eus
+part_bildu,partido,estatal,part_bildu,,ehbildu.eus
+part_bng,partido,estatal,part_bng,,www.bng.gal
+part_cc,partido,estatal,part_cc,,coalicioncanaria.org
+part_upn,partido,estatal,part_upn,,www.upn.org

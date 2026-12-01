@@ -1,0 +1,19 @@
+archivo,descripcion,fuente,licencia
+votaciones,"Votaciones nominales del Congreso: asunto, resultado y enlace",Congreso de los Diputados (datos abiertos),Ley 37/2007 · CC BY 4.0 lo propio
+votos,"Voto de cada diputado en cada votación y la posición mayoritaria de su grupo",Congreso de los Diputados (datos abiertos),Ley 37/2007 · CC BY 4.0 lo propio
+intervenciones,"Intervenciones en las Cortes: quién, cuándo, órgano, cargo, asunto, vídeo y página del Diario (sin texto)",Diarios de Sesiones del Congreso y del Senado,Ley 37/2007 · CC BY 4.0 lo propio
+entes,"Personas y organizaciones que aparecen en algún archivo: id, nombre y QID de Wikidata",Congreso · Senado · Wikidata,CC BY 4.0 · Wikidata CC0
+vinculos,"Cargos, escaños, grupos parlamentarios y candidaturas por las que salió elegido/a",Congreso · Senado · BOE,Ley 37/2007 · CC BY 4.0 lo propio
+trayectoria,"Entradas de la biografía oficial, literales y clasificadas por ámbito (sin datos personales)",Biografías del Congreso · Senado · La Moncloa,Ley 37/2007 · CC BY 4.0 la clasificación
+wd_trayectoria,"Cargos, ocupaciones, empleadores y estudios según Wikidata, con sus referencias",Wikidata,CC0
+wd_datos,"Año de nacimiento, fecha de defunción y ORCID",Wikidata,CC0
+enlaces,"Web y perfiles públicos en redes; Facebook, Instagram y LinkedIn solo con cargo vigente",Wikidata,CC0
+fotos_oficiales,"Enlace a la foto oficial con autor y condiciones (la foto no se redistribuye aquí)",Congreso · La Moncloa,Condiciones de cada fuente (columna condiciones)
+imagenes,"Enlace a la foto de Wikimedia Commons con autor y licencia",Wikimedia Commons,La de cada foto (columna licencia)
+obra,"Libros y artículos atribuidos por ORCID o QID; candidatos, sin verificar",BNE · OpenAlex · Wikidata,CC0 · CC BY 4.0 el emparejamiento
+declaraciones,"Fragmentos literales de una intervención, con su contexto y su fuente",Diarios de Sesiones · vídeo de la sesión,Ley 37/2007 · art. 32 LPI
+relaciones,"Contraste entre una declaración y un hecho oficial; automático y sin verificar salvo que diga lo contrario",Hecho oficial enlazado · regla pública,CC BY 4.0
+medios_activos,"Piezas de medios que nombran a los activos de HACEN: título, medio, fecha y enlace",Medios (enlace al original),Metadatos · CC BY 4.0
+promesas,"Promesas detectadas en las declaraciones, con plazo y estado",Declaraciones,CC BY 4.0
+temas,"Tema de cada declaración",Clasificación propia,CC BY 4.0
+sobre,"Personas de las que trata cada declaración",Clasificación propia,CC BY 4.0

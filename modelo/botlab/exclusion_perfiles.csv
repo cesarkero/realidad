@@ -1,0 +1,12 @@
+id,categoria,campo,patron,nota
+menor_tengo_n,menor,descripcion|texto,\b(?:tengo|tenho)\s+(1[0-7])\s*(?:a[ñn]os|anos|a[ñn]itos)\b(?!\s+(?:de|como|en|desde|trabaj|casad|siendo|con|y\s+medio|aqu|viv|vien|jug|dedic|hac|ya|escrib)),"Autodeclaración «tengo N años» con N de 10 a 17 (primera persona; se excluye «tengo 13 años de/como/en…», que habla de otra cosa)."
+menor_i_am,menor,descripcion|texto,\bi\s*(?:am|'m|’m)\s+(1[0-7])\s*(?:years?|yo|y/o|y\.o)\b,Igual en inglés.
+menor_edad,menor,descripcion|texto,(?<!\bno )\bsoy\s+(?:un|una)?\s*(?:menor\s+de\s+edad|menor\s+de\s+18)\b,«soy menor de edad».
+menor_nino,menor,descripcion|texto,(?<!\bno )(?<!\bya no )\bsoy\s+(?:un|una)?\s*ni[ñn][oa]\b(?!\s+grande),«soy un niño / una niña» (primera persona).
+menor_chico_n,menor,descripcion|texto,(?<!\bno )\bsoy\s+(?:un|una)\s+(?:chic[oa]|chaval|chavala|joven|adolescente)\s+de\s+(1[0-7])\s*a[ñn]os\b,«soy un chico de 15 años».
+menor_edad_dos_puntos,menor,descripcion,\bedad\s*[:=]\s*(1[0-7])\b,Ficha en la descripción: «edad: 16».
+salud_tengo,salud,descripcion,\b(?:tengo|padezco|vivo con|superviviente de|diagnosticad[oa] de|diagnosticad[oa] con)\s+(?:un |una |mi )?(?:c[áa]ncer|diabetes|esclerosis|vih|sida|depresi[óo]n|ansiedad|bipolaridad|tdah|autismo|tea\b|epilepsia|fibromialgia|lupus|crohn|asperger|esquizofrenia|discapacidad|trastorno\w*|enfermedad\w*),Art. 9 RGPD (salud): dolencia o discapacidad declarada por la propia persona.
+salud_soy,salud,descripcion,(?<!\bno )\bsoy\s+(?:un |una )?(?:autista|bipolar|diab[ée]tic[oa]|discapacitad[oa]|asperger|epil[ée]ptic[oa]|seropositiv[oa])\b,"Art. 9 RGPD (salud): «soy autista», etc."
+orientacion_soy,orientacion,descripcion,(?<!\bno )\b(?:soy|somos|orgullos[oa] de ser)\s+(?:un |una |una persona )?(?:gay|lesbiana|bisexual|transexual|transg[ée]nero|pansexual|asexual|homosexual|no binari[oa]|queer|mujer trans|hombre trans)\b,Art. 9 RGPD (orientación sexual o identidad).
+religion_soy,religion,descripcion,(?<!\bno )\b(?:soy|somos)\s+(?:un |una )?(?:cat[óo]lic[oa]|cristian[oa]|musulm[aá]n\w*|jud[ií][oa]|ateo|atea|evang[ée]lic[oa]|budista|hinduista|agn[óo]stic[oa]|testigo de jehov[áa]|creyente)\b,Art. 9 RGPD (religión o convicciones).
+sindicato_afiliado,sindicato,descripcion,\b(?:afiliad[oa]|delegad[oa]|militante)\s+(?:de|a|en)\s+(?:ccoo|ugt|cgt|csif|sindicato\w*),Art. 9 RGPD (afiliación sindical).

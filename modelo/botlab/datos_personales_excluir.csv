@@ -1,0 +1,4 @@
+tipo,regex,motivo
+email,(?i)@(?:[\w-]+\.)*(?:gob\.es|congreso\.es|senado\.es|parlament\w*\.\w+|xunta\.gal|gencat\.cat|euskadi\.eus|juntadeandalucia\.es|madrid\.org|psoe\.es|pp\.es|vox\.es|podemos\.info|sumar\.es|ciudadanos-cs\.org|europa\.eu|rtve\.es|esradio\.fm|cope\.es|cadenaser\.com|eldiario\.es|elmundo\.es|elpais\.com|abc\.es|larazon\.es|lavanguardia\.com|europapress\.es|20minutos\.es|antena3\.com|telecinco\.es|lasexta\.com)$,"Correo en dominio de institución pública, partido o medio de comunicación"
+email,(?i)^(?:prensa|comunicacion|redaccion|info|contacto|denuncias|sugerencias|atencionalciudadano|oficinaprensa|gabinete\w*)@,Correo genérico de prensa o contacto institucional
+telefono,^(?:34)?(?:800|900|901|902|803|806|807)\d{6}$,Líneas gratuitas y de atención de empresas o servicios (se compara con solo dígitos)

@@ -1,0 +1,223 @@
+---
+title: "10 · Congreso — diputados (Constituyente – XV)"
+subtitle: "Datos abiertos del Congreso: entes, vínculos con fechas, disolución (BOE) y análisis"
+date: today
+lang: es
+format:
+  html:
+    theme:
+      light: [cosmo, ../web/estilo/base.scss]
+      dark: [cosmo, ../web/estilo/base.scss, ../web/estilo/oscuro.scss]
+    toc: true
+    toc-depth: 3
+    self-contained: true
+execute:
+  warning: true
+  message: true
+---
+
+```{r setup}
+#| include: false
+source("../_params.R")
+devtools::load_all(ROOT, quiet = TRUE)
+q <- function(sql, ...) DBI::dbGetQuery(con, sql, ...)
+```
+
+## Propósito
+
+Primer conector real. Carga desde los
+[datos abiertos del Congreso](https://www.congreso.es/es/opendata/diputados)
+a las personas que han sido diputadas en la legislatura en curso (XV), sus
+formaciones electorales y sus grupos parlamentarios, con las fechas de
+alta y baja como vínculos.
+
+- Son **datos oficiales estructurados**: no hay declaraciones ni texto
+  libre, así que no pasan por la cola de verificación.
+- Cada fichero descargado queda archivado en `fuentes/CONGRESO/diputados/`
+  y registrado como fuente, con su sha256. Cada vínculo apunta a la fuente
+  que lo acredita.
+- No se cargan las biografías: contienen datos personales que el proyecto
+  no necesita.
+
+## Descarga y carga
+
+```{r cargar}
+con <- db_conectar(DB_SQLITE)
+db_migrar(con)
+origenes_sincronizar(con, file.path(DIR_MODELO, "origenes", "origenes.csv"))
+
+DIR_DIP <- file.path(DIR_RAW, "CONGRESO", "diputados")
+descargas <- rbind(
+    congreso_descargar_diputados(DIR_DIP, sprintf("odsDiputados%02d", 0:14)),  # Constituyente … XIV
+    congreso_descargar_diputados(DIR_DIP))                                      # XV (en curso)
+descargas[, c("conjunto", "legislatura", "sha256")]
+congreso_cargar_diputados(con, descargas)
+```
+
+```{r totales}
+q("SELECT e.tipo, COUNT(*) AS n FROM ente e
+   JOIN ente_identificador i ON i.ente_id = e.id
+   WHERE i.sistema LIKE 'congreso_%' GROUP BY e.tipo")
+q("SELECT tipo, COUNT(*) AS n FROM ente_vinculo GROUP BY tipo")
+```
+
+## Trayectoria (biografía oficial)
+
+El campo `BIOGRAFIA` de cada fichero es texto libre publicado por el
+Congreso. Se trocea en entradas literales, se leen los años que cita cada
+entrada y se asigna un ámbito con las reglas de
+`modelo/trayectoria/reglas.csv` (la primera que casa, por `orden`). Para cada
+persona se usa la biografía del fichero más reciente. Si se editan las
+reglas basta con `trayectoria_reclasificar()`; no hace falta recargar.
+
+```{r trayectoria}
+REGLAS_TRAY <- trayectoria_reglas(file.path(DIR_MODELO, "trayectoria", "reglas.csv"))
+congreso_cargar_trayectoria(con, descargas, REGLAS_TRAY)
+q("SELECT ambito, COUNT(*) AS entradas, SUM(anios IS NOT NULL) AS con_anios,
+          ROUND(100.0 * SUM(anios IS NOT NULL) / COUNT(*), 1) AS pct_con_anios
+   FROM trayectoria GROUP BY ambito ORDER BY entradas DESC")
+```
+
+Lo que ninguna regla clasifica, por frecuencia. Es la lista de trabajo para
+afinar `reglas.csv`:
+
+```{r trayectoria_sin_clasificar}
+q("SELECT texto_literal, COUNT(*) AS n FROM trayectoria
+   WHERE ambito = 'sin_clasificar' GROUP BY texto_literal ORDER BY n DESC LIMIT 25")
+```
+
+## Análisis
+
+## Legislatura XV (en curso)
+
+### Bajas por fecha: la disolución
+
+```{r bajas_fecha}
+q("SELECT hasta AS fecha_baja, COUNT(*) AS n
+   FROM ente_vinculo WHERE tipo = 'diputado' AND hasta IS NOT NULL
+     AND detalle LIKE 'Leg. XV %'
+   GROUP BY hasta ORDER BY n DESC LIMIT 8")
+```
+
+La concentración de bajas en un único día corresponde a la disolución de
+las Cortes. Fuente primaria del hecho, registrada y archivada desde el BOE:
+
+```{r boe_disolucion}
+sumario <- boe_sumario("2026-10-06")
+disolucion <- sumario[grepl("disolución del Congreso", sumario$titulo), ]
+disolucion[, c("identificador", "titulo")]
+f_disolucion <- boe_registrar(con, disolucion, file.path(DIR_RAW, "BOE"))
+q("SELECT titulo, url_original, sha256 FROM fuente WHERE id = ?", params = list(f_disolucion))
+```
+
+### Quién sigue «activo» tras la disolución
+
+Hipótesis: son los miembros de la Diputación Permanente, que se mantiene
+hasta la constitución de las nuevas Cortes. Si es así, el reparto por grupo
+debería ser aproximadamente proporcional al tamaño de cada grupo.
+
+```{r activos_grupo}
+q("SELECT g.nombre AS grupo,
+          SUM(CASE WHEN v.hasta IS NULL THEN 1 ELSE 0 END) AS siguen_activos,
+          SUM(CASE WHEN v.hasta = '2026-10-06' THEN 1 ELSE 0 END) AS baja_disolucion,
+          ROUND(100.0 * SUM(CASE WHEN v.hasta IS NULL THEN 1 ELSE 0 END) /
+                SUM(CASE WHEN v.hasta IS NULL OR v.hasta = '2026-10-06' THEN 1 ELSE 0 END), 1) AS pct_activos
+   FROM ente_vinculo v JOIN ente g ON g.id = v.ente_b
+   WHERE v.tipo = 'miembro_grupo' AND v.detalle = 'Leg. XV'
+   GROUP BY g.nombre ORDER BY siguen_activos DESC")
+```
+
+### Sustituciones durante la legislatura
+
+Bajas de diputado **antes** de la disolución: renuncias, nombramientos,
+fallecimientos… (los datos abiertos no dicen el motivo).
+
+```{r sustituciones}
+q("SELECT substr(v.hasta, 1, 4) AS anio, COUNT(*) AS bajas
+   FROM ente_vinculo v
+   WHERE v.tipo = 'diputado' AND v.hasta IS NOT NULL AND v.hasta < '2026-10-06'
+     AND v.detalle LIKE 'Leg. XV %'
+   GROUP BY anio ORDER BY anio")
+```
+
+### Cambios de grupo parlamentario
+
+::: {.callout-warning}
+## Limitación de la fuente
+
+En la legislatura en curso, cada registro de los datos abiertos trae **solo el último grupo** de la
+persona. El historial de grupos se pierde: por ejemplo, José Luis Ábalos
+figura en el Grupo Mixto desde el 27/02/2024, sin rastro de su paso previo
+por el Grupo Socialista. Contar personas con varios grupos da 0, y eso es un
+artefacto de la fuente, no un dato. Las legislaturas cerradas sí traen el
+historial completo (una fila por grupo).
+:::
+
+Señal indirecta: si la persona entra en su grupo actual más de 30 días
+después de su alta como diputada, probablemente estuvo antes en otro. Son
+**candidatos a revisar**, no cambios confirmados (también aparecen así
+algunas sustituciones tardías).
+
+```{r cambios_grupo}
+q("SELECT p.nombre AS persona, g.nombre AS grupo_final,
+          d.desde AS alta_diputado, m.desde AS alta_grupo,
+          CAST(julianday(m.desde) - julianday(d.desde) AS INTEGER) AS dias
+   FROM ente_vinculo d
+   JOIN ente_vinculo m ON m.ente_a = d.ente_a AND m.tipo = 'miembro_grupo' AND m.detalle = 'Leg. XV'
+   JOIN ente p ON p.id = d.ente_a
+   JOIN ente g ON g.id = m.ente_b
+   WHERE d.tipo = 'diputado' AND d.detalle LIKE 'Leg. XV %' AND julianday(m.desde) - julianday(d.desde) > 30
+   ORDER BY dias DESC")
+```
+
+### Formación electoral → grupo parlamentario
+
+Las coaliciones electorales no coinciden con los grupos: aquí se ve qué
+formaciones acaban en cada grupo.
+
+```{r formacion_grupo}
+q("SELECT f.nombre AS formacion, g.nombre AS grupo, COUNT(DISTINCT e.ente_a) AS personas
+   FROM ente_vinculo e
+   JOIN ente f ON f.id = e.ente_b
+   JOIN ente_vinculo m ON m.ente_a = e.ente_a AND m.tipo = 'miembro_grupo' AND m.detalle = 'Leg. XV'
+   JOIN ente g ON g.id = m.ente_b
+   WHERE e.tipo = 'electo_por' AND e.detalle LIKE 'Leg. XV %'
+   GROUP BY f.nombre, g.nombre ORDER BY g.nombre, personas DESC")
+```
+
+## Histórico (Constituyente – XV)
+
+### Por legislatura
+
+Personas, altas como diputado y sustituciones (bajas antes del fin) por
+legislatura. La XV sigue abierta: sus «sin baja» son la Diputación
+Permanente.
+
+```{r por_legislatura}
+q("SELECT substr(detalle, 6, instr(substr(detalle, 6), ' ') - 1) AS legislatura,
+          COUNT(DISTINCT ente_a) AS personas, COUNT(*) AS altas
+   FROM ente_vinculo WHERE tipo = 'diputado'
+   GROUP BY legislatura ORDER BY MIN(desde)")
+```
+
+### Trayectorias más largas
+
+Por identidad de nombre en el Congreso. Pendiente de confirmar con Wikidata
+(posibles homónimos entre legislaturas lejanas).
+
+```{r trayectorias}
+q("SELECT e.nombre, COUNT(DISTINCT substr(v.detalle, 1, instr(v.detalle, ' · '))) AS legislaturas,
+          MIN(v.desde) AS primera_alta, MAX(COALESCE(v.hasta, 'en curso')) AS ultima_baja
+   FROM ente_vinculo v JOIN ente e ON e.id = v.ente_a
+   WHERE v.tipo = 'diputado'
+   GROUP BY e.id ORDER BY legislaturas DESC, primera_alta LIMIT 15")
+```
+
+### Trazabilidad
+
+```{r fuentes}
+q("SELECT f.titulo, f.fecha_publicacion, f.sha256, COUNT(v.id) AS vinculos
+   FROM fuente f LEFT JOIN ente_vinculo v ON v.fuente_id = f.id
+   WHERE f.origen_id = 'congreso_opendata' GROUP BY f.id")
+DBI::dbDisconnect(con)
+```

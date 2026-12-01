@@ -1,0 +1,28 @@
+# allowed_domains para api_webs.py --dominios (archivado el 2026-11-24 en procesos/99_archivo/py/; la búsqueda de webs se hace ahora desde la sesión, sin la API): partidos, instituciones y redes oficiales (sin prensa ni agregadores).
+# Los ayuntamientos y diputaciones tienen miles de dominios: si se usa esta lista, esos perfiles quedan fuera.
+psoe.es
+pp.es
+voxespana.es
+movimientosumar.es
+podemos.info
+esquerra.cat
+congreso.es
+senado.es
+x.com
+instagram.com
+facebook.com
+tiktok.com
+youtube.com
+parlamentodeandalucia.es
+parlament.cat
+parlamento-cantabria.es
+parlamentodecanarias.org
+parlamentodegalicia.gal
+parlamentoextremadura.es
+parlamentonavarra.es
+asambleamadrid.es
+cortesaragon.es
+cortesclm.es
+ccyl.es
+parlamentbalears.org
+parlamentvalencia.es

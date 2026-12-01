@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Retiradas, datos personales y RGPD (por correo, nunca aquí)
+    url: mailto:contacto@realidad.eu
+    about: "Pedir la retirada de una cuenta o de un dato, ejercer los derechos de protección de datos (arts. 15-22 RGPD) o avisar de un dato personal publicado. Nunca por incidencia pública: lo que se escribe aquí no se puede borrar del todo."
+  - name: Fallos de seguridad (por correo, nunca aquí)
+    url: mailto:contacto@realidad.eu
+    about: "Ver .github/SECURITY.md. No publiques el fallo en una incidencia."

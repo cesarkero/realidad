@@ -1,0 +1,43 @@
+---
+title: "Cuaderno metodológico"
+subtitle: "Las pruebas que se hacen antes de fiarse de una herramienta o de una cifra, con sus datos y su código."
+description: "Las pruebas que se hacen antes de fiarse de una herramienta o de una cifra, con sus datos y su código."
+---
+
+[← Acerca del proyecto](about.qmd){.volver}
+
+Este proyecto publica datos calculados con reglas fijas sobre fuentes primarias. Cada regla y cada herramienta se ponen a prueba antes de usarlas, y aquí se cuenta cómo. Las notas siguen siempre el mismo orden:
+
+- **Pregunta:** qué se quiere saber y para qué decisión del proyecto.
+- **Datos:** de dónde salen, cuántos son y cómo se eligieron.
+- **Método:** cada paso, en el orden en que se hace.
+- **Resultados:** las cifras, con su incertidumbre.
+- **Qué significa:** lo que se puede concluir y lo que no.
+- **Limitaciones:** lo que la prueba no mide.
+- **Cómo repetirla:** el código y los datos para hacerla otra vez.
+
+Una prueba que sale mal también se publica, porque explica por qué algo no se usa.
+
+## Notas
+
+::: {.cuaderno-lista}
+
+**[Nota 01 · Transcripción oficial y automática](transcripcion.qmd)** <span class="li-meta">noviembre de 2026 · cerrada</span>
+¿Cuánto se parece lo que publica La Moncloa de sus ruedas de prensa a lo que transcribe Whisper en un PC doméstico a partir del mismo vídeo? Coinciden 98 de cada 100 palabras. Las diferencias muestran qué se edita y dónde se equivoca la máquina.
+
+**[Nota 02 · Whisper por lotes](nota-02-lotes.qmd)** <span class="li-meta">noviembre de 2026 · abierta</span>
+El modo por lotes transcribe unas 6 veces más rápido, pero se salta frases. Por qué no se usa y qué falta medir.
+
+**[Nota 03 · Diferencias entre grupos parlamentarios](nota-03-grupos.qmd)** <span class="li-meta">noviembre de 2026 · se actualiza cada día</span>
+¿Se distinguen los grupos del Congreso en estudios, edad y disciplina de voto? Prueba de Kruskal-Wallis legislatura a legislatura, con la corrección por hacer muchas pruebas a la vez.
+
+**[Nota 04 · Cómo se calcula el SOCIESCORE™](nota-04-sociescore.qmd)** <span class="li-meta">noviembre de 2026</span>
+Cinco ejes (variedad, tono, elaboración, participación y amplitud), su media simple como nota A-E con cortes fijos y el aviso de coincidencia de textos: describen los mensajes de una cuenta en la base. Del mensaje a la letra, con un caso práctico por eje, la validación y el techo de cada uno y apuntes de estadística (valor p, FDR, entropía, validación cruzada…).
+
+**[Nota 05 · Cómo identificar un bot](nota-05-bots.qmd)** <span class="li-meta">noviembre de 2026</span>
+Qué señales delatan la automatización, cuánto pesa cada una y por qué ninguna basta sola, con recuentos reproducibles sobre un conjunto público de cuentas etiquetadas.
+
+**[Nota 06 · De las entrevistas a los escaños](nota-06-encuestas.qmd)** <span class="li-meta">noviembre de 2026</span>
+Con los microdatos del CIS 3584: quién responde frente a la población, provincia a provincia; qué corrigen los pesos y qué no (el recuerdo de voto); qué cambia cada cocina, y cómo reparte D'Hondt con la barrera del 3 %. El motor reproduce los 350 escaños oficiales de 2023.
+
+:::

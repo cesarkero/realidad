@@ -1,0 +1,42 @@
+qid,tipo,sigla,nombre,nota
+Q833196,sindicato,UGT,Unión General de Trabajadores,confederación estatal
+Q2001535,sindicato,CCOO,Comisiones Obreras,confederación estatal
+Q550420,sindicato,CNT,Confederación Nacional del Trabajo,confederación estatal
+Q1124863,sindicato,CGT,Confederación General del Trabajo,confederación estatal
+Q1841347,sindicato,USO,Unión Sindical Obrera,confederación estatal
+Q5394134,sindicato,CSIF,Central Sindical Independiente y de Funcionarios,confederación estatal
+Q3061014,sindicato,ELA,Eusko Langileen Alkartasuna-Solidaridad de los Trabajadores Vascos,País Vasco y Navarra
+Q3322313,sindicato,LAB,Langile Abertzaleen Batzordeak,País Vasco y Navarra
+Q3307034,sindicato,CIG,Confederación Intersindical Galega,Galicia
+Q3297960,sindicato,INTG,Intersindical Nacional dos Traballadores Galegos,Galicia; precursora de la CIG
+Q12385926,sindicato,CUT,Central Unitaria de Traballadores,Galicia
+Q11030532,sindicato,Intersindical-CSC,Intersindical-CSC,Cataluña
+Q54749873,sindicato,Intersindical Canaria,Intersindical Canarias,Canarias
+Q3323253,sindicato,SAT,Sindicato Andaluz de Trabajadores,Andalucía
+Q385622,sindicato,SOC,Sindicato de Obreros del Campo,Andalucía; precursor del SAT
+Q3106980,sindicato,Solidaridad Obrera,Solidaridad Obrera,precursora de la CNT (1907)
+Q3489419,sindicato,Solidaridad Obrera,Solidaridad Obrera,escisión anarcosindicalista (1990)
+Q8350531,sindicato,COS,Coordinadora Obrera Sindical,Cataluña · Baleares · Comunidad Valenciana
+Q4891890,sindicato,SU,Sindicato Unitario,estatal (1976)
+Q11953851,federacion,UGT,UGT de Catalunya,federación territorial de UGT
+Q11953852,federacion,UGT,UGT Illes Balears,federación territorial de UGT
+Q20543557,federacion,UGT,UGT-Galicia,federación territorial de UGT
+Q112270308,federacion,UGT,UGT del País Valencià,federación territorial de UGT
+Q5857446,federacion,UGT,Federación de Trabajadores de la Enseñanza,federación de UGT
+Q8961012,federacion,UGT,Federación Nacional de Trabajadores de la Tierra,federación de UGT
+Q11914913,federacion,CCOO,Comisiones Obreras de Cataluña,federación territorial de CCOO
+Q8348478,federacion,CCOO,Comisiones Obreras de Euskadi,federación territorial de CCOO
+Q5779067,federacion,CCOO,Comisiones Obreras de Andalucía,federación territorial de CCOO
+Q12386349,federacion,CCOO,Comisións Obreiras de Galicia,federación territorial de CCOO
+Q11914911,federacion,CCOO,Comissions Obreres de les Illes Balears,federación territorial de CCOO
+Q11954050,federacion,USO,Unión Sindical Obrera de Cataluña,federación territorial de USO
+Q11910303,federacion,CGT,Confederació General del Treball de Catalunya,federación territorial de CGT
+Q12386400,federacion,CNT,Confederación Rexional Galaica,federación territorial de CNT
+Q50809627,cargo,UGT,Secretario general de la Unión General de Trabajadores,cargo (P39)
+Q79588988,cargo,UGT,Secretario general de UGT de Cataluña,cargo (P39)
+Q112270291,cargo,UGT,Secretario general de UGT del País Valencià,cargo (P39)
+Q79630206,cargo,CCOO,Secretario general de Comisiones Obreras,cargo (P39)
+Q43116261,cargo,CCOO,Secretario general de Comisiones Obreras de Cataluña,cargo (P39)
+Q3393986,cargo,CNT,Secretario general de la CNT,cargo (P39)
+Q62578160,cargo,ELA,Secretario general de ELA,cargo (P39)
+Q126169010,cargo,CIG,Secretario general de la CIG,cargo (P39)

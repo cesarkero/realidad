@@ -1,0 +1,4 @@
+id,tipo_pieza,propio,canal_id,modo,version,nota
+parlamento_canal,.,.,^(rtve_parlamento|yt_congreso|yt_senado)$,integra,v1,"Canales de las cámaras y de su señal institucional (2026-11-15, usuario): sesiones y comparecencias oficiales, íntegras."
+acto_publico,^(mitin|rueda_prensa|parlamento)$,.,.,integra,v2,"Actos públicos (ruedas de prensa, discursos, mítines, sesiones): íntegros sea cual sea el canal que los emita (2026-11-16, usuario; art. 33.2 LPI, informar de la actualidad, y art. 13 para los debates parlamentarios). Lo retirado u oculto lo decide antes modelo/medios/tdm.csv (desde el 2026-11-19 no hay fila «retirar» aquí)."
+resto,.,.,.,tramos,v1,"Todo lo demás: tertulias, magacines, programas, entrevistas en programas, cortes y los actos emitidos por un medio, y lo dudoso: solo los tramos analizados con su contexto (≈1 min antes y después) y el enlace al original."

@@ -1,0 +1,87 @@
+tabla,codigo,valor,nota
+intencion,1,PSOE,INTENCIONGR y VOTOSIMG (CIS 3584) → candidatura 2026; códigos no listados → OTROS
+intencion,2,PP,
+intencion,1501,PP,UPN-PP: coalición en Navarra
+intencion,3,VOX,
+intencion,30,FA,
+intencion,901,ERC,
+intencion,8,PODEMOS,
+intencion,28,SALF,
+intencion,1602,BILDU,
+intencion,1004,COMPROMIS,
+intencion,101,ADELANTE,
+intencion,902,JUNTS,
+intencion,1201,BNG,
+intencion,1601,PNV,
+intencion,508,UPC,
+intencion,404,ARAMES,
+intencion,507,CC,
+intencion,202,TE,
+intencion,802,SORIAYA,
+intencion,8996,BLANCO,
+intencion,9977,NULO,
+intencion,9997,NOVOTA,
+intencion,9998,NS,
+intencion,9999,NC,
+amplio,21,FA,"Cascada (simpatía, cercanía, partido que gustaría que ganase): Sumar → Frente Amplio"
+amplio,9,FA,IU → Frente Amplio
+amplio,1301,FA,Más Madrid → Frente Amplio
+amplio,912,FA,Comuns → Frente Amplio
+amplio,203,FA,CHA → Frente Amplio
+amplio,4,PODEMOS,Unidas Podemos → Podemos
+amplio,1001,COMPROMIS,Compromís → Compromís
+amplio,401,ARAMES,MÉS → Ara Més
+amplio,503,CC,CCa → CC
+amplio,502,CC,NC → CC
+amplio,9993,,"No es un partido («cita el mismo», «la izquierda/derecha», ninguno, NS, NC): sin respuesta"
+amplio,8993,,
+amplio,8994,,
+amplio,9997,,
+amplio,9998,,
+amplio,9999,,
+amplio,9977,,
+recuerdo,1,PSOE,RECUERDO (participación y voto el 23-J de 2023) → categoría; no listados → sin dato
+recuerdo,2,PP,
+recuerdo,3,VOX,
+recuerdo,21,SUMAR,
+recuerdo,901,ERC,
+recuerdo,902,JUNTS,
+recuerdo,1602,BILDU,
+recuerdo,1601,PNV,
+recuerdo,1201,BNG,
+recuerdo,503,CC,
+recuerdo,1501,UPN,
+recuerdo,6,OTROS,
+recuerdo,8995,OTROS,
+recuerdo,8996,BLANCO,
+recuerdo,9977,NULO,
+recuerdo,9997,ABST,
+recuerdo,9995,NUEVO,Sin edad o sin derecho a voto en 2023
+recuerdo,9996,NUEVO,
+recuerdo,9998,NR,No recuerda
+recuerdo,9999,NR,No contesta
+heredera,PSOE,PSOE,Recuerdo 2023 → candidatura heredera en 2026 (repartir indecisos por recuerdo)
+heredera,PP,PP,
+heredera,UPN,PP,
+heredera,VOX,VOX,
+heredera,SUMAR,FA,"Simplificación: Frente Amplio reúne a la mayor parte de Sumar en 2026; parte puede ir a Podemos u otras listas"
+heredera,ERC,ERC,
+heredera,JUNTS,JUNTS,
+heredera,BILDU,BILDU,
+heredera,PNV,PNV,
+heredera,BNG,BNG,
+heredera,CC,CC,
+heredera,OTROS,OTROS,
+heredera,BLANCO,BLANCO,
+jec,PSOE,PSOE,Siglas de la JEC (BOE-A-2023-18907) → categoría de recuerdo; no listadas → OTROS
+jec,PSC,PSOE,
+jec,PP,PP,
+jec,VOX,VOX,
+jec,SUMAR,SUMAR,
+jec,ERC,ERC,
+jec,JUNTS,JUNTS,
+jec,EH Bildu,BILDU,
+jec,EAJ-PNV,PNV,
+jec,BNG,BNG,
+jec,CCa,CC,
+jec,UPN,UPN,

@@ -1,0 +1,37 @@
+nombre,ente_id,qid,decision,motivo,creado_por
+Santiago Abascal,ent_d94098d89c658fd7,,si,"homónimo: Santiago Abascal Escuza (diputado, su padre) murió en 2017; el programa lo presenta como líder de Vox",asistente:claude
+Soraya Rodríguez,ent_1be3c828825113fd,,si,"única con cargo; el programa la presenta como exportavoz del PSOE",asistente:claude
+Ernest Urtasun,ent_4ff8b26aba4f1e9b,,si,"nombre poco frecuente; única persona con ese nombre",asistente:claude
+Mónica García,ent_f06d4e634f04b199,,si,"única Mónica García con cargo en la base; clips de Al Rojo Vivo con la ministra",asistente:claude
+Nicolás Redondo,ent_41dafd0ef39bab86,,si,"homónimo: Nicolás Redondo Urbieta (su padre) murió en 2023",asistente:claude
+Cristina Almeida,ent_f8fa8e98f7c7c2b3,,si,"la abogada y exdiputada de IU, tertuliana conocida de laSexta",asistente:claude
+Elena Pisonero,ent_ad6a8ded9e1fb394,,si,"nombre raro (unas 2 personas en España, INE); exsecretaria de Estado de Comercio",asistente:claude
+Luz Rodríguez,ent_f43001dc1a28da9e,,no,"dudosa: nombre frecuente (unas 67 personas, INE) y sin segundo dato",asistente:claude
+Lucía Méndez,ent_de4885fcbec3a908,,no,"dudosa: la contertulia es la periodista; la diputada de la base no consta que sea ella",asistente:claude
+Angélica Rubio,ent_81d24ee9a7984654,,no,"dudosa: sin segundo dato que una a la periodista con la persona de la base",asistente:claude
+Ana Pastor,ent_b944befa75c5794d,,no,"homónimo: la contertulia es la periodista, no la exministra del PP",asistente:claude
+Carlos Sánchez,ent_91e230c684bf672b,,no,"homónimo: nombre muy frecuente; el contertulio de la SER es periodista",asistente:claude
+Pedro Jiménez,ent_42d7a163b4286a81,,no,"homónimo: Pedro Jiménez Galán murió en 2021",asistente:claude
+Alfonso Serrano,,Q5667180,no,"homónimo de Wikidata: economista chileno; el contertulio es el político del PP de Madrid",asistente:claude
+Esperanza García,,Q21402415,no,"homónimo de Wikidata: la abogada y política murió en 2025",asistente:claude
+José Luis Gómez,,Q961311,no,"homónimo de Wikidata: el actor",asistente:claude
+Nicolás Redondo,,Q3296350,no,"homónimo de Wikidata: el sindicalista (padre); el contertulio es Redondo Terreros",asistente:claude
+José Marcos,ent_0b83e53505015983,,no,"homónimo: José Luis Marcos Merino (diputado) no es el periodista José Marcos de Las mañanas de RNE",asistente:claude
+Rafa López,ent_39ceff1a9f30e612,,no,"homónimo de Rafael López Martín de la Vega (diputado, última Leg. V): el programa lo presenta como sociólogo (2026-11-09)",asistente:claude
+José Castro,ent_542459a7fdaf575a,,no,"homónimo de José Castro Álvarez (diputado, última Leg. IV): es el exjuez José Castro (caso Nóos) (2026-11-09)",asistente:claude
+Alberto Pérez,ent_ef8c02f78f993a64,,no,"homónimo de Alberto Pérez Ferre (diputado, última Leg. VI): analista político y autor (La noche en 24h) (2026-11-09)",asistente:claude
+Gema López,ent_ef98315e722463e6,,no,"homónimo de Gema López Somoza (diputado, última Leg. XIV): presentadora y colaboradora de Antena 3 (2026-11-09)",asistente:claude
+Manuel Hernández,ent_dafb752dcd82b161,,no,"homónimo de Manuel Hernández Muñoz (diputado, última Leg. XIII): el programa lo presenta como abogado (2026-11-09)",asistente:claude
+María González,ent_dd97fc0aa9f3f1fa,,no,"homónimo de María González Veracruz (diputado, última Leg. XII): el programa la presenta como activista (2026-11-09)",asistente:claude
+Miguel González,ent_514369f3a348f4e0,,no,"homónimo de Miguel González Rodríguez (diputado, última Leg. IX): periodista de El País (2026-11-09)",asistente:claude
+José Manuel González,ent_1a219ffdedce7430,,no,"homónimo de José Manuel González García (diputado, última Leg. V): sin relación conocida con el diputado de las legislaturas II-V (nombre muy frecuente) (2026-11-09)",asistente:claude
+Manuel Marín,ent_e9b0057a4bdb5158,,no,"homónimo: en la mesa de periodistas de Los desayunos de TVE y en COPE es el periodista (ABC, Vozpópuli), no Manuel Marín González, expresidente del Congreso (2026-11-10)",asistente:claude
+Joaquín Sánchez,ent_d1f4006f459f0c79,,no,"homónimo de Joaquín Manuel Sánchez Garrido (diputado del PP por Toledo, Leg. VII; alcalde de Toledo, nacido en 1942): ningún dato lo sitúa en la tertulia de Onda Regional de Murcia (2025-2026); nombre frecuente (INE ~1.700) y el programa no da cargo ni partido (2026-11-10)",asistente:claude
+Inmaculada Sánchez,ent_190ca42c7d92209e,,no,"homónima de Inmaculada Sánchez Roca (senadora del PSOE por Murcia desde 2023): en Los desayunos de TVE (2017-2020) se sienta en la mesa de periodistas (con Lucía Méndez, Pedro J. Ramírez, Enric Juliana), años antes del escaño; nombre frecuente (INE ~1.300) (2026-11-10)",asistente:claude
+David Navarro,ent_c14e548b85e0cacc,,no,"homónimo de David Navarro García (secretario general para la Unión Europea, compareciente en el Congreso): en A vivir que son dos días (SER, 2025) comenta la semana con Pere Aznar, Carles Cuevas y Marina Lobo, sección de humor; ningún dato los une; nombre frecuente (INE ~1.400) (2026-11-10)",asistente:claude
+Marina Fernández,ent_0bba3a364c3cdc07,,no,"homónima de Marina Fernández Andújar (presidenta de Adolescència Lliure de Mòbils, compareciente en el Congreso): en la SER (Hoy por Hoy, La Ventana) es «la periodista Marina Fernández»; nombre frecuente (INE ~1.900) (2026-11-10)",asistente:claude
+Jordi Juan,ent_bb2302cd4d16fdaa,,no,"homónimo de Jordi de Juan i Casadevall (diputado de CiU por Girona, Leg. VII): en Los desayunos de TVE y en RNE es «Jordi Juan, director del periódico La Vanguardia»; además el nombre de la base lleva «de Juan» (2026-11-10)",asistente:claude
+Teresa Rodríguez,ent_f687a9204887deee,Q17280089,si,"Teresa Rodríguez-Rubio (Podemos, luego Adelante Andalucía): clips de Al Rojo Vivo y laSexta Xplica desde 2015-03 la presentan como «candidata de Podemos a la Junta de Andalucía» y «líder de Podemos en Andalucía»",asistente:claude
+Teresa Rodríguez,ent_462181f54c0610ce,Q20005786,no,"María Teresa Rodríguez Barahona (diputada del PSOE, n. 1949): los programas nunca la presentan; la contertulia es la de Podemos",asistente:claude
+Gonzalo Boye,ent_107c607fb87950d7,,si,"única persona con ese nombre en la base; los clips de Más Vale Tarde y Al Rojo Vivo (2013-) lo presentan como abogado de la acusación popular en el caso Bárcenas",asistente:claude
+Irene Montero,ent_b7f1833bef88b7c1,Q21706297,si,"única persona con ese nombre; los clips de laSexta Xplica y Al Rojo Vivo (2014-) la presentan como responsable de Movimientos Sociales de Podemos",asistente:claude

@@ -1,0 +1,7 @@
+orden,etapa,patron,nota
+1,posgrado,"\b(m[áa]ster|master|mba|posgrado|postgrado|doctor(ad[oa])?|doctorando|postgraduad[oa]|posgraduad[oa]|ph\.?\s?d|diploma de estudios avanzados|diplomad[oa] en estudios avanzados|d\.?e\.?a\.?|programa (de )?(alta )?direcci[óo]n|pdd|pdg|amp|executive|especialista universitari[oa]|experto universitari[oa]|curso superior|cursos? de doctorado|tesina|llm|ll\.m)\b","Posgrado: máster, doctorado, programas de dirección, especialista o experto universitario."
+2,universidad,"\b(licenciad[oa]|licenci[óo]|se gradu[óo]|licenciatura|diplomad[oa]|diplomatura|grado en|graduad[oa] en|ingenier[oa]|ingenier[íi]a|arquitect[oa]|arquitectura|magisterio|maestr[oa] de|estudios universitarios|carrera de|facultad|perit[oa]|aparejador)\b","Estudios universitarios (también Magisterio y escuelas técnicas)."
+3,fp,"\b(formaci[óo]n profesional|f\.?p\.?\s?(i|ii|1|2)?|ciclo formativo|t[ée]cnic[oa] (superior|especialista|auxiliar) en|m[óo]dulo profesional|maestr[ií]a industrial|oficial[íi]a industrial)\b","Formación profesional."
+4,bachillerato,"\b(bachiller(ato)?|b\.?u\.?p\.?|c\.?o\.?u\.?|preuniversitario|segunda ense[ñn]anza|ense[ñn]anza media|selectividad)\b","Bachillerato o enseñanza media (BUP, COU, segunda enseñanza)."
+5,secundaria,"\b(e\.?s\.?o\.?|educaci[óo]n secundaria|secundaria)\b","Educación secundaria obligatoria."
+6,primaria,"\b(e\.?g\.?b\.?|primaria|primera ense[ñn]anza|estudios primarios|ense[ñn]anza (general )?b[áa]sica|escuela nacional|parvulario|educaci[óo]n infantil)\b","Primaria o EGB."

@@ -1,0 +1,313 @@
+---
+title: "Ratios"
+subtitle: "Cómo han cambiado los diputados de cada partido, legislatura a legislatura, desde 1977."
+description: "Cómo han cambiado los diputados de cada partido, legislatura a legislatura, desde 1977."
+---
+
+[← Metapolítica](metapolitica.qmd){.mp-volver}
+
+```{ojs}
+//| echo: false
+//| output: false
+mp = FileAttachment("datos/metapolitica.json").json()
+ens = FileAttachment("datos/ratios_ensenanza.json").json()
+// Población de referencia (2026-11-24, regla:poblacion-ratios-v1): línea gris solo donde hay serie oficial comparable
+pobl = FileAttachment("datos/ratios_poblacion.json").json()
+ENS = new Map(ens.filas.map(r => [`${r.leg}|${r.familia}|${r.etapa}`, r]))
+wilson = (k, n, z = 1.96) => { const p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)); return [(c - h) / d, (c + h) / d]; }
+num = (x, d = 2) => x == null ? "—" : x.toLocaleString("es-ES", {maximumFractionDigits: d})
+pct = x => x == null ? "—" : `${(100 * x).toLocaleString("es-ES", {maximumFractionDigits: 2})} %`
+NIVEL = ["", "secundaria", "bachillerato o FP medio", "FP superior", "carrera", "doctorado"]
+anios = v => v == null ? "—" : `${num(v, 1)} años`
+cob = mp.cobertura
+METRICAS = [
+  {k: "estudios", c: "Estudios", n: "estudios_n", t: "Estudios del diputado medio", fmt: v => `${num(v)} (${NIVEL[Math.round(v)]})`, ajustar: true, pob: "estudios", pob_fmt: v => `${num(v)} (escala 1-5)`,
+   nota: "Nivel de formación más alto que cita la biografía oficial: 1 secundaria, 2 bachillerato o FP de grado medio, 3 FP de grado superior, 4 carrera, 5 doctorado. Media de quienes lo indican; quien no lo indica no cuenta (no es «sin estudios»)."},
+  {k: "formacion_acum", c: "Formación acumulada", n: "formacion_acum_n", t: "Formación acumulada del diputado medio", fmt: v => num(v), pob: "formacion_acum", pob_fmt: v => `${num(v)} (cota inferior)`,
+   extra: f => `${pct(f.formacion_acum_extra)} con más de una carrera o máster, o doctorado`,
+   nota: "Todos los títulos de la biografía oficial, no solo el más alto (escala pública en modelo/ratios/formacion_escala.csv). Base: 1 secundaria, 2 bachillerato o FP medio, 3 FP superior, 3,5 diplomatura o grado solo, 4 licenciatura. Licenciatura, ingeniería o arquitectura valen 4; un grado solo, 3,5 (por debajo de la licenciatura); grado más máster equivale a una licenciatura (4). Suman: cada carrera o máster de más, 0,5; cada doctorado, 1. Se lee la biografía con más títulos (Congreso, Senado o La Moncloa) para no contar dos veces el mismo. Techo: una frase con dos títulos («en Derecho y en Ciencias Políticas») cuenta como uno."},
+  {k: "p_publica", c: "Universidad pública", n: "cob", t: "Universidad pública (% de quienes tienen dato)", fmt: pct, dom: [0, 1], banda: true,
+   get: (l, fa) => { const r = ENS.get(`${l}|${fa}|universidad`); return r && r.cob >= 10 ? r : null; },
+   extra: f => `${f.publica} públicos · ${f.privada} privados · ${f.mixta} mixtos · 95 %: ${pct(f.ic95[0])}–${pct(f.ic95[1])}\ncon título declarado: ${f.con_titulo_declarado}`,
+   tip: p => `${p.n} de ${p.f.n} diputados con dato de centro`,
+   nota: `Proporción de diputados con universidad pública entre quienes tienen centro de titularidad conocida; la banda es el intervalo de Wilson al 95 %. Pública: todos sus centros lo son; mixta: públicos y privados. ${ens.notas.limites} ${ens.notas.intervalo} No se dibujan los grupos con menos de 10 personas con dato. Fuentes: biografías oficiales, Wikidata (P69) y Teseo; titularidad en modelo/ratios/centros.csv. Una persona con carrera sin centro conocido no cuenta.`},
+  {k: "escolar", c: "Enseñanza escolar", especial: "escolar",
+   nota: `Proporción de diputados con colegio o instituto público entre quienes tienen centro de titularidad conocida. ${ens.notas.limites} Sin desglose por partido: con tan pocos datos no sería fiable.`},
+  {k: "ratio_pp", c: "Privada / política", n: "ratio_pp_n", t: "Experiencia privada / política", fmt: v => num(v), ref: 1, ref_t: "mitad y mitad", log: true, flechas: ["↑ más privada", "↓ más política"],
+   extra: f => `${num(f.anios_privada, 0)} años de empleo fuera / ${num(f.anios_politica, 0)} años en política (suma del grupo)`,
+   nota: "Años de empleo fuera de la política divididos entre años de cargo público o de partido (escaños incluidos), sumados en todo el grupo y acumulados hasta el inicio de la legislatura. 1 es mitad y mitad; por debajo de 1, más política que vida profesional fuera de ella. Las biografías rara vez fechan los empleos: solo cuentan quienes fechan alguno, así que la muestra es pequeña (punto hueco: menos de 10 personas) y sesgada hacia quien detalla su vida profesional."},
+  {k: "anios_cortes", c: "Años en las Cortes", n: "anios_cortes_n", t: "Años de escaño en las Cortes antes de la legislatura (mediana)", fmt: anios, dom0: true,
+   extra: f => `media ${anios(f.anios_cortes_media)} · ${pct(f.anios_cortes_nuevos)} sin escaño previo`,
+   nota: "Mediana de los años como diputado o senador acumulados antes de empezar la legislatura. Fechas de alta y baja de los datos abiertos del Congreso y del Senado; para el Senado, también Wikidata (P39 «senador de España» con fechas). Un 0 dice que más de la mitad del grupo estrenaba escaño. Techo: el Senado anterior a los datos abiertos solo está si Wikidata lo fecha."},
+  {k: "anios_autonomico", c: "Años en parlamento autonómico", n: "anios_autonomico_n", t: "Años previos en un parlamento autonómico (mediana de quienes lo tuvieron)", fmt: anios, dom0: true,
+   extra: f => `${pct(f.autonomico_pct)} del grupo con escaño autonómico antes · ${f.autonomico_alguna} con alguno documentado (con o sin fecha)`,
+   nota: `Mediana de los años de escaño en un parlamento autonómico antes de la legislatura, solo entre quienes lo tuvieron. Fuentes: biografía oficial («Diputado del Parlamento de…», con sus años) y Wikidata (P39 con fechas; sin fecha de fin, un mandato de 4 años). Aviso de cobertura: de ${num(cob.personas, 0)} diputados, ${num(cob.autonomico, 0)} tienen escaño autonómico documentado y ${num(cob.autonomico_fechado, 0)} con fechas; quien no tiene QID de Wikidata (${num(cob.personas - cob.wikidata, 0)}) solo cuenta por su biografía. No mide a quien no lo documenta.`},
+  {k: "edad", c: "Edad media", n: "edad_n", t: "Edad media", fmt: v => `${num(v, 1)} años`, pob: "edad",
+   nota: "Edad media de los diputados al empezar la legislatura. La fecha de nacimiento es la de Wikidata, de su identificador verificado o, si no lo está, de la única propuesta que coincide en nombre exacto y legislatura. Se usa solo para medias por grupo; ninguna edad individual se publica con un identificador sin verificar. Quien no tiene fecha no cuenta."},
+  {k: "mujeres_pct", c: "Mujeres", n: "mujeres_n", t: "Mujeres entre los diputados", fmt: pct, dom0: true, pob: "mujeres", pob_fmt: pct,
+   get: (l, fa) => { const f = mp.filas.find(r => r.leg === l && r.familia === fa), n = f ? (f.mujeres ?? 0) + (f.hombres ?? 0) : 0; return n ? {...f, mujeres_n: n, mujeres_pct: f.mujeres / n} : null; },
+   extra: f => `${f.mujeres} mujeres · ${f.hombres} hombres${f.genero_nc ? ` · ${f.genero_nc} sin género determinado` : ""}\nrazón mujeres/hombres: ${num(f.ratio_mh)}`,
+   nota: "Proporción de mujeres entre los diputados de cada grupo y legislatura (todos los que ocuparon escaño, con sustituciones). El género es el de la biografía oficial (concordancia del cargo: «diputada»); quien no lo declara no cuenta."},
+  {k: "permanencia", c: "Permanencia", n: "permanencia_n", t: "Permanencia en el escaño: diputadas / diputados", fmt: v => num(v), ref: 1, ref_t: "igual",
+   extra: f => `diputadas ${num(f.legislaturas_mujeres, 1)} legislaturas de media · diputados ${num(f.legislaturas_hombres, 1)}`,
+   nota: "Legislaturas como diputada, hasta esa incluida, entre las de los diputados del mismo grupo. 1 es igual; por debajo de 1, las mujeres llevan menos tiempo en el escaño que los hombres de su grupo."},
+  {k: "padres_politicos", c: "Padres en política", n: "padres_n", t: "Diputados con padre o madre en política", fmt: pct, dom0: true,
+   extra: f => `${f.padres_politicos_n} con padre o madre político · ${f.padres_doc} con padre o madre en Wikidata`,
+   nota: `Proporción de diputados con padre o madre político: en esta base con escaño o cargo público o de partido, o político español en Wikidata. El parentesco sale de Wikidata (P22 padre, P25 madre, o P40 hijo desde el progenitor). Techo: solo ${num(cob.padres_doc, 0)} de ${num(cob.personas, 0)} diputados tienen padre o madre en Wikidata, y el 78 % no tiene ningún pariente registrado: es un mínimo, no la proporción real.`},
+  {k: "voto_distinto", c: "Voto distinto", n: "votos", t: "Voto distinto al de su grupo", fmt: pct, dom0: true,
+   nota: "Votos nominales (sí, no, abstención) distintos de la mayoría de su propio grupo, entre todos los que emite. El Congreso solo publica el voto nominal de cada diputado desde la X legislatura (2011): antes no hay dato abierto con el que calcularlo. En la XI y la XIII, legislaturas muy cortas, hay pocas votaciones."},
+  // «Programa cumplido» salió de RATIOS el 2026-11-30 (usuario): HACEN lo mide por partido y legislatura en programas.html. El campo `programa*` sigue en metapolitica.json y la regla en R/metapolitica.R; el texto anterior está en procesos/90_mantener/_copias/2026-11-30_ratios2/.
+  // «Contradicciones» retirada el 2026-11-09 (usuario): en HACEN solo quedan cumple / incumple / rectifica.
+]
+// por defecto ningún partido (solo cámara y población; 2026-11-24, usuario); una URL con ?partidos=PSOE,PP,Vox (nombres de familia, separados por comas) manda si existe
+POR_DEFECTO = (() => { const u = new URLSearchParams(location.search).get("partidos"); const l = u ? u.split(",").map(x => x.trim()).filter(Boolean) : [];
+  return l; })()
+// Leyenda principal (2026-11-24): grupos con al menos este nº de diputados en alguna legislatura (usuario 2026-11-24: 5). Los demás van en «grupos menores». Editable aquí.
+UMBRAL_LEYENDA = 5
+color = Object.fromEntries(mp.familias.map(f => [f.familia, f.color]))
+
+```
+```{ojs}
+//| echo: false
+// Selector de métrica: pestañas; al pasar el ratón, cómo se calcula
+// Iconos: Lucide (https://lucide.dev), licencia ISC; trazo 2, 24 px, currentColor. Ver web/img/CREDITOS.md
+ICONOS = ({
+  estudios: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  formacion_acum: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+  p_publica: '<path d="M10 18v-7"/><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>',
+  escolar: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  ratio_pp: '<path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>',
+  anios_cortes: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  anios_autonomico: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  edad: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+  permanencia: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  padres_politicos: '<circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/>',
+  mujeres_pct: '<circle cx="12" cy="8" r="5"/><path d="M12 13v8"/><path d="M9 18h6"/>',
+  voto_distinto: '<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>'
+})
+icono = k => { const s = html`<span class="mp-ic" aria-hidden="true"></span>`;
+  s.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONOS[k] ?? ""}</svg>`; return s; }
+```
+```{ojs}
+//| echo: false
+viewof metrica = {
+  const el = html`<div class="mp-metricas" role="radiogroup" aria-label="Métrica">${METRICAS.map((m, i) =>
+    html`<button type="button" role="radio" data-i="${i}" class="${i === 0 ? "on" : ""}" aria-checked="${i === 0}"
+      data-nota="${m.nota}">${icono(m.k)}<span>${m.c}</span></button>`)}</div>`;
+  el.value = METRICAS[0];
+  const pon = i => { el.querySelectorAll("button").forEach(x => { const on = +x.dataset.i === i; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+    el.value = METRICAS[i]; el.dispatchEvent(new Event("input", {bubbles: true})); };
+  el.addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) pon(+b.dataset.i); });
+  return el;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const m = metrica, legs = mp.legislaturas.map(l => l.leg);
+  const nde = f => typeof m.n === "function" ? m.n(f) : f[m.n];
+  if (m.especial === "escolar") {
+    const g = ens.global.find(x => x.etapa === "escolar"), ic = wilson(g.publica, g.con_titularidad), p = g.publica / g.con_titularidad;
+    const sx = v => `${(v * 100).toFixed(2)}%`;
+    return html`<figure class="mp-figura mp-global" title="${g.publica} públicos, ${g.privada} privados, ${g.mixta} mixtos"><figcaption>${m.t ?? "Enseñanza escolar pública (% de quienes tienen dato)"}</figcaption>
+      <div class="mp-global-fila"><div class="mp-global-cifra">${pct(p)}</div>
+        <div class="mp-global-aviso" title="Solo ${g.con_titularidad} de ${g.diputados.toLocaleString("es-ES", {useGrouping: "always"})} diputados tienen colegio o instituto de titularidad conocida: es un dato de muy poca base, no un titular"><b>${g.con_titularidad} de ${g.diputados.toLocaleString("es-ES", {useGrouping: "always"})}</b><span>diputados con dato (${(100 * g.con_titularidad / g.diputados).toLocaleString("es-ES", {maximumFractionDigits: 1})} %)</span></div></div>
+      <div class="mp-global-barra" title="Intervalo de Wilson al 95 %: ${pct(ic[0])}–${pct(ic[1])}"><i style="left:${sx(ic[0])};width:${sx(ic[1] - ic[0])}"></i><b style="left:${sx(p)}"></b></div>
+      <div class="mp-global-pie">95 %: ${pct(ic[0])}–${pct(ic[1])}</div></figure>`;
+  }
+  const fila = m.get ?? ((l, fa) => mp.filas.find(f => f.leg === l && f.familia === fa));
+  const series = ["Cámara", ...familias].map(fa => ({fa, pts: legs.map(l => fila(l, fa))
+    .map((f, i) => f && f[m.k] != null ? {leg: legs[i], i, v: f[m.k], n: nde(f), f} : null).filter(Boolean)}))
+    .filter(s => s.pts.length);
+  if (!series.some(s => s.pts.length)) return html`<p class="vacio mp-vacio">${m.vacio ?? "Sin datos todavía para esta métrica."}</p>`;
+  // el gráfico se estira un poco hacia la izquierda en pantallas anchas (.mp-ancho); en móvil, normal
+  const ext = 0; // 2026-11-23: con la columna común (66rem) ya no hace falta sangrar
+  // población de referencia (si la métrica tiene serie oficial comparable): línea gris que sale siempre
+  const P = m.pob ? pobl.metricas[m.pob] : null, pv = P ? P.serie.map(p => p.valor) : [];
+  const lado = width > 640, W = Math.min(width + ext, 1100) - (lado ? 170 : 0), H = 360, mg = {t: 16, r: P ? 84 : 56, b: 34, l: m.tick ? 78 : 40};
+  // móvil (2026-11-11): márgenes más justos y una marca de eje cada dos legislaturas, para que no se pisen
+  const estr = W < 520; if (estr) { mg.r = 16; mg.l = m.tick ? 74 : 36; }
+  const x = d3.scalePoint(legs, [mg.l, W - mg.r]).padding(.15);
+  const vals = series.flatMap(s => s.pts.map(p => p.v)).concat(m.ref ?? []);
+  // estudios: el eje se ciñe a donde están los datos (con un margen), para ver las diferencias
+  const calc = vs => m.ajustar ? [Math.max(1, d3.min(vs) - .15), Math.min(5, d3.max(vs) + .15)]
+                        : m.dom ?? (() => { const lo = d3.min(vs), hi = d3.max(vs), pad = (hi - lo) * .1 || Math.abs(hi) * .1 || 1;
+                                             return [m.dom0 ? 0 : lo - pad, hi + pad]; })();
+  let dom = calc(vals), corte = null;
+  // población: si cae cerca, el eje la incluye; si queda muy por debajo (estudios), eje cortado: el tramo de partidos
+  // conserva toda su altura y la población tiene su propia banda, con la ruptura marcada en el eje
+  if (pv.length) {
+    const q0 = d3.min(pv), q1 = d3.max(pv), sp = dom[1] - dom[0];
+    if (q1 < dom[0] - sp * .5) corte = {ql: [q0 - (q1 - q0) * .2 - .05, q1 + (q1 - q0) * .2 + .05]};
+    else dom = calc(vals.concat(pv));
+  }
+  const hp = H - mg.b - mg.t, hl = Math.min(76, hp * .24), gap = 22;
+  // escala logarítmica (solo «Privada / política», 2026-11-30, usuario): el 1 queda en el centro y 0,5 y 2 a la misma distancia; el dominio es simétrico alrededor de 1 y se ciñe a los puntos con 10 personas o más; los demás (hueco) se dibujan en el borde con «fuera de escala»
+  const logK = m.log ? ([2, 4, 8, 16, 32].find(k => series.every(s => s.pts.every(p => p.n < 10 || (p.v <= k && p.v >= 1 / k)))) ?? 32) : 1;
+  const y = m.log ? d3.scaleLog([1 / logK, logK], [H - mg.b, mg.t]).clamp(true) : corte ? d3.scaleLinear([corte.ql[0], corte.ql[1], dom[0], dom[1]], [H - mg.b, H - mg.b - hl, H - mg.b - hl - gap, mg.t])
+                  : d3.scaleLinear(dom, [H - mg.b, mg.t]).nice();
+  const dato = d3.create("div").attr("class", "mp-dato");
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "bl-svg");
+  svg.append("g").attr("transform", `translate(0,${H - mg.b})`).attr("class", "bl-eje")
+    .call(d3.axisBottom(x).tickValues(estr ? legs.filter((l, i) => i % 2 === 0) : legs).tickFormat(l => l === "Constituyente" ? "Const." : l))
+    .call(g => g.selectAll(".tick").append("title").text(l => l === "Constituyente" ? "Legislatura Constituyente (1977–1979)"
+      : (L => `Legislatura ${l} (${L?.inicio?.slice(0, 4)}–${L?.en_curso ? "hoy" : L?.fin?.slice(0, 4)})`)(mp.legislaturas.find(x => x.leg === l))));
+  svg.append("g").attr("transform", `translate(${mg.l},0)`).attr("class", "bl-eje")
+    .call((() => {
+      // ejes numéricos: coma decimal y los decimales justos para que dos marcas no se redondeen igual (p. ej. 3,95 y 4,05 -> 3,95 y 4,05, no 4,0 y 4,0)
+      const numF = tv => { for (let d = 0; d <= 4; d++) { const f = v => v.toLocaleString("es-ES", {minimumFractionDigits: d, maximumFractionDigits: d}); if (new Set(tv.map(f)).size === tv.length) return f; } return String; };
+      if (corte) { const tv = d3.ticks(corte.ql[0], corte.ql[1], 2).concat(d3.ticks(dom[0], dom[1], 4)); return d3.axisLeft(y).tickValues(tv).tickFormat(numF(tv)); }
+      if (m.log) { const tv = [1 / 32, 1 / 16, 1 / 8, 1 / 4, 1 / 2, 1, 2, 4, 8, 16, 32].filter(v => v >= 1 / logK - 1e-9 && v <= logK + 1e-9); return d3.axisLeft(y).tickValues(tv).tickFormat(v => v.toLocaleString("es-ES", {maximumFractionDigits: 3})); }
+      if (m.tick) return d3.axisLeft(y).ticks(6).tickFormat(m.tick);
+      if (m.fmt === pct) { const tv = y.ticks(5); for (let d = m.k === "voto_distinto" ? 1 : 0; d <= 4; d++) { const f = v => `${(100 * v).toLocaleString("es-ES", {minimumFractionDigits: d, maximumFractionDigits: d})} %`; if (new Set(tv.map(f)).size === tv.length || d === 4) return d3.axisLeft(y).tickValues(tv).tickFormat(f); } }
+      const tv = y.ticks(5); return d3.axisLeft(y).tickValues(tv).tickFormat(numF(tv));
+    })());
+  if (corte) {
+    const yc = H - mg.b - hl - gap / 2;
+    const cg = svg.append("g").attr("class", "mp-corte");
+    cg.append("line").attr("class", "mp-corte-hueco").attr("x1", mg.l).attr("x2", mg.l).attr("y1", yc - 6).attr("y2", yc + 6);
+    cg.append("line").attr("x1", mg.l - 6).attr("x2", mg.l + 6).attr("y1", yc + 1).attr("y2", yc - 5);
+    cg.append("line").attr("x1", mg.l - 6).attr("x2", mg.l + 6).attr("y1", yc + 5).attr("y2", yc - 1);
+    cg.append("line").attr("class", "mp-corte-guia").attr("x1", mg.l + 6).attr("x2", W - mg.r).attr("y1", yc).attr("y2", yc);
+    cg.append("title").text("Eje cortado: la población queda muy por debajo de la cámara y los partidos. Arriba, la escala ampliada de los partidos; abajo, la de la población.");
+  }
+  // umbral: entre el grupo más alto y el más bajo de cada legislatura (partidos elegidos)
+  const env = legs.map(l => { const vs = series.filter(s => s.fa !== "Cámara").flatMap(s => s.pts.filter(p => p.leg === l).map(p => p.v));
+    return vs.length >= 2 ? {leg: l, lo: d3.min(vs), hi: d3.max(vs)} : null; }).filter(Boolean);
+  if (env.length >= 2) svg.append("path").attr("class", "mp-umbral")
+    .attr("d", d3.area().x(e => x(e.leg)).y0(e => y(e.lo)).y1(e => y(e.hi)).curve(d3.curveMonotoneX)(env))
+    .append("title").text("Umbral: entre el grupo más alto y el más bajo de los elegidos en cada legislatura");
+  if (m.ref != null) {
+    svg.append("line").attr("x1", mg.l).attr("x2", W - mg.r).attr("y1", y(m.ref)).attr("y2", y(m.ref)).attr("class", "bl-cursor");
+    if (m.flechas) {
+      svg.select("line.bl-cursor").append("title").text(m.ref_t);
+      svg.append("text").attr("x", mg.l + 4).attr("y", y(m.ref) - 5).attr("class", "bl-nota").text(m.flechas[0]);
+      svg.append("text").attr("x", mg.l + 4).attr("y", y(m.ref) + 13).attr("class", "bl-nota").text(m.flechas[1]);
+    } else svg.append("text").attr("x", mg.l + 4).attr("y", y(m.ref) - 4).attr("class", "bl-nota").text(m.ref_t);
+  }
+  if (m.banda) for (const s of series) if (s.pts.length >= 2) svg.append("path").attr("fill", s.fa === "Cámara" ? "var(--bs-body-color)" : color[s.fa]).attr("fill-opacity", .1)
+    .attr("d", d3.area().x(p => x(p.leg)).y0(p => y(p.f.ic95[0])).y1(p => y(p.f.ic95[1])).curve(d3.curveMonotoneX)(s.pts));
+  const linea = d3.line().x(p => x(p.leg)).y(p => y(p.v));
+  const camU = series.find(s => s.fa === "Cámara")?.pts.at(-1), popU = P?.serie.at(-1);
+  const popArriba = !!(camU && popU && popU.leg === camU.leg && popU.valor > camU.v); // en móvil, quién va encima
+  for (const s of series) {
+    const c = s.fa === "Cámara" ? "var(--bs-body-color)" : color[s.fa];
+    svg.append("path").attr("d", linea(s.pts)).attr("fill", "none").attr("stroke", c).attr("stroke-width", .7)
+      .attr("stroke-opacity", .5).attr("stroke-dasharray", s.fa === "Cámara" ? "4 3" : null);
+    const texto = p => `${s.fa} · Leg. ${p.leg}\n${m.t}: ${m.fmt(p.v)}${m.k === "estudios" && p.f.estudios_ic ? ` (95 %: ${num(p.f.estudios_ic[0])}–${num(p.f.estudios_ic[1])})` : ""}\n${m.extra ? m.extra(p.f) + "\n" : ""}${m.tip ? m.tip(p) : `${p.n} personas en el cálculo de ${p.f.n} diputados`}`;
+    // zona táctil: círculo invisible más grande; al tocar, el dato sale en el cuadro bajo el gráfico
+    svg.append("g").selectAll("circle").data(s.pts).join("circle").attr("class", "mp-toque")
+      .attr("cx", p => x(p.leg)).attr("cy", p => y(p.v)).attr("r", estr ? 9 : 5).attr("fill", "transparent")
+      .on("click", (ev, p) => { const d = dato.node(); d.textContent = texto(p); d.style.borderLeftColor = c; });
+    svg.append("g").selectAll("circle").data(s.pts).join("circle").style("pointer-events", "none")
+      .attr("cx", p => x(p.leg)).attr("cy", p => y(p.v)).attr("r", estr ? 2.4 : 1.8)
+      .attr("fill", p => p.n < 10 ? "var(--bs-body-bg)" : c).attr("stroke", c).attr("stroke-width", .7)
+      ;
+    svg.selectAll("circle.mp-toque").filter(p => s.pts.includes(p)).append("title").text(texto);
+    // fuera de escala: punto en el borde con su valor real (la tendencia usa el valor real)
+    if (m.log) svg.append("g").selectAll("text").data(s.pts.filter(p => p.v > logK || p.v < 1 / logK)).join("text").attr("class", "bl-nota mp-fuera")
+      .attr("x", p => x(p.leg)).attr("y", p => p.v > logK ? y(p.v) - 6 : y(p.v) + 13).attr("text-anchor", "middle").attr("fill", c)
+      .text(p => `${p.v > logK ? "↑" : "↓"} ${num(p.v)}`).append("title").text(p => `Fuera de escala: ${s.fa}, Leg. ${p.leg}, valor real ${num(p.v)} (${p.n} personas)`);
+    // tendencia: recta de mínimos cuadrados (con 3 legislaturas o más)
+    // (2026-11-30) solo con 3 o más legislaturas de 10 personas o más: con menos, la recta sale de puntos huecos y engaña
+    if (s.pts.length >= 3 && s.pts.filter(p => p.n >= 10).length >= 3) {
+      const xs = s.pts.map(p => p.i), ys = s.pts.map(p => p.v), mx = d3.mean(xs), my = d3.mean(ys);
+      const b = d3.sum(xs, (v, j) => (v - mx) * (ys[j] - my)) / d3.sum(xs, v => (v - mx) ** 2), a = my - b * mx;
+      const p0 = s.pts[0], p1 = s.pts.at(-1);
+      svg.append("line").attr("x1", x(p0.leg)).attr("x2", x(p1.leg)).attr("y1", y(a + b * p0.i)).attr("y2", y(a + b * p1.i))
+        .attr("stroke", c).attr("stroke-width", 1.4).attr("stroke-opacity", .9).attr("stroke-linecap", "round")
+        .append("title").text(`Tendencia ${s.fa}: ${b >= 0 ? "+" : ""}${m.fmt === pct ? pct(b) : num(b, 3)} por legislatura`);
+    }
+    // los partidos se nombran en la lista de la derecha; al final de la línea, solo la cámara
+    const u = s.pts.at(-1);
+    if (s.fa === "Cámara") svg.append("text").attr("x", estr ? x(u.leg) : x(u.leg) + 8).attr("y", estr ? y(u.v) + (popArriba ? 14 : -8) : y(u.v) + 4).attr("text-anchor", estr ? "end" : null).attr("class", "bl-etq").attr("fill", c).text(s.fa).append("title").text(!P && pobl.sin_linea[m.k] ? `Sin línea de población: ${pobl.sin_linea[m.k]}.` : null);
+  }
+  if (P) {
+    const cl = series.find(s => s.fa === "Cámara")?.pts.at(-1);
+    const rup = p => { const i = P.serie.indexOf(p), r = i > 0 && P.serie[i - 1].seg !== p.seg ? (P.rupturas ?? []).find(z => z.entre[1] === p.leg) : null;
+      return r ? `\nRuptura de serie: ${r.motivo}` : ""; };
+    const texto = p => `POBLACIÓN · Leg. ${p.leg}\n${m.t}: ${(m.pob_fmt ?? m.fmt)(p.valor)}\nAño de la serie: ${p.fecha ?? p.anio} · ${p.fuente ?? P.fuente}, tabla ${p.tabla}\nPoblación de referencia: ${P.referencia}${P.cota ? `\nCota ${P.cota}` : ""}${p.extra_pct != null ? `\n${P.extra}: ${pct(p.extra_pct)}` : ""}${p.aproximado ? `\nAproximación: censo de ${p.censo}, a ${num(p.distancia_anios, 1)} años del centro de la legislatura` : ""}${p.valor_total != null ? (m.pob === "mujeres" ? `\nTodas las nacionalidades: ${pct(p.valor_total)}; ajuste a nacionalidad española: ${p.ajuste_nacionalidad >= 0 ? "+" : ""}${num(100 * p.ajuste_nacionalidad, 2)} puntos` : `\nTodas las nacionalidades: ${num(p.valor_total, 1)} años; la población extranjera es el ${num(100 * p.extranjera_pct, 1)} % y es más joven (ajuste ${p.ajuste_nacionalidad >= 0 ? "+" : ""}${num(p.ajuste_nacionalidad, 2)})`) : ""}${rup(p)}`;
+    // tramos entre puntos de la misma serie; discontinuo si alguno es aproximado (regla:poblacion-censo-cercano-v1)
+    for (const [, seg] of d3.groups(P.serie, p => p.seg)) for (let j = 1; j < seg.length; j++)
+      svg.append("path").attr("class", `mp-pob${seg[j - 1].aproximado || seg[j].aproximado ? " mp-pob-aprox-l" : ""}`)
+        .attr("d", d3.line().x(p => x(p.leg)).y(p => y(p.valor))([seg[j - 1], seg[j]]));
+    svg.append("g").selectAll("circle").data(P.serie).join("circle").attr("class", p => `mp-pob-pt${p.aproximado ? " mp-pob-aprox" : ""}`).style("pointer-events", "none")
+      .attr("cx", p => x(p.leg)).attr("cy", p => y(p.valor)).attr("r", estr ? 2.2 : 1.8);
+    svg.append("g").selectAll("circle").data(P.serie).join("circle").attr("class", "mp-toque").attr("fill", "transparent")
+      .attr("cx", p => x(p.leg)).attr("cy", p => y(p.valor)).attr("r", estr ? 9 : 5)
+      .on("click", (ev, p) => { const d = dato.node(); d.textContent = texto(p); d.style.borderLeftColor = "var(--mp-pob)"; })
+      .append("title").text(texto);
+    const u = P.serie.at(-1), dy = cl && cl.leg === u.leg ? y(u.valor) - y(cl.v) : 99;
+    const ty = estr ? y(u.valor) + (popArriba || corte ? -8 : 14) : y(u.valor) + (Math.abs(dy) < 14 ? (dy >= 0 ? 12 : -4) : 4);
+    svg.append("text").attr("x", estr ? x(u.leg) : x(u.leg) + 8).attr("y", ty).attr("text-anchor", estr ? "end" : null)
+      .attr("class", "bl-etq mp-pob-etq").text("Población");
+  }
+  return html`<div class="mp-grafico ${ext ? "mp-ancho" : ""}"><figure class="mp-figura"><figcaption>${m.t}</figcaption>${svg.node()}${dato.node()}</figure>${viewof familias}</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Selector de partidos: lista a la derecha del gráfico (lo coloca la celda del gráfico); punto de su color; «todos» y «ninguno»
+viewof familias = {
+  const sel = new Set(POR_DEFECTO);
+  // leyenda corta: grupos que llegan a UMBRAL_LEYENDA diputados en alguna legislatura; el resto, en un plegable; «Otros» al final
+  const pico = new Map(); for (const f of mp.filas) pico.set(f.familia, Math.max(pico.get(f.familia) ?? 0, f.n ?? 0));
+  const ficha = f => html`<button type="button" class="mp-ficha ${sel.has(f.familia) ? "on" : ""}" data-f="${f.familia}"
+    style="--c:${f.color}" title="${f.nota ?? f.familia}"><i></i>${f.familia}</button>`;
+  const grandes = mp.familias.filter(f => f.familia !== "Otros" && (pico.get(f.familia) ?? 0) >= UMBRAL_LEYENDA);
+  const menores = mp.familias.filter(f => f.familia !== "Otros" && !grandes.includes(f));
+  const otros = mp.familias.filter(f => f.familia === "Otros");
+  const abierto = menores.some(f => sel.has(f.familia));
+  const el = html`<div class="mp-partidos"><div class="mp-lista">${grandes.map(ficha)}</div>
+    ${menores.length ? html`<details class="mp-menores" ${abierto ? "open" : ""}><summary>+ ${menores.length} grupos menores</summary>
+      <div class="mp-menores-lista">${menores.map(ficha)}</div></details>` : ""}
+    <div class="mp-lista">${otros.map(ficha)}</div>
+    <span class="mp-todos"><button type="button" data-todos="1">todos</button> · <button type="button" data-todos="0">ninguno</button></span></div>`;
+  const fichas = [...el.querySelectorAll(".mp-ficha")];
+  const pinta = () => { fichas.forEach(b => b.classList.toggle("on", sel.has(b.dataset.f)));
+    el.value = mp.familias.map(f => f.familia).filter(f => sel.has(f)); el.dispatchEvent(new Event("input", {bubbles: true})); };
+  el.addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.todos != null) { sel.clear(); if (b.dataset.todos === "1") mp.familias.forEach(f => sel.add(f.familia)); }
+    else sel.has(b.dataset.f) ? sel.delete(b.dataset.f) : sel.add(b.dataset.f);
+    pinta();
+  });
+  el.value = mp.familias.map(f => f.familia).filter(f => sel.has(f));
+  return el;
+}
+```
+
+```{ojs}
+//| echo: false
+md`${metrica.nota}${metrica.especial ? "" : `
+
+Las líneas finas unen los valores de cada legislatura; la discontinua es la **cámara entera**${metrica.pob ? " y la gris continua, la **población** (fuente y población de referencia en su tooltip)" : ""}. La recta gruesa de cada color es su **tendencia** (recta de mínimos cuadrados sobre las legislaturas con dato; al pasar el ratón, cuánto sube o baja por legislatura). Punto hueco: el cálculo se apoya en menos de 10 personas. La leyenda muestra los grupos con 5 diputados o más en alguna legislatura; el resto, en «grupos menores». La **banda gris** es el umbral entre el grupo más alto y el más bajo de los elegidos. Pasa el ratón por un punto, o tócalo, para ver el valor y cuántas personas entran en él.`}`
+```
+
+## Metodología
+
+```{ojs}
+//| echo: false
+md`- **Datos:** los ${num(mp.cobertura.personas, 0)} diputados desde 1977, según los datos abiertos del Congreso, con la formación por la que salieron elegidos agrupada en familias de partidos.
+- **Familia «Espacio Podemos-Sumar»:** agrupa Podemos, Unidas Podemos y sus confluencias desde 2015 con Sumar, Más País, Más Madrid y los comunes; Podemos va aparte solo desde el 5 de diciembre de 2023.
+- **Cálculo:** [reglas automáticas](about.html#g-regla), públicas y sin modelos de lenguaje. La edad viene de las fichas oficiales del Congreso y del Senado y solo se usa para [medias](about.html#g-media) por grupo y [tendencia](about.html#g-tendencia).
+- **Cobertura:** estudios de ${num(mp.cobertura.estudios, 0)} personas, edad de ${num(mp.cobertura.edad, 0)} y género de ${num(mp.cobertura.genero, 0)}; Wikidata (QID) de ${num(mp.cobertura.wikidata, 0)}; escaño autonómico documentado de ${num(mp.cobertura.autonomico, 0)} (${num(mp.cobertura.autonomico_fechado, 0)} con fechas); padre o madre en Wikidata de ${num(mp.cobertura.padres_doc, 0)}; universidad con centro de titularidad conocida: ${num(ens.global.find(x => x.etapa === "universidad").con_titularidad, 0)}, y colegio o instituto: ${num(ens.global.find(x => x.etapa === "escolar").con_titularidad, 0)}, de ${num(ens.global[0].diputados, 0)}.
+${!metrica.pob && pobl.sin_linea[metrica.k] ? `- **Población (gris):** sin línea; ${pobl.sin_linea[metrica.k]}.
+` : ""}${metrica.pob === "estudios" ? `- **Población (gris):** EPA del INE desde 2006 (CNED-2000 hasta 2013, CNED-2014 desde 2014) y, de 1992 a 2005, la EPA según Eurostat (ISCED, educación superior en bloque como 4: en los años que coinciden da entre 0,07 y 0,10 puntos más que el detalle del INE; la ruptura VIII/IX y la X/XI están marcadas). Población de ${pobl.metricas.estudios.referencia}. Antes de 1992, los censos de 1981 y de 1991 (INEbase; nivel de instrucción de 25 a 64 años, educación superior en bloque como 4, lo incompleto como el nivel anterior): la I y la IV usan el de su año y la Constituyente, la II y la III toman el censo más cercano al centro de la legislatura (\`regla:poblacion-censo-cercano-v1\`; se asigna su valor, sin interpolar), con punto hueco y tramo discontinuo; las rupturas censo/censo (II/III) y censo/EPA de la UE (IV/V) están en el tooltip. Detalle y techo en [Método de METAPOLÍTICA](about.qmd#metodo-metapolitica).
+` : ""}${metrica.pob === "edad" ? `- **Población (gris):** INE, Estadística Continua de Población (tabla 56940), residentes de 18 y más años; desde 2002 solo de nacionalidad española (tabla 59585), porque para ser diputado hay que ser español: la población extranjera (${num(100 * pobl.metricas.edad.ajuste.extranjera_pct_2002, 0)} % en 2002, ${num(100 * pobl.metricas.edad.ajuste.extranjera_pct_ultima, 0)} % hoy) es más joven y baja la media total entre 0,7 y 1,3 años. Antes de 2002 el INE no da la nacionalidad en la serie y no se corrige. Detalle y techo en [Método de METAPOLÍTICA](about.qmd#metodo-metapolitica).
+` : ""}${metrica.pob === "formacion_acum" ? `- **Población (gris):** INE, Censo anual de población (tabla 65011, 2021-2024), de 25 a 64 años, solo el nivel más alto con la escala de esta métrica (grado 3,5; licenciatura o máster 4; doctorado 5). Es una **cota inferior**: no suma segundas carreras ni másteres sobre otro título, y el censo no separa grado largo y licenciatura. Antes de 2021 no hay serie: Eurostat y la EPA dan la educación superior en bloque (ISCED 5-8). En el tooltip, el % con máster o doctorado como nivel más alto, frente al % de diputados con más de una carrera, máster o doctorado (definiciones parecidas, no idénticas). Detalle en [Método de METAPOLÍTICA](about.qmd#metodo-metapolitica).
+` : ""}${metrica.pob === "mujeres" ? `- **Población (gris):** INE, Estadística Continua de Población (tabla 56940), proporción de mujeres entre los residentes de 18 y más años; desde 2002, solo de nacionalidad española (tabla 59585), con el mismo criterio que la edad. Antes de 2002 no se corrige. Detalle y techo en [Método de METAPOLÍTICA](about.qmd#metodo-metapolitica).
+` : ""}- **Programa cumplido:** ya no se mide aquí; [Programas](programas.html) lo mide por partido y legislatura.
+- **Cobertura de la población:** línea en ${pobl.cobertura.metricas_con_linea} de ${pobl.cobertura.metricas_en_pagina} métricas (Estudios, ${pobl.cobertura.estudios} de ${pobl.cobertura.legislaturas} legislaturas, ${pobl.cobertura.estudios_aproximados} de ellas aproximadas con el censo más cercano; Edad, ${pobl.cobertura.edad} de ${pobl.cobertura.legislaturas}; Mujeres, ${pobl.cobertura.mujeres} de ${pobl.cobertura.legislaturas}; Formación acumulada, ${pobl.cobertura.formacion_acum} de ${pobl.cobertura.legislaturas}, cota inferior); en el resto no hay población comparable y se dice por qué en su pestaña. En ninguna se interpola: sin dato, sin punto.
+- **Reglas:** listas públicas en \`modelo/ratios/\` (escala de formación, cargos autonómicos de Wikidata). En la formación, un grado solo vale 3,5, menos que una licenciatura (4), y grado más máster equivale a una licenciatura. Los datos de Wikidata salen del extracto local copiado por \`R/ratios_wikidata.R\` (sin SPARQL ni API). La prueba de si los grupos difieren está en la nota de método de grupos.
+
+Detalles, reglas y límites en [Método de METAPOLÍTICA](about.qmd#metodo-metapolitica).`
+```
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}
+
+{{< include _md_seguro.qmd >}}

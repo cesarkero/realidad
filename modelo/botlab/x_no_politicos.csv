@@ -1,0 +1,19 @@
+# Cuentas de X de temas no políticos (2026-11-23, asistente:claude, sin verificar; lista aprobada por el usuario, sin «juegos»).
+# Comprobadas con la API (users/by): existen y el nombre coincide con la entidad. Descartadas: MuseoPrado (nombre «ourworktothemuseum»),
+# bne_es (nombre «Team_BNE») y movistarplus_es (no es deporte). Presupuesto: 15 % de X (3 USD/mes) el primer mes. Uso: x_hilos_medios(cuentas = ...).
+usuario,grupo
+RealMadrid,deporte
+FCBarcelona_es,deporte
+LaLiga,deporte
+Atleti,deporte
+museoreinasofia,arte
+MuseoThyssen,arte
+InstCervantes,libros
+PremiosGoya,cine
+Los40,musica
+EurovisionRTVE,musica
+PenguinLibros,libros
+planetadelibros,libros
+Xataka,tecnologia
+NatGeoES,ciencia
+Mercadona,consumo

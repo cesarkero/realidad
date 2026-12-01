@@ -1,0 +1,39 @@
+name: Regla de modelo/
+description: Proponer un cambio en una regla pública (CSV o TXT de la carpeta modelo/).
+title: "[Regla] "
+labels: ["regla"]
+body:
+  - type: input
+    id: archivo
+    attributes:
+      label: Archivo de la regla
+      placeholder: modelo/afirmaciones/tipo.csv
+    validations:
+      required: true
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué hace mal la regla ahora
+      description: Un ejemplo real, con su enlace (falso positivo, caso que se escapa, cifra mal contrastada…).
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Cambio que propones
+      description: Filas nuevas o cambiadas, con su motivo. Si la regla cambia de comportamiento, sube su versión (-v2, -v3…).
+    validations:
+      required: true
+  - type: textarea
+    id: fuente
+    attributes:
+      label: Fuente o criterio
+      description: Fuente primaria, serie oficial o criterio público en que se apoya. Si es de terceros, su licencia.
+  - type: checkboxes
+    id: criterios
+    attributes:
+      label: Comprobación
+      options:
+        - label: Si hay cifras absolutas, la regla las da también en relativo (euros constantes, por habitante, % del PIB o del presupuesto, tendencia).
+        - label: La propuesta no contiene datos personales de terceros.
+          required: true

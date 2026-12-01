@@ -1,0 +1,51 @@
+id,nombre,tipo,grupo,grupo_fuente,web,alias,logo,tdm,canales_re
+lasexta,laSexta,tv,Atresmedia,tdm.csv,https://www.atresplayer.com,laSexta|La Sexta,laSexta,,^(laSexta|Al Rojo Vivo|El Objetivo|La Roca|Más Vale Tarde)
+antena3,Antena 3,tv,Atresmedia,tdm.csv,https://www.antena3.com,Antena 3|Antena 3 Noticias,Antena 3,,^(Espejo Público|La Mesa de Cristina Pardo|Y ahora Sonsoles)
+onda-cero,Onda Cero,radio,Atresmedia,tdm.csv,https://www.ondacero.es,Onda Cero,Onda Cero,,^(Julia en la onda|La Brújula|La brújula electoral|Más de uno)
+rtve,RTVE,tv,Corporación RTVE,asistente:claude (sin verificar),https://www.rtve.es,RTVE|RTVE Noticias|RTVE Play|La 1|La 2|Radio Nacional,RTVE,,^(14 horas|24 horas|Las mañanas de RNE|La hora de La 1|La noche en 24h|Los Desayunos|Los desayunos|Malas lenguas|Mañaneros|Telediario|Noticias RNE|Parlamento \(TVE\)|Especiales informativos \(TVE\)|El debate de La 1|La entrevista de Radio 5|Radio 1)
+cadena-ser,Cadena SER,radio,PRISA,tdm.csv,https://cadenaser.com,Cadena SER|SER,Cadena SER,Cadena SER (PRISA),
+cope,COPE,radio,Grupo COPE,asistente:claude (sin verificar),https://www.cope.es,COPE|Cadena COPE,COPE,,^(Fin de Semana \(COPE\)|Herrera en COPE|La Linterna|La Tarde \(COPE\)|Mediodía COPE)
+esradio,esRadio,radio,Libertad Digital,asistente:claude (sin verificar),https://esradio.libertaddigital.com,esRadio|EsRadio,esRadio,,
+radio-libertad,Radio Libertad,radio,,,https://www.radiolibertad.es,Radio Libertad,,,
+rac1,RAC1,radio,Grup Godó,asistente:claude (sin verificar),https://www.rac1.cat,RAC1|RAC105,,RAC1,
+catalunya-radio,Catalunya Ràdio,radio,CCMA / 3Cat,tdm.csv,https://www.catradio.cat,Catalunya Ràdio|3Cat|TV3,Catalunya Ràdio,Catalunya Ràdio (3Cat / CCMA),
+eitb,EITB,tv,Euskal Irrati Telebista,asistente:claude (sin verificar),https://www.eitb.eus,EITB,,EITB,
+crtvg,CRTVG,tv,Corporación de Radio e Televisión de Galicia,asistente:claude (sin verificar),https://www.crtvg.gal,CRTVG|TVG,,CRTVG,
+telemadrid,Telemadrid,tv,Radio Televisión Madrid,asistente:claude (sin verificar),https://www.telemadrid.es,Telemadrid,Telemadrid,,^Diario de la noche
+trece,TRECE,tv,Grupo COPE,asistente:claude (sin verificar),https://www.trecetv.es,TRECE,,,^El Cascabel
+capital-radio,Capital Radio,radio,,,https://www.capitalradio.es,Capital Radio,,,
+la-septima,La Séptima,tv,,,https://www.laseptima.es,La Séptima|La 7,,,^La Séptima
+onda-regional-murcia,Onda Regional de Murcia,radio,,,https://www.orm.es,Onda Regional de Murcia,Onda Regional de Murcia,,
+canal-sur,Canal Sur,tv,,,https://www.canalsur.es,Canal Sur,,,
+el-pais,El País,prensa,PRISA,asistente:claude (sin verificar),https://elpais.com,El País|EL PAÍS|El Pais,,,
+el-mundo,El Mundo,prensa,Unidad Editorial,canales.csv,https://www.elmundo.es,El Mundo,El Mundo,,
+expansion,Expansión,prensa,Unidad Editorial,asistente:claude (sin verificar),https://www.expansion.com,Expansión,,,
+abc,ABC,prensa,Vocento,asistente:claude (sin verificar),https://www.abc.es,ABC,,,
+el-correo,El Correo,prensa,Vocento,asistente:claude (sin verificar),https://www.elcorreo.com,El Correo|EL CORREO,,,
+la-vanguardia,La Vanguardia,prensa,Grupo Godó,asistente:claude (sin verificar),https://www.lavanguardia.com,La Vanguardia,,,
+el-periodico,El Periódico,prensa,Prensa Ibérica,asistente:claude (sin verificar),https://www.elperiodico.com,El Periódico,,,
+el-periodico-espana,El Periódico de España,prensa,Prensa Ibérica,asistente:claude (sin verificar),https://www.epe.es,El Periódico de España,,,
+20minutos,20minutos,prensa,Henneo,asistente:claude (sin verificar),https://www.20minutos.es,20minutos,,,
+la-voz-de-galicia,La Voz de Galicia,prensa,Grupo Voz,asistente:claude (sin verificar),https://www.lavozdegalicia.es,La Voz de Galicia,,,
+eldiario-es,elDiario.es,digital,,,https://www.eldiario.es,elDiario.es|El Diario.es|eldiario.es,elDiario.es,,
+publico,Público,digital,,,https://www.publico.es,Público,,,
+the-objective,The Objective,digital,,,https://theobjective.com,The Objective,,,
+el-debate,El Debate,digital,,,https://www.eldebate.com,El Debate,,,
+el-independiente,El Independiente,digital,,,https://www.elindependiente.com,El Independiente,,,
+okdiario,OKDIARIO,digital,,,https://okdiario.com,OKDIARIO,,,
+el-espanol,El Español,digital,,,https://www.elespanol.com,El Español|EL ESPAÑOL,,,
+libertad-digital,Libertad Digital,digital,Libertad Digital,asistente:claude (sin verificar),https://www.libertaddigital.com,Libertad Digital,,,
+infolibre,infoLibre,digital,,,https://www.infolibre.es,infoLibre,,,
+el-salto,El Salto,digital,,,https://www.elsaltodiario.com,El Salto,,,
+el-nacional,El Nacional,digital,,,https://www.elnacional.cat,El Nacional|El Nacional.cat,,,
+ara,Ara,prensa,,,https://www.ara.cat,Ara|ARA|ARA Balears,,,
+naciodigital,Nació Digital,digital,,,https://www.naciodigital.cat,Nació Digital|NacióTV,,,
+vilaweb,VilaWeb,digital,,,https://www.vilaweb.cat,VilaWeb,,,
+ultima-hora,Última Hora,prensa,,,https://www.ultimahora.es,Última Hora,,,
+la-region,La Región,prensa,,,https://www.laregion.es,La Región,,,
+galicia-confidencial,Galicia Confidencial,digital,,,https://www.galiciaconfidencial.com,Galicia Confidencial,,,
+diario-red,Diario RED,digital,,,https://www.diario-red.com,Diario RED|Canal Red,,,
+agencia-efe,Agencia EFE,agencia,SEPI,asistente:claude (sin verificar),https://efe.com,Agencia EFE|EFE,,,
+europa-press,Europa Press,agencia,,,https://www.europapress.es,Europa Press,,,
+agenda-publica,Agenda Pública,digital,,,https://agendapublica.es,Agenda Pública,,,
+la-moncloa,La Moncloa,institucional,Gobierno de España,asistente:claude (sin verificar),https://www.lamoncloa.gob.es,La Moncloa,,,

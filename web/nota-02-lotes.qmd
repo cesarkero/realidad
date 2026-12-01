@@ -1,0 +1,44 @@
+---
+title: "Nota 02 · Whisper por lotes"
+subtitle: "¿Se puede transcribir seis veces más rápido sin perder texto?"
+---
+
+[← Cuaderno metodológico](cuaderno.qmd){.volver} · <span class="li-meta">Nota 02 · noviembre de 2026 · abierta</span>
+
+## Pregunta
+
+El proyecto transcribe en local entrevistas de radio, televisión y pódcast. La biblioteca faster-whisper tiene un modo **por lotes** que procesa varios trozos de audio a la vez en la tarjeta gráfica. Si da el mismo texto, cabrían seis veces más horas en la misma noche. ¿Lo da?
+
+## Datos
+
+- **Audio:** 10 minutos de una entrevista de radio ya capturada.
+- **Modelo:** Whisper `large-v3-turbo`, el que usa el proyecto.
+
+## Método
+
+1. Se transcribe el mismo audio dos veces en la misma tarjeta gráfica: frase a frase (el modo normal) y por lotes.
+2. Se mide el tiempo de cada modo.
+3. Se comparan los dos textos leyéndolos en paralelo.
+
+## Resultados
+
+| Modo | Tiempo para 10 min de audio | Texto |
+|---|---|---|
+| Frase a frase | 205 s | completo |
+| Por lotes | 35 s (5,9 veces más rápido) | **faltan frases enteras** |
+
+En el texto por lotes faltan frases completas, sin ningún aviso: el resultado no indica que haya huecos. No se ha investigado por qué ocurre.
+
+## Qué significa
+
+- **No se usa el modo por lotes.** Para un proyecto que cita textualmente, un texto al que le faltan frases sin avisar es peor que un texto lento. Una cita sacada de ahí podría omitir justo la frase que cambia el sentido.
+- La velocidad se busca de otra forma: un proceso por tarjeta gráfica (hay dos) y transcribir solo lo que interesa (entrevistas, ruedas de prensa, debates y mítines; nunca tertulias, programas enteros ni publicidad).
+
+## Limitaciones
+
+- **La comparación fue a ojo y con un solo audio.** Se vieron frases que faltaban, pero no se contó cuántas ni qué proporción del texto.
+- **Por eso la nota sigue abierta.** El siguiente paso es repetirla con el método de la [nota 01](transcripcion.qmd): transcribir por lotes las mismas ruedas de prensa y medir su coincidencia con la transcripción oficial, frente al 98 % del modo frase a frase. Así la pérdida tendrá una cifra y un intervalo de confianza.
+
+## Cómo repetirla
+
+- **Código:** `procesos/20_transcribir/transcribir.py`. El comentario del código explica por qué se quitó el modo por lotes.

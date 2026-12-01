@@ -1,0 +1,52 @@
+orden,id,campo,patron,codigo,nota
+1,s-partidos,categoria,"^fundaciones de partidos",X04,Categoría de categorias.csv: la actividad no va a un sector de un país
+2,s-sensib,proyecto,"sensibilizacion|educacion para el desarrollo|educacion para la ciudadania global|ciudadania global|educacion para la transformacion social|campana de difusion",X02,Se hace en España
+3,s-admin,proyecto,"gastos de funcionamiento|gastos de gestion|gastos administrativos|funcionamiento institucional de la mision|costes de gestion|gastos de personal",X03,
+4,s-deuda,proyecto,"deuda|canje de deuda",600,
+5,s-presup,proyecto,"apoyo presupuestario|presupuestario",510,
+6,s-human,proyecto,"humanitari|emergencia|desplazad|refugiad|damnificad|terremoto|huracan|inundacion|ciclon|tsunami|catastrofe|transferencias de efectivo|campamentos saharauis|poblacion saharaui|desastre|fondo humanitario|contextos humanitarios|reserva alimentaria|necesidades basicas|retorno",700,Antes que salud y agua: una respuesta de emergencia cuenta como humanitaria
+7,s-alim-ayuda,proyecto,"ayuda alimentaria",520,
+8,s-agr,proyecto,"seguridad alimentaria|soberania alimentaria|agricol|agropecuari|agrario|agroecolog|campesin|ganader|pesca|pesquer|acuicultura|cultivo|cacao|cafe |riego|semilla|forestal|reforestacion|agraria|regante|desarrollo rural|economia rural|sector rural",310,Antes que agua y salud
+9,s-repro,proyecto,"salud sexual|reproductiv|planificacion familiar|poblacion y desarrollo",130,
+10,s-salud,proyecto,"salud|endemia|sanitari|medic|hospital|vih|sida\b|malaria|nutricion|epidemi|vacun|enfermedad|materno|medicina|farmac|paludismo|ebola|covid|cirug",120,
+11,s-agua,proyecto,"agua|saneamiento|potable|letrina|alcantarillado|higiene",140,
+12,s-educ,proyecto,"educacion|educativ|escuela|alfabetizacion|formacion profesional|formacion tecnica|docente|maestr|universidad|escolar|aulas?\b|capacitacion de formadores|curriculo|formacion de formadores",110,
+13,s-energia,proyecto,"energi|electrific|electric|solar|renovable|biogas|hidroelectric",230,
+14,s-transp,proyecto,"carretera|puente|transporte|\bvial\b|vias de|puerto|aeropuerto",210,
+15,s-comun,proyecto,"telecomunicaci|radio comunitaria|internet|tecnologias de la informacion|medios de comunicacion|periodis|prensa|televisi|comunicacion social",220,
+16,s-banca,proyecto,"microfinanz|microcredito|servicios financieros|cooperativas de ahorro|fondo de garantia|finanzas inclusivas",240,
+17,s-turismo,proyecto,"turism|turistic|ecoturismo",332,
+18,s-comercio,proyecto,"comercio|exportaci|comercializaci|mercados? local",331,
+19,s-empresas,proyecto,"empresa|empresarial|emprendimiento|microempresa|pyme|tejido productivo|cadena de valor|artesan|desarrollo economico local|desarrollo productivo|cooperativa",250,
+20,s-industria,proyecto,"industri|construccion|mineri",320,
+21,s-ambiente,proyecto,"medio ambiente|medioambient|ambiental|biodiversidad|cambio climatico|residuos|reciclaje|cuenca|ecosistema|recursos naturales|areas protegidas|biosfera|zonas costeras|desertificacion|manglar|bosque|conservacion",410,
+22,s-gobierno,proyecto,"gobernabilidad|gobernanza|democrati|derechos humanos|justicia|transparencia|descentraliz|fortalecimiento institucional|municipal|sociedad civil|genero|mujeres|igualdad|participacion ciudadana|reforma del estado|\bpaz\b|seguridad ciudadana|violencia|pueblos indigenas|indigenas|administracion publica|politicas publicas|corrupcion|ciudadani|memoria historica|electoral|parlament|estado de derecho|modernizacion del estado",150,
+23,s-social,proyecto,"vivienda|proteccion social|cultura|patrimonio|infancia|ninez|empleo|juventud|jovenes|discapacidad|tercera edad|migra|deporte|trabajo infantil|asentamientos|barrios|habitat|habitabilidad|sindical|sindicat",160,
+24,s-multi,proyecto,"desarrollo local|desarrollo integral|desarrollo comunitario|desarrollo territorial|ordenacion del territorio|desarrollo urbano|urbanismo|multisectorial|desarrollo humano|desarrollo sostenible|comunidades",430,Último recurso por palabra
+25,s-multilateral,beneficiario,"naciones unidas|\bonu\b|acnur|unicef|pnud|\bfao\b|\boms\b|\bops\b|\boit\b|\bpma\b|programa mundial de alimentos|cruz roja|\bcicr\b|comite internacional de la cruz|fondo mundial|banco mundial|banco interamericano|\bbid\b|\bocha\b|asuntos humanitarios|organizacion de estados|\boea\b|comunidad economica|secretaria general iberoamericana|\bsegib\b|\boei\b|unfpa|onu mujeres|pnuma|\bfida\b|banco africano|banco asiatico|union europea|comision europea",X01,Solo si el nombre del proyecto no trae palabra de sector
+26,i-educ,iati,"^11",110,Código DAC de 5 cifras del IATI (vocabulario 1)
+27,i-130,iati,"^13",130,
+28,i-salud,iati,"^12",120,
+29,i-agua,iati,"^14",140,
+30,i-gob,iati,"^15",150,
+31,i-social,iati,"^16",160,
+32,i-transp,iati,"^21",210,
+33,i-comun,iati,"^22",220,
+34,i-energia,iati,"^23",230,
+35,i-banca,iati,"^24",240,
+36,i-empresas,iati,"^25",250,
+37,i-agr,iati,"^31",310,
+38,i-industria,iati,"^32",320,
+39,i-comercio,iati,"^331",331,
+40,i-turismo,iati,"^332",332,
+41,i-ambiente,iati,"^41",410,
+42,i-multi,iati,"^43",430,
+43,i-presup,iati,"^51",510,
+44,i-alim,iati,"^52",520,
+45,i-especie,iati,"^53",530,
+46,i-deuda,iati,"^60",600,
+47,i-human,iati,"^7[234]",700,
+48,i-admin,iati,"^91",X03,Costes administrativos del donante
+49,i-refug,iati,"^93",X05,Refugiados en el país donante
+50,i-sensib,iati,"^99820",X02,
+51,i-sinesp,iati,"^998",998,Sector no especificado en la fuente

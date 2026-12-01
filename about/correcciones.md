@@ -1,0 +1,12 @@
+## Registro de correcciones {#registro-correcciones}
+
+Cada corrección de una afirmación, una ficha o un dato queda aquí con su fecha, lo que decía, lo que dice ahora, el porqué y la fuente. Sin datos de quien la pidió. En DICEN, la afirmación corregida lleva la marca «Corregido el …» con este detalle. Para pedir una corrección: [Correcciones y retiradas](#correcciones).
+
+| Fecha | Dónde | Antes | Ahora | Por qué y fuente | Autoría |
+|---|---|---|---|---|---|
+| 20-11-2026 | [DICEN](dicen.html?abrir=pie_b0d7bf2c5f66b21f) | No coincide | Coincide | La frase se juzgaba por su peor cifra sin aplicar la tolerancia declarada (±5 %): 22,6 millones de afiliados coincide (22.624.165 de media en octubre de 2026) y 3,5 millones de autónomos queda en +4,7 %, dentro de la tolerancia; una cifra sin dato oficial no cuenta contra la frase. ([fuente](https://www.seg-social.es/wps/wcm/connect/wss/5ccf558a-868f-48b3-b832-04fe9f524960/19_Serie+afiliaci%C3%B3n+media+por+reg%C3%ADmenes+%28Total+Sistema%29.xlsx)) | `regla:estado-por-cifras-v1` |
+| 20-11-2026 | [DICEN](dicen.html?abrir=pie_b0d7bf2c5f66b21f) | Autónomos oficiales: 392.295 (se leyó la columna de empleados de hogar) | Autónomos oficiales (RETA): 3.344.365 | Errata del script de contraste: la columna leída no era la del Régimen Especial de Trabajadores Autónomos. ([fuente](https://www.seg-social.es/wps/wcm/connect/wss/5ccf558a-868f-48b3-b832-04fe9f524960/19_Serie+afiliaci%C3%B3n+media+por+reg%C3%ADmenes+%28Total+Sistema%29.xlsx)) | `asistente:claude`, sin verificar |
+| 20-11-2026 | [DICEN](dicen.html?abrir=pie_b0d7bf2c5f66b21f) | No coincide (margen de ±0,5 puntos) | Coincide (renovables: 55,5 % de la generación y 59,0 % de la demanda en 2025) | El margen de una cuota de un todo se lee en puntos (±5 puntos): 60 % frente a 55,5 % redondea al alza. ([fuente](https://apidatos.ree.es/es/datos/balance/balance-electrico)) | `regla:ree-generacion-v1` |
+| 16-11-2026 | [DICEN](dicen.html) | Piezas de Cadena SER/PRISA, RAC1 y Catalunya Ràdio/3Cat publicadas | Piezas retiradas | Reserva expresa de minería de textos y datos en sus avisos legales (modelo/medios/tdm.csv). | `asistente:claude`, sin verificar |
+| 03-11-2026 | [METAPOLÍTICA · Activos](metapolitica.html) | Atribuciones de cargo de contertulios: 58 personas | 20 personas, las que tienen vínculo documentado | Coincidencias solo por nombre; se exige vínculo documentado (regla nueva en Perfiles de parte). | `asistente:claude`, sin verificar |
+

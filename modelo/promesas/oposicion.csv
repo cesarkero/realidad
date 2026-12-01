@@ -1,0 +1,8 @@
+"parametro","valor","nota"
+"version","regla:promesa-oposicion-v2","los pares salen de py/promesas_oposicion2.py + py/promesas_oposicion_regla.py; sin verificar"
+"rr_con_bigrama","1.0","puntuación del reranker (BAAI/bge-reranker-v2-m3) mínima si comparten un bigrama de raíces raro (aparece en ≤ 3 iniciativas)"
+"rr_solo","4.0","puntuación mínima sin coincidencia léxica (promesas en catalán y otras lenguas)"
+"gap_min","1.5","margen mínimo del par sobre el siguiente candidato de la misma cláusula (descarta «la misma ley, otro contenido»)"
+"juez_excluye","no","el juez local (qwen3:14b, Ollama) descarta el par si responde «no»"
+"rare_df_max","3","un bigrama es raro si aparece en ≤ 3 iniciativas de la base de comparación"
+"umbral_publicar","0.80","precisión mínima (punto) para llevarlo a la ficha, como en modelo/promesas/tipos_techo.csv"

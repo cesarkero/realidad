@@ -1,0 +1,20 @@
+anio,euros_mes,desde,boe_id,norma,texto,nota
+2008,600,2008-01-01,BOE-A-2007-22451,Real Decreto 1763/2007,"euros/día o 600 euros/mes",
+2009,624,2009-01-01,BOE-A-2008-20958,Real Decreto 2128/2008,"euros/día o 624 euros/mes",
+2010,633.3,2010-01-01,BOE-A-2009-21170,Real Decreto 2030/2009,"euros/día o 633,30 euros/mes",
+2011,641.4,2011-01-01,BOE-A-2010-20150,Real Decreto 1795/2010,"euros/día o 641,40 euros/mes",
+2012,641.4,2012-01-01,BOE-A-2011-20645,Real Decreto 1888/2011,"euros/día o 641,40 euros/mes","Congelado: la misma cuantía que en 2011."
+2013,645.3,2013-01-01,BOE-A-2012-15766,Real Decreto 1717/2012,"euros/día o 645,30 euros/mes",
+2014,645.3,2014-01-01,BOE-A-2013-13764,Real Decreto 1046/2013,"euros/día o 645,30 euros/mes","Congelado: la misma cuantía que en 2013."
+2015,648.6,2015-01-01,BOE-A-2014-13518,Real Decreto 1106/2014,"euros/día o 648,60 euros/mes",
+2016,655.2,2016-01-01,BOE-A-2015-14273,Real Decreto 1171/2015,"euros/día o 655,20 euros/mes",
+2017,707.7,2017-01-01,BOE-A-2016-12598,Real Decreto 742/2016,"euros/día o 707,70 euros/mes",
+2018,735.9,2018-01-01,BOE-A-2017-15848,Real Decreto 1077/2017,"euros/día o 735,9 euros/mes",
+2019,900,2019-01-01,BOE-A-2018-17773,Real Decreto 1462/2018,"euros/día o 900 euros/mes",
+2020,950,2020-01-01,BOE-A-2020-1652,Real Decreto 231/2020,"euros/día o 950 euros/mes",
+2021,965,2021-09-01,BOE-A-2021-15770,Real Decreto 817/2021,"euros/día o 965 euros/mes","Desde el 1 de septiembre de 2021; de enero a agosto siguió la cuantía de 2020."
+2022,1000,2022-01-01,BOE-A-2022-2851,Real Decreto 152/2022,"euros/día o 1.000 euros/mes",
+2023,1080,2023-01-01,BOE-A-2023-3982,Real Decreto 99/2023,"euros/día o 1080 euros/mes",
+2024,1134,2024-01-01,BOE-A-2024-2251,Real Decreto 145/2024,"euros/día o 1.134 euros/mes",
+2025,1184,2025-01-01,BOE-A-2025-2576,Real Decreto 87/2025,"euros/día o 1184 euros/mes",
+2026,1221,2026-01-01,BOE-A-2026-3815,Real Decreto 126/2026,"euros/día o 1 221 euros/mes",

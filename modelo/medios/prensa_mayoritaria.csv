@@ -1,0 +1,26 @@
+medio,dominio,grupo,tipo,orientacion,fuente_audiencia,nota
+El País,elpais.com,PRISA,diario,centro-izquierda,EGM/OJD (primera posición entre los diarios generalistas de pago),Lista asistente:claude sin verificar: el orden exacto de audiencia cambia cada oleada del EGM y cada mes de comScore; se incluye todo medio nacional que suele estar entre los diez primeros
+El Mundo,elmundo.es,Unidad Editorial,diario,centro-derecha,EGM/OJD,
+ABC,abc.es,Vocento,diario,derecha,EGM/OJD,
+La Vanguardia,lavanguardia.com,Grupo Godó,diario,centro,EGM/OJD,
+El Periódico de España,epe.es,Prensa Ibérica,diario,centro-izquierda,EGM/OJD / comScore,
+20minutos,20minutos.es,Henneo,digital,centro,comScore,
+elDiario.es,eldiario.es,elDiario.es (independiente),digital,izquierda,comScore / OJD,
+Público,publico.es,Público (independiente),digital,izquierda,comScore,
+OKDIARIO,okdiario.com,OKDIARIO,digital,derecha,comScore,
+El Español,elespanol.com,Grupo Prisma (El Español),digital,centro-derecha,comScore,
+Libertad Digital,libertaddigital.com,Libertad Digital,digital,derecha,comScore,
+Expansión,expansion.com,Unidad Editorial,diario económico,centro-derecha,EGM/OJD,Mismo grupo que El Mundo
+Cinco Días,cincodias.elpais.com,PRISA,diario económico,centro,EGM/OJD,Mismo grupo que El País
+La Razón,larazon.es,Grupo Planeta,diario,derecha,EGM/OJD,
+El Confidencial,elconfidencial.com,Titania,digital,centro,comScore,
+La Voz de Galicia,lavozdegalicia.es,Grupo Voz,diario,centro,EGM/OJD,Regional de gran difusión: solo para hechos de su territorio
+Agencia EFE,efe.com,SEPI (EFE),agencia,,Agencia pública,Cuenta como agencia: los diarios que reproducen su teletipo cuentan como EFE
+Europa Press,europapress.es,Europa Press,agencia,,Agencia privada,Cuenta como agencia: los diarios que reproducen su teletipo cuentan como Europa Press
+RTVE,rtve.es,Corporación RTVE,radiotelevisión pública,,EGM / barómetros de audiencia,
+Cadena SER,cadenaser.com,PRISA,radio,centro-izquierda,EGM,Mismo grupo que El País
+COPE,cope.es,Grupo COPE,radio,derecha,EGM,
+Onda Cero,ondacero.es,Atresmedia,radio,centro,EGM,
+laSexta,lasexta.com,Atresmedia,televisión,centro-izquierda,Barómetro de audiencias,Mismo grupo que Onda Cero y Antena 3
+Antena 3,antena3.com,Atresmedia,televisión,centro,Barómetro de audiencias,
+Telecinco / Cuatro (Mediaset),telecinco.es,Mediaset,televisión,centro,Barómetro de audiencias,

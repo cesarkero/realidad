@@ -1,0 +1,188 @@
+---
+title: "Ausencia"
+subtitle: "Qué parte de los votos de cada grupo no se emite en el escaño: sin votar o a distancia, y cuándo y en qué temas."
+description: "Qué parte de los votos de cada grupo no se emite en el escaño: sin votar o a distancia, y cuándo y en qué temas."
+---
+
+[← Metapolítica](metapolitica.qmd){.mp-volver}
+
+```{ojs}
+//| echo: false
+//| output: false
+pg = FileAttachment("datos/presencia_grupos.json").json()
+pc = x => x == null ? "—" : (100 * x).toLocaleString("es-ES", {maximumFractionDigits: x < 0.01 ? 2 : 1}) + " %"
+num = x => (x ?? 0).toLocaleString("es-ES")
+veces = x => x == null ? "—" : x.toLocaleString("es-ES", {maximumFractionDigits: 1}) + "×"
+// grupo parlamentario → nombre legible y familia (color de identidad, no de valoración)
+GRUPOS = ({
+  "GS": ["Socialista", "PSOE"], "GP": ["Popular", "PP"], "GVOX": ["Vox", "Vox"], "GSUMAR": ["Sumar", "Espacio Podemos-Sumar"],
+  "GCUP-EC-EM": ["Unidos Podemos", "Espacio Podemos-Sumar"], "GCUP-EC-GC": ["Unidas Podemos", "Espacio Podemos-Sumar"], "GP-EC-EM": ["Podemos-En Comú-En Marea", "Espacio Podemos-Sumar"],
+  "GCs": ["Ciudadanos", "Ciudadanos"], "GC-CiU": ["Convergència i Unió", "CiU y Junts"], "GC-DL": ["Democràcia i Llibertat", "CiU y Junts"],
+  "GJxCAT": ["Junts", "CiU y Junts"], "GPlu": ["Plural", "CiU y Junts"], "GV (EAJ-PNV)": ["Vasco (PNV)", "PNV"], "GR": ["Republicano (ERC)", "ERC"],
+  "GER": ["Esquerra Republicana", "ERC"], "GEH Bildu": ["EH Bildu", "Izquierda abertzale"], "GIP": ["La Izquierda Plural", "PCE e IU"],
+  "GUPyD": ["UPyD", null], "GMx": ["Mixto", null], "(sin grupo)": ["Sin grupo", null], "Cámara": ["Toda la cámara", null]})
+familias = FileAttachment("datos/familias.json").json()
+color_de = g => familias.find(f => f.familia === GRUPOS[g]?.[1])?.color ?? "#8a8a8a"
+nombre_de = g => GRUPOS[g]?.[0] ?? g
+DIAS = ({1: "lunes", 2: "martes", 3: "miércoles", 4: "jueves", 5: "viernes"})
+DIA_C = ({1: "L", 2: "M", 3: "X", 4: "J", 5: "V"})
+// bloque temático (temas CAP agrupados): nombre corto para las columnas; el completo, en la leyenda y al pasar el ratón
+TEMA_C = ({"1": "Economía", "2": "Derechos", "3": "Bienestar", "4": "Ambiente", "5": "Inmigración", "6": "Exterior", "7": "Estado"})
+```
+
+```{ojs}
+//| echo: false
+viewof leg = {
+  // solo legislaturas con votaciones suficientes (la XI y la XIII duraron muy poco)
+  const legs = pg.legislaturas.filter(l => pg.total.some(r => r.legislatura === l && r.grupo === "Cámara" && r.votaciones > 100000));
+  const f = html`<div class="pp-sel"><span class="pp-grupo" role="radiogroup" aria-label="Legislatura"><span class="li-meta pp-rot">Legislatura</span>${legs.map(l =>
+      html`<button type="button" class="pp-leg ${l === legs.at(-1) ? "on" : ""}" data-l="${l}">${l}</button>`)}</span>
+    <span class="pp-ley-in"><i class="pp-c-sv"></i>sin votar <i class="pp-c-tel"></i>a distancia</span></div>`;
+  f.value = legs.at(-1);
+  f.querySelectorAll("button").forEach(b => b.onclick = () => {
+    f.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); f.value = b.dataset.l; f.dispatchEvent(new Event("input"));
+  });
+  return f;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// grupos de la legislatura con al menos 5 diputados a lo largo de ella (los muy pequeños oscilan mucho)
+grupos = pg.total.filter(r => r.legislatura === leg && r.grupo !== "Cámara" && r.grupo !== "(sin grupo)" && (r.diputados ?? 0) >= 5)
+  .sort((a, b) => b.tasa - a.tasa)
+camara = pg.total.find(r => r.legislatura === leg && r.grupo === "Cámara")
+base_de = g => (g === "Cámara" ? camara : grupos.find(x => x.grupo === g))
+// una casilla (día o tema) de un grupo, con índice doble:
+//   (tasa del grupo en la casilla ÷ su media) ÷ (tasa del resto de la cámara en la casilla ÷ media del resto)
+// 1 = se comporta ahí como los demás; así no cuenta como patrón lo que es propio del tema o del día
+// (muchas votaciones seguidas, sesiones largas). El resto de la cámara excluye al propio grupo.
+// Sin votar y a distancia, por separado; la fila «Cámara» queda en bruto (efecto del tema).
+div_ = (a, b) => (b > 0 && Number.isFinite(a / b) ? a / b : null)
+tasas_ = x => ({sv: div_(x.sin_voto, x.votaciones), tel: div_(x.telematico, x.votaciones), np: div_(x.sin_voto + x.telematico, x.votaciones)})
+resto_ = (x, y) => ({sin_voto: x.sin_voto - y.sin_voto, telematico: x.telematico - y.telematico, votaciones: x.votaciones - y.votaciones})
+casilla = (datos, campo, g, c) => {
+  const busca = gr => datos.find(r => r.legislatura === leg && r.grupo === gr && String(r[campo]) === String(c));
+  const v = busca(g), b = base_de(g);
+  if (!v || !b) return null;
+  const tv = tasas_(v), tb = tasas_(b);
+  const propio = {sv: div_(tv.sv, tb.sv), tel: div_(tv.tel, tb.tel), np: div_(tv.np, tb.np)};
+  if (g === "Cámara") return {v, ...propio, propio, ref: null};
+  const cv = busca("Cámara");
+  if (!cv || !camara) return null;
+  const tr = tasas_(resto_(cv, v)), trb = tasas_(resto_(camara, b));
+  const ref = {sv: div_(tr.sv, trb.sv), tel: div_(tr.tel, trb.tel), np: div_(tr.np, trb.np)};
+  const d = k => (propio[k] != null && ref[k] ? propio[k] / ref[k] : null);
+  return {v, sv: d("sv"), tel: d("tel"), np: d("np"), propio, ref};
+}
+dias_leg = [...new Set(pg.dia_semana.filter(r => r.legislatura === leg && r.grupo === "Cámara" && r.votaciones > 1000).map(r => r.dia_semana))].sort()
+temas_leg = pg.temas.map(t => t.codigo_cap).filter(c => pg.tema.some(r => r.legislatura === leg && r.grupo === "Cámara" && r.cap === c && r.votaciones > 5000))
+nombre_tema = c => pg.temas.find(t => t.codigo_cap === c)?.tema ?? c
+```
+
+```{ojs}
+//| echo: false
+// 1. Por grupo: una barra apilada (sin votar + a distancia) con la cámara de referencia
+{
+  const W = width, est = W < 520, fila = est ? 42 : 30, H = grupos.length * fila + (est ? 44 : 34), izq = est ? 100 : 170, der = est ? 40 : 240; // est: móvil, la nota de cada fila pasa debajo de la barra
+  const x = d3.scaleLinear([0, (d3.max([...grupos, camara], d => d.tasa_np) || 0.01) * 1.05], [izq, W - der]);
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("class", "pp-barras").attr("role", "img")
+    .attr("aria-label", `Votos fuera del escaño por grupo, legislatura ${leg}`);
+  const g = svg.append("g").selectAll("g").data(grupos).join("g").attr("transform", (d, i) => `translate(0,${i * fila + 8})`);
+  g.append("text").attr("x", izq - 14).attr("y", 13).attr("text-anchor", "end").attr("class", "pp-et").text(d => nombre_de(d.grupo));
+  g.append("rect").attr("x", izq - 9).attr("y", 5).attr("width", 4).attr("height", 10).attr("rx", 1).attr("fill", d => color_de(d.grupo));
+  g.append("rect").attr("class", "pp-r-sv").attr("x", izq).attr("y", 3).attr("height", 14).attr("width", d => Math.max(0, x(d.tasa) - izq));
+  g.append("rect").attr("class", "pp-r-tel").attr("x", d => x(d.tasa) + (d.tasa ? 1.5 : 0)).attr("y", 3).attr("height", 14)
+    .attr("width", d => Math.max(0, x(d.tasa_np) - x(d.tasa) - 1.5));
+  g.append("text").attr("x", d => x(d.tasa_np) + 6).attr("y", 14).attr("class", "pp-val").text(d => pc(d.tasa_np));
+  g.append("text").attr("x", est ? izq : W - 4).attr("y", est ? 33 : 14).attr("text-anchor", est ? "start" : "end").attr("class", "pp-meta")
+    .text(d => `${pc(d.tasa)} sin votar · ${pc(d.tasa_tel)} a distancia`);
+  g.append("title").text(d => `${nombre_de(d.grupo)} · ${num(d.diputados)} diputados en la legislatura\n${pc(d.tasa)} de sus votos sin emitir (${num(d.sin_voto)})\n${pc(d.tasa_tel)} emitidos a distancia (${num(d.telematico)})\n${num(d.dias_sin_votar)} jornadas-diputado sin votar ninguna`);
+  if (camara) {
+    // móvil: la marca de la cámara se parte en un tramo por barra, para no cruzar la nota que va debajo de cada una
+    if (est) grupos.forEach((d, i) => svg.append("line").attr("x1", x(camara.tasa_np)).attr("x2", x(camara.tasa_np)).attr("y1", i * fila + 9).attr("y2", i * fila + 29).attr("class", "pp-ref"));
+    else svg.append("line").attr("x1", x(camara.tasa_np)).attr("x2", x(camara.tasa_np)).attr("y1", 2).attr("y2", H - 22).attr("class", "pp-ref");
+    svg.append("text").attr("x", est ? 4 : x(camara.tasa_np)).attr("y", H - 8).attr("text-anchor", est ? "start" : "middle").attr("class", "pp-meta")
+      .text(`toda la cámara: ${pc(camara.tasa_np)} (${pc(camara.tasa)} sin votar · ${pc(camara.tasa_tel)} a distancia)`);
+  }
+  return html`<h2>Por grupo</h2>${svg.node()}`;
+}
+```
+
+```{ojs}
+//| echo: false
+// 2. Patrones por día y por tema: cada mini barra, frente a la media del propio grupo (1×), partida en sin votar y a distancia
+{
+  const mini = (g, datos, campo, cats, etq, largo, paso) => {
+    // barra apilada como la de arriba (sin votar abajo, a distancia encima), escalada a lo esperable (1 = como el resto de la cámara en esa casilla, a su nivel)
+    const top = 2, Wm = cats.length * paso, Hm = 36, h = v => Math.min(top, v ?? 0) / top * (Hm - 2), hueco = Math.max(5, Math.round(paso * 0.3)), w = paso - hueco;
+    const s = d3.create("svg").attr("viewBox", [0, 0, Wm, Hm + 10]).attr("width", Wm).attr("height", Hm + 10).attr("class", "pp-mini");
+    const b = base_de(g), tot = b?.tasa_np;
+    cats.forEach((c, k) => {
+      const x = casilla(datos, campo, g, c);
+      if (etq) s.append("text").attr("x", k * paso + paso / 2).attr("y", Hm + 9).attr("text-anchor", "middle").text(etq(c));
+      if (!x || !tot) return;
+      const fuera = x.v.sin_voto + x.v.telematico, itot = x.np ?? 0, htot = h(itot), hsv = fuera ? h(itot * x.v.sin_voto / fuera) : 0;
+      const gx = s.append("g").attr("class", itot >= 1.5 ? "alto" : null);
+      gx.append("rect").attr("class", "pp-r-sv").attr("x", k * paso + hueco / 2).attr("width", w).attr("y", Hm - hsv).attr("height", hsv);
+      if (htot - hsv > 1.5) gx.append("rect").attr("class", "pp-r-tel").attr("x", k * paso + hueco / 2).attr("width", w).attr("y", Hm - htot).attr("height", htot - hsv - 1.5);
+      gx.append("title").text(`${nombre_de(g)} · ${largo(c)}\nfuera del escaño: ${pc(fuera / x.v.votaciones)} (media del grupo: ${pc(tot)})` +
+        (x.ref ? `\n${veces(x.np)} que los demás: ${veces(x.propio.np)} su media, frente a ${veces(x.ref.np)} del resto de la cámara en ${etq ? "ese día" : "ese bloque"}` : `\n${veces(x.np)} la media de la cámara (en bruto: efecto del ${etq ? "día" : "tema"})`) +
+        `\nsin votar: ${pc(x.v.sin_voto / x.v.votaciones)} · a distancia: ${pc(x.v.telematico / x.v.votaciones)}\n${num(x.v.votaciones)} votos`);
+    });
+    s.append("line").attr("x1", 0).attr("x2", Wm).attr("y1", Hm - h(1)).attr("y2", Hm - h(1)).attr("class", "pp-uno");
+    return s.node();
+  };
+  // lo que destaca: 1,5× lo esperable o más en cualquiera de las dos medidas, con volumen suficiente
+  const dest = [], mira = (g, x, t, minv) => {
+    if (!x || x.v.votaciones < minv) return;
+    if (x.sv >= 1.5 && x.v.sin_voto >= 20) dest.push({g, i: x.sv, m: "sin votar", v: x.v.tasa, t});
+    if (x.tel >= 1.5 && x.v.telematico >= 20) dest.push({g, i: x.tel, m: "a distancia", v: x.v.tasa_tel, t});
+  };
+  for (const g of grupos) {
+    for (const d of dias_leg) mira(g.grupo, casilla(pg.dia_semana, "dia_semana", g.grupo, d), `los ${DIAS[d]}`, 2000);
+    for (const c of temas_leg) mira(g.grupo, casilla(pg.tema, "cap", g.grupo, c), `en ${nombre_tema(c).toLowerCase()}`, 1500);
+  }
+  dest.sort((a, b) => b.i - a.i);
+  const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const cuanto = i => i < 1.95 ? `un ${Math.round((i - 1) * 100)} % más que los demás`
+    : i < 2.15 ? "el doble que los demás" : i >= 2.85 && i < 3.15 ? "el triple que los demás"
+    : `${i.toLocaleString("es-ES", {maximumFractionDigits: 1})} veces más que los demás`;
+  const filas = [...grupos.map(g => g.grupo), "Cámara"];
+  // ancho de cada mini barra según el espacio disponible (nombre, cifra, día y temas ocupan toda la fila)
+  const libre = width < 520 ? 150 : Math.max(320, width - 150 - 70 - 60); // móvil: minis al ancho mínimo
+  const paso_dia = Math.max(18, Math.min(34, Math.floor(libre * 0.16 / Math.max(1, dias_leg.length))));
+  const paso_tema = Math.max(16, Math.min(70, Math.floor((libre - paso_dia * dias_leg.length - 30) / Math.max(1, temas_leg.length))));
+  return html`<h2>Patrones</h2>
+    ${dest.length ? html`<div class="pp-destaca"><p class="hx-et">Dónde cada grupo se aparta más de los demás</p><ul>${dest.slice(0, 8).map(d =>
+      html`<li><i style="background:${color_de(d.g)}"></i>${cap1(d.t)}, <b>${nombre_de(d.g)}</b> <b class="${d.m === "sin votar" ? "pp-t-sv" : "pp-t-tel"}">${d.m === "sin votar" ? "deja sin votar" : "vota a distancia"}</b> ${cuanto(d.i)}
+        <span class="li-meta">(${pc(d.v)} de sus votos)</span></li>`)}</ul></div>` : ""}
+    <div class="pp-perfil-caja"><table class="pp-perfil"><thead><tr><th></th><th><span class="pp-t-sv">Sin votar</span> · <span class="pp-t-tel">a distancia</span></th><th>Día</th>
+      <th>Temática <span class="pp-temas-et">${temas_leg.map(c => html`<span style="width:${paso_tema}px" title="${nombre_tema(c)}">${TEMA_C[c] ?? c}</span>`)}</span></th></tr></thead>
+    <tbody>${filas.map(g => { const r = base_de(g);
+      return html`<tr class="${g === "Cámara" ? "pp-camara" : ""}"><th><i style="background:${color_de(g)}"></i>${nombre_de(g)}</th>
+        <td class="pp-num"><span class="pp-t-sv">${pc(r?.tasa)}</span> · <span class="pp-t-tel">${pc(r?.tasa_tel)}</span></td>
+        <td>${mini(g, pg.dia_semana, "dia_semana", dias_leg, d => DIA_C[d], d => DIAS[d], paso_dia)}</td>
+        <td>${mini(g, pg.tema, "cap", temas_leg, null, nombre_tema, paso_tema)}</td></tr>`; })}</tbody></table></div>
+    <p class="li-meta pp-ley"><span class="pp-ley-uno"></span> igual que los demás. Por encima, el grupo falta más que los demás ese día o en ese bloque; con borde, 1,5 veces o más.
+      Barras apiladas como arriba: <b class="pp-t-sv">sin votar</b> abajo y <b class="pp-t-tel">a distancia</b> encima. «Toda la cámara», frente a su media. Bloques temáticos: ${temas_leg.map(c => `${nombre_tema(c)} (${(pg.temas.find(x => x.codigo_cap === c)?.incluye ?? "").toLowerCase()})`).join(" · ")}.</p>`;
+}
+```
+
+## Metodología
+
+- **Fuente:** votaciones nominales del Congreso (datos abiertos), legislaturas X a XV, desde 2012. Las votaciones secretas no traen votos nominales y no cuentan.
+- **Fuera del escaño:** parte de todos los votos de los diputados del grupo que no se emitieron en el escaño. Suma dos cosas: **sin votar** («No vota»: no votó de ninguna forma; desde 2020 el [voto telemático](about.html#g-voto-telematico) cuenta como voto) y **a distancia**.
+- **A distancia (deducido):** los datos abiertos no lo nombran, pero los votos emitidos sin escaño (asiento «-1») siguen los periodos de voto telemático: 87 % en mayo de 2020, 100 % en enero de 2022, entre el 3 y el 6 % en tiempos normales y casi ninguno antes de 2020 (solo bajas). Se toman como voto a distancia; el Congreso no lo documenta así.
+- **No es una valoración:** no se sabe por qué falta nadie ni por qué vota a distancia (bajas, maternidad y paternidad, viajes oficiales, cargos de Gobierno o de la Mesa, decisiones de no votar). El color de cada grupo solo lo identifica.
+- **Patrones:** [índice frente al resto](about.html#g-indice-doble) («doble») para cada día y bloque temático: (tasa del grupo ahí ÷ su media) ÷ (tasa del resto de la cámara ahí ÷ media del resto), con el propio grupo fuera de la referencia. 1 significa que se comporta como los demás; así un tema o un día en que falta todo el mundo no aparece como patrón de nadie. Se calcula con los recuentos (no con tasas redondeadas), sin votar y a distancia por separado; la barra apila ambos. La fila de la cámara va en bruto. «Lo que más se aparta» lista, por [reglas automáticas](about.html#g-regla), los casos de 1,5 veces o más con al menos 2.000 votos ese día o 1.500 en ese bloque (y 20 casos).
+- **Temática:** siete bloques que agrupan los temas mayores del [Comparative Agendas Project](https://www.comparativeagendas.net/) (CAP): economía y empleo, bienestar, derechos y justicia, ambiente, energía y campo, inmigración, exterior y defensa, y Estado y territorio. Se asignan por reglas públicas sobre el título y el texto del expediente (`modelo/presencia/temas_cap.csv`). Una votación puede caer en varios bloques; en la XIV y la XV, el 11 % no cae en ninguno.
+- **Día:** el Pleno vota de martes a jueves. No se usa la hora: el Pleno vota en bloque a una hora anunciada, así que el momento del día no dice nada propio.
+- **Grupos:** el que figura en cada votación; se muestran los que tuvieron 5 diputados o más en la legislatura. La XI y la XIII, con muy pocas votaciones, no se muestran.
+- **Código:** `R/presencia.R` (`presencia_exportar()`).
+
+Detalles, reglas y límites en [Método de Ausencia](about.html#metodo-presencia).
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}

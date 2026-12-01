@@ -1,0 +1,14 @@
+partido,publica_nominal,detalle,periodo,url,formato,automatizable,archivo_local,nota
+PP,no,agregado (sueldos 12.230.872 EUR; 299 empleados; sin alta direccion),2025,https://www.pp.es/transparencia/cuentas-y-presupuestos/,PDF,si,fuentes/PARTIDOS/retribuciones/pp/cuentas_pp_2025.pdf,robots permite todo
+PSOE,desconocido,portal tras Incapsula (anti-bot),,https://www.psoe.es/transparencia/,,solo a mano,,no se sortea
+Vox,desconocido,403 anti-bot,,https://www.voxespana.es/transparencia,,solo a mano,,
+Sumar,no,estructura (Grupo Ejecutivo) sin importes; cuentas y subvenciones,2025-2026,https://movimientosumar.es/transparencia/informacion-economica/,PDF,si,fuentes/PARTIDOS/retribuciones/sumar/grupo_ejecutivo_2026.pdf,
+Podemos,desconocido,403 anti-bot,,https://podemos.info/transparencia/,,solo a mano,,
+ERC,desconocido,403 anti-bot,,https://www.esquerra.cat/ca/transparencia,,solo a mano,,
+Junts,agregado,retribucion total y media del maximo organo de direccion (nota 15c; cifra de 2023 dentro de la memoria 2024) + lista nominal del organo sin importes,2023-2024,https://junts.cat/transparencia-i-compliance/,PDF,si,fuentes/PARTIDOS/retribuciones/junts/eeff_memoria_2024.pdf,
+PNV,no localizado,portal gardentasuna.eaj-pnv.eus: organos de gobierno y cuentas; sin retribuciones,,https://gardentasuna.eaj-pnv.eus/eu/,HTML/PDF,si,,
+EH Bildu,no,memoria 2025: mismos sueldos para toda la plantilla; sin creditos ni pensiones a direccion,2025,https://gardentasuna.ehbildu.eus/,PDF,si,fuentes/PARTIDOS/retribuciones/bildu/memoria_2025.pdf,
+BNG,no localizado,transparencia = contabilidad consolidada y electoral; sin retribuciones,2020-2025,https://www.bng.gal/transparencia/,HTML,si,,
+CC,no localizado,portal transparencia.coalicioncanaria.org: organigrama y documentacion economica; sin retribuciones nominales visibles,2012-2026,https://transparencia.coalicioncanaria.org/,HTML/PDF,si,,
+UPN,si pero son retribuciones PUBLICAS,pagina /retribuciones/ enlaza PDFs de nomina del Parlamento de Navarra / Congreso / Senado de sus cargos (no del partido),2022-2026,https://www.upn.org/retribuciones/,HTML+PDF,si,fuentes/PARTIDOS/retribuciones/upn/retribuciones.html,ya cubierto por cargo publico
+Compromis,pagina vacia,/transparencia/sous-publics solo plantilla dinamica (template-wages.php) sin contenido en la copia,,https://compromis.net/transparencia/sous-publics/,HTML,solo a mano,fuentes/PARTIDOS/retribuciones/compromis/sous-publics.html,revisar en navegador

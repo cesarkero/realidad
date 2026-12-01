@@ -1,0 +1,10 @@
+# Alias de `alias.csv` que NO se tratan como actor al medir la repetición de fondo de la Variedad (`botlab_autorepeticion()`): son
+# palabras corrientes o siglas que casan con otra cosa. Uno por línea, sin mayúsculas ni tildes. Autoría: asistente:claude, 2026-11-24, sin verificar.
+cc
+iu
+cha
+page
+illa
+upl
+miley
+franco

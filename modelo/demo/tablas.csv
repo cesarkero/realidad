@@ -1,0 +1,95 @@
+tabla,regla,limite,nota
+ente,semilla,,"Personas de muestra, entes no persona (partidos, medios, instituciones) y personas citadas en las piezas de muestra"
+pieza,semilla,,"Piezas de DICEN de las personas de muestra, con transcripción y afirmaciones"
+origen,todo,,Catálogo público de orígenes
+origen_pestana,todo,,Catálogo
+tema,todo,,Catálogo
+canal,todo,,"Canales públicos de medios, partidos e instituciones"
+votacion,referida,,Solo las votaciones en que votaron las personas de muestra
+votacion_iniciativa,votacion,,Iniciativas de esas votaciones
+iniciativa_legislativa,todo,,Iniciativas legislativas (públicas)
+pe_votacion,todo,,Votaciones del Parlamento Europeo
+pe_voto,todo,,Votos del Parlamento Europeo
+programa_electoral,todo,,Programas electorales de los partidos
+programa_promesa,programa_electoral,25,Promesas de los programas (25 por programa)
+programa_oposicion,programa_promesa,,Promesas de oposición de la muestra
+programa_voto,programa_promesa,,Votos ligados a promesas de la muestra
+promesa_senal,programa_promesa,,Señales de cumplimiento
+promesa_estado_senales,programa_promesa,,Estado de las promesas
+promesa_tipo,promesa_id,,Tipo de cada promesa de la muestra (por regla)
+promesa_desenlace,promesa_id,,Desenlace de cada promesa de la muestra (por regla)
+transcripcion_oficial,no,,Diarios de sesiones completos (pesados; se reconstruyen con su conector)
+transcripcion_oficial_turno,no,,Turnos de los diarios (pesados)
+ente_alias,persona,,Alias de las personas de muestra
+ente_identificador,persona,,"Identificadores públicos (Wikidata, Congreso…)"
+congreso_ficha,persona,,Ficha del Congreso
+columna,persona,,Columnas firmadas por las personas de muestra
+obra,persona,,Obra publicada (catálogos de bibliotecas)
+trayectoria,persona,,Trayectoria de biografías oficiales
+persona_estudio,persona,,Estudios
+persona_foto,persona,,Foto oficial
+persona_nacimiento,persona,,Nacimiento según fuente oficial
+interes_declaracion,persona,,Declaraciones de intereses (documento oficial)
+interes_actividad,persona,,Actividades de esas declaraciones
+titulo_boe,persona,,Títulos en el BOE
+titulo_ruct,persona,,Títulos en el RUCT
+titulo_tesis,persona,,Tesis en TESEO
+contertulio_vinculo,persona,,Vínculos documentados de contertulios
+ente_vinculo,persona,,Vínculos con partidos y gobiernos
+eurodiputado_lista,persona,,Listas al Parlamento Europeo
+intervencion,persona,200,Intervenciones parlamentarias (las 200 más recientes de cada persona)
+voto,persona,1500,Votos nominales (los 1.500 más recientes de cada persona)
+declaracion,persona,,Declaraciones literales
+acervo_cita,persona,,Citas a organismos
+columna_ente,columna,,Entes citados en las columnas de muestra
+pieza_ente,pieza,,Entes de cada pieza de muestra
+pieza_tramo,pieza,,Tramos de entrevista dentro de las piezas
+transcripcion,pieza_fuente,,Transcripción automática de las piezas de muestra
+afirmacion,pieza_fuente,,Afirmaciones detectadas en las piezas de muestra
+transcripcion_segmento,transcripcion,,Segmentos de esas transcripciones
+voz_persona,transcripcion,,Voces atribuidas en esas transcripciones
+afirmacion_grupo,afirmacion,,Agrupación de afirmaciones
+contraste_cifra,afirmacion,,Contraste de cifras con fuentes oficiales
+intervencion_iniciativa,intervencion,,Iniciativas de las intervenciones de muestra
+relacion,declaracion,,Relaciones entre declaraciones
+declaracion_sobre,declaracion,,Sobre quién es cada declaración
+declaracion_tema,declaracion,,Tema de cada declaración
+promesa,declaracion,,Promesas de declaraciones
+acervo_documento,referida,,Documentos oficiales citados por lo anterior
+fuente,referida,,Solo las fuentes que cita algo de la muestra
+wd_dato,qid,,Datos de Wikidata de los entes de muestra
+wd_enlace,qid,,Enlaces de Wikidata
+wd_imagen,qid,,Imágenes de Wikimedia Commons con autor y licencia
+wd_trayectoria,qid,,Trayectoria según Wikidata
+esquema_version,no,,La escribe db_migrar() al crear la base
+historial,no,,Rastro interno de cambios (usuarios y procesos)
+perfil_red,no,,SOCIAL-LAB: perfiles de particulares
+perfil_foto,no,,SOCIAL-LAB: fotos de perfiles
+publicacion,no,,SOCIAL-LAB: mensajes en redes (incluye particulares)
+publicacion_ente,no,,SOCIAL-LAB: menciones en mensajes
+yt_video,no,,SOCIAL-LAB: muestra de vídeos
+yt_comentario,no,,SOCIAL-LAB: comentarios de particulares
+yt_visita,no,,SOCIAL-LAB: visitas
+red_ente,no,,RED: censo de Wikidata (sin uso en la web)
+red_nombre,no,,RED
+red_mencion,no,,RED
+prensa_persona,no,,Titulares de prensa de terceros (derechos de autor)
+parentesco,no,,Parentescos: datos de familiares
+parentesco_item,no,,Parentescos
+parentesco_ref,no,,Parentescos
+persona_fuente,no,,Registro interno de fuentes por persona
+identificador_propuesta,no,,Propuestas internas sin revisar
+titulo_boe_consulta,no,,Consultas internas
+titulo_teseo_consulta,no,,Consultas internas
+consulta_api,no,,Registro de llamadas a API
+nube_lote,no,,Operación de la nube
+cotejo_transcripcion,no,,Pruebas internas
+contraste_candidato,no,,Candidatos internos sin revisar
+promesa_candidata,no,,Candidatos internos sin revisar
+falsedad,no,,Acusaciones: fuera de la demo por prudencia
+falsedad_prueba,no,,Acusaciones: fuera de la demo por prudencia
+boe_disposicion,no,,Índice completo del BOE (pesado; se reconstruye con su conector)
+boe_sumario_dia,no,,Índice completo del BOE
+afirmacion_bak_20261110,no,,Copia de seguridad
+afirmacion_bak_20261112_idioma,no,,Copia de seguridad
+acervo_cita_bak_20261112_idioma,no,,Copia de seguridad

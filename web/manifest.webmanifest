@@ -1,0 +1,16 @@
+{
+  "name": "realidad",
+  "short_name": "realidad",
+  "description": "Hemeroteca de fuentes primarias: qué dicen y hacen personas públicas, partidos y medios, con su contraste.",
+  "lang": "es",
+  "start_url": "./ahora.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {"src": "icono/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icono/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icono/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

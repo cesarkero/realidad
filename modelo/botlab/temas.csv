@@ -1,0 +1,31 @@
+id,nombre,palabras,consulta
+dana,DANA y riadas,dana|riada|riadas|inundacion|inundaciones,"comentario sobre la DANA y las inundaciones de Valencia, las víctimas y la gestión de la emergencia"
+trenes,Trenes y accidentes ferroviarios,adamuz|urda|accidentes? ferroviarios?|renfe|adif|trenes?,"comentario sobre los accidentes de tren, Renfe, Adif y la seguridad ferroviaria"
+vivienda,Vivienda y alquiler,vivienda|viviendas|alquiler|alquileres|hipoteca|hipotecas|desahucios?,"comentario sobre el precio de la vivienda, los alquileres y el acceso a la vivienda"
+okupas,Okupación,okupas?|ocupas|okupacion|ocupacion ilegal,comentario sobre los okupas y la ocupación ilegal de viviendas
+inmigracion,Inmigración y frontera,inmigracion|inmigrantes?|regularizacion|ilegales|ceuta|melilla|frontera|pateras?,"comentario sobre la inmigración, la frontera y la regularización de inmigrantes"
+gaza,Gaza y Palestina,gaza|palestin\w*|genocidio|hamas|flotilla,"comentario sobre la guerra de Gaza, Palestina e Israel"
+ucrania,Ucrania y OTAN,ucrania|otan|ucraniano|ucranianos,"comentario sobre la guerra de Ucrania, Rusia y la OTAN"
+venezuela,Venezuela,venezuela|chavismo|venezolanos?,"comentario sobre Venezuela, el chavismo y su régimen"
+marruecos,Marruecos,marruecos|marroqui|marroquies,comentario sobre Marruecos y la relación de España con Marruecos
+independentismo,Independentismo catalán,independentismo|independentistas?|catalunya|cataluna|proces|separatistas?,comentario sobre el independentismo catalán y el procés
+amnistia,Amnistía,amnistia,comentario sobre la ley de amnistía
+corrupcion,Corrupción y casos judiciales,corrupcion|corruptos?|mordidas?|comisiones|cohecho|imputad[oa]s?|sumario|prision provisional|mafia,comentario sobre la corrupción política y los casos judiciales de los políticos
+impuestos,Impuestos,impuestos?|irpf|iva|fiscalidad|recaudacion,comentario sobre los impuestos y la presión fiscal
+pensiones,Pensiones,pensiones|pensionistas|jubilacion|jubilados,comentario sobre las pensiones y la jubilación
+sanidad,Sanidad,sanidad|hospital|hospitales|sanitari[oa]s?|listas de espera,"comentario sobre la sanidad pública, los hospitales y las listas de espera"
+educacion,Educación,educacion|colegios?|profesores|universidad|universidades,"comentario sobre la educación, los colegios y las universidades"
+huelga,Huelga general,huelga|huelgas|sindicatos,comentario sobre la huelga general y los sindicatos
+elecciones,Elecciones y encuestas,elecciones|urnas|encuestas?|voto util|mocion de censura,"comentario sobre las elecciones, las encuestas de voto y la moción de censura"
+monarquia,Monarquía,monarquia|casa real|republica|republicano,"comentario sobre la monarquía, la Casa Real y la república"
+franquismo,Franquismo y memoria,franquismo|franquista|memoria historica|cuelgamuros|valle de los caidos,"comentario sobre el franquismo, Franco y la memoria histórica"
+machismo,Violencia machista y feminismo,violencia de genero|machista|machistas|feminismo|feminista|feministas,comentario sobre la violencia machista y el feminismo
+energia,Energía y apagón,apagon|energia|renovables|nuclear|nucleares|electricidad|cambio climatico,"comentario sobre la energía, el apagón eléctrico, las renovables y la energía nuclear"
+justicia,Justicia y jueces,jueces|juez|fiscal general|tribunal supremo|lawfare|poder judicial|fiscalia,"comentario sobre los jueces, los tribunales y el fiscal general"
+seguridad,Seguridad y delincuencia,policia|guardia civil|delincuencia|inseguridad|delincuentes|violaciones,"comentario sobre la seguridad, la delincuencia y la policía"
+aborto,Aborto,aborto|abortos,comentario sobre el aborto
+famosos,Famosos y prensa rosa,salseo|cronica rosa|famosos|prensa del corazon,"comentario sobre famosos, la crónica rosa, la televisión y la cultura del espectáculo"
+responsabilidades,Dimisiones y responsabilidades políticas,dimision|dimite|dimitir|dimitido|dimitio|responsabilidades politicas,"comentario sobre la dimisión de un político y las responsabilidades políticas que se le exigen"
+europa,Disturbios y revueltas en Europa,revueltas europeas|disturbios|francia explota|francia ardiendo,"comentario sobre los disturbios y las revueltas en Francia, Alemania y otros países europeos"
+economia,Economía y mercados,bolsa|ibex|criptomonedas|bitcoin|bce|aranceles|inflacion|recesion,"comentario sobre la economía, los mercados, la bolsa, las criptomonedas y los bancos centrales"
+conspiracion,Conspiración y misterio,cuarto milenio|iker jimenez|conspiracion|ovnis?|extraterrestres?,"comentario sobre teorías de la conspiración, misterios, ovnis y el control social"

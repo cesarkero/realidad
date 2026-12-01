@@ -1,0 +1,4 @@
+# Canales de noticias: sus descripciones nombran a quien sale en la noticia
+# (políticos, afectados), no a una mesa de contertulios. Una línea por canal,
+# tal como figura en `canal.nombre`. regla:activo-participacion-v1 (2026-11-24)
+elDiario.es

@@ -1,0 +1,96 @@
+# SOCIAL-LAB · regla:tono-hostil-v1 (2026-11-23, asistente:claude, sin verificar; pedido del usuario). Llamada a eliminar, ejecutar, expulsar a golpes o «limpiar» a un grupo o a una persona, o apología de ello. Peso mínimo de Tono 1,5 (grave: pesa más que un insulto).
+# Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final. Lo que va entre comillas o negado no cuenta (`.botlab_plano_hostil`). Solo expresiones de deseo, mandato o apología: no el sustantivo suelto («pena de muerte» al comentar una noticia).
+hubiera fusilado
+hubiese fusilado
+habria fusilado
+hubieran fusilado
+hubiesen fusilado
+ya los hubiera
+a todos al paredon
+pena de muerte para
+pena de muerte a
+pena de muerte con
+instaurar la pena de muerte
+instaurarla
+restablecer la pena de muerte
+restituir la pena de muerte
+volver a instaurar la pena de muerte
+volver a instaurarla
+limpiar de socialistas
+limpiar de comunistas
+limpiar de musulmanes
+limpiar de moros
+limpiar de inmigrantes
+eliminar de espana
+a la horca
+a la guillotina
+hay que ejecutar
+hay que colgar
+hay que fusilar
+habria que fusilar
+habria que matar
+habria que colgar
+matarlos a todos
+matarlos todos
+que los fusilen
+que lo fusilen
+que la fusilen
+que los cuelguen
+que lo cuelguen
+que los ejecuten
+quemarlos
+quemarlos vivos
+echarlos a patadas
+a patadas de espana
+ojala los maten
+ojala lo maten
+ojala los fusilen
+para colgarlos
+para colgarlo por
+hay que exterminar*
+exterminarlos
+exterminadlos
+hay que aniquilar a
+# Desde la lista de amenaza (solo las expresiones de violencia dirigida; el resto de esa lista, «de rodillas», «a morir», no sube el peso):
+pegarle un tiro
+que los maten
+muerete
+ojala te mueras
+te rajo
+te reviento
+# Revisión con 100 mensajes (2026-11-23): fuera «a tiros» («ni a tiros», «liarse a tiros»), «linchar*», «ahorcar*», «paredon» y «fusilar*» sueltos (relatos y pasivas: «me quisieron linchar», «fusilaron a mi abuelo»), «un tiro en la nuca», «eliminar a todos» y «ejecutarlo»:
+hay que linchar
+linchadlo
+linchadlos
+lincharlos a todos
+hay que ahorcar
+ahorcarlos a todos
+ahorcarlo
+al paredon
+paredon para
+contra el paredon
+fusilarlo
+fusilarlos
+fusilaremos
+fusiladlos
+que los fusilen
+que lo fusilen
+sacar a patadas
+sacarlo a patadas
+saquen a patadas
+# 2.ª revisión (otros 100 mensajes): fuera «fusilar» a secas (se cuenta lo que dicen otros: «comparable a fusilar»), «guillotinar*» (historia), «que te maten» y «España limpia de» a secas («limpia de corrupción»):
+espana limpia de socialistas
+espana limpia de comunistas
+espana limpia de rojos
+espana limpia de izquierda
+espana limpia de moros
+espana limpia de musulmanes
+espana limpia de inmigrantes
+limpiar espana de socialistas
+limpiar espana de comunistas
+limpiar espana de rojos
+limpiar espana de moros
+limpiar espana de musulmanes
+# 3.ª revisión: fuera «quemar a los», «hay que matar*» y «ejecutar a los» a secas (se cuenta lo que dicen otros):
+hay que matarlos
+hay que matar a todos

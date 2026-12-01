@@ -1,0 +1,40 @@
+indicador,regla,modo,url,nota
+paro EPA,regla:epa-v1,automatico,,
+afiliación a la Seguridad Social,regla:afiliacion-v1,automatico,https://www.seg-social.es,
+IPC e inflación,regla:ipc-v1,automatico,,
+salario mínimo,regla:smi-v1,automatico,https://www.boe.es,
+población y migración,regla:padron-v1,automatico,,
+paro registrado,,solo_a_mano,https://www.sepe.es,"El robots.txt de sepe.es prohíbe xls, xlsx, pdf y URL con «?», y niega el acceso a ClaudeBot."
+pensiones,,,https://www.seg-social.es,
+presupuestos e inversión pública,,,https://www.boe.es,
+llegadas irregulares,regla:interior-irregulares-v1,solo_a_mano,https://www.interior.gob.es,interior.gob.es tras Cloudflare (solo a mano en origen). Conector R/contraste_interior.R para la copia del Internet Archive: descarga pendiente de autorización (2026-11-20).
+víctimas de un suceso,,,por_documento,El balance oficial de cada suceso.
+cita a un organismo,,,por_documento,La web de cada organismo está en modelo/acervo/organismos.csv.
+vivienda,regla:vivienda-ine-v1,automatico,https://www.ine.es,"Además, regla:bde-vivienda-v1 (déficit de 750.000 viviendas, Informe Anual 2025 del Banco de España)."
+deuda y déficit,regla:eurostat-pib-v1,automatico,https://ec.europa.eu/eurostat,Solo «X % del PIB» de deuda y déficit con marca de España.
+PIB y crecimiento,regla:eurostat-crecimiento-v1,automatico,https://ec.europa.eu/eurostat,«El PIB creció X %» (Eurostat); además regla:eurostat-pib-v1 para «X % del PIB».
+euríbor,regla:bce-euribor-v1,automatico,https://data.ecb.europa.eu,Media mensual del Euríbor a 12 meses (BCE).
+carburantes,regla:ue-petrolero-v1,automatico,https://energy.ec.europa.eu,Boletín Petrolero de la UE (semanal); solo «coincide».
+precio de la electricidad,regla:ree-omie-v1,automatico,https://www.omie.es,Mercado diario: media mensual (REE) y diaria (OMIE); solo «coincide».
+alquiler (variación anual),regla:ine-ipva-v1,automatico,https://www.ine.es/jaxiT3/Tabla.htm?t=59056,IPVA anual nacional (hasta 2024); solo «coincide».
+coste laboral y salarial,regla:ine-etcl-v1,automatico,https://www.ine.es/jaxiT3/Tabla.htm?t=6030,ETCL trimestral; solo «coincide».
+esperanza de vida y natalidad,regla:ine-idb-v1,automatico,https://www.ine.es/jaxiT3/Tabla.htm?t=48882,IDB anual; solo «coincide».
+generación eléctrica (renovables y otras),regla:ree-generacion-v1,automatico,https://www.ree.es/es/datos/generacion/estructura-generacion,Cuota mensual y anual; solo «coincide».
+resultados de elecciones generales,regla:infoelectoral-v1,automatico,https://infoelectoral.interior.gob.es/,Suma municipal sin CERA; solo «coincide».
+proyecciones de población,regla:ine-prop-v1,automatico,https://www.ine.es/jaxiT3/Tabla.htm?t=36642,Proyección a largo plazo; solo «coincide».
+población de origen extranjero,regla:ine-ecp-origen-v1,automatico,https://www.ine.es/jaxiT3/Tabla.htm?t=56937,ECP trimestral con margen de crecimiento; solo «coincide».
+absentismo (horas no trabajadas),regla:ine-etcl-horas-v1,automatico,https://www.ine.es/jaxiT3/Tabla.htm?t=6042,Horas no trabajadas por I.T. / pactadas; solo «coincide».
+gasto público por función y presión fiscal (% del PIB),regla:eurostat-cofog-v1,automatico,https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table,COFOG anual; solo «coincide».
+emisiones de gases de efecto invernadero,regla:eurostat-cofog-v1,automatico,https://ec.europa.eu/eurostat/databrowser/view/env_air_gge/default/table,Variación desde 1990 o 2005; solo «coincide».
+pensión media y número de pensiones,regla:ss-pensiones-v1,automatico,https://www.seg-social.es/wps/portal/wss/internet/EstadisticasPresupuestosEstudios/Estadisticas/EST23/EST24,Mes más próximo al de la emisión; solo «coincide».
+deuda de las comunidades autónomas,regla:bde-deuda-ccaa-v1,automatico,https://www.bde.es/webbe/es/estadisticas/temas/administraciones-publicas.html,Deuda PDE trimestral; solo «coincide».
+recaudación tributaria,regla:aeat-recaudacion-v2,automatico,https://sede.agenciatributaria.gob.es/Sede/datosabiertos/catalogo/hacienda/Informe_mensual_de_Recaudacion_Tributaria.shtml,Años cerrados; solo «coincide». Además, la medida «impuestos y cotizaciones de todas las administraciones» (Eurostat × PIB del INE).
+tipos generales del IVA y de Sociedades,regla:boe-tipos-v1,automatico,https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740,Texto consolidado; solo «coincide».
+«lideramos» el crecimiento o el empleo (España frente a la UE),regla:ue-lideramos-v1,automatico,https://ec.europa.eu/eurostat,
+alquiler: oferta de portales (fuente citada),asistente:claude,puntual,https://www.idealista.com/news/,Capa fuente citada (no oficial): contraste a mano del asistente con la página archivada del portal
+viviendas turísticas (número),regla:ine-vut-v1,automatico,https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736176965,Estadística experimental del INE (anuncios en portales); solo total nacional; solo «coincide».
+transparencia de los partidos (ICIO),regla:ctbg-icio-v1,automatico,https://consejodetransparencia.es/evaluacion/evaluacion2025/2025/partidos-politicos1,Tabla de la nota de prensa del 23-12-2025; el ICIO no es el cumplimiento de las recomendaciones (otra magnitud).
+criminalidad (balance trimestral),,solo_a_mano,https://www.interior.gob.es,interior.gob.es (Cloudflare) y estadisticasdecriminalidad.ses.mir.es (403): solo a mano.
+"revisión de condenas (LO 10/2022, «solo sí es sí»)",,solo_a_mano,https://www.poderjudicial.es,Sin fichero abierto localizado: solo a mano.
+Fondo de Reserva de la Seguridad Social («hucha de las pensiones»),,solo_a_mano,https://www.seg-social.es/wps/portal/wss/internet/InformacionEconomicoFinanciera,Sin fichero abierto automatizable localizado: solo a mano.
+viviendas terminadas e iniciadas,,solo_a_mano,https://www.mivau.gob.es,mivau.gob.es responde 403 «Página web bloqueada» al robot: solo a mano.

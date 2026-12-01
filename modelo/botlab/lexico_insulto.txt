@@ -1,0 +1,34 @@
+# Insultos por origen o raza, «zorra» y violencia física dicha como amenaza o castigo («unas ostias»). Peso mínimo de Tono 1 (como desprecio y humillación).
+# Autoría: asistente:claude, 2026-11-21, sin verificar; regla:sociescore-v4.8 (aprobada por el usuario). Lo lee `tono_lex` (R/botlab.R). Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final.
+charnego*
+maketo*
+sudaca*
+moronegro*
+moro de mierda
+moros de mierda
+gitano de mierda
+gitanos de mierda
+negro de mierda
+negros de mierda
+zorra*
+unas ostias
+algunas ostias
+cuatro ostias
+dar ostias
+darle ostias
+darles ostias
+mamon
+mamones
+salis ardiendo
+saldreis ardiendo
+saldran ardiendo
+salgais ardiendo
+vais a salir ardiendo
+os vais a quemar
+# v4.14 (regla:tono-hostil-v1, 2026-11-23, asistente:claude, sin verificar; pedido del usuario): el insulto explícito a la madre, aunque vaya ofuscado («hijo de put4», que `.botlab_plano_hostil` normaliza).
+hijo de puta
+hijos de puta
+hija de puta
+hijas de puta
+hijoputa*
+hijaputa*

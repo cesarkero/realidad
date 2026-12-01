@@ -1,0 +1,5 @@
+clase,umbral_valor,tolerancia,aplica,nota
+cuota,20,"±5 puntos","Porcentaje o cuota de un total con valor oficial >= 20 %: reparto de generación o demanda, voto y participación, población extranjera o mayor de 65, tasas de actividad, empleo y paro, gasto o deuda en % del PIB","Decisión del usuario, 2026-11-20: «la decisión del 5 puntos en cuotas pequeñas es buena»"
+cuota,0,"±5 % relativo","Mismo tipo de cifra con valor oficial < 20 %: así 7 % frente a 12 % no coincide","Criterio común (R/contraste_tolerancia.R); con «casi», «unos»… se duplica"
+variacion,0,"±5 % relativo","Variaciones (IPC, crecimiento, subidas): criterio común relativo","Sin cambios"
+cantidad,0,"±5 % relativo","Importes y recuentos: criterio común relativo","Decisión del 2026-11-14"

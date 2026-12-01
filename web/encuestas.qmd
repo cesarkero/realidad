@@ -1,0 +1,528 @@
+---
+title: "Encuestas"
+image: img/tarjetas/encuestas.png
+subtitle: "De las entrevistas a los escaños: quién responde, cómo se pondera y cómo reparte D'Hondt, provincia a provincia."
+description: "Herramienta educativa con datos públicos: la muestra frente a la población, la ponderación, el margen de error y la ley D'Hondt, provincia a provincia."
+---
+
+[← Metapolítica](metapolitica.qmd){.mp-volver}
+
+<!-- ENCUESTAS (2026-11-24; notas/plan_encuestas.md). Viene de RCIS. Vistas:
+     ?v=cobertura (muestra y población, por defecto), ?v=escanos y ?v=provincias.
+     Datos: web/datos/encuestas/ (R/encuestas_exportar.R). Solo agregados:
+     el cubo equivale a microdatos de 7 variables (decisión del usuario 2026-12-01). -->
+
+```{ojs}
+//| echo: false
+//| output: false
+mod_enc = import(new URL("js/encuestas_modelo.js", document.baseURI).href).then(m => ({ ...m }))
+filas = (await mod_enc).filas
+estimar = (await mod_enc).estimar
+ajustar = (await mod_enc).ajustar
+proyectar = (await mod_enc).proyectar
+dhondtCocientes = (await mod_enc).dhondtCocientes
+divisores = (await mod_enc).divisores
+cuotas = (await mod_enc).cuotas
+gallagher = (await mod_enc).gallagher
+METODOS = (await mod_enc).METODOS
+esCuota = (await mod_enc).esCuota
+PARAMS_DEFECTO = (await mod_enc).PARAMS_DEFECTO
+mod_gra = import(new URL("js/encuestas_graficos.js", document.baseURI).href).then(m => ({ ...m }))
+hemiciclo = (await mod_gra).hemiciclo
+teselas = (await mod_gra).teselas
+barra = (await mod_gra).barra
+ORDEN = (await mod_gra).ORDEN
+leer = f => fetch(`datos/encuestas/${f}`).then(r => r.ok ? r.json() : null).catch(() => null)
+CP = leer("cis_3584_cobertura_prov.json")
+CN = leer("cis_3584_cobertura.json")
+M = leer("cis_3584_modelo.json")
+J = leer("jec_2023.json")
+GL = fetch("datos/glosario.json").then(r => r.ok ? r.json() : {}).catch(() => ({}))
+num = (x, d = 0) => x == null || isNaN(x) ? "—" : x.toLocaleString("es-ES", { maximumFractionDigits: d, minimumFractionDigits: d })
+pct = (x, d = 1) => x == null || isNaN(x) ? "—" : num(100 * x, d)
+// término del glosario: enlace a About con la definición en el tooltip
+g = (id, texto) => html`<a class="enc-g" href="about.html#g-${id}" title="${GL[id]?.definicion ?? ""}">${texto ?? GL[id]?.termino ?? id}</a>`
+columnas = c => { const k = Object.keys(c), n = c[k[0]].length; return Array.from({ length: n }, (_, i) => Object.fromEntries(k.map(x => [x, c[x][i]]))); }
+REC_ET = ({ PSOE: "PSOE", PP: "PP", VOX: "VOX", SUMAR: "Sumar", ERC: "ERC", JUNTS: "Junts", BILDU: "EH Bildu", PNV: "EAJ-PNV", BNG: "BNG", CC: "CC", UPN: "UPN", OTROS: "Otros", BLANCO: "En blanco", NULO: "Nulo", ABST: "No votó" })
+ORDEN_EST = ["Hasta primaria", "Secundaria 1ª etapa", "Secundaria 2ª etapa y FP medio", "FP superior", "Universitarios"]
+ORDEN_TAM = ["Menos o igual a 2.000 habitantes", "2.001 a 10.000 habitantes", "10.001 a 50.000 habitantes", "50.001 a 100.000 habitantes", "100.001 a 400.000 habitantes", "400.001 a 1.000.000 habitantes", "Más de 1.000.000 habitantes"]
+```
+
+```{ojs}
+//| echo: false
+// pestañas de vista (?v=)
+mutable vista = (v => ["cobertura", "escanos", "provincias"].includes(v) ? v : "cobertura")(new URLSearchParams(location.search).get("v"))
+```
+
+```{ojs}
+//| echo: false
+{
+  document.body.dataset.encVista = vista;
+  const V = [["cobertura", "Muestra y población", "Quién ha respondido al CIS 3584 frente a la población, provincia a provincia"],
+             ["escanos", "Escaños", "Del voto al Congreso: resultado oficial de 2023 o encuesta del CIS, con el método que elijas"],
+             ["provincias", "D'Hondt provincia a provincia", "La tabla de cocientes de cada provincia, en directo"]];
+  return html`<div class="enc-vistas" role="tablist">${V.map(([id, et, tip]) => {
+    const b = html`<button type="button" role="tab" title="${tip}" aria-selected="${id === vista ? "true" : "false"}">${et}</button>`;
+    b.onclick = () => {
+      mutable vista = id;
+      const p = new URLSearchParams(location.search); p.set("v", id);
+      history.replaceState(null, "", `${location.pathname}?${p}${location.hash}`);
+    };
+    return b;
+  })}</div>`;
+}
+```
+
+::: {.enc-sec data-v="cobertura"}
+
+```{ojs}
+//| echo: false
+P = CP ? CP.provincias : []
+T = CP ? columnas(CP.tablas) : []
+DIS = CP ? (() => { const m = new Map(); for (const d of columnas(CP.disimilitud)) { if (!m.has(d.prov)) m.set(d.prov, {}); m.get(d.prov)[d.dim] = d; } return m; })() : new Map()
+DIMS = [["rec", "Recuerdo de voto 2023"], ["sexo_edad", "Sexo × edad"], ["edad65", "Edad: 65 o más"], ["tamuni_nom", "Tamaño de municipio"], ["estudios_g", "Estudios (25 o más años)"], ["nac", "Lugar de nacimiento"]]
+DIM_ET = Object.fromEntries(DIMS)
+PESO_ET = ({ pond: "PESOPROV", pond_ccaa: "PESOCCAA", pond_peso: "PESO" })
+nTot = d3.sum(P, p => p.n)
+FR = ({
+  n: p => `${num(p.n)}: entrevistas que hizo el CIS en ${p.nombre}`,
+  dis: p => `diseño ${num(p.n_disenada)}: las que preveía la ficha técnica para ${p.nombre}`,
+  prop: p => `proporcional ${num(p.n_prop)}: las que le tocarían a ${p.nombre} repartiendo las ${num(nTot)} entrevistas en proporción al censo electoral`,
+  ratio: p => { const r = p.n / p.n_prop; return `×${num(r, 2)}: ${p.nombre} tiene ${r >= 1 ? num(r, 2) + " veces las" : "menos de las"} entrevistas que le tocarían en proporción al censo (${num(p.n)} ÷ ${num(p.n_prop)}); ${r >= 1 ? "el peso reduce cada entrevista de " + p.nombre + " al sumar toda España" : "el peso las aumenta"}`; },
+  errFt: p => `±${num(p.error_ft, 1)}: margen de error de la ficha con ${num(p.n)} entrevistas; un partido con el 30 % estaría entre el ${num(30 - p.error_ft, 0)} y el ${num(30 + p.error_ft, 0)} %`,
+  errK: p => `±${num(p.error_kish, 1)}: margen con los pesos; las ${num(p.n)} entrevistas valen como ${num(p.kish)} (tamaño efectivo de Kish)`
+})
+html`${CP ? "" : html`<p class="nota">Sin datos de cobertura.</p>`}<div class="cifras enc-cifras">
+  <div class="cifra" title="${num(nTot)}: entrevistas telefónicas del CIS 3584 en toda España"><span class="cifra-n">${num(nTot)}</span><span class="cifra-et">entrevistas</span><span class="cifra-det">CIS 3584, avance de microdatos · 7-30 oct. 2026</span></div>
+  <div class="cifra" title="${num(d3.min(P, p => p.n))}–${num(d3.max(P, p => p.n))}: entrevistas por provincia, de la que tuvo menos (${P.reduce((a, b) => b.n < a.n ? b : a).nombre}) a la que tuvo más (${P.reduce((a, b) => b.n > a.n ? b : a).nombre})"><span class="cifra-n">${num(d3.min(P, p => p.n))}–${num(d3.max(P, p => p.n))}</span><span class="cifra-et">por provincia</span><span class="cifra-det">${g("afijacion", "afijación no proporcional")}: mínimo de 300 (50 en Ceuta y Melilla)</span></div>
+  <div class="cifra" title="±${num(d3.min(P, p => p.error_ft), 1)}–±${num(d3.max(P.filter(p => p.n >= 300), p => p.error_ft), 1)}: margen de error de la ficha técnica por provincia; en Ceuta y Melilla, ±10"><span class="cifra-n">±${num(d3.min(P, p => p.error_ft), 1)}–${num(d3.max(P.filter(p => p.n >= 300), p => p.error_ft), 1)}</span><span class="cifra-et">${g("margen-error", "margen de error")} (puntos)</span><span class="cifra-det">por provincia, según la ficha técnica; Ceuta y Melilla, ±10</span></div>
+  <div class="cifra" title="${pct(d3.median(P, p => DIS.get(p.prov)?.rec?.pond), 0)} %: en la provincia mediana, de cada 100 entrevistas ponderadas con PESOPROV, esas estarían en otro grupo de recuerdo de voto si la muestra se igualara al resultado de 2023"><span class="cifra-n">${pct(d3.median(P, p => DIS.get(p.prov)?.rec?.pond), 0)} %</span><span class="cifra-et">${g("indice-disimilitud", "disimilitud")} del ${g("recuerdo-voto", "recuerdo")}</span><span class="cifra-det">mediana provincial, ya ponderada: el sesgo que los pesos no corrigen</span></div>
+</div>`
+```
+
+::: {.controles}
+```{ojs}
+//| echo: false
+viewof cobModo = Inputs.radio(new Map([["Sin ponderar", "bruto"], ["Ponderada", "pond"]]), { value: "pond", label: "Muestra" })
+viewof cobPeso = Inputs.select(new Map([["PESOPROV (la provincia)", "pond"], ["PESOCCAA (la comunidad)", "pond_ccaa"], ["PESO (toda España)", "pond_peso"]]), { value: "pond", label: "Peso" })
+viewof cobMet = Inputs.select(new Map([...DIMS.map(([k, e]) => [`Disimilitud: ${e.toLowerCase()}`, k]), ["Entrevistas frente a su parte del censo", "entrevistas"], ["Muestra efectiva (Kish) frente a la real", "kish"]]), { value: "rec", label: "Color del mapa y orden" })
+```
+:::
+
+```{ojs}
+//| echo: false
+mutable sel = "28"
+```
+
+```{ojs}
+//| echo: false
+// valor de la métrica elegida para una provincia
+valorMet = p => {
+  if (cobMet === "entrevistas") return cobModo === "bruto" ? p.n / p.n_prop : p.cuota_peso / p.cuota_cer;
+  if (cobMet === "kish") return p.kish / p.n;
+  return DIS.get(p.prov)?.[cobMet]?.[cobModo === "bruto" ? "bruto" : cobPeso];
+}
+esRatio = cobMet === "entrevistas"
+fmtMet = v => esRatio ? num(v, 2) : cobMet === "kish" ? `${pct(v, 0)} %` : `${pct(v, 1)}`
+colorMet = {
+  if (esRatio) { const lg = d3.scaleLog().domain([0.25, 4]).range([0, 1]).clamp(true); return v => d3.interpolateRdBu(1 - lg(v)); }
+  if (cobMet === "kish") return d3.scaleSequential([1, 0.2], d3.interpolateReds).clamp(true);
+  const mx = d3.max(P, valorMet) || 1;
+  return d3.scaleSequential([0, mx], d3.interpolateReds);
+}
+explicaMet = ({
+  entrevistas: cobModo === "bruto" ? "Índice de representación de la muestra sin ponderar: entrevistas de la provincia entre las que le tocarían en un reparto proporcional al censo (1 = proporcional)." : "Peso total de la provincia con PESO (ponderación nacional) entre su parte del censo electoral: 1 = los pesos devuelven a la provincia exactamente su tamaño.",
+  kish: "Tamaño efectivo de Kish con PESOPROV entre las entrevistas reales: cuanto más bajo, más dispersos los pesos y más grande el margen de error real.",
+})[cobMet] ?? `Índice de disimilitud de ${DIM_ET[cobMet]?.toLowerCase()}, ${cobModo === "bruto" ? "sin ponderar" : "con " + PESO_ET[cobPeso]}: puntos de la muestra que habría que cambiar de grupo para igualar la población (0 = igual).`
+```
+
+```{ojs}
+//| echo: false
+{
+  const valor = p => {
+    const v = valorMet(p), c = colorMet(v);
+    const oscuro = d3.hsl(c).l < 0.55;
+    return { fill: c, etiqueta: fmtMet(v), tinta: oscuro ? "#fff" : "#161616", titulo: `${p.nombre}: ${fmtMet(v)} · ${num(p.n)} entrevistas` };
+  };
+  return html`<div class="teselas enc-teselas" title="${explicaMet}">${teselas(P, valor, { seleccion: sel, alClic: pr => { mutable sel = pr; } })}</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// ranking: provincias de más a menos desviadas según la métrica elegida
+{
+  const orden = P.slice().sort((a, b) => esRatio ? Math.abs(Math.log(valorMet(b))) - Math.abs(Math.log(valorMet(a))) : cobMet === "kish" ? valorMet(a) - valorMet(b) : valorMet(b) - valorMet(a));
+  const kp = cobModo === "bruto" ? "bruto" : cobPeso;
+  const modo = cobModo === "bruto" ? "sin ponderar" : `ponderada con ${PESO_ET[cobPeso]}`;
+  const estiloDis = k => `${k === DIMS[0][0] ? "border-left:1px solid rgba(128,128,128,.4);" : ""}${k === DIMS[DIMS.length - 1][0] ? "border-right:1px solid rgba(128,128,128,.4);" : ""}`;
+  const CORTO = { rec: "Recuerdo", sexo_edad: "Sexo×edad", edad65: "65+", tamuni_nom: "Municipio", estudios_g: "Estudios", nac: "Nacimiento" };
+  const fila = (p, i) => {
+    const d = DIS.get(p.prov) ?? {};
+    const tr = html`<tr class="${p.prov === sel ? "sel" : ""}" title="${p.nombre}: pulsa para ver su panel">
+      <td class="n">${i + 1}</td><td>${p.nombre}</td>
+      <td class="n" title="${num(p.n)} hechas; la ficha técnica preveía ${num(p.n_disenada)}; con reparto proporcional al censo le tocarían ${num(p.n_prop)}"><span title="${FR.n(p)}">${num(p.n)}</span><br><span class="rango"><span title="${FR.dis(p)}">diseño ${num(p.n_disenada)}</span> · <span title="${FR.prop(p)}">proporcional ${num(p.n_prop)}</span> <span title="${FR.ratio(p)}">(×${num(p.n / p.n_prop, 2)})</span></span></td>
+      <td class="n"><span title="${FR.errFt(p)}">±${num(p.error_ft, 1)} según la ficha</span><br><span class="rango" title="${FR.errK(p)}">±${num(p.error_kish, 1)} con los pesos (Kish)</span></td>
+      ${DIMS.map(([k, e]) => html`<td class="n ${k === cobMet ? "met" : ""}" style="${estiloDis(k)}" title="${pct(d[k]?.[kp], 1)}: de cada 100 entrevistas de ${p.nombre} (${modo}), ${num(100 * d[k]?.[kp], 1)} estarían en otro grupo de «${e.toLowerCase()}» si la muestra se igualara a la población">${pct(d[k]?.[kp], 1)}</td>`)}</tr>`;
+    tr.onclick = () => { mutable sel = p.prov; document.getElementById("enc-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    return tr;
+  };
+  return html`<details class="seccion enc-ranking" open><summary>Ranking de provincias</summary>
+    <div class="enc-tabla-caja" style="max-height:none;overflow:visible"><table class="tabla-partidos enc-rank">
+    <thead><tr><th rowspan="2" class="n" style="vertical-align:bottom;position:static">#</th><th rowspan="2" style="vertical-align:bottom;position:static">Provincia</th><th rowspan="2" class="n" style="vertical-align:bottom;position:static" title="Entrevistas hechas; debajo, las que preveía la ficha técnica y las que tocarían en un reparto proporcional al censo">Entrevistas</th><th rowspan="2" class="n" style="vertical-align:bottom;position:static" title="Margen de error (95 %) según la ficha técnica y con los pesos (tamaño efectivo de Kish)">Error (puntos)</th>
+      <th colspan="${DIMS.length}" style="text-align:center;position:static;border-bottom:2px solid currentColor;border-left:1px solid rgba(128,128,128,.4);border-right:1px solid rgba(128,128,128,.4)" title="Índice de disimilitud, ${modo}: de cada 100 entrevistas, cuántas habría que cambiar de grupo para igualar la población (0 = igual)"><span style="font-size:1rem">Disimilitud (%)</span><br><small style="font-weight:300;text-transform:none;letter-spacing:0">${modo}</small></th></tr>
+      <tr>${DIMS.map(([k, e]) => html`<th class="n" style="position:static;${estiloDis(k)}" title="${e}">${CORTO[k] ?? e}</th>`)}</tr></thead>
+    <tbody>${orden.map(fila)}</tbody></table></div></details>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// panel de la provincia elegida
+{
+  const p = P.find(x => x.prov === sel);
+  if (!p) return html``;
+  const d = DIS.get(sel) ?? {};
+  const ind = p.n / p.n_prop, indPeso = p.cuota_peso / p.cuota_cer;
+  const kp = cobModo === "bruto" ? "bruto" : cobPeso;
+  const recX = T.filter(t => t.prov === sel && t.dim === "rec").map(t => ({ ...t, m: t[kp] })).sort((a, b) => Math.abs(b.m - b.pob) - Math.abs(a.m - a.pob)).slice(0, 2);
+  const frase = x => {
+    const dp = 100 * (x.m - x.pob), cat = x.cat;
+    const que = cat === "ABST" ? "Dicen que no votaron" : cat === "BLANCO" ? "Dicen que votaron en blanco" : cat === "NULO" ? "Dicen que votaron nulo" : `Recuerdan haber votado a ${REC_ET[cat] ?? cat}`;
+    return `${que} el ${pct(x.m, 1)} % (real ${pct(x.pob, 1)} %): ${num(Math.abs(dp), 1)} puntos de ${dp > 0 ? "más" : "menos"}.`;
+  };
+  const recuerdoFrase = recX.length ? html`<p class="nota"><b>Recuerdo de voto de 2023</b> (muestra ${cobModo === "bruto" ? "sin ponderar" : "ponderada con " + PESO_ET[cobPeso]}; real = resultado oficial sobre el censo): ${recX.map(frase).join(" ")}</p>` : "";
+  const ordenCat = (dim, xs) => {
+    if (dim === "estudios_g") return xs.sort((a, b) => ORDEN_EST.indexOf(a.cat) - ORDEN_EST.indexOf(b.cat));
+    if (dim === "tamuni_nom") return xs.sort((a, b) => ORDEN_TAM.indexOf(a.cat) - ORDEN_TAM.indexOf(b.cat));
+    if (dim === "sexo_edad") return xs.sort((a, b) => a.cat.localeCompare(b.cat, "es"));
+    return xs.sort((a, b) => b.pob - a.pob);
+  };
+  const etCat = (dim, c) => dim === "rec" ? (REC_ET[c] ?? c) : dim === "nac" ? (c === "España" ? "Nacidos en España" : "Nacidos fuera") : String(c).replace(" habitantes", "");
+  const bloque = ([dim, et]) => {
+    const xs = ordenCat(dim, T.filter(t => t.prov === sel && t.dim === dim));
+    if (!xs.length) return "";
+    const mx = d3.max(xs, x => Math.max(x.pob, x.bruto, x[cobPeso])) || 1;
+    const ref = { rec: "Resultado oficial de 2023 sobre el censo de residentes de 2023, abstención incluida (JEC, BOE-A-2023-18907; INE). Muestra: quienes podían votar en 2023 y dicen qué hicieron.",
+                  sexo_edad: "Censo electoral de residentes (CER) de las generales de 2026, listas de votación del INE.",
+                  edad65: "Censo electoral de residentes (CER) de 2026: personas de 65 o más años frente al resto de adultos (los grupos 65-74 y 75+ del CER).",
+                  tamuni_nom: "CER 2026 por municipio (INE), con el tramo según la población oficial del Padrón a 1-01-2025.",
+                  estudios_g: `Españoles de 25 o más años, Censo de población del INE a 1-01-2024 (tabla 66601).${["51", "52"].includes(sel) ? " En Ceuta y Melilla PESOPROV no incluye los estudios (ficha técnica)." : ""}`,
+                  nac: `Españoles de todas las edades por lugar de nacimiento, Estadística Continua de Población del INE (tabla 79275, ${CP.fecha_nacimiento}); la tabla no corta en 18 años.` }[dim];
+    return html`<div class="enc-bloque">
+      <h4 title="${ref}">${et} <span class="enc-dis">${g("indice-disimilitud", "disimilitud")} ${pct(d[dim]?.bruto, 1)} sin ponderar · <b>${pct(d[dim]?.[cobPeso], 1)}</b> con ${PESO_ET[cobPeso]}</span></h4>
+      <div class="enc-cmp" style="font-size:.68rem;color:#777;align-items:end"><span></span>
+        <span style="position:relative;display:block;height:1.1rem">${d3.ticks(0, mx, window.innerWidth < 500 ? 2 : 4).map(t => html`<span style="position:absolute;bottom:0;white-space:nowrap;left:${(100 * t / mx).toFixed(2)}%;transform:translateX(${t === 0 ? "0" : "-50%"})">${num(100 * t, 0)} %</span>`)}</span>
+        <span class="enc-cmp-n" style="font-size:.68rem">población % · muestra % (${cobModo === "bruto" ? "sin pond." : PESO_ET[cobPeso]}) · ×</span></div>
+      ${xs.map(x => {
+        const ib = x.bruto / x.pob, ip = x[cobPeso] / x.pob, iv = cobModo === "bruto" ? ib : ip;
+        const fuerte = Math.abs(Math.log(iv)) > Math.log(1.25);
+        return html`<div class="enc-cmp" title="${etCat(dim, x.cat)}: población ${pct(x.pob)} % · muestra sin ponderar ${pct(x.bruto)} % · con ${PESO_ET[cobPeso]} ${pct(x[cobPeso])} % · ${num(x.n)} entrevistas">
+          <span class="enc-cmp-et">${etCat(dim, x.cat)}</span>
+          <span class="enc-pista"><span class="enc-pob" style="width:${(100 * x.pob / mx).toFixed(2)}%"></span>
+            <i class="enc-b ${cobModo === "bruto" ? "act" : ""}" style="left:${(100 * x.bruto / mx).toFixed(2)}%"></i>
+            <i class="enc-p ${cobModo === "pond" ? "act" : ""}" style="left:${(100 * x[cobPeso] / mx).toFixed(2)}%"></i></span>
+          <span class="enc-cmp-n"><span title="${pct(x.pob)} %: peso de «${etCat(dim, x.cat)}» en la población de ${p.nombre}">${pct(x.pob)}</span> · <span title="${pct(cobModo === "bruto" ? x.bruto : x[cobPeso])} %: peso de «${etCat(dim, x.cat)}» en la muestra de ${p.nombre} (${cobModo === "bruto" ? "sin ponderar" : "ponderada con " + PESO_ET[cobPeso]}; ${num(x.n)} entrevistas)">${pct(cobModo === "bruto" ? x.bruto : x[cobPeso])}</span> <b class="${fuerte ? "ko" : ""}" title="×${num(iv, 2)}: la muestra (${cobModo === "bruto" ? "sin ponderar" : "ponderada con " + PESO_ET[cobPeso]}) tiene ${num(iv, 2)} veces la proporción real de «${etCat(dim, x.cat)}» en ${p.nombre}; 1 = justo${fuerte ? "; en rojo porque se aparta más de un 25 %" : ""}">×${num(iv, 2)}</b></span>
+        </div>`;
+      })}</div>`;
+  };
+  return html`<div id="enc-panel" class="enc-panel">
+    <h2>${p.nombre} <span class="enc-sub">${p.ccaa_nom}</span></h2>
+    <div class="cifras enc-cifras">
+      <div class="cifra"><span class="cifra-n" title="${FR.n(p)}">${num(p.n)}</span><span class="cifra-et">entrevistas</span><span class="cifra-det"><span title="${FR.dis(p)}">diseño ${num(p.n_disenada)}</span> · <span title="${FR.prop(p)}">proporcional ${num(p.n_prop)}</span> <span title="${FR.ratio(p)}">(×${num(ind, 2)})</span></span></div>
+      <div class="cifra"><span class="cifra-n" title="${FR.errFt(p)}">±${num(p.error_ft, 1)}</span><span class="cifra-et">${g("margen-error", "margen de error")}</span><span class="cifra-det"><span title="${FR.errFt(p)}">según la ficha</span> · <span title="${FR.errK(p)}">±${num(p.error_kish, 1)} con los pesos (${g("tamano-efectivo", "Kish")})</span></span></div>
+      <div class="cifra" title="×${num(indPeso, 2)}: la suma de PESO de las entrevistas de ${p.nombre} (${pct(p.cuota_peso, 2)} % del total) dividida entre su parte del censo electoral (${pct(p.cuota_cer, 2)} %); 1 = pesa lo que le toca"><span class="cifra-n">×${num(indPeso, 2)}</span><span class="cifra-et">${g("ponderacion", "peso")} frente al censo</span><span class="cifra-det">PESO ${pct(p.cuota_peso, 2)} % · CER ${pct(p.cuota_cer, 2)} % · peso medio ${num(p.peso_medio, 2)}</span></div>
+      <div class="cifra" title="${num(p.kish)}: con los pesos PESOPROV, las ${num(p.n)} entrevistas de ${p.nombre} valen como ${num(p.kish)} (tamaño efectivo de Kish); PESOPROV va de ${num(p.pprov_min, 2)} a ${num(p.pprov_max, 1)}"><span class="cifra-n">${num(p.kish)}</span><span class="cifra-et">${g("tamano-efectivo", "muestra efectiva")}</span><span class="cifra-det">de ${num(p.n)} · PESOPROV de ${num(p.pprov_min, 2)} a ${num(p.pprov_max, 1)}</span></div>
+    </div>
+    <p class="enc-leyenda"><span><span class="enc-pob-l"></span> barra = población</span> <span><i class="enc-b act"></i> punto gris = muestra sin ponderar (negro cuando es la elegida)</span> <span><i class="enc-p act"></i> círculo rojo = muestra ponderada con ${PESO_ET[cobPeso]}</span> <span>cifras: población % · muestra % · × = muestra ÷ población (1 = justo; en rojo, ×>1,25 o ×<0,8, es decir, más de un 25 % de desvío)</span></p>
+    ${recuerdoFrase}
+    <div class="enc-bloques">${DIMS.map(bloque)}</div>
+  </div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// conjunto de España (cobertura nacional, con PESO)
+{
+  if (!CN) return html``;
+  const tab = d3.group(CN.tablas, d => d.dim), dis = new Map(CN.disimilitud.map(d => [d.dim, d]));
+  const nom = { sexo: "Sexo", edad_g: "Edad", sexo_edad: "Sexo × edad", ccaa_nom: "Comunidad autónoma", prov: "Provincia", estudios_g: "Estudios (25+)", tamuni_nom: "Tamaño de municipio", nac: "Lugar de nacimiento", rec: "Recuerdo de voto 2023" };
+  return html`<details class="seccion"><summary>España en conjunto (PESO)</summary>
+    <table class="tabla-partidos"><thead><tr><th>Dimensión</th><th class="n">Disimilitud sin ponderar</th><th class="n">Con PESO</th></tr></thead>
+    <tbody>${Object.entries(nom).filter(([k]) => dis.has(k)).map(([k, e]) => html`<tr><td>${e}</td><td class="n">${pct(dis.get(k).bruto)}</td><td class="n"><b>${pct(dis.get(k).pond)}</b></td></tr>`)}</tbody></table></details>`;
+}
+```
+
+[Cómo se lee esta vista](nota-06-encuestas.qmd#vista-cobertura){.enc-leer}
+
+:::
+
+::: {.enc-sec data-v="escanos provincias"}
+
+::: {.controles}
+```{ojs}
+//| echo: false
+// ayuda de cada control: frase llana con qué es, qué hace al moverlo y su valor por defecto
+tip = (w, t) => { w.title = t; return w; }
+COCINA = " Es un paso de la cocina: se explica en la nota 06, apartado «Intención directa, voto + simpatía, participación y cocina»."
+SOLO_CIS = c => c !== "cis" ? "Desactivado: solo cuenta con la encuesta CIS; con los votos oficiales de 2023 no hay estimación que ajustar. " : ""
+conjuntos = new Map([["Resultado oficial de 2023 (JEC)", "jec"], ...(M ? [["Encuesta CIS 3584 (oct. 2026)", "cis"]] : [])])
+viewof conjunto = tip(Inputs.radio(conjuntos, { value: "jec", label: "Datos de entrada" }), "Datos de entrada: con el resultado oficial de 2023 (JEC) se reparten votos reales; con la encuesta CIS 3584 se estima el voto con los microdatos y los controles de abajo. Por defecto: resultado de 2023.")
+viewof umbral = tip(Inputs.range([0, 10], { step: 0.5, value: 3, label: "Barrera electoral (%)" }), "Barrera electoral: porcentaje mínimo de los votos válidos de la provincia (el blanco incluido) para entrar en el reparto. Subirla deja fuera a más candidaturas pequeñas; bajarla las deja entrar. Por defecto 3 %, el de la ley (LOREG, art. 163).")
+viewof metodoRep = tip(Inputs.select(new Map(Object.entries(METODOS).map(([k, v]) => [v, k])), { value: "dhondt", label: "Método de reparto" }), "Método de reparto: cómo se pasan los votos de cada provincia a escaños. D'Hondt es el de la ley; los demás se usan en otros países (apartado «Otros métodos de reparto» de la nota 06). Cambiarlo recalcula los 350 escaños. Por defecto: D'Hondt.")
+viewof escSel = tip(Inputs.radio(new Map([["De 2023", "e23"], ["De 2026 (RD 806/2026)", "e26"]]), { value: conjunto === "jec" ? "e23" : "e26", label: "Escaños por provincia", disabled: conjunto === "cis" }), `${conjunto === "cis" ? "Desactivado: con la encuesta CIS siempre se usan los escaños de 2026, porque es una estimación para esa elección. " : ""}Escaños por provincia: los de 2023 o los del real decreto de 2026 (Madrid gana uno y Cádiz pierde uno). Por defecto: los de 2023 con los datos de 2023 y los de 2026 con el CIS.`)
+```
+:::
+
+```{ojs}
+//| echo: false
+guardado = { try { return JSON.parse(localStorage.getItem("encuestas-params")) || {}; } catch { return {}; } }
+// los valores guardados se ajustan al rango y al paso de cada control (evita campos inválidos)
+ajusta = (v, min, max, paso, def) => { const x = Number(v); if (!isFinite(x)) return def; return Math.min(max, Math.max(min, Math.round(x / paso) * paso)); }
+ini = { const g0 = { ...PARAMS_DEFECTO, ...guardado };
+  return { ...g0, alfa: ajusta(g0.alfa, 0, 1, 0.05, PARAMS_DEFECTO.alfa), lambda: ajusta(g0.lambda, 0, 2000, 50, PARAMS_DEFECTO.lambda), gamma: ajusta(g0.gamma, 0, 4, 0.5, PARAMS_DEFECTO.gamma), umbral_pv: ajusta(g0.umbral_pv, 0, 10, 1, PARAMS_DEFECTO.umbral_pv), rho: ajusta(g0.rho, 0, 1, 0.05, PARAMS_DEFECTO.rho) }; }
+```
+
+::: {.controles .enc-metodo}
+```{ojs}
+//| echo: false
+viewof base = tip(Inputs.select(new Map([["Cascada (alternativo, simpatía, cercanía…)", "cad"], ["Voto + simpatía (CIS)", "vs"], ["Intención directa", "int"]]), { label: "1 · Respuesta de partida", value: ini.base, disabled: conjunto !== "cis" }), SOLO_CIS(conjunto) + "Paso 1: qué respuesta se toma como voto. Cascada: a quien no sabe se le asigna su voto alternativo, su simpatía o el partido más cercano; voto + simpatía: solo la simpatía; intención directa: solo lo que dice. Por defecto: cascada." + COCINA)
+viewof alfa = tip(Inputs.range([0, 1], { step: 0.05, label: "2 · Fuerza del recuerdo 2023 (α)", value: ini.alfa, disabled: conjunto !== "cis" }), SOLO_CIS(conjunto) + "Paso 2: cuánto se corrige el recuerdo de voto de 2023 para acercarlo al resultado oficial. 0 no corrige (lo que hace hoy el CIS); 1 corrige del todo; subirlo acerca la muestra al resultado de 2023. Por defecto 0,5." + COCINA)
+viewof lambda = tip(Inputs.range([0, 2000], { step: 50, label: "2 · Suavizado hacia la comunidad (λ)", value: ini.lambda, disabled: conjunto !== "cis" }), SOLO_CIS(conjunto) + "Paso 2: cuánto se apoya el recuerdo de una provincia pequeña en el de su comunidad. 0 usa solo la muestra de la provincia; subirlo da más peso a la comunidad (λ equivale a entrevistas añadidas). Por defecto 300." + COCINA)
+viewof part = tip(Inputs.select(new Map([["Ponderada: (prob./10)^γ", "prob"], ["Solo por encima de un umbral", "umbral"], ["Todos los que responden", "todos"]]), { label: "3 · Participación", value: ini.part, disabled: conjunto !== "cis" }), SOLO_CIS(conjunto) + "Paso 3: cómo se descuenta a quien probablemente no votará. Ponderada: cada entrevista pesa (probabilidad/10)^γ; umbral: solo cuentan quienes dan al menos esa probabilidad; todos: sin filtro. Por defecto: ponderada." + COCINA)
+viewof gamma = tip(Inputs.range([0, 4], { step: 0.5, label: "3 · Exponente γ", value: ini.gamma, disabled: conjunto !== "cis" || part !== "prob" }), SOLO_CIS(conjunto) + (part !== "prob" ? "Desactivado: solo se usa con la participación «ponderada». " : "") + "Paso 3: exponente γ de (probabilidad/10)^γ. Subirlo hace que cuenten mucho menos quienes dan menos de 10; con 0 todos pesan igual. Por defecto 2." + COCINA)
+viewof umbral_pv = tip(Inputs.range([0, 10], { step: 1, label: "3 · Umbral de probabilidad", value: ini.umbral_pv, disabled: conjunto !== "cis" || part !== "umbral" }), SOLO_CIS(conjunto) + (part !== "umbral" ? "Desactivado: solo se usa con la participación «solo por encima de un umbral». " : "") + "Paso 3: probabilidad mínima de ir a votar (0 a 10) para contar una entrevista; subirlo deja fuera a más gente. Por defecto 9." + COCINA)
+viewof rho = tip(Inputs.range([0, 1], { step: 0.05, label: "3 · Peso de quien no votó en 2023 (ρ)", value: ini.rho, disabled: conjunto !== "cis" }), SOLO_CIS(conjunto) + "Paso 3: cuánto cuenta quien dice que no votó en 2023 (1 igual que el resto, 0 nada). Bajarlo reduce el peso de los abstencionistas. Por defecto 0,5." + COCINA)
+viewof indecisos = tip(Inputs.select(new Map([["Excluir (reparto proporcional)", "excluir"], ["Según su voto de 2023", "recuerdo"]]), { label: "4 · Indecisos restantes", value: ini.indecisos, disabled: conjunto !== "cis" }), SOLO_CIS(conjunto) + "Paso 4: qué hacer con quien sigue sin partido tras los pasos anteriores: excluirlo (el reparto se hace entre los demás) o darle el partido que votó en 2023. Por defecto: excluir." + COCINA)
+```
+:::
+
+```{ojs}
+//| echo: false
+params = ({ base, alfa, lambda, tope: PARAMS_DEFECTO.tope, part, gamma, umbral_pv, rho, indecisos })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+guardarParams = { try { localStorage.setItem("encuestas-params", JSON.stringify(params)); } catch {} return true; }
+marcarConjunto = { document.body.dataset.encConjunto = conjunto; return conjunto; }
+```
+
+```{ojs}
+//| echo: false
+{
+  const b = html`<button type="button" class="enc-boton">Método por defecto</button>`;
+  b.onclick = () => { try { localStorage.removeItem("encuestas-params"); } catch {} location.reload(); };
+  return conjunto === "cis" ? html`<p class="nota enc-metodo-nota">Por defecto: cascada, ${g("recuerdo-voto", "recuerdo")} a media fuerza (α = 0,5), participación (prob./10)² y media fuerza (ρ = 0,5) a quien no votó en 2023. ${b}</p>` : html`<p class="nota">Votos oficiales de cada candidatura en cada provincia: no hay método de estimación que elegir, solo el método de reparto, la ${g("barrera-electoral", "barrera")} y los escaños.</p>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// colores y nombres: candidaturas de 2026 y siglas de la JEC de 2023
+colores = {
+  const c = Object.fromEntries((M?.candidaturas ?? []).map(x => [x.cand, x.color]));
+  const a = { PSC: "PSOE", SUMAR: "FA", "EH Bildu": "BILDU", "EAJ-PNV": "PNV", CCa: "CC", UPN: "PP" };
+  for (const [s, k] of Object.entries(a)) c[s] = c[k];
+  return new Proxy(c, { get: (o, k) => o[k] ?? "#a8a8a8" });
+}
+// con los datos de 2023 se usan las siglas de la JEC; con el CIS, las candidaturas de 2026
+nombres = new Proxy(conjunto === "cis" ? Object.fromEntries((M?.candidaturas ?? []).map(x => [x.cand, x.nombre])) : { BLANCO: "En blanco" }, { get: (o, k) => typeof k === "symbol" ? o[k] : o[k] ?? k })
+// entrada común al motor de escaños: [{prov, cand, p}], escaños y válidos por provincia
+entrada = {
+  if (conjunto === "cis" && M) {
+    const est = estimar(filas(M.cubo), M.objetivo, params).est;
+    return { est, escanos: M.escanos, validos: M.validos_ref, excluir: ["OTROS", "BLANCO"], oficial: null };
+  }
+  const v = columnas(J.votos), val = {};
+  for (const x of v) val[x.prov] = (val[x.prov] ?? 0) + x.votos;
+  const est = v.map(x => ({ prov: x.prov, cand: x.cand, p: x.votos / val[x.prov] }));
+  const oficial = d3.rollup(v, xs => d3.sum(xs, x => x.escanos), x => x.cand);
+  return { est, escanos: escSel === "e23" ? J.escanos_2023 : J.escanos_2026, validos: val, excluir: ["BLANCO"], oficial: escSel === "e23" ? oficial : null };
+}
+provinciasM = M?.provincias ?? CP?.provincias ?? []
+```
+
+:::
+
+::: {.enc-sec data-v="escanos"}
+
+```{ojs}
+//| echo: false
+viewof ajustes = conjunto === "cis" ? Inputs.form(Object.fromEntries(["PSOE", "PP", "VOX", "FA", "SALF", "PODEMOS", "ERC", "JUNTS"].map(c => [c, Inputs.range([-6, 6], { step: 0.25, value: 0, label: nombres[c] })]))) : Inputs.form({})
+```
+
+```{ojs}
+//| echo: false
+estAj = conjunto === "cis" ? ajustar(entrada.est, ajustes, entrada.validos) : entrada.est
+proy = proyectar(estAj, entrada.escanos, entrada.validos, umbral / 100, entrada.excluir, metodoRep)
+```
+
+```{ojs}
+//| echo: false
+{
+  const sim = new Map((conjunto === "cis" ? M.simulacion.nacional : []).map(d => [d.cand, d]));
+  const cis = new Map((conjunto === "cis" ? M.cis.nacional : []).map(d => [d.cand, d]));
+  const l = proy.nacional.filter(d => d.p >= 0.002 || d.escanos > 0);
+  const tot = d3.sum(proy.nacional, d => d.escanos);
+  return html`<div class="hemiciclo">${hemiciclo(proy.nacional.filter(d => !entrada.excluir.includes(d.cand)), colores)}</div>
+  <div class="enc-tabla-caja"><table class="tabla-partidos">
+    <thead><tr><th>Candidatura</th><th class="n" title="Sobre votos válidos (el blanco incluido)">Voto</th><th class="n">Escaños</th>
+      ${conjunto === "cis" ? html`<th class="n" title="Horquilla P5-P95 de ${M.simulacion.B} remuestreos (bootstrap de Poisson) con el método por defecto: no cambia con los controles">${g("horquilla", "Horquilla")}</th><th class="n" title="Estimación publicada por el CIS (estudio 3584)">CIS voto</th><th class="n" title="Horquilla de escaños publicada por el CIS">CIS escaños</th>` : entrada.oficial ? html`<th class="n" title="Escaños proclamados por la Junta Electoral Central en 2023">Oficial 2023</th>` : ""}</tr></thead>
+    <tbody>${l.map(d => {
+      const s = sim.get(d.cand), c = cis.get(d.cand), sinEsc = entrada.excluir.includes(d.cand);
+      return html`<tr><td><span class="chip" style="background:${colores[d.cand]}"></span>${nombres[d.cand]}</td>
+        <td class="n" title="${pct(d.p)} %: parte de los votos válidos (el blanco incluido) de toda España que ${conjunto === "cis" ? "estima el modelo para" : "sacó"} ${nombres[d.cand]}"><span>${pct(d.p)}</span></td><td class="n" title="${sinEsc ? "" : `${d.escanos}: escaños de ${nombres[d.cand]} sumando las 52 circunscripciones (${num(100 * d.escanos / tot, 1)} % de los ${num(tot)} escaños), con ${METODOS[metodoRep]}`}"><b>${sinEsc ? "" : d.escanos}</b></td>
+        ${conjunto === "cis" ? html`<td class="n rango" title="${s ? `${s.e5}–${s.e95}: horquilla de escaños de ${nombres[d.cand]} (percentiles 5 y 95 de ${M.simulacion.B} remuestreos); recoge el azar de a quién se entrevista, no los errores del método` : ""}">${s ? `${s.e5}–${s.e95}` : ""}</td><td class="n rango" title="${c?.estimacion != null ? `${num(c.estimacion, 1)} %: estimación de voto que publicó el CIS para ${nombres[d.cand]}` : ""}">${c?.estimacion != null ? num(c.estimacion, 1) : ""}</td><td class="n rango" title="${c?.esc_min != null ? `${c.esc_min}–${c.esc_max}: horquilla de escaños que publicó el CIS para ${nombres[d.cand]}` : ""}">${c?.esc_min != null ? `${c.esc_min}–${c.esc_max}` : ""}</td>`
+          : entrada.oficial ? html`<td class="n rango ${!sinEsc && (entrada.oficial.get(d.cand) ?? 0) !== d.escanos ? "ko" : ""}" title="${sinEsc ? "" : `${entrada.oficial.get(d.cand) ?? 0}: escaños que la JEC proclamó a ${nombres[d.cand]} en 2023${(entrada.oficial.get(d.cand) ?? 0) !== d.escanos ? `; con ${METODOS[metodoRep]} salen ${d.escanos}` : ""}`}">${sinEsc ? "" : entrada.oficial.get(d.cand) ?? 0}</td>` : ""}</tr>`;
+    })}</tbody></table></div>
+    <p class="nota">${num(tot)} escaños · ${metodoRep === "dhondt" ? g("dhondt", "D'Hondt") : METODOS[metodoRep]} en cada una de las 52 circunscripciones con ${g("barrera-electoral", "barrera")} del ${num(umbral, 1)} %. Desproporción nacional: ${g("indice-gallagher", "índice de Gallagher")} <b title="Raíz cuadrada de la mitad de la suma de los cuadrados de las diferencias entre el % de votos y el % de escaños de cada candidatura; 0 = reparto exactamente proporcional">${num(gallagher(proy.nacional.filter(d => !entrada.excluir.includes(d.cand)).map(d => d.votos), proy.nacional.filter(d => !entrada.excluir.includes(d.cand)).map(d => d.escanos)), 2)}</b> (0 = proporcional).</p>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// suma de candidaturas: mayorías
+conEsc = proy.nacional.filter(d => d.escanos > 0 && !entrada.excluir.includes(d.cand))
+viewof suma = Inputs.checkbox(conEsc.map(d => d.cand), { label: "Suma de candidaturas", format: c => `${nombres[c]} (${conEsc.find(d => d.cand === c).escanos})`, value: [] })
+```
+
+```{ojs}
+//| echo: false
+{
+  const n = d3.sum(conEsc.filter(d => suma.includes(d.cand)), d => d.escanos);
+  return html`<div class="cifras"><div class="cifra"><span class="cifra-n" style="color:${n >= 176 ? "var(--ok, #2e8b57)" : "inherit"}">${n}</span>
+    <span class="cifra-et">${n >= 176 ? "mayoría absoluta" : `faltan ${176 - n} para 176`}</span></div></div>
+    ${barra(conEsc.filter(d => suma.includes(d.cand)), colores)}`;
+}
+```
+
+```{ojs}
+//| echo: false
+// comparación de cocinas: cada fila añade un paso a la anterior
+{
+  if (!M) return html``;
+  const rows = filas(M.cubo);
+  const sin = { alfa: 0, part: "todos", rho: 1, indecisos: "excluir" };
+  const metodos = [
+    ["Intención directa", { ...sin, base: "int" }], ["Voto + simpatía", { ...sin, base: "vs" }], ["Cascada", { ...sin, base: "cad" }],
+    ["+ participación", { ...sin, base: "cad", part: "prob", gamma: 2, rho: 0.5 }], ["+ recuerdo α = 0,5 (defecto)", { ...PARAMS_DEFECTO }],
+    ["+ recuerdo α = 1", { ...PARAMS_DEFECTO, alfa: 1 }]];
+  const grandes = ["PSOE", "PP", "VOX", "FA", "SALF", "PODEMOS"];
+  const res = metodos.map(([m, p]) => [m, new Map(proyectar(estimar(rows, M.objetivo, p).est, M.escanos, M.validos_ref).nacional.map(d => [d.cand, d]))]);
+  const cis = new Map(M.cis.nacional.map(d => [d.cand, d]));
+  return html`<details class="seccion"><summary>Comparar cocinas con el CIS 3584</summary>
+    <div class="enc-tabla-caja"><table class="tabla-partidos"><thead><tr><th>Método</th>${grandes.map(c => html`<th class="n"><span class="chip" style="background:${colores[c]}"></span>${nombres[c]}</th>`)}</tr></thead>
+    <tbody>${res.map(([m, r]) => html`<tr><td>${m}</td>${grandes.map(c => html`<td class="n">${r.get(c)?.escanos ?? 0} <span class="rango">${pct(r.get(c)?.p)}</span></td>`)}</tr>`)}
+    <tr><td>CIS publicado</td>${grandes.map(c => html`<td class="n rango">${cis.get(c) ? `${cis.get(c).esc_min}–${cis.get(c).esc_max} · ${num(cis.get(c).estimacion, 1)}` : ""}</td>`)}</tr></tbody></table></div>
+    <p class="nota">Escaños y voto (%) con la barrera del 3 %. Cada fila añade un paso a la anterior.</p></details>`;
+}
+```
+
+[Cómo se lee esta vista](nota-06-encuestas.qmd#vista-escanos){.enc-leer}
+
+:::
+
+::: {.enc-sec data-v="provincias"}
+
+```{ojs}
+//| echo: false
+proyP = proyectar(entrada.est, entrada.escanos, entrada.validos, umbral / 100, entrada.excluir, metodoRep)
+porProv = d3.group(proyP.provincias, d => d.prov)
+mutable selD = "28"
+```
+
+```{ojs}
+//| echo: false
+{
+  const valor = p => {
+    const l = (porProv.get(p.prov) || []).filter(d => !entrada.excluir.includes(d.cand)).sort((a, b) => b.p - a.p);
+    const c = l[0]?.cand;
+    return { fill: colores[c], etiqueta: entrada.escanos[p.prov], titulo: `${p.nombre}: primera fuerza ${nombres[c]} (${pct(l[0]?.p)} %) · ${entrada.escanos[p.prov]} escaños` };
+  };
+  const mapa = html`<div class="teselas enc-teselas" title="Color: primera fuerza; cifra: escaños en juego. Pulsa una provincia">${teselas(provinciasM, valor, { seleccion: selD, alClic: p => { mutable selD = p; } })}</div>`;
+  // totales nacionales con el método y los parámetros actuales
+  const nac = proyP.nacional.filter(d => !entrada.excluir.includes(d.cand));
+  const tot = d3.sum(nac, d => d.escanos);
+  const cis = conjunto === "cis";
+  const ref = cis ? new Map(proyectar(estimar(filas(M.cubo), M.objetivo, PARAMS_DEFECTO).est, M.escanos, M.validos_ref, 0.03, entrada.excluir, "dhondt").nacional.map(d => [d.cand, d.escanos])) : entrada.oficial;
+  const refTxt = cis ? "el método por defecto (cascada, α = 0,5, D'Hondt, barrera del 3 %)" : "el resultado oficial de 2023";
+  const pub = new Map((cis ? M.cis.nacional : []).map(d => [d.cand, d]));
+  const filasT = nac.filter(d => d.escanos > 0 || d.p >= 0.01).sort((a, b) => b.escanos - a.escanos || b.p - a.p);
+  const gal = gallagher(nac.map(d => d.votos), nac.map(d => d.escanos));
+  const sgn = v => v === 0 ? "=" : (v > 0 ? "+" : "−") + Math.abs(v);
+  const barraE = barra(nac.map(d => ({ cand: d.cand, escanos: d.escanos })), colores);
+  const marca = html`<div style="position:relative"><div title="Mayoría absoluta: 176 de los 350 escaños" style="position:absolute;left:${(100 * 176 / 350).toFixed(2)}%;top:-1.1rem;bottom:.6rem;border-left:2px solid currentColor;z-index:2"><span style="position:absolute;top:-.1rem;left:.25rem;font-size:.68rem;white-space:nowrap">176</span></div>${barraE}</div>`;
+  const panel = html`<div class="enc-panel-totales" style="font-size:.85rem">
+    <h4 style="margin:.2rem 0 1.2rem;font-size:.95rem;text-transform:uppercase;letter-spacing:.05em" title="Suma de los 350 escaños de las 52 provincias con el método de reparto, la barrera y, con el CIS, los parámetros elegidos arriba">Total de ${num(tot)} escaños · ${METODOS[metodoRep]}</h4>
+    ${marca}
+    <table class="tabla-partidos"><thead><tr><th>Candidatura</th><th class="n" title="Escaños de cada candidatura sumando las 52 circunscripciones">Escaños</th><th class="n" title="Parte de los votos válidos de toda España (el blanco incluido)">Voto %</th><th class="n" title="Diferencia de escaños con ${refTxt}">Dif.</th>${cis ? html`<th class="n" title="Horquilla de escaños que publicó el CIS (estudio 3584); es su estimación, no se mezcla con el cálculo de aquí">CIS publicado</th>` : ""}</tr></thead>
+    <tbody>${filasT.map(d => { const r0 = ref?.get(d.cand) ?? 0, c = pub.get(d.cand); return html`<tr>
+      <td><span class="chip" style="background:${colores[d.cand]}"></span>${nombres[d.cand]}</td>
+      <td class="n" title="${d.escanos}: escaños de ${nombres[d.cand]} (${num(100 * d.escanos / 350, 1)} % de los 350) con ${METODOS[metodoRep]}"><b>${d.escanos}</b></td>
+      <td class="n" title="${pct(d.p)} %: voto ${cis ? "estimado" : "oficial de 2023"} de ${nombres[d.cand]} sobre los votos válidos">${pct(d.p)}</td>
+      <td class="n" title="${sgn(d.escanos - r0)}: ${nombres[d.cand]} tiene ${r0} escaños con ${refTxt} y ${d.escanos} ahora">${sgn(d.escanos - r0)}</td>
+      ${cis ? html`<td class="n rango" style="font-style:italic" title="${c?.esc_min != null ? `${c.esc_min}–${c.esc_max}: horquilla de escaños que publicó el CIS para ${nombres[d.cand]}` : ""}">${c?.esc_min != null ? `${c.esc_min}–${c.esc_max}` : ""}</td>` : ""}</tr>`; })}</tbody></table>
+    <p class="nota"><span title="176 escaños: mayoría absoluta del Congreso">Mayoría absoluta: 176.</span> Dif. frente a ${refTxt}. ${g("indice-gallagher", "Índice de Gallagher")}: <b title="Raíz cuadrada de la mitad de la suma de los cuadrados de las diferencias entre el % de voto y el % de escaños de cada candidatura; 0 = reparto proporcional">${num(gal, 2)}</b>${cis ? " · la columna en cursiva es la horquilla publicada por el CIS, aparte de este cálculo" : ""}.</p></div>`;
+  return html`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.5rem 2rem;align-items:start">${mapa}${panel}</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+candsProv = (porProv.get(selD) || []).filter(d => !entrada.excluir.includes(d.cand)).sort((a, b) => b.p - a.p).map(d => d.cand)
+viewof mover = Inputs.form({ cand: tip(Inputs.select(candsProv, { label: "Mover voto en esta provincia", format: c => nombres[c] }), "Mover voto en esta provincia: candidatura a la que sumar o restar puntos de voto (lo contrario se reparte en proporción entre las demás). Solo afecta a la tabla de cocientes de esta provincia. Por defecto: ninguna variación."), pts: tip(Inputs.range([-15, 15], { step: 0.5, value: 0, label: "Puntos (+ / −)" }), "Puntos de voto que se suman (+) o restan (−) a esa candidatura en esta provincia; la tabla de cocientes y los escaños se recalculan al momento. Por defecto 0.") })
+```
+
+```{ojs}
+//| echo: false
+// pieza didáctica de D'Hondt: tabla de cocientes de la provincia elegida
+{
+  const p = provinciasM.find(x => x.prov === selD);
+  let xs = (porProv.get(selD) || []).map(d => ({ ...d }));
+  if (mover.pts && mover.cand) {
+    const t = xs.find(d => d.cand === mover.cand);
+    if (t) { const nuevo = Math.max(0, t.p + mover.pts / 100), resto = 1 - t.p, f = resto > 0 ? (1 - nuevo) / resto : 1; xs = xs.map(d => ({ ...d, p: d.cand === mover.cand ? nuevo : d.p * f })); }
+  }
+  const val = entrada.validos[selD], n = entrada.escanos[selD];
+  const votos = Object.fromEntries(xs.filter(d => !entrada.excluir.includes(d.cand)).map(d => [d.cand, d.p * val]));
+  const cuota = esCuota(metodoRep);
+  const Q = cuota ? cuotas(votos, n, val, umbral / 100, metodoRep) : dhondtCocientes(votos, n, val, umbral / 100, 1, metodoRep);
+  const esc = c => cuota ? (Q.filas.find(f => f.c === c)?.escanos ?? 0) : (Q.filas.find(f => f.c === c)?.cocientes.filter(q => q.gana).length ?? 0);
+  // columnas hasta el divisor siguiente al último escaño ganado
+  const ver = cuota ? 0 : Math.min(n + 1, d3.max(Q.filas, f => esc(f.c)) + 1 || 1);
+  const faltan = !cuota && Q.siguiente && Q.ultimo ? (Q.ultimo.q * Q.siguiente.div - Q.siguiente.v) : null;
+  const errP = conjunto === "cis" ? M.ficha.error_prov[selD] : null;
+  return html`<h2>${p?.nombre ?? selD} · ${n} escaños</h2>
+    <p class="nota">${conjunto === "cis" ? "Votos estimados = proporción estimada × votos válidos de 2023 (escala; el reparto solo depende de las proporciones)." : "Votos oficiales de 2023 (JEC)."} Válidos: ${num(val)} · ${g("barrera-electoral", "barrera")}: ${num(Q.barrera)} votos${Q.fuera.length ? ` · por debajo: ${Q.fuera.map(f => nombres[f.c]).join(", ")}` : ""}.</p>
+    ${barra(Q.filas.map(f => ({ cand: f.c, escanos: esc(f.c) })), colores)}
+    ${cuota ? html`<div class="enc-tabla-caja"><table class="tabla-partidos enc-dhondt">
+      <thead><tr><th>Candidatura</th><th class="n">Votos</th><th class="n" title="Votos entre la cuota">Votos ÷ cuota</th><th class="n" title="Parte entera: escaños que ya le tocan">Enteros</th><th class="n" title="Parte decimal: los escaños que faltan van a los restos mayores">Resto</th><th class="n">Escaños</th></tr></thead>
+      <tbody>${(Q.filas ?? []).map(f => html`<tr><td><span class="chip" style="background:${colores[f.c]}"></span>${nombres[f.c]}</td><td class="n">${num(f.v)}</td><td class="n">${num(f.cociente, 3)}</td><td class="n">${f.enteros}</td><td class="n ${f.extra ? "gana" : ""}" title="${f.extra ? "Gana un escaño por resto mayor" : ""}">${num(f.resto, 3)}</td><td class="n"><b>${f.escanos}</b></td></tr>`)}</tbody></table></div>` : html`<div class="enc-tabla-caja"><table class="tabla-partidos enc-dhondt">
+      <thead><tr><th>Candidatura</th><th class="n">Votos</th>${d3.range(1, ver + 1).map(k => html`<th class="n" title="Votos divididos entre el divisor ${k}.º de ${METODOS[metodoRep]}">÷${num(divisores(metodoRep, k)[k - 1], 1).replace(",0", "")}</th>`)}<th class="n">Escaños</th></tr></thead>
+      <tbody>${Q.filas.map(f => html`<tr><td><span class="chip" style="background:${colores[f.c]}"></span>${nombres[f.c]}</td><td class="n">${num(f.v)}</td>
+        ${f.cocientes.slice(0, ver).map(q => html`<td class="n ${q.gana ? "gana" : ""} ${q === Q.ultimo ? "ultimo" : ""} ${q === Q.siguiente ? "siguiente" : ""}" title="${num(q.q)}: los ${num(f.v)} votos de ${nombres[f.c]} divididos entre ${num(q.div, 1).replace(",0", "")}; es el cociente n.º ${q.orden} de la provincia${q.gana ? ", y gana escaño" : ", y no llega a escaño"}">${num(q.q)}${q.gana ? html`<sup>${q.orden}</sup>` : ""}</td>`)}
+        <td class="n"><b>${esc(f.c)}</b></td></tr>`)}</tbody></table></div>`}
+    <p>${cuota ? html`Cuota ${METODOS[metodoRep]}: <b>${num(Q.cuota, 1)}</b> votos por escaño, sobre los votos de las candidaturas que pasan la barrera; los escaños que faltan tras los enteros van a los restos mayores (casilla sombreada).` : Q.ultimo ? html`El último escaño (el ${n}.º cociente) es de <b>${nombres[Q.ultimo.c]}</b>${Q.siguiente ? html`; el siguiente cociente es de <b>${nombres[Q.siguiente.c]}</b>, que necesitaría unos <b>${num(faltan)} votos</b> más (${pct(faltan / val, 2)} puntos) para quitárselo${errP != null && 100 * faltan / val < errP ? html`, <span class="ko">dentro del ${g("margen-error", "margen de error")} de la provincia (±${num(errP, 1)})</span>` : ""}` : ""}.` : "Ninguna candidatura supera la barrera."}</p>`;
+}
+```
+
+[Cómo se lee esta vista](nota-06-encuestas.qmd#vista-dhondt){.enc-leer}
+
+:::
+
+## Metodología
+
+- **Datos:** microdatos del [estudio 3584 del CIS](https://www.cis.es/es/w/avance-de-resultados-del-estudio-3584-preelectoral-elecciones-generales-2026-.-fichero-de-microdatos) (avance, 45.074 entrevistas), resultado oficial de 2023 de la Junta Electoral Central ([BOE-A-2023-18907](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-18907)), escaños de 2026 del [Real Decreto 806/2026](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742) y población del INE (censo electoral, Censo, Padrón y ECP). Se publican tablas y un cubo que equivale a microdatos de 7 variables; el CIS ya los publica anonimizados y permite reutilizarlos (ver la nota del cuaderno).
+- **Cálculo:** reglas públicas en `modelo/encuestas/`; el navegador repite las cuentas del código en R con el mismo cubo agregado. Las horquillas recogen el error de muestreo, no los errores del método. Esto no es una predicción: muestra qué dicen los datos con cada decisión.
+
+- **Origen:** Origen de los datos: Centro de Investigaciones Sociológicas (CIS), estudio 3584 (campo del 7 al 30 de octubre de 2026; descarga 20-11-2026). El CIS no participa en esta reutilización ni la respalda.
+
+Detalles, fórmulas y límites en la [nota del cuaderno](nota-06-encuestas.qmd) y en [Método de ENCUESTAS](about.qmd#metodo-encuestas).
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}
+
+{{< include _md_seguro.qmd >}}

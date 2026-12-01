@@ -1,0 +1,104 @@
+---
+title: "Nota 03 · Diferencias entre grupos parlamentarios"
+subtitle: "¿Se distinguen los grupos del Congreso en estudios, edad y disciplina de voto?"
+---
+
+[← Cuaderno metodológico](cuaderno.qmd){.volver} · <span class="li-meta">Nota 03 · noviembre de 2026 · se actualiza cada día</span>
+
+```{ojs}
+//| echo: false
+//| output: false
+mp = FileAttachment("datos/metapolitica.json").json()
+legs = mp.legislaturas.map(l => l.leg)
+PRUEBAS = [
+  {k: "estudios", t: "Estudios", d: "nivel de formación más alto que cita la biografía oficial (1 secundaria … 5 doctorado)"},
+  {k: "edad", t: "Edad", d: "edad al empezar la legislatura, con la fecha de nacimiento de Wikidata"},
+  {k: "voto_distinto", t: "Voto distinto", d: "proporción de votos nominales de cada diputado distintos de la mayoría de su grupo"}
+]
+// Holm: corrige los valores p de una métrica por hacer una prueba por legislatura
+holm = ps => {
+  const o = ps.map((p, i) => ({p, i})).filter(x => x.p != null).sort((a, b) => a.p - b.p), m = o.length, out = ps.map(() => null);
+  let max = 0;
+  o.forEach((x, j) => { max = Math.max(max, Math.min(1, (m - j) * x.p)); out[x.i] = max; });
+  return out;
+}
+tabla = PRUEBAS.map(m => {
+  const ps = legs.map(l => mp.pruebas?.[l]?.[m.k]?.p ?? null), aj = holm(ps);
+  return {...m, filas: legs.map((l, i) => ({leg: l, p: ps[i], p_holm: aj[i], ...(mp.pruebas?.[l]?.[m.k] ?? {})}))};
+})
+fp = p => p == null ? "—" : p < .001 ? "< 0,001" : p.toLocaleString("es-ES", {maximumFractionDigits: 3})
+num = x => x.toLocaleString("es-ES")
+```
+
+## Pregunta
+
+En [Metapolítica](metapolitica.qmd) se comparan los grupos parlamentarios legislatura a legislatura. Una línea más alta que otra no basta para decir que los grupos son distintos: con grupos pequeños, la diferencia puede ser azar. Esta nota pregunta, para cada legislatura, **si las diferencias entre grupos son mayores de lo que daría el azar**.
+
+## Datos
+
+```{ojs}
+//| echo: false
+md`- **Personas:** quienes fueron diputados en cada legislatura desde 1977 (${num(mp.cobertura.personas)} personas), con la formación por la que salieron elegidos, según los datos abiertos del Congreso.
+- **Grupos:** las formaciones se agrupan en familias con reglas públicas (\`modelo/metapolitica/familias.csv\`). Solo entran en cada prueba las familias con al menos 5 personas con dato en esa legislatura.
+- **Variables:** ${PRUEBAS.map(m => `**${m.t.toLowerCase()}**, ${m.d}`).join("; ")}.
+- **Cobertura:** estudios en ${num(mp.cobertura.estudios)} personas y edad en ${num(mp.cobertura.edad)}. Las votaciones nominales solo están cargadas para las legislaturas que se ven en la tabla (antes de la IX el Congreso no las publica en datos abiertos).`
+```
+
+## Método
+
+1. **Prueba de Kruskal-Wallis** por legislatura y variable. Compara la posición (el rango) de cada persona dentro de toda la cámara entre los grupos. No supone que los datos sigan una campana, cosa que no cumplen ni el nivel de estudios (cinco valores) ni la proporción de votos distintos (casi todos cero).
+2. **Nivel de significación:** p < 0,05. Un valor p es la probabilidad de ver diferencias como las observadas, o mayores, si los grupos fueran en realidad iguales.
+3. **Corrección por pruebas múltiples:** con una prueba por legislatura, alguna saldría por debajo de 0,05 por puro azar (con 16 pruebas, la probabilidad de al menos un falso positivo es del 56 %). Por eso se da también el valor p corregido con el método de **Holm**, que controla la probabilidad de algún falso positivo en todas las legislaturas de una variable. Lo que sigue por debajo de 0,05 tras la corrección es un resultado firme.
+
+## Resultados
+
+```{ojs}
+//| echo: false
+html`<div class="bl-metricas">${tabla.map(m => {
+  const con = m.filas.filter(f => f.p != null), sig = con.filter(f => f.p < .05).length, firme = con.filter(f => f.p_holm < .05).length;
+  return html`<div><b>${firme} de ${con.length}</b><span>${m.t.toLowerCase()}: legislaturas con diferencias firmes entre grupos</span>
+    <small>${sig} con p < 0,05 sin corregir</small></div>`;
+})}</div>`
+```
+
+```{ojs}
+//| echo: false
+{
+  // la tabla se arma como texto: las filas sueltas fuera de una <table> pierden sus celdas
+  const celdas = (m, i) => { const f = m.filas[i];
+    return f.p == null ? `<td class="sin" colspan="2">sin datos</td>`
+      : `<td class="${f.p < .05 ? "sig" : ""}" title="${f.grupos} grupos · ${f.personas} personas">${fp(f.p)}</td><td class="${f.p_holm < .05 ? "sig firme" : ""}">${fp(f.p_holm)}</td>`; };
+  const t = html`<div class="tabla-ancha"></div>`;
+  t.innerHTML = `<table class="nota-tabla">
+    <thead><tr><th rowspan="2">Legislatura</th>${PRUEBAS.map(m => `<th colspan="2">${m.t}</th>`).join("")}</tr>
+      <tr>${PRUEBAS.map(() => `<th>p</th><th>p corregido</th>`).join("")}</tr></thead>
+    <tbody>${legs.map((l, i) => `<tr><td>${l}</td>${tabla.map(m => celdas(m, i)).join("")}</tr>`).join("")}</tbody></table>`;
+  return html`${t}
+<p class="li-meta">En negrita, p < 0,05. Con fondo, también tras la corrección de Holm. Pasa el ratón por un valor para ver cuántos grupos y personas entran.</p>`;
+}
+```
+
+## Qué significa
+
+- **Estudios: los grupos no se distinguen.** En ninguna legislatura las diferencias de formación entre grupos superan lo que daría el azar. Las diferencias que se ven en el gráfico son pequeñas frente a la variedad que hay dentro de cada grupo.
+- **Edad: sí, en dos etapas.** Las diferencias son firmes en las primeras legislaturas de la democracia y vuelven con la llegada de partidos nuevos a partir de la XI. Entre medias, los grupos tenían edades parecidas.
+- **Voto distinto: sí, en todas las legislaturas con datos.** Unos grupos votan mucho más en bloque que otros. Es lo esperable: la disciplina de voto la marca cada grupo.
+- **Lo que no dice:** una diferencia significativa indica que los grupos no son iguales, no cuánto se diferencian ni por qué. Para el tamaño hay que mirar el gráfico de Metapolítica.
+- **Decisión:** el indicador estuvo un tiempo bajo el gráfico de Metapolítica (un punto por legislatura) y se quitó: con tantas pruebas añadía ruido y apenas información. Queda aquí, con la corrección por pruebas múltiples.
+
+## Limitaciones
+
+- **Quien no informa no cuenta.** El nivel de estudios solo se conoce si la biografía oficial lo cita. Si un grupo tiende a no citarlo, su media se apoya en menos personas, y quizá distintas.
+- **Edad con identificadores sin verificar.** La fecha de nacimiento viene de Wikidata, de un identificador verificado o, si no, de la única propuesta que coincide en nombre y legislatura. Puede haber algún error de persona; afecta poco a una prueba sobre cientos de diputados.
+- **Familias de partidos.** Agrupar formaciones (por ejemplo, el PSC con el PSOE) es una decisión. Con otras reglas, los resultados podrían cambiar algo.
+- **Las legislaturas no son independientes.** Muchas personas repiten de una a otra. La corrección de Holm cubre el número de pruebas, no esa dependencia.
+
+## Cómo repetirla
+
+- **Código:** `metapolitica_exportar()` en `R/metapolitica.R` calcula las pruebas (`stats::kruskal.test`). La corrección de Holm se calcula en esta página a partir de los valores p.
+- **Datos:** `datos/metapolitica.json`, apartado `pruebas`. Se regenera cada día con la lectura diaria, así que esta nota se actualiza sola cuando entran datos nuevos (por ejemplo, votaciones de otras legislaturas).
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}
+
+{{< include _md_seguro.qmd >}}

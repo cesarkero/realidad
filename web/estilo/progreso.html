@@ -1,0 +1,132 @@
+<style>.progreso .pg-monitor { display: block; margin: 0 0 .6rem auto; padding: .2rem .6rem; border: 1px solid currentColor; border-radius: 4px; background: none; color: inherit; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; } .progreso summary { cursor: pointer; }</style>
+<script>
+// Barra «en construcción»: cuánto está hecho de la sección de esta página
+// (datos/progreso.json, R/progreso.R). Al pulsarla, qué está hecho y qué falta.
+document.addEventListener("DOMContentLoaded", async () => {
+  const pag = location.pathname.split("/").pop().replace(".html", "") || "index";
+  // 2026-11-30 (revisión de web/): sin las páginas que solo redirigen (no cargan esta barra) ni la clave muerta «red».
+  // 2026-12-01 (usuario: «en realidad.eu no sale la barra de proceso en ahora»): AHORA sin entrada propia muestra el total de la web.
+  // DICEN apunta a su propia entrada («dicen»); mientras R/progreso.R no la escriba, la barra muestra el total de la web.
+  const SEC = {hacen: "verdad", dicen: "dicen", programas: "verdad", opinan: "opinion", metapolitica: "metapolitica",
+               ratios: "metapolitica", activos: "metapolitica", presencia: "metapolitica", parentescos: null, "social-lab": "botlab"};
+  const NOMBRE = {verdad: "Hacen", dicen: "Dicen", metapolitica: "Metapolítica", botlab: "Social-Lab", opinion: "Opinan"};
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const sec = SEC[pag];
+  // Monitor en vivo (2026-11-15): solo en el PC de trabajo. Si existe datos/monitor_conf.json con una URL válida,
+  // se carga la interfaz desde el propio monitor (procesos/90_mantener/monitor.py, /monitor.js). Sin ese archivo no se pide nada.
+  const cargarMonitor = async () => {
+    // solo direcciones privadas (sin IP concretas en el código); se mira antes de pedir el archivo, que en la web
+    // pública no existe (2026-11-30: así no da 404)
+    if (!/^(127\.|10\.|192\.168\.)/.test(location.hostname)) return null;
+    try {
+      const c = await (await fetch("datos/monitor_conf.json", {cache: "no-store"})).json();
+      if (!c || typeof c.monitor !== "string" || !/^http:\/\/[\w.-]+:\d{2,5}$/.test(c.monitor)) return null;
+      // 2026-11-17: se pide al mismo host desde el que se abrió la página (LAN, VPN o local); el puerto sale del archivo.
+      const url = "http://" + location.hostname + ":" + c.monitor.split(":").pop();
+      await new Promise((ok, ko) => { const t = document.createElement("script"); t.src = url + "/monitor.js"; t.onload = ok; t.onerror = ko; document.head.appendChild(t); });
+      return window.monitorVivo ? await window.monitorVivo.vivo() : null;
+    } catch (e) { return null; }
+  };
+  const mon = await cargarMonitor();
+  if (sec === null && !mon) return;
+  let d = null;
+  try { d = await (await fetch("datos/progreso.json")).json(); } catch (e) { if (!mon) return; }
+  if (!d) d = {total: 0, secciones: {}, diario: []};
+  const s = sec ? d.secciones[sec] : null;
+  const pct = Number(s ? s.pct : d.total) || 0;
+  const nom = s ? NOMBRE[sec] ?? sec : "Web";
+  const num = v => Number(v).toLocaleString("es-ES", {maximumFractionDigits: 0, useGrouping: "always"});
+  const fila = p => {
+    const f = Math.min(1, p.hecho / p.total);
+    const txt = p.unidad === "hito" ? (p.hecho >= 1 ? "hecho" : "pendiente") : `${num(p.hecho)} de ${num(p.total)} ${esc(p.unidad)}`;
+    return `<li><span class="pg-parte">${esc(p.parte)}${p.nota ? ` <em>(${esc(p.nota)})</em>` : ""}</span>
+      <span class="pg-mini"><i style="width:${Math.round(100 * f)}%"></i></span><span class="pg-txt">${txt}</span></li>`;
+  };
+  // Cifras de la web (2026-11-12, sustituye al minigráfico diario): perfiles, horas de audio y datos
+  const corto = v => v >= 1e6 ? (v / 1e6).toLocaleString("es-ES", {maximumFractionDigits: 1}) + " M"
+                  : v >= 1e4 ? Math.round(v / 1e3).toLocaleString("es-ES") + " mil" : num(v);
+  const metricas = m => !m ? "" : `<span class="pg-metricas">
+      <span title="${num(m.perfiles)} perfiles de personas públicas con ficha en HACEN"><b>${corto(m.perfiles)}</b> perfiles</span>
+      <span title="${num(m.horas_audio)} horas de audio transcritas (radio, televisión, mítines y podcasts)"><b>${corto(m.horas_audio)}</b> h de audio</span>
+      <span title="${num(m.datos)} registros en la base: votos, frases transcritas, publicaciones, piezas, afirmaciones…"><b>${corto(m.datos)}</b> datos</span></span>`;
+  const otras = Object.entries(d.secciones).filter(([k]) => k !== sec)
+    .map(([k, v]) => `<span>${esc(NOMBRE[k] ?? k)} <b>${esc(v.pct)} %</b></span>`).join(" · ");
+  const el = document.createElement("details");
+  el.className = "progreso";
+  el.innerHTML = `<summary><span class="pg-et">Proceso</span>
+      <span class="pg-barra" role="progressbar" title="${esc(nom)} ${esc(pct)} %" aria-label="${esc(nom)} ${esc(pct)} %" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></span>
+      ${metricas(d.metricas)}</summary>
+    <div class="pg-cuerpo">
+      ${s ? `<ul>${s.partes.map(fila).join("")}</ul>` : ""}
+      <p class="pg-otras">Resto de la web: ${otras}</p></div>`;
+  // en el menú superior, entre las secciones y el menú de la derecha; si no cabe (móvil), bajo el menú
+  const izq = document.querySelector("#navbarCollapse > ul.me-auto");
+  // Con la barra plegada (móvil) #navbarCollapse está oculto: la barra va fuera, bajo la cabecera, y se recoloca al cambiar el ancho.
+  const colocar = () => {
+    const tog = document.querySelector(".navbar-toggler");
+    const plegada = !izq || (tog && getComputedStyle(tog).display !== "none");
+    if (plegada) {
+      if (el.dataset.lugar === "fuera") return;
+      const cab = document.querySelector("#quarto-header");
+      if (cab) cab.appendChild(el);
+      else { const destino = document.querySelector("#quarto-content") || document.body; destino.parentElement.insertBefore(el, destino); }
+      el.dataset.lugar = "fuera";
+    } else if (el.dataset.lugar !== "menu") { izq.after(el); el.dataset.lugar = "menu"; }
+  };
+  // 2026-11-21 (propuesta c9f7d5, aprobada por el usuario): lenguajes del repositorio público, barra apilada como la de GitHub
+  // (datos/lenguajes.json, procesos/lenguajes_generar.R). Sin el archivo no se pinta nada.
+  fetch("datos/lenguajes.json").then(r => r.ok ? r.json() : null).then(L => {
+    if (!L || !Array.isArray(L.lenguajes) || !L.lenguajes.length) return;
+    const tot = L.lenguajes.reduce((a, x) => a + (Number(x.bytes) || 0), 0);
+    if (!tot) return;
+    const col = c => /^#[0-9a-f]{3,8}$/i.test(c) ? c : "#999";
+    const pc = x => { const p = 100 * Number(x.bytes) / tot; return p < 0.1 ? "<0,1 %" : p.toLocaleString("es-ES", {maximumFractionDigits: 1}) + " %"; };
+    const tip = x => `${esc(x.lenguaje)}: ${num(x.bytes)} bytes${x.archivos ? ` en ${num(x.archivos)} archivos` : ""}`;
+    const b = document.createElement("div");
+    b.className = "pg-leng";
+    b.innerHTML = `<p class="pg-leng-t" title="Bytes de código por lenguaje en los archivos del repositorio público, sin documentación, datos ni bibliotecas de terceros (${num(tot)} bytes; ${esc(L.fecha || "")})">Lenguajes</p>
+      <span class="pg-leng-barra">${L.lenguajes.map(x => `<i style="flex-grow:${Number(x.bytes)};background:${col(x.color)}" title="${tip(x)}"></i>`).join("")}</span>
+      <ul class="pg-leng-ley">${L.lenguajes.map(x => `<li title="${tip(x)}"><i style="background:${col(x.color)}"></i><b>${esc(x.lenguaje)}</b> ${pc(x)}</li>`).join("")}</ul>`;
+    el.querySelector(".pg-cuerpo").appendChild(b);
+    // 2026-11-27 (usuario): tamaño del código en el tiempo (archivos y líneas de lo mismo que cuenta la barra), para ver
+    // si el repositorio crece o se aligera. Una foto por día desde el 27-11-2026 (data/lenguajes_historico.csv).
+    const H = (Array.isArray(L.historico) ? L.historico : []).filter(h => h && /^\d{4}-\d\d-\d\d$/.test(h.fecha));
+    if (!H.length) return;
+    const fch = s => s.split("-").reverse().map(Number).join("-");
+    const mb = x => (x / 1e6).toLocaleString("es-ES", {maximumFractionDigits: 2}) + " MB";
+    const serie = (k, nombre, fmt = num) => {
+      const v = H.filter(h => Number(h[k]) > 0).map(h => Number(h[k])), pri = v[0], ult = v[v.length - 1];
+      if (!v.length) return "";
+      const min = Math.min(...v), max = Math.max(...v), W = 100, A = 20;
+      const y = x => max === min ? A / 2 : A - 2 - (A - 4) * (x - min) / (max - min);
+      const pts = v.length < 2 ? `0,${A / 2} ${W},${A / 2}` : v.map((x, i) => `${(W * i / (v.length - 1)).toFixed(2)},${y(x).toFixed(2)}`).join(" ");
+      const dif = pri ? 100 * (ult - pri) / pri : 0;
+      const d = v.length < 2 ? "" : ` <small>${dif > 0 ? "▲" : dif < 0 ? "▼" : "="} ${Math.abs(dif).toLocaleString("es-ES", {maximumFractionDigits: 1})} %</small>`;
+      const tip = v.length < 2 ? `${nombre}: ${fmt(ult)} el ${fch(H[0].fecha)} (primera foto)`
+        : `${nombre}: ${fmt(pri)} el ${fch(H[0].fecha)} → ${fmt(ult)} el ${fch(H[H.length - 1].fecha)}`;
+      return `<div title="${esc(tip)}" style="flex:1;min-width:0"><b>${esc(nombre)}</b> ${fmt(ult)}${d}
+        <svg viewBox="0 0 ${W} ${A}" preserveAspectRatio="none" aria-hidden="true" style="display:block;width:100%;height:${A}px;margin-top:.2rem;overflow:visible">
+        <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"${v.length < 2 ? ' stroke-dasharray="2 3" opacity=".5"' : ""}/></svg></div>`;
+    };
+    const c = document.createElement("div");
+    c.className = "pg-leng";
+    c.innerHTML = `<p class="pg-leng-t" title="Archivos y peso del código del repositorio público (lo mismo que la barra de lenguajes, sin datos ni documentación), una foto por día desde el 24-11-2026. El peso cuenta los bytes sin espacios: no cambia al partir líneas ni al cambiar la sangría. Si baja, el código se aligera.">Tamaño del código</p>
+      <div style="display:flex;gap:1.2rem;font-size:.8rem">${serie("archivos", "Archivos")}${serie("peso", "Peso", mb)}</div>`;
+    el.querySelector(".pg-cuerpo").appendChild(c);
+  }).catch(() => {});
+  colocar(); addEventListener("resize", colocar);
+  // Quarto calcula el relleno superior del cuerpo con la altura de la cabecera al cargar: se recalcula con la barra ya dentro
+  [0, 400, 1500].forEach(t => setTimeout(() => dispatchEvent(new Event("resize")), t));
+  // 2026-11-15 (usuario): la lista se abre al pulsar la barra (antes, al pasar el ratón). Un clic abre y otro cierra;
+  // un clic fuera la cierra. En local con monitor vivo, el monitor se abre desde un botón dentro de la lista.
+  const abrirMonitor = mon ? window.monitorVivo.montar(null, mon) : null;
+  if (mon) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pg-monitor"; b.textContent = "Abrir monitor en vivo";
+    b.addEventListener("click", e => { e.stopPropagation(); el.open = false; abrirMonitor(); });
+    el.querySelector(".pg-cuerpo").prepend(b);
+  }
+  document.addEventListener("click", e => { if (el.open && !el.contains(e.target)) el.open = false; });
+  if (location.hash === "#progreso") el.open = true;
+});
+</script>

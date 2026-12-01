@@ -1,0 +1,1274 @@
+---
+title: "Nota 04 · Cómo se calcula el SOCIESCORE™"
+subtitle: "Cinco ejes (variedad, tono, elaboración, participación y amplitud) que describen los mensajes de una cuenta en la base, su media como nota A-E, un caso práctico por eje y apuntes de estadística para entender cada puntuación."
+format:
+  html:
+    theme:
+      light: [cosmo, estilo/base.scss, estilo/botlab.scss]
+      dark: [cosmo, estilo/base.scss, estilo/oscuro.scss, estilo/botlab.scss]
+---
+
+[← Cuaderno metodológico](cuaderno.qmd){.volver} · <span class="li-meta">Nota 04 · versión 4.12 (`regla:sociescore-v4.12`) · 21 de noviembre de 2026</span>
+
+## Intrahistoria
+
+SOCIESCORE no existía antes. La idea original se llamaba `bot-lab`, y era un sistema de medición de la probabilidad de que alguien fuera un *bot*. Por desgracia, hoy en día las granjas han evolucionado. Así que decidí abandonar esa vía (queda documentada en el cuaderno 05 para quien se quiera entretener). Hay gente mucho más inteligente que lo ha intentado con modelos complejos y no se puede llegar a la certeza, solo a *probabilidades de*.
+
+Sin embargo, la motivación del SOCIESCORE es casi la misma: ver si podemos medir la humanidad, la libertad y el respeto a través de la conversación pública en redes sociales. No pretendo, ni querría, que esto fuera un espacio indeterminado como el de [HODIO](https://www.inclusion.gob.es/web/oberaxe/hodio). Si te pasas por ahí verás que se plantea que un panel de expertos sean los encargados de publicar cada 6 meses la huella del odio y la polarización. Pero todavía no hay nada. Ni métodos ni criterios. Así que vaya por delante que lo primero que quiero es que esto sea transparente. Por eso esta larga documentación que se irá actualizando según se incorporen mejoras y nuevos parámetros para afinar las notas.
+
+Mi motivación, la que podría ser también la de mucha gente, ha sido ver la falta de humanidad, respeto y confianza entre personas cuando surgen los problemas. El accidente de Urda llevó a que en pocas horas se hicieran públicos los audios entre maquinista y el controlador justo antes del accidente. Información, ¿no? Aberrante. Imagínate que esa persona eres tú. Mejor, tu hermano o tu padre. No contestes, imagínalo.
+
+Esa "publicación" queda para siempre, también en las redes. Los cortes de los audios en YouTube o X tenían en sus comentarios muchos perfiles repitiendo las palabras de "el que pueda hacer que haga", asumiendo que había que desconfiar de todo, que podía ser un complot para tumbar al gobierno. Que podría haber trabajadores tan politizados como para mandar a la muerte a un tren cargado de personas para conseguir algo.
+
+La sincronía entre perfiles insinuando lo mismo me produjo pasmo. No podía ser. Era tan inconcebible ver algo así, expuesto con tanta ligereza, sin pensar en que hay personas al final del túnel que pensaba que serían campañas orquestadas. Por eso me parecía útil una herramienta que me permitiera centralizar estos mensajes y analizarlos en cuanto a contenido, sincronía, mensajes. Ponerlos en relación a otras cuentas...
+
+Tras días de experimentación, llegué a la conclusión de que la detección fiable del *bot* hoy en día no es posible a través solo de los mensajes. Insisto, hay indicadores, pero resulta que estamos en un punto en el que los *bots* se han humanizado tanto que ahora, lo que de verdad importa creo que es analizar en "nivel" de HUMANIDAD de los perfiles, en base a sus mensajes, que es lo único que tenemos en redes. **Paradójicamente me he encontrado con que hay perfiles de *bots* que se comportan como humanos y humanos que se comportan como *bots*.**
+
+Este es el motivo.
+
+No pretendo que esto sirva para hacer cacerías. Por eso los perfiles están anonimizados y los mensajes revisados y corregidos, quitando datos personales que puedan verterse de otros (omitidos). Si el perfil comparte información privada se indica pero no se expone. 
+
+Lo que busco con esto es que nos veamos todos en el espejo. Que nos demos cuenta del nivel de humanidad con el que hablamos en las redes. Asumo que no nos aportan nada, pero de todas formas, si vamos a participar de ellas, deberíamos hacerlo mejor. Todos los espacios cuentan. Podemos quejarnos y no hacer nada, o intentar dejar mejor de lo que estaba todo aquello que toquemos. Por eso todo este análisis. 
+
+## 0 · Qué es el SOCIESCORE™ y cómo leer esta nota {#que-es}
+
+El SOCIESCORE™ **describe los mensajes que una cuenta tiene en la base del proyecto** (comentarios de YouTube y publicaciones de X recogidos por el proyecto), **no a la persona**. No es una probabilidad de bot: esa idea se retiró de SOCIAL-LAB. Cada eje va de 0 a 100 y **100 es una conducta deseable según una regla pública**, con umbrales que una persona normal alcanza; no es «lo típico» de la población. Un 100 en Participación no significa «mejor persona», solo que sus mensajes muestran mucho diálogo y valoración positiva.
+
+**El hilo de toda la nota** es un camino de cuatro pasos, y cada sección prepara la siguiente:
+
+$$\text{mensajes}\ \to\ \text{cinco ejes (0 a 100)}\ \to\ \text{nota (media)}\ \to\ \text{letra A-E}$$
+
+- **Los datos** ([sección 1](#datos)): qué mensajes entran, cuántos hacen falta y **qué sesgo tiene la selección de canales**; sin él no se pueden leer las cifras.
+- **Las piezas comunes** ([sección 2](#piezas)): las pocas operaciones que repiten los ejes, definidas una vez.
+- **Los cinco ejes** ([sección 3](#ejes)): cada uno con el mismo guion, y **Amplitud** (el eje nuevo y el más elaborado) con su sección completa.
+- **De los ejes a la letra** ([sección 4](#nota-global)) y **lo que acompaña a la nota en la ficha** ([sección 5](#ficha)).
+- **Qué se validó y dónde falla** ([sección 6](#validacion)); **apuntes de estadística** plegados, para quien quiera entender de dónde salen los números ([sección 7](#apuntes)); la historia y [la reproducibilidad](#reproducibilidad).
+
+**Qué sale de toda la población y qué de la persona.** Cada eje tiene dos partes. La **parte poblacional** sale de mirar a todas las cuentas a la vez (los ecosistemas de canales de Amplitud, la media a la que se acerca una cuenta con pocos mensajes, el entrenamiento del clasificador de tono). La **parte de la persona** sale solo de sus mensajes. Los casos prácticos de cada eje las separan para que se vea qué depende de quién.
+
+**Umbrales fijos, no percentiles.** Lo que hace llegar a 100 cada eje (20 o 25 palabras, el 5 % de mensajes hostiles, $Q_r$ de 0,5…) y los cortes de las letras (E por debajo de 20, D de 20 a 40, C de 40 a 60, B de 60 a 80 y A desde 80) son **cifras fijas, escritas en la regla**: no se mueven cuando cambia la población. Los **percentiles** (el de la ficha, o antes la riqueza léxica) sí dependen de la población, que va a cambiar al ampliar los canales recogidos ([sección 1](#sesgo)). Por eso la nota y la letra son absolutas y el percentil solo informa.
+
+**Autoría.** Reglas, pesos y umbrales los propuso el asistente (`asistente:claude`) y no los ha verificado ninguna persona. Todo lo que se publica es una descripción de mensajes, con su techo ([sección 6](#validacion)).
+
+**La cuenta de los ejemplos.** Los números reales de los casos prácticos son de una cuenta con **seudónimo**, **Cuenta ficticia A** (el nombre de un particular nunca sale en la web): 41 mensajes con texto en YouTube, repartidos en 39 vídeos y 2 canales, casi todos elogios a un creador, sin responder a nadie. Se eligió porque con ella se puede rehacer cada cifra con las que publica su ficha. Amplitud usa otra cuenta, **Cuenta ficticia B** (71 comentarios en dos canales), porque la primera casi no cambia de ecosistema. Los conceptos generales (mediana, percentil, entropía…) se explican una sola vez en el [Glosario](about.html#glosario) y los más técnicos, en los [apuntes de estadística](#apuntes).
+
+## 1 · Los datos {#datos}
+
+- **Redes.** YouTube (comentarios de primer nivel y respuestas) y X (publicaciones, respuestas y citas que salen de las búsquedas del proyecto). Cifras a 19-11-2026: **419.273 mensajes de 169.946 cuentas**. Con ficha puntuada, **6.145 cuentas de YouTube** (10 mensajes o más; 5.356 con 10 mensajes con texto o más; la mediana es de 13 mensajes con texto) y **23 de X** (20 con 10 con texto o más: pocas, sus datos son provisionales).
+- **Unidad:** los mensajes con texto de la cuenta en la base, sin los borrados ni los de vídeos fuera de ámbito (`modelo/botlab/videos_fuera.csv`) ni los de cuentas retiradas o excluidas.
+- **Mensaje con texto** ([glosario](about.html#g-mensaje-con-texto)): no es solo emojis y tiene 3 palabras o más. La misma definición vale para todos los ejes.
+- **Mínimos:** un eje sin el mínimo queda **«sin texto suficiente»** (nunca 100 ni la media):
+
+
+| Eje | Mínimo para puntuar |
+|---|---|
+| Variedad, Elaboración, Participación | 10 mensajes en la base (Variedad, desde la v4.16, además 10 con texto: si no, «sin texto suficiente») |
+| Tono | 10 mensajes con texto |
+| Amplitud | 3 comentarios de YouTube, de primer nivel o respuestas (X queda sin Amplitud: [faltan datos](#amplitud-x)) |
+| Nota | al menos 3 de los 5 ejes con dato (la letra A, desde la v4.19, al menos 4; desde la v4.20, con la repetición de fondo, tope E) |
+
+Si la media de palabras (sin emojis) es de menos de 5, la ficha avisa «mensajes casi sin texto: la lectura es limitada».
+
+- **Léxicos y tablas públicos** (`modelo/botlab/`): `lexico_valora.txt` (Participación), `lexico_razones.txt` (Elaboración), `canales_tipo.csv` y `temas.csv` (Variedad) los léxicos de descalificación, ataque, etiqueta y amenaza, que solo marcan los mensajes que se enseñan en la ficha, y, desde la v4.6, los de desprecio, humillación y castigo, que además dan un peso mínimo al mensaje en Tono. Los redactó el asistente y están sin verificar.
+- **Clasificador de tono** (`procesos/30_analizar/tono_local.py`, `regla:tono-cpu-v1`): da a cada mensaje la probabilidad de hostilidad leve, media y grave (el resto es «ninguna»); está entrenado con etiquetas de un modelo de lenguaje (`data/botlab/tono/`).
+
+#### El sesgo de la selección de canales {#sesgo}
+
+La base **no es una muestra de la sociedad ni de YouTube**. Los canales y medios prioritarios se eligieron en torno a temas complejos y muy polarizados (política, vivienda, inmigración, guerra): por su relevancia, y el **panel dirigido** (15 canales o personas) a mano, por el flujo de comentarios de cada uno. De cada canal se muestrean los vídeos por estratos (al azar, por búsqueda, más comentados y pequeños). Qué significa eso al leer las cifras:
+
+- **Las medianas y la distribución de letras describen a quien comenta en estos canales**, no a la gente: con canales de cocina, deporte o divulgación saldrían otras. «Percentil 73» quiere decir «el 73 % de las cuentas de la base saca menos», no «mejor que el 73 % de las personas».
+- **Variedad y Amplitud son las más sensibles.** Casi nadie de la base comenta en canales de instituciones o de partidos, y dos bloques de audiencia reúnen el 84 % de los comentarios ([Amplitud](#amplitud-ecosistemas)): la Amplitud alta es sobre todo «comentar en los dos bloques».
+- **Se está ampliando.** Una lista nueva (`modelo/botlab/canales_recogida.csv`, 33 canales: generalistas, prensa de varias líneas, televisiones autonómicas, partidos que faltaban, instituciones y divulgación) ya aporta vídeos. Al ampliar cambiarán la población, los ecosistemas y los percentiles; **no cambiarán los umbrales de cada eje ni los cortes de letra**, que son fijos.
+
+## 2 · Piezas comunes {#piezas}
+
+Cuatro operaciones y un suavizado se repiten en los ejes; se definen aquí una vez y las fórmulas solo las nombran.
+
+| Función | Qué hace |
+|---|---|
+| $\operatorname{tope}(x)$ | $\min(1,\max(0,x))$: $x$ limitado entre 0 y 1 |
+| $\operatorname{rampa}(x;\,a;\,b)$ | $\operatorname{tope}\bigl(\tfrac{x-a}{b-a}\bigr)$: vale 0 hasta $a$, 1 desde $b$ y sube en línea recta entre medias |
+| $\text{entropía}(\text{reparto};\,K)$ | $\operatorname{tope}\bigl(-\sum p\ln p\,/\ln K\bigr)$ con $p$ = parte en cada categoría y $K$ categorías fijas ([apunte](#ap-entropia)) |
+| $\operatorname{suavizar}(x)$ | $\dfrac{n\,x+5\cdot\text{media}}{n+5}$, con «media» = media de la población para ese eje |
+| $\operatorname{pct}(x)$ | percentil: $100\cdot\dfrac{\#\{y<x\}+\frac12\#\{y=x\}}{C}$ (empates en el rango medio) |
+
+- **Entropía** ([glosario](about.html#g-entropia)). $K$ **no** depende de la cuenta: **3 tipos de canal a partes iguales valen 1, y 5 temas a partes iguales también** (v4.9; en la v4.1-v4.8 eran 2 y 3, y en la v4, 3 y 4). La v4.1 los había bajado porque casi nadie comenta en canales de partidos o instituciones; la v4.9 los vuelve a subir y comprueba que una cuenta normal aún puede acercarse al máximo (tabla en [Variedad](#variedad)).
+- **Suavizado por pocos mensajes** ([glosario](about.html#g-suavizado)), en Variedad, Elaboración, Participación y Amplitud. Una cuenta de $n=10$ mensajes con un eje bruto de 80 y media 55 queda en $\frac{10\cdot80+5\cdot55}{15}=71{,}7$: se mueve un tercio de su distancia a la media; con $n=40$, solo el 11 %. Tono no se suaviza: su $+10$ ya encoge las cuentas cortas. Las medias de la población, hoy (de los valores sin suavizar, cuentas con 10 mensajes con texto o más): Variedad 54,0; Elaboración 54,7 desde la v4.6; Participación 39,2; Amplitud 44,8 (con $n$ = comentarios de primer nivel). <!-- v4.1: medias -->
+- **Percentil.** Solo informa; se explica en la [sección 4](#nota-global).
+
+**Símbolos** (cada uno significa lo mismo en toda la nota; los números fijos, como el 5 del suavizado o el 0,5 del umbral de Amplitud, se escriben con su valor):
+
+| Grupo | Símbolo | Significado |
+|---|---|---|
+| **Datos de la cuenta** | $n$ | mensajes con texto (`n_texto`); en Tono se usa $n+10$ |
+| | $V,\,T,\,E,\,P,\,A$ | los cinco ejes, de 0 a 100. $V$, $E$, $P$ y $A$ son **siempre los suavizados** (lo que publica la ficha); el valor sin suavizar se dice «bruto» |
+| | $w$ | peso de tono de un mensaje (0, 0,5, 1 o 1,5) |
+| | $\ell,\ M,\ f$ | mediana de palabras por mensaje, riqueza léxica y parte de mensajes que dan razones |
+| | $u,\ u_c$ | comentarios de primer nivel de la cuenta (Amplitud) y los que hace en el canal $c$ |
+| | $Q,\ Q_r$ | coeficiente de participación y su valor relativo a lo esperable por azar (se llama $Q$ y no $P$ porque $P$ es Participación) |
+| **Datos de la población** | $p_5,\ p_{95}$ | **0,62 y 0,77, fijos** (hasta la v4, los percentiles 5 y 95 de $M$: se movían con la población) |
+| | $C$ | cuentas con el eje puntuado (para el percentil) |
+| | $v(c,g),\ S(c,c')$ | afinidad del canal $c$ con el ecosistema $g$ y probabilidad de que un comentario de $c$ y otro de $c'$ caigan en el mismo ecosistema |
+| | $\phi(c),\ \phi(g)$ | parte de todos los comentarios que cae en el canal $c$ o en el ecosistema $g$ |
+| **Constantes** | — | ninguna con letra: los pesos (0,40; 0,30…), los umbrales y el 5 del suavizado van con su valor |
+
+Las partes de una fórmula que no son un símbolo se escriben con su nombre (por ejemplo, «carga» o «hostiles»): se definen justo debajo y valen solo en su eje. La nota global se llama «nota» y el promedio de los cinco ejes, «media» (en la ficha, `puntos`).
+
+## 3 · Los cinco ejes {#ejes}
+
+> **Aviso sobre los casos prácticos (21-11-2026).** Las cuentas de los ejemplos de esta nota llevan nombres ficticios («Cuenta ficticia A»…), distintos de los seudónimos de la web; los números son reales. Los números de Cuenta ficticia A de abajo se calcularon con la v4.7 (y los ejemplos de Variedad y Amplitud, con K = 2 y 3 y umbral 0,5; desde la v4.9 son K = 3 y 5 y umbral 0,75). Las fórmulas de esta nota son las de la v4.8; con ellas, el caso cambia en Variedad (tercios en vez de 30/40/30), Participación y, si lo hubiera, Tono. Las cifras de la v4.8 de otros casos están en el [historial](#historia).
+
+Cada eje sigue el mismo guion: **qué mide**, **la regla en una línea**, **«léela así»** y, plegado, **un caso práctico** con números reales que separa la parte de la población de la de la persona, y al final **qué se validó y su techo**. Cuando un concepto estadístico aparece por primera vez se enlaza a su [apunte](#apuntes), sin repetirlo.
+
+### 3.1 · Variedad {#variedad}
+
+**Qué mide:** de qué contenido se alimenta (tipos de canal y temas) y si dice siempre lo mismo.
+
+$$V=\operatorname{suavizar}\bigl(\text{base}\cdot\text{concentración}\bigr)$$
+
+**Sin texto suficiente (v4.16).** Con menos de 10 mensajes con texto (3 palabras o más), Variedad no se puntúa, igual que Tono: «lo que dice» no se puede medir con emojis y palabras sueltas, y el suavizado dejaba el eje en la media de la población, un número que parecía un dato.
+
+**Léela así:** una base (media a partes iguales, desde la v4.8, de tres cosas: mezcla de tipos de canal, temas, y no repetirse) que pierde hasta la mitad si casi todo está en un mismo vídeo, y que luego se acerca a la media de la población si hay pocos mensajes. **Desde la v4.11 hay un tope: la Variedad no pasa de $100\cdot(0{,}3+d)$, con $d$ = «lo que dice» (de 0 a 1)**; comentar en tres tipos de canal sobre vídeos distintos no compensa decir siempre lo mismo (un perfil con $d = 0{,}28$ no pasa de 58). El reparto entre **canales** no cuenta aquí: lo mide Amplitud ([diferencia entre los dos](#amplitud-variedad)).
+
+<details class="bl-caso">
+<summary>Detalles y caso práctico · Variedad de Cuenta ficticia A</summary>
+
+**Los componentes**
+
+$$\begin{aligned}\text{base}&=100\cdot\frac{\tfrac13\,\text{tipos}+\tfrac13\,\text{temas}+\tfrac13\,\text{original}}{\text{suma de los pesos presentes}}\\
+\text{concentración}&=1-\tfrac12\operatorname{rampa}(\text{mismo vídeo};\,0{,}5;\,1)\\
+\text{tipos}&=\text{entropía}(\text{tipos de canal};3)\\
+\text{temas}&=\text{entropía}(\text{temas};5)\\
+\text{original}&=\min\bigl(1-\text{repetición},\ 1-\text{autorrepetición},\\ &\qquad\quad\ \operatorname{rampa}(\text{dispersión};\,0{,}955;\,1)\bigr)\end{aligned}$$
+
+- Los tipos de canal son medio, creador, partido o institución y, desde el 23-11-2026, deporte, música, cultura y ocio (`modelo/botlab/canales_tipo.csv`). Los temas salen del título del vídeo y solo cuentan con 5 mensajes o más en vídeos con tema; si faltan, su tercio se reparte entre las demás.
+- Repetición literal (también emojis y mensajes muy cortos); autorrepetición casi igual (Jaccard de 5-gramas de caracteres $\ge0{,}4$ entre sus propios mensajes); dispersión $=1-$ similitud media entre pares de mensajes.
+- «mismo vídeo» = parte de sus mensajes en **un mismo vídeo**. Con $\le0{,}5$ la concentración vale 1 (no resta); con todos en uno, vale $\tfrac12$ y la Variedad queda en la mitad.
+- **Tope:** si la autorrepetición pasa de 0,5, la base no supera 50.
+- **Repetición de fondo (v4.15, 24-11-2026, `regla:autorepeticion-v3`).** Los mensajes cortos casi nunca comparten palabras exactas, así que decir siempre lo mismo con otras palabras («delincuentes PP VOX», «Feijóo, rata», «burro») pasaba por variedad. Ahora «lo que dice» mide también el fondo, y solo puede bajar la Variedad, nunca subirla. Pasos, todos locales y deterministas, sin IA generativa (R: `stringi` para normalizar y casar, `Matrix` para los pares, `data.table` para la tabla; `R/botlab_autorepeticion.R`):
+    1. **Normalizar** el texto (minúsculas, sin tildes, sin enlaces ni menciones) y quitar las palabras vacías (`stringi`).
+    2. **Actores nombrados:** cada alias de `modelo/botlab/alias.csv` (personas, partidos; excluidos los que son palabras corrientes, `variedad_alias_excluir.txt`) pasa a una clave por ente, de modo que «Feijóo», «Feijoo» y «Feijo» son uno y las siglas de tres letras (PP) cuentan.
+    3. **Descalificación suelta:** las palabras de los léxicos de insulto, descalificación, denigración, deshumanización, apodo, burla, desprecio y humillación, y de `lexico_sin_argumento.txt` (calificativos y acusaciones sueltas: «vergüenza», «delincuente», «mafia»…, sin etiquetas políticas), pasan a una sola clase.
+    4. **Mensaje reducido a conceptos:** si le quedan 2 palabras propias con contenido o menos, el mensaje se queda en sus claves (un mensaje que solo es descalificación queda en la clase); si tiene más, conserva sus palabras, porque nombrar a un actor mientras se argumenta no es repetirse.
+    5. **Similitud entre pares** con Jaccard sobre esos conjuntos (producto de matrices dispersas, todos los pares): `disp_c` = 1 menos la similitud media; `autorep_c` = parte de mensajes con Jaccard $\ge0{,}5$ con otro suyo. Se toma `disp_c` $\le$ `disp` y `autorep_c` $\ge$ `autorep`; el resto de la fórmula no cambia. `var_fondo = FALSE` en `.BL40()` vuelve a la v4.13.
+
+**La parte de la población.** Tres cosas salen de mirar a todas las cuentas:
+
+1. $K$ es fijo: se decidió con la regla («3 tipos de canal a partes iguales = máximo; 5 temas a partes iguales = máximo», desde la v4.9), no se calcula.
+
+**¿Llega a 100 una cuenta normal? (v4.9, cuentas con 30 mensajes o más; medición previa a publicar)**
+
+| | v4.8 | **v4.9** |
+|---|---|---|
+| Variedad ≥ 90 (K de tipos y temas: 2 y 3 → 3 y 5) | 11,1 % (máximo 96,0) | **0,5 %** (máximo 94,2) |
+| Amplitud ≥ 90 (umbral 0,5 → 0,75) | 27,6 % | **11,0 %** |
+| Variedad ≥ 90, todas las cuentas | 4,4 % | 0,1 % |
+| Amplitud ≥ 90, todas las cuentas (con suavizado) | 7,8 % | 1,8 % |
+
+Se descartaron K = 8 temas (nadie llega a 90: con 3-5 mensajes con tema la entropía no puede pasar de 0,6-0,77, y castiga tener pocos mensajes con tema, no la conducta) y los umbrales 1,0 (la Amplitud máxima baja a 93,5 y solo el 0,5 % pasa de 90) y 0,75 con más suavizado (ninguna cuenta llega a 90).
+
+2. **Los temas de cada vídeo** (unos 30, `modelo/botlab/temas.csv`) se asignan por palabras clave y, si no casan, con **embeddings locales** ([glosario](about.html#g-embeddings)): el título se compara con el prototipo de cada tema (la media de los títulos que ya casan por palabras) y vale si la similitud llega a 0,30; si no, el vídeo es «otro» (sin tema). Medido el 30-11 con 2.629 vídeos: 886 con tema (33,7 %; solo con palabras, 642, el 24,4 %); la precisión de los asignados por embeddings es del 87 % (13 de 15 en una muestra revisada de 105; techo: muestra pequeña, y quedan sin tema vídeos que sí lo tenían). Los comentarios en vídeos con tema son el 29,3 % de los del corpus.
+3. La rampa de la dispersión empieza en 0,955 (con 0,90 la mediana de Variedad subía 9 puntos) y la media para el suavizado es 63,3.
+
+**La parte de la persona** (Cuenta ficticia A, $n=41$ mensajes con texto).
+
+| Dato de la ficha | Valor |
+|---|---|
+| Mensajes por canal | 40 y 1 |
+| Tipos de canal | los dos «creador» |
+| Mensajes en vídeos con tema | 11, en 6 temas (3, 2, 2, 2, 1 y 1) |
+| Autorrepetición y dispersión | 0,162 y 0,9848 |
+| Vídeos distintos | 39 de 41 mensajes |
+
+**Paso 1 · Tipos.** Los dos canales son de «creador»: un solo tipo, y $\text{tipos}=0$.
+
+**Paso 2 · Temas.** Con 11 mensajes en vídeos con tema (más de 5), partes $(3,2,2,2,1,1)/11$:
+
+$$\text{entropía}=\frac{-\sum p\ln p}{\ln 3}=\frac{1{,}720}{1{,}099}=1{,}57\ \Rightarrow\ \operatorname{tope}=1$$
+
+(seis temas repartidos superan a los tres que fijan el máximo: la entropía se limita a 1).
+
+**Paso 3 · Original.**
+
+$$\begin{aligned}\operatorname{rampa}(0{,}9848;\,0{,}955;\,1)&=\tfrac{0{,}9848-0{,}955}{0{,}045}=0{,}662\\ \text{original}&=\min(0{,}838,\ 0{,}838,\ 0{,}662)=0{,}662\end{aligned}$$
+
+**Paso 4 · Antes de suavizar.** La autorrepetición es $\le0{,}5$: no hay tope. Con 39 vídeos distintos en 41 mensajes, «mismo vídeo» $\le0{,}05$: la concentración vale 1. Los tres pesos están presentes (suma 1):
+
+$$100\cdot\bigl(0{,}30\cdot0+0{,}40\cdot1+0{,}30\cdot0{,}662\bigr)=59{,}9$$
+
+**Paso 5 · Suavizar.**
+
+$$V=\frac{41\cdot59{,}9+5\cdot63{,}3}{46}=60{,}3\qquad\text{(la ficha: 60,24)}$$
+
+**Lectura:** un solo tipo de canal, pero temas variados y poco repetitivo: Variedad media (percentil 39,8: el 39,8 % de las cuentas está por debajo). Con la regla anterior, que solo veía los temas en el 24 % de las cuentas, esta cuenta se quedaba en 37.
+
+</details>
+
+**Qué se validó y su techo.** Los temas se revisaron a mano en 105 títulos sin palabras clave: con el umbral 0,30 asignan 12 y aciertan 9 (75 %; muestra pequeña, y los temas nuevos se decidieron mirándola, así que la cifra es algo optimista). Los temas se deducen solo del título (nunca del mensaje); «tipos» solo existe en YouTube y en X no hay ni tipo ni tema, así que **X queda sin Variedad**; la autorrepetición y la dispersión miden parecido de texto, no de tema. **Variedad mide que no se repita, no lo que aporta:** mensajes cortos y distintos entre sí («Jajajaja 😂», «Buf😢») cuentan como variados sin aportar contenido. El proyecto recoge pocos canales de instituciones y partidos, por lo que los tres tipos a partes iguales son un máximo casi inalcanzable ([sesgo](#sesgo)). <!-- v4.1: K de tipos y temas -->
+
+### 3.2 · Tono {#tono}
+
+**Qué mide:** la hostilidad de sus mensajes, por gravedad.
+
+$$T=\min\bigl(\text{por carga},\ \text{por hostiles},\ \text{por gravedad}\bigr)$$
+
+**Léela así:** parte de 100 y resta según la carga hostil media de sus mensajes (con carga 0,50 el eje es 0); además, si los mensajes hostiles son muchos, el eje no puede pasar de 40 aunque la cuenta sea larga. Vale lo menor de las **tres** cosas; la tercera es nueva (v4.17): **un solo mensaje grave dirigido a otro perfil limita el eje a 40**, por muchos mensajes limpios que haya al lado. Un mensaje solo pesa si el clasificador está **claramente** seguro de su nivel. **Desde la v4.11:** (1) el eje se mide sobre los mensajes **evaluables** (3 palabras o más, o con peso hostil), de modo que los mensajes de solo emojis no lo diluyan; (2) tres léxicos públicos más dan peso mínimo: odio por identidad de género u orientación (peso 1), apodos despectivos de la lista `apodos.csv` (0,5) y emojis de desprecio (🤮 💩 🐀 🤡 🖕…: uno es leve, dos o más medio); (3) un mensaje que es **solo emojis** de desprecio cuenta únicamente si **va dirigido** (responde a otro perfil o menciona a alguien): suelto bajo un vídeo no cuenta. **Desde la v4.12:** un léxico público de **descalificación personal** (`lexico_denigra.txt`: insultos a la inteligencia o al carácter, «descerebrado», «sin cerebro», «pelele»…) y unos pocos apodos despectivos más (`lexico_apodo_nuevo.txt`) dan peso 0,5, y **solo en mensajes de menos de 40 palabras**: un insulto dentro de una crítica larga y razonada puede ser crítica mordaz y no cuenta. No incluye acusaciones de hecho («corrupto», «ladrón», «mentiroso», «criminal»), que pueden ser crítica con argumento, ni «hipócrita», que se usa también como crítica política y daba falsos positivos («sería ser un hipócrita»). Sigue sin medir la crítica dura sin insulto.
+
+<details class="bl-caso">
+<summary>Detalles y caso práctico · Tono de Cuenta ficticia A</summary>
+
+**Los componentes**
+
+$$\begin{aligned}\text{por carga}&=100\cdot\max\bigl(0,\ 1-\tfrac{\text{carga}}{0{,}50}\bigr)\\
+\text{por hostiles}&=100-60\cdot\operatorname{rampa}(\text{hostiles};\,0{,}05;\,0{,}20)\\
+\text{por gravedad}&=40\ \text{si hay un mensaje grave},\ 100\ \text{si no}\\
+\text{carga}&=\frac{\sum w}{n+10},\qquad \text{hostiles}=\frac{\text{mensajes con }w\ge0{,}5}{n+10}\end{aligned}$$
+
+- **Niveles claros.** El clasificador da a cada mensaje la probabilidad de hostilidad leve, media y grave. El mensaje recibe el peso de su nivel más probable (leve 0,5 · media 1 · grave 1,5) **solo si esa probabilidad llega a $u=0{,}5$**; si no, $w=0$. Sin ese umbral, la duda del clasificador sumaba unos 0,30 a un mensaje cualquiera y ninguna cuenta llegaba a 100.
+- Hasta el 5 % de hostiles el tope no actúa y con el 20 % o más $T\le40$, en rampa, para que los insultos frecuentes no se diluyan en una cuenta larga.
+- **Por gravedad (v4.17).** $\text{por gravedad}=40$ si algún mensaje con texto es *grave*, y 100 si no. Un mensaje es grave si:
+  1. **amenaza velada a quien lee**: casa con una fórmula de `lexico_velada.txt` («cualquier noche te puedes encontrar con alguien…», «sabemos dónde vives», «ya te pillaremos», «cuidado con lo que dices»…); o
+  2. **violencia, amenaza o deshumanización** de los léxicos de siempre (`lexico_violencia.txt`, `lexico_amenaza.txt`, `lexico_deshumaniza.txt`) con peso de Tono de al menos 1 (media o grave) **y** dicha como respuesta a otro perfil.
+
+  No cuenta como grave:
+  - lo que va **entre comillas** o entre «», y lo que se **atribuye a otro** («quien dice que…», «dicen que…», «según…», «X dijo…»): la atribución llega hasta la coma o el punto siguiente, así que una amenaza propia al lado de una cita sigue contando;
+  - las **consignas y posturas generales** de `lexico_consigna.txt` («muerte a…», «pena de muerte», «paredón», «hay que fusilar…», y expresiones corrientes como «de rodillas» o «iban a morir»). Siguen pesando en Tono por la carga y los hostiles, pero no ponen techo: una opinión sobre la pena de muerte o una consigna no es una amenaza a un perfil.
+- **Comprobación (8.681 perfiles, la regla real con los datos del 24-11-2026):** 9 perfiles bajan de Tono (media −24 puntos), 4 cambian de letra, todos a la baja (3 de B a C y 1 de C a D); la mediana de la nota pasa de 45,381 a 45,377. Perfil de partida (23 mensajes y una amenaza velada): Tono 78,8 → 40,0 y nota 65,1 (B) → 57,3 (C).
+- **Techo:** los léxicos son cerrados y solo ven fórmulas; una amenaza con otras palabras no se detecta, y una amenaza dentro de una cita se descarta aunque sea real (si la cita lleva la amenaza propia entre comillas, no cuenta). De los 9 perfiles, 2 son amenazas o deseos de muerte dirigidos y 7 son deshumanización de otro perfil («alimaña», «rata asquerosa», «simio»). Sin verificar por una persona.
+- Sin 10 mensajes con texto, Tono es NA («sin texto suficiente»). Si falta el peso de un mensaje, el léxico hace de respaldo (peso 1 si lo marca).
+- **Léxicos de desprecio, humillación y castigo (v4.6).** El clasificador se deja pasar los insultos sin palabra fuerte, la condescendencia humillante («me das pena», «pobre diablo») y el deseo de castigo («que lo encierren», «a la cárcel ya»). Tres léxicos públicos (`lexico_desprecio.txt`, `lexico_humilla.txt`, `lexico_castigo.txt`, del asistente, sin verificar) dan un **peso mínimo** al mensaje que los casa: 1 (media) para desprecio y humillación y 0,5 (leve) para castigo; el peso final es el **mayor** entre el del clasificador y el del léxico, y se aplica **venga de quien venga** y contra quien vaya dirigido (no distingue de quién ni contra quién). No cuenta lo que va entre comillas, lo que «le llaman» ni lo negado («no soy un…»), como en los demás léxicos. Parámetro `tono_lex` en `.BL40()`; `numeric(0)` lo apaga.
+  - *Comprobación antes de aplicarlo:* una primera muestra de 30 mensajes dio 8 falsos positivos (27 %): citas o ironía propia, compasión real («pobrecitos» ante un accidente), «desgraciada» como adjetivo, crítica al propio ritual de pedir cárcel. Se depuraron los patrones (fuera «pobrecit\*», «infeliz», «iluso» y «desgraciado» sueltos y «pobre de ti»; el castigo solo en forma de deseo o mandato, sin los sustantivos sueltos «cadena perpetua» o «entre rejas») y una **muestra nueva de 30** mensajes (10 por léxico, uno por cuenta como máximo; juicio del asistente, sin verificar) dio **3 falsos positivos (10 %)**: un adjetivo suelto («holgazán»), una compasión («la vida es dura para el pobre desgraciado») y una pregunta retórica sobre otro político («¿o él no debería estar en la cárcel?»). Tras esa muestra se quitaron «pobre desgraciado/a» y se dejó «holgazanes» solo en plural (sin nueva muestra). El umbral fijado era 3 de 30 como máximo.
+  - *Efecto:* 369 mensajes más pasan a tener peso (de 999 casos de desprecio, 136 de humillación y 122 de castigo, la mayoría ya con peso del clasificador); 205 cuentas cambian de Tono y 159 lo bajan 5 puntos o más. Mediana de Tono de la población 79,0 → 78,6.
+  - *Techo:* los léxicos solo ven lo escrito: no ven ironía, una cita sin comillas ni la intención. «Deseo de cárcel» cuenta como tono leve; hablar de una condena real o criticar el ritual de pedirla puede colarse.
+- **Léxico de insulto y mensajes sin peso (v4.8).** Un cuarto léxico público, `lexico_insulto.txt` (insultos por origen o raza, «zorra», «mamón», violencia física dicha como amenaza o castigo —«unas ostias», «salís ardiendo»—; del asistente, sin verificar), da un peso mínimo de 1, como desprecio y humillación. Además, el clasificador local (`procesos/30_analizar/tono_local.py peso_cpu`) se **rehace cada día** y puntúa todos los mensajes (antes el fichero era del 16-11 y no cubría el 19 % de los de YouTube: esos mensajes solo tenían el léxico de respaldo). Efecto medido sobre las mismas 7.993 cuentas: Tono baja de media 9,7 puntos en 1.985 cuentas (1.645 bajan y 340 suben). El detalle de la revisión a mano (7 de 10 de acuerdo; las dudas son críticas duras sin insulto) está en `notas/plan_botlab.md`.
+- **Réplica con descalificación (v4.18).** El léxico de «ataque a la persona» (`lexico_ataque.txt`: «no tienes ni idea», «das pena», «aprende a leer», «vuelve al colegio»…) marca fórmulas, no intenciones: una frase puede llevar una pulla y, además, una postura propia. Un mensaje marcado solo como ataque (sin etiqueta de bando, amenaza, insultos del léxico, desprecio ni emojis de desprecio, y sin ser grave) pasa a ser una **réplica con descalificación** cuando tiene contenido propio:
+  1. se le quitan las fórmulas de ataque, los insultos y los léxicos de tono;
+  2. lo que queda son **al menos 20 palabras** (10 si además da razones: conector argumentativo, cifra o comillas), y
+  3. esas palabras son **al menos el 60 %** del mensaje.
+
+  Una réplica sigue siendo hostil, pero **su peso de Tono no pasa de 0,5 (leve)** y la ficha la etiqueta como «réplica con descalificación», no como «ataque a la persona». Un «ataque a la persona» es lo que queda: el mensaje consiste sobre todo en juzgar a quien responde («no tienes ni idea, das pena»).
+- **Comprobación (8.681 perfiles, regla real, con la v4.17 aplicada):** de 1.300 mensajes con la marca de ataque, 214 no llevaban ninguna otra señal hostil y 100 pasan a réplica. Cambia el Tono de 11 perfiles (suben 2,5 puntos de media) y ninguno cambia de letra. Con peso máximo 0,25 (en vez de 0,5) cambia el Tono de 54 perfiles (suben 9,7) y 6 cambian de letra (4 de D a C y 2 de C a B).
+- **Techo:** el corte cuenta palabras, no entiende el argumento: una réplica larga que solo repite descalificaciones pasa por réplica, y una réplica corta con un buen argumento sigue como ataque. En una lectura a mano de 20 mensajes (10 que pasan y 10 que siguen como ataque), unos 8 de cada 10 quedan bien en cada grupo. Sin verificar por una persona.
+- **Grafía con k (v4.19).** El léxico de odio por identidad y el de descalificación recogían «maricón» y derivados con c, pero no «marikona», «marikon*»; ahora sí (`lexico_odio_identidad.txt` y `lexico_descalifica.txt`, peso 1). También entra «limpie aquello» en `lexico_deshumaniza.txt` (solo cuenta en mensajes de menos de 40 palabras). «que se limpie» se probó y se descartó: 22 mensajes con «limpie», casi todos inocuos (limpiarse la nariz, limpiar calles). **Antes y después (8.681 perfiles):** cambia el Tono de 1 perfil (84,7 → 72,9; nota 64,6 → 62,3, sigue en B); en la población solo hay 2 mensajes con «marikon*», ambos insultos.
+- **Tope por repetición (v4.20; desde la v4.21, 20 mensajes).** Un perfil con 20 mensajes con texto o más y el 90 % o más casi iguales entre sí (`autorep`, la repetición de fondo de Variedad) no pasa de E (nota máxima 19,99; `rep_tope`, `rep_min`, `rep_n` en `.BL40()`; la v4.20 pedía 10 y la v4.21 sube a 20 para no alcanzar a perfiles con pocos mensajes, más frágiles). No se aplica a los canales públicos. La ficha lo dice como «repite el mismo mensaje: la nota no pasa de E»: describe los mensajes, no a quien los escribe, y no es una probabilidad de nada. **Por qué:** un perfil que repite «Viva…» con 1 a 10 corazones 37 veces en 3 minutos sacaba una D (28,3) porque Tono, al no insultar, le aportaba 19 de los 28 puntos. **Techo:** `autorep` mide parecido de texto: un seguidor fiel que agradece cada día con casi las mismas palabras («Gracias, equipo…») también cae; el umbral se eligió alto para que fueran pocos.
+- Tono no se suaviza: el $+10$ del denominador ya encoge las cuentas cortas.
+
+**La parte de la población.** Casi nada: los umbrales (0,50 de carga y la rampa del 5 al 20 %) son fijos. Salen de la población el clasificador, que se entrenó con etiquetas de un modelo de lenguaje sobre mensajes de todas las cuentas, y el valor $u=0{,}5$, que se eligió con una **validación externa** (abajo).
+
+**La parte de la persona** (Cuenta ficticia A, 41 mensajes).
+
+**Paso 1 · Pesos.** Ninguno de sus 41 mensajes llega a $u=0{,}5$ en ningún nivel hostil: $\sum w=0$ y 0 hostiles.
+
+**Paso 2 · Carga con $n+10=51$.**
+
+$$\text{carga}=\frac{0}{51}=0$$
+
+**Paso 3 · Por carga y por hostiles.**
+
+$$\text{por carga}=100\cdot(1-0)=100,\qquad \text{por hostiles}=100-60\cdot0=100,\qquad T=100\quad\text{(la ficha: 100)}$$
+
+**Con otro número** (inventado): una cuenta de 40 mensajes con 2 de nivel leve y 1 de nivel medio tiene $\sum w=0{,}5+0{,}5+1=2$ y 3 hostiles; $n+10=50$, carga $=0{,}04$, por carga $=100\,(1-0{,}04/0{,}50)=92$; hostiles $=3/50=0{,}06$, por hostiles $=100-60\cdot\tfrac{0{,}06-0{,}05}{0{,}15}=96$; $T=\min(92,96)=92$.
+
+**Lectura:** tono sin ninguna hostilidad clara; percentil 95,2 (solo el 4,8 % de las cuentas tiene más). Un 100 solo exige que ningún mensaje tenga hostilidad clara: lo alcanza el 9,6 % de las cuentas con Tono.
+
+</details>
+
+**Qué se validó y su techo.** Una **validación externa** con 230 mensajes (198 de YouTube y 32 de X, muestreados por estratos y ponderados; etiquetados a ciegas por Opus 5.5 con las mismas definiciones, 0,47 USD; juicio del asistente, sin verificar: es una referencia, no la verdad) eligió $u=0{,}5$ por ser el valor con mayor precisión sin perder demasiada exhaustividad. En YouTube, con $u=0{,}5$: **precisión 0,87** (intervalo 0,79 a 0,93) y **exhaustividad 0,45**: lo que se marca casi siempre es hostil, pero se deja pasar más de la mitad de lo hostil (por diseño: la precisión pesa más). La parte de mensajes hostiles que resulta, el 19,4 %, es parecida al 20,6 % de «media o grave» de la etiqueta externa. En X (32 mensajes) el mejor valor salía 0,55, dentro del ruido: se mantiene 0,5 en las dos redes. El léxico anterior se midió con 200 mensajes (precisión 84 %) y solo marca ya lo que se enseña en la ficha. **Techo:** hereda los errores del modelo que etiquetó, no entiende bien la ironía y no ha verificado ninguna persona. **Tono mide la gravedad de las palabras, no la cortesía ni la veracidad:** un perfil sarcástico y burlón, sin insultos graves, puede sacar más Tono que otro que expone teorías conspirativas o alusiones a una minoría sin usar ninguna palabra de los léxicos; lo que el léxico no recoge (una grafía nueva, una alusión) pesa 0.
+
+### 3.3 · Elaboración {#elaboracion}
+
+**Qué mide:** esfuerzo al escribir: largo, riqueza de vocabulario, razones y **escritura cuidada**.
+
+$$E=\operatorname{suavizar}\bigl(\text{largo}+\text{riqueza}+\text{razones}+\text{escritura cuidada}\bigr)$$
+
+**Léela así:** el 35 % por **escribir sin faltas** (la parte de sus mensajes cuidados: 3 de cada 4 ya dan el máximo), el 30 % por mensajes largos (hasta 20 palabras de mediana), el 25 % por dar razones en 1 de cada 3 mensajes y el 10 % por un vocabulario rico (solo con 100 palabras escritas o más). Desde la v4.6 el lenguaje pesa menos (antes 50 %) y la longitud y las razones más (antes 20 y 20 %), y las razones son más exigentes. Con los pesos de ahora, un texto largo y mal escrito saca como mucho 65 de 100 (30 + 10 + 25) frente a los 50 de antes. Desde la v4.7, además, una cuenta con **menos del 15 % de mensajes cuidados** no pasa de **55** en Elaboración (`elab_techo`): el máximo de 65 seguía premiando a quien escribe casi siempre con faltas. El techo se aplica a la Elaboración bruta, antes del suavizado, y no toca a las cuentas sin dato de lenguaje (menos de 5 mensajes puntuables). **Desde la v4.8, escribir mucho y mal no es elaborar:** en la longitud y en las razones, un mensaje que no es cuidado cuenta la **mitad** (`elab_mal = 0,5`), la riqueza léxica se acerca a la media cuando hay pocas palabras y la puntuación se mira más (más abajo).
+
+<details class="bl-caso">
+<summary>Detalles y caso práctico · Elaboración de Cuenta ficticia A</summary>
+
+**Los componentes**
+
+$$\begin{aligned}\text{largo}&=30\cdot\operatorname{tope}\bigl(\tfrac{\ell}{20}\bigr)\\
+\text{riqueza}&=10\cdot\operatorname{rampa}(M;\,0{,}62;\,0{,}77)\cdot\operatorname{tope}\bigl(\tfrac{\ell}{16}\bigr)\\
+\text{razones}&=25\cdot\operatorname{tope}\bigl(\tfrac{f}{1/3}\bigr)\\
+\text{escritura cuidada}&=35\cdot\operatorname{tope}\bigl(\tfrac{c}{0{,}75}\bigr)\end{aligned}$$
+
+- $\ell$ = **mediana** de palabras por mensaje (la media la infla un solo mensaje larguísimo); en X, los hilos de una misma persona cuentan como un solo mensaje, y desde la v4.6 un mensaje repetido literalmente cuenta **una sola vez** (también en razones y escritura cuidada; `elab_dedup`). El máximo es **el mismo en todas las redes** (hasta la v4, en X se usaba el mismo punto de su propia distribución).
+- $M$ = riqueza léxica ([glosario](about.html#g-riqueza-lexica)) con ventana de 100 palabras sobre todo su texto, **solo si escribió 100 palabras o más**; con menos no hay dato y su peso 0,10 se reparte entre las otras tres.
+- $f$ = parte de mensajes que **dan razones** (v4.6, más estricto; `razon_estricta`): conectores causales o de contraste (`lexico_razones.txt`; **no** cuentan en una pregunta de menos de 15 palabras: «¿porque no detienen…?»), cifras **con unidad, decimal o %** (se quitan antes las @menciones y las #etiquetas, cuyos dígitos no son una cifra, y los años sueltos; ya no vale «500» o «100» a secas) o citas entre comillas, y el mensaje ha de tener **8 palabras o más**. Los enlaces no cuentan. Antes de la v4.6, 8.085 mensajes (el 26 % de los que daban razones) lo eran solo por los dígitos de una @mención.
+- **Mensajes no cuidados (v4.8, `elab_cuidados = 4`).** Para $\ell$ y $f$, cada mensaje pesa 1 si es cuidado (o no tiene dato de lenguaje) y 0,5 si no lo es: las palabras de un mensaje no cuidado cuentan la mitad y su razón vale media razón. Se probaron y descartaron dos versiones más duras (que valgan 0: la mediana se hunde para todo el mundo porque solo el 40 % de los mensajes son cuidados; y solo los cuidados: salto brusco con 4 mensajes cuidados). Riqueza: $M' = \dfrac{n\,M + 100\cdot 0{,}708}{n + 100}$ con $n$ las palabras usadas, para que una riqueza medida con 100 o 150 palabras no se dispare (`riqueza_k = 100`).
+- $c$ = **proporción de mensajes cuidados** (con 5 mensajes puntuables o más; si no, no hay dato y su peso 0,35 se reparte). Qué es un mensaje cuidado, justo debajo.
+
+**Qué es un mensaje cuidado** (`regla:lenguaje-v3.1` desde el 20-11-2026; la v3 añadió lo marcado como «v3» y la v3.1, lo marcado como «v3.1»; la v2 era igual sin lo marcado como «v3» abajo; `R/botlab_lenguaje.R`, todo local y sin red). Se miran los mensajes con 3 palabras o más y en español (otras lenguas o escrituras quedan sin dato, igual que los nombres propios, siglas, @menciones, enlaces, emojis y los extranjerismos frecuentes de `modelo/botlab/lenguaje_extra.txt`). Cinco señales, que se mezclan en una nota del mensaje (ortografía 35 %, puntuación 20 %, tildes 15 %, mayúsculas 15 %, signos de apertura 15 %; solo cuentan las que proceden en ese mensaje):
+
+- **Puntuación (v3.2, 21-11-2026):** además de lo de abajo, «?», «!» o «:» pegados a la letra siguiente («¿qué?luego») cuentan como signo pegado, y 12 palabras o más sin ningún signo de puntuación bastan para que el mensaje no sea cuidado (antes, 20). Un «?» sin «¿», un espacio antes de la coma y una coma o un punto pegados a la palabra siguiente ya se detectaban (faltas `apertura`, `espacio` y `pegado`).
+- **Ortografía:** palabras en minúscula que el diccionario español de hunspell no reconoce, y una lista de errores típicos (`lenguaje_faltas.csv`: «aver», «haber si», «a sido», «echo» por «hecho», «ay que», «valla» por «vaya», «tubo» por «tuvo»…).
+- **Puntuación:** punto o signo al final, coma en las frases de 12 palabras o más, sin «!!», «??» ni «....», **sin espacio antes de** `! ? , ;` ni signos pegados a la palabra siguiente («bien.El»).
+- **Tildes:** palabras con tilde bien puesta frente a las que la pierden («tambien»), «¿que…?» sin tilde y «qué» donde va «que».
+- **Mayúsculas:** inicio de cada frase en mayúscula **también tras un punto, `?` o `!`**; no todo el texto en mayúsculas; sin mayúsculas indebidas a mitad de frase en palabras comunes («SE», «ESO»: la lista, `comunes.txt`, sale del propio corpus).
+- **Apertura:** `¿` y `¡` cuando hay `?` o `!`.
+
+Un mensaje es **cuidado** si su nota es de 0,85 o más (y no cae en las tres reglas de más abajo), **no tiene ninguna falta grave** (error de la lista, GRITOS, falta de `¿` o `¡`, espacio antes de un signo, minúscula tras punto) y, de las que se toleran por densidad (ortografía, tildes, mayúsculas indebidas, signos pegados), **no más de una por cada 25 palabras**, para que no castigue la longitud. Faltar el punto final o las comas es estilo y no lo impide, salvo que sea un mensaje de **20 palabras o más sin ningún signo de puntuación**. Tres reglas más desde la v3, con sus parámetros en `modelo/botlab/lenguaje_params.csv` (`0` las apaga) y `lenguaje_faltas.csv`:
+
+- **Emojis (v3):** **3 emojis o más** en un mensaje y no es cuidado (`emojis_max = 3`; con tres o más ya baja la nota). Castiga también los colofones de corazones al final de un mensaje bien escrito (en la revisión de 10 casos, 4 eran así).
+- **Sin puntuación (v3):** 20 palabras o más sin ninguno de `, ; : . ( ) ! ?` (`sin_punt_pal = 20`).
+- **Faltas nuevas (v3):** «tú» con tilde ante un sustantivo («tú madre») y «por que» por «porque» ante artículo o pronombre y sin `¿` en el mensaje («por que los políticos…»).
+
+- **Euskera (v3.1):** un mensaje en el que el 35 % o más de las palabras (y dos distintas o más) están en `lenguaje_euskera.txt` cuenta como otra lengua y queda sin dato, igual que el portugués o el catalán; antes se puntuaba con el diccionario español y salía lleno de «faltas». Se dejaron fuera a propósito las palabras que aparecen en mensajes en español («Euskal Herria», «gora», «eskerrik asko», «eta» en mayúsculas como sigla). Parámetro `euskera_min = 0,35` (0 lo apaga).
+- **«a» por «ha» (v3.1):** nueva falta `a_por_ha`: «se a podido», «me a gustado», «le a ocurrido» (cualquier participio en -ado o -ido tras se, me, te, le, les, nos, lo, él o ella). Antes solo se veían unos pocos participios («a sido», «a hecho»…).
+- **Palabras correctas que el diccionario no trae (v3.1):** 23 palabras frecuentes (cada una en más de 150 mensajes: «ultraderecha», «cojones», «genocida», «sanchismo», «paguitas», «bipartidismo», «narco», «bot»…) pasan a `lenguaje_extra.txt`; antes contaban como falta de ortografía.
+
+Efecto de la v3.1 (432.229 mensajes con nota): cuidados 171.457 → 173.451 (2.075 pasan a cuidados por las palabras correctas añadidas y 84 dejan de serlo por «a» por «ha»); 6 mensajes en euskera pasan a «sin dato». Medido antes: de 10 mensajes con la falta nueva en otras cuentas, 0 eran falsos positivos (436 mensajes en total contienen la construcción); los 6 mensajes que pasan a «sin dato» por euskera, revisados uno a uno, están en euskera (con una primera lista, «da», «eta» y «eskerrik asko» marcaban mensajes en español y se quitaron). Techo: la lista de faltas no ve homófonos con palabra válida («alas» por «a las», «lleno» por «llenó»); la puntuación solo se mira en el final y en las comas de las frases largas.
+
+Efecto de la v3 sobre los 416.922 mensajes con nota: cuidados 44,5 % → 39,7 % (185.573 → 165.357; 20.216 dejan de serlo y ninguno pasa a serlo). Así, un mensaje corto y bien escrito vale igual que uno largo (en X, una cuenta de mensajes cortos pero correctos puede llegar alto).
+
+<details class="bl-caso">
+<summary>Un ejemplo de mensaje cuidado y otro que no (inventados, con las señales que saltan)</summary>
+
+- **Cuidado:** «¿Qué hará el Gobierno con la vivienda? Lo ha dicho ya, pero sin cifras.» Mayúscula al empezar, `¿` y `?`, tilde en «qué», coma y punto final; todas las palabras en el diccionario. Nota 1,00.
+- **No cuidado:** «ya esta bien de mentiras !! que valla el gobierno a dimitir porque a sido una verguenza» Faltan la mayúscula inicial, la tilde de «está» y de «vergüenza», hay espacio antes de `!!` y minúscula después, «valla» por «vaya» y «a sido» por «ha sido» (errores de la lista). Es una falta grave, y además más de una leve por cada 25 palabras.
+
+</details>
+
+**La parte de la población.** Los máximos son fijos (20 palabras, 1 de cada 3 mensajes, 3 de cada 4 cuidados) y la media 58,9 sirve para el suavizado. Entre las cuentas con 5 mensajes puntuables o más, la mediana de la proporción de mensajes cuidados es 0,44 (el 44 % de los mensajes de YouTube y el 48 % de los de X). Los pesos 20/10/20/50 (v4.2) los decidió el principal, tras comprobar que con el reparto anterior (40/30/30 sin lenguaje) un texto largo y mal escrito puntuaba 71 y ahora 59 (el caso que motivó el cambio). La v4.6 (20-11-2026) los pasa a **30/10/25/35**: dos perfiles revisados a mano mostraron que el lenguaje dominaba el eje (el 66 % de los puntos brutos de uno, el 78 % del otro) aunque 15 de 22 mensajes «cuidados» tuvieran 10 palabras de mediana. Efecto sobre la población (fichas de YouTube): Elaboración, mediana 58,4 → 53,3; mensajes que dan razones, mediana de la parte por cuenta 0,18 → 0,10; proporción de mensajes cuidados 0,44 → 0,38.
+
+**La parte de la persona** (Cuenta ficticia A, $n=41$).
+
+*Los pasos de abajo reproducen la ficha del 19-11-2026 (v4.2, pesos 20/10/20/50). Con la v4.6 y la ficha de hoy ($n=46$, $\ell=17{,}5$, $M=0{,}686$, $f=0{,}109$, $c=0{,}63$) los mismos pasos dan largo $30\cdot0{,}875=26{,}3$, riqueza $10\cdot\tfrac{0{,}066}{0{,}15}=4{,}4$, razones $25\cdot0{,}327=8{,}2$ y escritura cuidada $35\cdot0{,}84=29{,}4$: bruto 68,2 y, suavizado con la media de la población (54,7), $E=66{,}9$ (la ficha de hoy: 66,91).*
+
+| Dato de la ficha | Valor |
+|---|---|
+| Palabras por mensaje, mediana $\ell$ | 18 |
+| Riqueza léxica $M$ | 0,6815 (la ficha muestra 0,681) |
+| Mensajes que dan razones $f$ | 0,122 |
+| Mensajes cuidados $c$ | 0,634 (26 de 41) |
+
+**Paso 1 · Largo.**
+
+$$20\cdot\operatorname{tope}\bigl(\tfrac{18}{20}\bigr)=20\cdot0{,}9=18{,}0$$
+
+**Paso 2 · Riqueza.** Con $\ell=18$ el segundo factor es $\operatorname{tope}(18/16)=1$:
+
+$$10\cdot\operatorname{rampa}(0{,}6815;\,0{,}62;\,0{,}77)\cdot1=10\cdot\tfrac{0{,}0615}{0{,}15}=10\cdot0{,}41=4{,}1$$
+
+**Paso 3 · Razones.**
+
+$$20\cdot\operatorname{tope}\bigl(\tfrac{0{,}122}{0{,}333}\bigr)=20\cdot0{,}366=7{,}3$$
+
+**Paso 4 · Escritura cuidada.**
+
+$$50\cdot\operatorname{tope}\bigl(\tfrac{0{,}634}{0{,}75}\bigr)=50\cdot0{,}845=42{,}3$$
+
+**Paso 5 · Suma y suavizado.**
+
+$$\begin{aligned}\text{bruto}&=18{,}0+4{,}1+7{,}3+42{,}3=71{,}7\\ E&=\frac{41\cdot71{,}7+5\cdot58{,}9}{46}=70{,}3\end{aligned}\qquad\text{(la ficha: 70,28)}$$
+
+**Lectura:** mensajes de longitud media (la mediana es de 18 palabras, casi el máximo), vocabulario medio, pocas razones y una escritura bastante cuidada (6 de cada 10 mensajes sin faltas): Elaboración alta, percentil 79,3.
+
+</details>
+
+**Qué se validó y su techo.** Las **razones** se validaron con 20 mensajes por señal (6 en X) etiquetados a ciegas por Opus 5.5 (juicio del asistente, sin verificar). Ninguna señal sola llega a 0,60 de acierto (conectores 0,50, cifras sin años 0,40, comillas 0,60, enlaces 0,30, y solo 0,17 en X), pero **juntas distinguen**: **de cada 2 mensajes con señal, 1 da razones; sin señal, 1 de cada 10**. Con 20 mensajes por señal el margen es de unos ±20 puntos (intervalo de Wilson). Por eso los enlaces no cuentan en ninguna red. **Techo:** mide esfuerzo, no calidad: los conectores y las cifras no garantizan un argumento válido; la longitud y la riqueza dependen del volumen y de la red (en X la mediana es de 14 palabras frente a 18 en YouTube). <!-- v4.1: lenguaje, umbrales fijos en todas las redes --> **La escritura cuidada** se validó sobre 395.353 mensajes: revisión a mano de cinco mensajes por tipo de falta y de ocho cuidados (los fallos eran faltas reales; se corrigió que una @mención al principio dejara la primera frase «en minúscula»); la proporción de mensajes cuidados baja del 56 % (5 palabras o menos) al 36 % (más de 80), una caída moderada (correlación de Spearman −0,12 entre longitud y cuidado, que sale de que un texto largo tiene más ocasiones de fallar; la tolerancia de una falta leve por cada 25 palabras la dejó de −0,25 a ese valor); y es casi independiente de los otros ejes (Spearman por cuenta entre 0,00 y 0,12). **Techos:** no hay diccionario local de catalán, gallego ni euskera (solo se detectan por marcas muy comunes y quedan sin dato); el habla coloquial («pa», «ná») cuenta como falta; un nombre propio escrito en minúscula también; y no se mide la repetición de sentido ni las frases sin verbo, para las que no hay un método local fiable. Mide forma, no contenido: un texto bien escrito puede ser falso o grosero (eso lo ve Tono, no Elaboración).
+
+### 3.4 · Participación {#participacion}
+
+**Qué mide:** conversar (diálogo) y valorar en positivo.
+
+$$P=\operatorname{suavizar}\bigl(\tfrac12\,\text{diálogo}+\tfrac12\,\text{valoración}\bigr)$$
+
+**Léela así:** la mitad por conversar (escribir varias veces en un hilo o responder) y la mitad por valorar en positivo; desde la v4.8 **ni el insulto ni el elogio irónico dentro de un ataque cuentan**; un mensaje sin texto no cuenta como diálogo ni como valoración (sí en los denominadores: diluye); **desde la v4.11 tampoco el que tiene más emojis que palabras** («Gracias ❤❤❤❤❤»: la cadena de emojis no es conversar). **Discrepar no resta**: la hostilidad ya resta en Tono.
+
+<details class="bl-caso">
+<summary>Detalles y caso práctico · Participación de Cuenta ficticia A</summary>
+
+**Los componentes**
+
+$$\begin{aligned}\text{diálogo}&=100\bigl[0{,}70\cdot\operatorname{tope}(\tfrac{\text{hilos}}{1/3})+0{,}30\cdot\operatorname{rampa}(\text{mensajes por hilo};\,1;\,1{,}3)\bigr]\\
+\text{valoración}&=100\cdot\operatorname{tope}\Bigl(\tfrac{\text{pos}/\text{total}}{0{,}10}\Bigr)\end{aligned}$$
+
+- Un **hilo** es el comentario raíz (YouTube) o la publicación a la que responde (X). «hilos» = parte de sus hilos donde escribe 2 mensajes con texto o más o responde a otra persona con texto. Un hilo que solo sostienen mensajes hostiles o descalificadores (peso $w\ge0{,}5$ o léxico hostil) **ya no cuenta** (v4.8; hasta la v4.7 contaba medio hilo, `dial_host = 0,5`), y un mensaje hostil tampoco suma en «mensajes por hilo»: el insulto no es diálogo.
+- «pos» = mensajes con texto con valoración positiva (reconocer, agradecer, dar la razón: `lexico_valora.txt`) **que no son hostiles ni descalificadores** (v4.8: el elogio irónico dentro de un ataque, «nuestro grandioso gobierno… malvados fachas», dejaba de ser una valoración); **cuenta igual la dirigida a otra persona que al creador o al vídeo** (hasta la v4 el elogio al creador valía la mitad). «total» = todos los mensajes de la cuenta.
+
+**La parte de la población.** Los umbrales son fijos (valorar en positivo el 10 % de los mensajes ya da el máximo; tener diálogo en 1 de cada 3 hilos y 1,3 mensajes por hilo, también: en la v4 eran 0,4 y 1,5) y la media 46,8 sirve para el suavizado. El efecto en la población, hoy: el 13,9 % de las cuentas queda en E y el 5,8 % en A, porque la mayoría escribe un mensaje por hilo y no responde a nadie; eso describe cómo se comenta en YouTube, no un defecto de cada cuenta.
+
+**La parte de la persona** (Cuenta ficticia A, 41 mensajes).
+
+| Dato | Valor |
+|---|---|
+| Mensajes que valoran en positivo | 36 de 41 (87,8 %), todos hacia el creador o el vídeo (ahora cuentan enteros) |
+| Hilos distintos | 41 (escribe 1 por hilo, no responde a nadie) |
+| Hilos con diálogo y mensajes por hilo | 0 y 1 |
+
+**Paso 1 · Valoración.** Cuentan enteros, $36/41=0{,}878$, y
+
+$$100\cdot\operatorname{tope}\bigl(\tfrac{0{,}878}{0{,}10}\bigr)=100\qquad\text{(la ficha: 100; con la mitad habría sido 100 también)}$$
+
+**Paso 2 · Diálogo.**
+
+$$\text{diálogo}=100\bigl[0{,}70\cdot0+0{,}30\cdot\operatorname{rampa}(1;\,1;\,1{,}3)\bigr]=0$$
+
+**Paso 3 · Media y suavizado.**
+
+$$\begin{aligned}\text{bruto}&=\tfrac12\cdot0+\tfrac12\cdot100=50\\ P&=\frac{41\cdot50+5\cdot46{,}8}{46}=49{,}7\end{aligned}\qquad\text{(la ficha: 49,66)}$$
+
+**Lectura:** elogia mucho, pero no conversa: la mitad del eje sale perfecta y la otra mitad, a cero. Percentil 63,6.
+
+</details>
+
+**Qué se validó y su techo.** La valoración por palabras es aproximada: en muestras pequeñas, sin verificar por una persona, el léxico recoge entre el 85 y el 96 % de las valoraciones positivas. Que Participación sea baja no es un defecto: depende de cómo se comenta. Los comentarios recientes tienen menos respuestas porque aún no las han recibido. <!-- v4.1: valoración al creador entera -->
+
+### 3.5 · Amplitud {#amplitud}
+
+**Qué mide:** **dónde vive** una cuenta: cuánto de lo que comenta cae en un solo *ecosistema de canales* ([glosario](about.html#g-ecosistema-canales)), es decir, en un grupo de canales que comparten audiencia.
+
+$$A=\operatorname{suavizar}\Bigl(100\cdot\operatorname{tope}\bigl(\tfrac{Q_r}{0{,}75}\bigr)\Bigr),\qquad\text{con }n=u\text{ y media 44,8}$$
+
+**Léela así:** 100 si la cuenta reparte al menos **tres cuartos** de lo que repartiría al azar entre ecosistemas (desde la v4.9; antes, la mitad), y menos en proporción si reparte menos; y se acerca a la media de la población (44,8) cuando tiene pocos comentarios. **Desde la v4.11 los ecosistemas cuya semejanza $S$ llega a 0,5 se unen en uno** (el mapa había partido en dos un mismo bloque de público; repartir entre sus dos mitades no es ampliar). Sin suavizar se llama $A_{\text{bruta}}$. Solo YouTube y con 3 comentarios o más, de primer nivel o respuestas ([desde la v4.3](#amplitud-respuestas)).
+
+**Qué significa un 100, dicho sin adornos.** Con la regla del SOCIESCORE™ (100 = conducta deseable según una regla pública y un umbral alcanzable), un 100 en Amplitud premia **salir del propio ecosistema**: comentar en canales de audiencias distintas. **No es un juicio sobre la persona**: una cuenta que solo comenta en los canales de un lado puede ser muy educada, razonada y dialogante, y tendrá la Amplitud baja; y quien comenta un insulto en cada medio tendrá la Amplitud alta. Lo único que la nota premia es la **exposición a ecosistemas distintos**.
+
+**Insultar en otro canal no es amplitud (v4.8, `amp_hostil`).** Entrar a un canal de otro ecosistema para insultar es desahogo, no ampliar. Por eso **no cuentan** para Amplitud los comentarios que son insulto sin argumento (hostiles según el peso de tono o el léxico, sin ninguna señal de «da razones» y de menos de 40 palabras) **y caen fuera del ecosistema principal de su autor**. La crítica dura, la ironía o la mordacidad con algún argumento sí cuentan. Se hace en dos pasadas: la primera, con todos los comentarios, da el ecosistema principal de cada cuenta; la segunda, sin esos comentarios, es la que se publica. En la medida de prueba (7.993 cuentas) bajó la Amplitud de las 2.802 cuentas con algún comentario excluido en 5,2 puntos de media (el 30 % de ellas, 5 o más) y movió 372 cuentas de letra (173 bajan y 199 suben, estas por el ruido del recálculo). **Techo:** con pocos comentarios la Amplitud es muy sensible (quitar 2 o 3 mensajes de una cuenta de 10 puede bajarla de 80 a 20), y la línea entre insulto y crítica es una regla de léxicos: en una lectura a mano acierta en torno al 75 % de lo que excluye. Para volver a la v4.7: `amp_hostil = FALSE`.
+
+**El camino, en cinco piezas** (los subapartados siguientes, en este orden): los **ecosistemas** (parte poblacional); la **pertenencia gradual** de los canales sueltos; el coeficiente **$Q$** de la cuenta y su valor frente al azar, **$Q_r$**; el **umbral 0,5** que lo convierte en un eje de 0 a 100; y el **mínimo de 3 comentarios** con su margen. Después, un caso práctico y las comprobaciones: validación cruzada, estabilidad en el tiempo y diferencia con Variedad. El mapa de ecosistemas se **recalcula cada día**.
+
+#### Los ecosistemas {#amplitud-ecosistemas}
+
+**Tabla.** Cuenta × canal de YouTube (comentarios de primer nivel, sin los del propio canal; 312.774 comentarios de 144.829 cuentas; 146 canales, 109 con 30 comentaristas o más). Dos canales se parecen si **comparten más cuentas de las que daría el azar**.
+
+**Test por pareja de canales** ([apunte sobre probabilidad y valor p](#ap-probabilidad), con canales en lugar de cuentas). Ejemplo con números reales: COPE tiene 9.855 comentaristas y ViOne 8.869, de 144.829 cuentas. Comparten **1.110**.
+
+- **Hipergeométrico** (todas las cuentas igual de activas): se esperarían $\dfrac{9.855\cdot8.869}{144.829}=603{,}5$, y lo observado queda a unas **22 desviaciones típicas** ([apunte sobre desviación típica](#ap-desviacion)): $p\approx1{,}5\cdot10^{-89}$.
+- **BiCM** ([apunte sobre el modelo de configuración](#ap-bicm)): se esperarían $\sum_u p_{u,\text{COPE}}\,p_{u,\text{ViOne}}=891{,}9$; $p\approx10^{-12}$, unas 7 desviaciones típicas. Sigue siendo mucho más de lo esperable, pero el exceso es 1,2 veces y no 1,8.
+
+  ::: {.callout-note collapse="true" appearance="minimal"}
+  ## Paso a paso: por qué lo esperable sube de 603 a 892
+
+  1. **El fallo del cálculo simple.** El hipergeométrico supone que todas las cuentas tienen la misma probabilidad de comentar en cualquier canal. No es así: hay cuentas muy activas que comentan en 20 o 30 canales y muchas que comentan en uno solo. Las muy activas caen en COPE y en ViOne casi por fuerza y fabrican coincidencias que no dicen nada de una audiencia común.
+  2. **Lo que hace el BiCM** (modelo de configuración bipartito): da a cada cuenta $u$ su propia probabilidad de comentar en cada canal, según lo activa que es la cuenta y lo grande que es el canal. Lo esperable es la suma, cuenta a cuenta, de la probabilidad de que esa cuenta comente en los dos:
+     - una cuenta que comenta en 30 canales puede tener un 40 % de estar en COPE y otro 40 % en ViOne: aporta $0{,}4\cdot0{,}4=0{,}16$ coincidencias esperadas;
+     - una cuenta que comenta en un solo canal aporta casi 0.
+  3. **El resultado.** Sumando las 144.829 cuentas salen **892** coincidencias esperadas, no 603: las cuentas hiperactivas ya explican parte del solape.
+  4. **Lo que queda.** Comparten 1.110. Frente a 603 eran 1,8 veces lo esperable ($1.110/603$); frente a 892 son 1,2 veces ($1.110/892$). Sigue siendo más de lo que da el azar ($p\approx10^{-12}$, unas 7 desviaciones típicas en vez de 22): COPE y ViOne comparten audiencia de verdad, pero menos de lo que parecía.
+  :::
+
+- **Muchas parejas a la vez** ([apunte sobre FDR](#ap-fdr)). Con 146 canales hay $\frac{146\cdot145}{2}=10.585$ parejas posibles; con $q=0{,}01$:
+  - **3.617** parejas comparten al menos una cuenta (la mayoría de esos solapes son triviales);
+  - **743** pasan con el hipergeométrico;
+  - **356** pasan con el BiCM, todas dentro de las 743: el BiCM es más exigente porque descuenta a las cuentas hiperactivas. El cálculo de cada $p$ usa la normal o la Poisson según lo esperado ([apunte](#ap-normal-poisson)).
+- **Comunidades: de parejas a ecosistemas** ([apunte sobre Leiden](#ap-leiden)). Cada canal es un punto y cada pareja validada, una línea, tanto más gruesa cuanta más evidencia ($-\log_{10}p$). Leiden busca grupos con muchas líneas dentro y pocas hacia fuera, repetido 30 veces con semillas distintas y fusionando por consenso. **Canales sueltos:** los que no tienen ninguna pareja validada. Si se juntan todos en un grupo de «sueltos», el orden de las cuentas casi no cambia (correlación de Spearman 0,89), pero la pertenencia gradual ([siguiente apartado](#amplitud-gradual)) los trata mejor.
+
+| Ecosistema | Canales | % de los comentarios | Algunos canales (los de más comentarios) |
+|---|---|---|---|
+| 1 | 37 | 38,5 % | Alán Barroso, SpanishRevolution, Canal Red, LA SÉPTIMA, Lula, elDiarioes |
+| 2 | 27 | 23,3 % | ViOne, COPE, VOX España, OKDIARIO, El Mundo, Roberto Vaquero |
+| 3 | 27 | 20,6 % | Juan Soto Ivars, Canal Iker Jiménez, EL ESPAÑOL, esRadio, RTVE Noticias, Onda Cero |
+| 4 | 3 | 0,1 % | VilaWeb, 3Cat, Junts per Catalunya |
+
+*Ecosistemas de producción desde la v4.2 (19-11-2026), calculados con Leiden de `igraph` en R (30 semillas y consenso); la tabla anterior, con `networkx`, daba tres (30, 24 y 3 canales). Los ejemplos numéricos de esta sección (146 canales, 312.774 comentarios, la pareja COPE-ViOne) son los del cálculo del piloto, igual de válidos para entender el método; los números de producción están en `data/botlab/amplitud/ecosistemas.json`. Cada día se recalcula y cada ecosistema se empareja con el del día anterior (Jaccard de canales de 0,5 o más, uno a uno) para conservar número y nombre.*
+
+**¿Se reconocen?** Sí, aunque con poca resolución: **dos grandes familias de audiencia, la segunda partida en dos por `igraph`, y un grupo diminuto**. Son **agrupaciones orgánicas por audiencia compartida**: salen solo de qué cuentas comentan en qué canales; no se calcula ni se asigna ninguna orientación a los canales, y **en la web los ecosistemas se nombran por sus tres canales con más comentarios** («Alán Barroso, SpanishRevolution, Canal Red»), nunca con etiquetas ideológicas. **Por qué cuatro y no tres:** con los mismos datos y las mismas parejas validadas (532 de 532 idénticas), `networkx` y `igraph` dan comunidades distintas; la de `igraph` tiene mejor modularidad (0,497 frente a 0,43 de `networkx` con sus 17 a 22 comunidades por semilla) y es estable entre semillas, así que es la de producción. **Estabilidad:** dos recálculos seguidos dan el mismo resultado (100 % de las cuentas en el mismo ecosistema, misma Amplitud); con otras semillas de Leiden y otro reparto en partes de la validación cruzada, también salen los mismos cuatro ecosistemas (100 % de las cuentas conservan ecosistema, correlación de Spearman de la Amplitud 0,96; el 2,3 % de las cuentas con 3 comentarios o más cambia más de 20 puntos, por el ruido propio de la validación cruzada). Cada día los ecosistemas nuevos se emparejan con los del día anterior (canales compartidos: Jaccard de 0,5 o más, uno a uno) para conservar número y nombre. Que tres bloques tengan casi todos los comentarios es el [sesgo de la selección de canales](#sesgo). La **circularidad** (las cuentas que dibujan los ecosistemas son las que luego se miden) se trata en la [validación cruzada](#amplitud-cruzada).
+
+#### Pertenencia gradual: los canales sueltos {#amplitud-gradual}
+
+::: {.callout-note collapse="true" appearance="minimal"}
+## Explicado con un ejemplo: el bar sin barrio
+
+La idea en una frase: **para saber a qué barrio pertenece un bar que no está en ningún barrio, se mira adónde van sus clientes el resto del tiempo.**
+
+1. **El problema.** 89 canales no entraron en ningún ecosistema; Juan Soto Ivars es uno. Hasta ahora cada uno contaba como una isla propia, y quien comentaba en Soto Ivars y en ViOne parecía estar «en dos sitios» cuando es la misma audiencia.
+2. **Adónde va su audiencia.** Las personas que comentan en Soto Ivars hacen 13.165 comentarios en otros canales: 2.726 en el ecosistema 1 (el **21 %**) y 10.425 en el 2 (el **79 %**).
+3. **Comparar con lo normal.** De todos los comentarios de todo el mundo, el 59 % cae en el ecosistema 1 y el 41 % en el 2: es el reparto «de cualquiera». La audiencia de Soto Ivars va al 2 mucho más de lo normal (79 % frente a 41 %).
+4. **La afinidad, de 0 a 1:** qué parte del recorrido posible ha hecho hacia el ecosistema 2.
+   $$\frac{79\,\% - 41\,\%}{100\,\% - 41\,\%} = \frac{38}{59} \approx 0{,}65$$
+   0 sería repartir como cualquiera; 1, que toda su audiencia comente solo en el 2. Hacia el 1 no se inclina (va por debajo de lo normal): 0. Lo que falta hasta 1, el **0,35**, queda como identidad propia del canal. Otros: Iker Jiménez 0,63 con el 2; Rubén Gisbert 0,16 (su audiencia reparte casi mitad y mitad: casi «propio»).
+5. **Cómo cambia la amplitud de una cuenta.** Alguien con 6 comentarios en Soto Ivars y 6 en ViOne:
+   - **antes**, dos islas: al sacar dos de sus comentarios al azar, un **50 %** de que caigan en sitios distintos; parecía repartida;
+   - **ahora**, un comentario en Soto Ivars cuenta como «65 % ecosistema 2», el de ViOne: la probabilidad baja a un **17 %** aproximadamente. Es una cuenta casi toda de un ecosistema.
+6. **En toda la muestra**, la concentración media baja de 0,34 a 0,29 y una de cada cinco cuentas cambia de clase, casi siempre cuentas que parecían repartidas y no lo estaban.
+:::
+
+**El problema.** Hay 89 canales de 146 sin ecosistema (el 31 % de los comentarios) y cada uno contaría como un ecosistema propio, aunque su audiencia comente casi siempre en otro sitio. Juan Soto Ivars (14.378 comentaristas) es el caso típico: quien comenta en él y en ViOne saldría con $Q_r=0{,}77$, «dos sitios», cuando es una sola audiencia.
+
+**La idea** ([apunte sobre pertenencia gradual](#ap-gradual)). Cada canal $c$ recibe una **afinidad** $v(c,g)$, un número de 0 a 1, con cada ecosistema $g$ ([glosario](about.html#g-pertenencia-gradual)). Los canales de un ecosistema valen 1 en el suyo y 0 en los demás. Para un canal suelto se mira **adónde va el resto de comentarios de su audiencia**: con $o(c,g)$ = comentarios que hacen, **fuera del canal $c$**, las cuentas que comentan en $c$, en los canales del ecosistema $g$, y $\phi(g)$ = parte de todos los comentarios (de canales con ecosistema) que caen en $g$:
+
+$$\text{perfil}(c,g)=\frac{o(c,g)+20\,\phi(g)}{\sum_{g'}o(c,g')+20},\qquad v(c,g)=\frac{\max\bigl(0,\ \text{perfil}(c,g)-\phi(g)\bigr)}{1-\phi(g)}$$
+
+**Léela así:** el perfil es el reparto de la audiencia del canal entre ecosistemas (con 20 comentarios de previa que lo acercan a lo general cuando hay pocos datos); la afinidad mide **cuánto se aleja hacia $g$ de lo que haría el conjunto**: 0 si no se aleja, 1 si toda la audiencia está en $g$. Lo que no se asigna ($1-\sum_g v(c,g)$) queda como «propio». Con esta fórmula $v(c,g)\le\text{perfil}(c,g)$ y la suma nunca pasa de 1.
+
+**Ejemplo con Juan Soto Ivars** (todas las cuentas; los ecosistemas 1 y 2 de la tabla de arriba y el tercero, diminuto, casi no cuenta). Sus comentaristas hacen 13.165 comentarios en otros canales con ecosistema: 2.726 en el 1, 10.425 en el 2 y 14 en el 3. En todo el conjunto, el 58,8 % de los comentarios con ecosistema cae en el 1 y el 41,1 % en el 2 ($\phi(1)=0{,}588$, $\phi(2)=0{,}411$).
+
+$$\begin{aligned}\text{perfil}(c,2)&=\frac{10.425+20\cdot0{,}411}{13.165+20}=0{,}791\\ v(c,2)&=\frac{0{,}791-0{,}411}{1-0{,}411}=0{,}646\end{aligned}\qquad v(c,1)=0\ \ (\text{perfil}(c,1)=0{,}208<0{,}588)$$
+
+Su audiencia pone en el ecosistema 2 el 79 % de sus otros comentarios, frente al 41 % del conjunto: afinidad **0,65 con el 2** y 0 con el 1; queda un 0,35 «propio». Otros: Canal Iker Jiménez 0,63 con el 2, Marc Vidal 0,36, El Canal del Coronel 0,32, Rubén Gisbert 0,16 (su audiencia reparte casi mitad y mitad: casi propio). De los 89 canales sueltos, **44 tienen afinidad de 0,3 o más con algún ecosistema**; la afinidad media (lo que no queda «propio») es 0,33.
+
+**La $Q$ con afinidades.** La $Q$ de Guimerà y Amaral ([glosario](about.html#g-coeficiente-participacion)) es la probabilidad de que dos comentarios de la cuenta, sacados al azar, caigan en ecosistemas distintos. Con $u$ comentarios de primer nivel, $u_c$ de ellos en el canal $c$:
+
+$$Q=1-\sum_{c,c'}\frac{u_c\,u_{c'}}{u^2}\,S(c,c'),\qquad S(c,c)=1,\quad S(c,c')=\sum_g v(c,g)\,v(c',g)\ \ (c\ne c')$$
+
+**Léela así:** $S(c,c')$ es la **probabilidad de que dos comentarios, uno de $c$ y otro de $c'$, caigan en el mismo ecosistema** si cada uno se sortea según las afinidades de su canal; un canal consigo mismo vale 1 (dos comentarios del mismo canal están en el mismo sitio), aunque el canal sea difuso. Si todos los canales tienen ecosistema (un solo 1 en su afinidad), $S(c,c')=1$ cuando comparten ecosistema y 0 si no, y la fórmula vuelve a $Q=1-\sum(\text{parte de la cuenta en cada ecosistema})^2$. Con afinidades graduales la $Q_r$ media baja de 0,342 a 0,294 y un 20,3 % de las cuentas cambia de clase (concentrada $\le0{,}25$, intermedia, repartida $\ge0{,}6$), casi siempre cuentas que parecían repartidas y no lo estaban.
+
+**Alternativas descartadas:** (a) el consenso de Leiden con muchas semillas no vale para los sueltos, porque por definición casi no tienen parejas validadas y no están en el grafo; (b) la proyección ponderada (peso = comentaristas comunes) premia a los canales grandes; (c) relajar el FDR mete parejas por azar.
+
+#### La $Q$ y lo esperable por azar: $Q_r$ {#amplitud-q}
+
+**El sesgo de muestra.** Solo vemos los canales que recogemos y dos bloques tienen el 84 % de los comentarios; con otra recogida, el mismo comportamiento daría otra $Q$. Por eso se compara con lo que saldría si la cuenta repartiera sus $u$ comentarios **al azar entre todos los comentarios** (se baraja la etiqueta de canal: cada cuenta conserva sus $u$ y cada canal su tamaño; [glosario](about.html#g-barajado)). Hay fórmula cerrada. Con $\phi(c)$ = parte de todos los comentarios que cae en el canal $c$:
+
+$$Q_{\text{azar}}=\Bigl(1-\frac1u\Bigr)\Bigl(1-\sum_{c,c'}\phi(c)\,\phi(c')\,S(c,c')\Bigr),\qquad Q_r=\frac{Q}{Q_{\text{azar}}}$$
+
+**Léela así:** la $Q$ que tendría una cuenta con $u$ comentarios repartidos al azar según el tamaño de cada canal, y $Q_r$ compara la cuenta con ese azar.
+
+Con ecosistemas duros se queda en $\bigl(1-\sum\phi(g)^2\bigr)(1-1/u)$ (con partes del 40, 30 y 30 % y $u=10$: $0{,}66\cdot0{,}9=0{,}594$). $Q_r=1$ es «reparte como el azar»; 0 es «todo en un sitio». El factor $1-1/u$ corrige que con pocos comentarios el reparto parece más concentrado: con $u=5$ vale 0,8 y con $u=71$, 0,986. Equivale a usar el estimador insesgado $\tfrac{u}{u-1}Q$ y dividir entre lo esperable de la población.
+
+#### El eje de 0 a 100: el umbral 0,75 {#amplitud-eje}
+
+$$A_{\text{bruta}}=100\cdot\operatorname{tope}\bigl(\tfrac{Q_r}{0{,}75}\bigr)$$
+
+**El umbral 0,75 (v4.9; hasta la v4.8, 0,5):** «reparte al menos **tres cuartos de lo que repartiría quien comenta al azar**». Con 0,5 el 27 % de las cuentas sacaba 100 y casi 3 de cada 10 cuentas con 30 mensajes llegaban a 90; con 0,75 son el 11 % (con 1,0, el 0,5 %). Las cuentas que más bajan son las que ponían casi todo en uno o dos canales de ecosistemas distintos al principal (36 de 45 comentarios en un solo canal y 95 de Amplitud pasan a 66-72). La tabla de abajo es de la v4.5 (umbral 0,5); su fila 0,75 es la elegida. Con los datos (5.093 cuentas con ficha y 5 comentarios o más):
+
+| Umbral | 0,4 | **0,5** | 0,6 | 0,75 | 1,0 |
+|---|---|---|---|---|---|
+| Cuentas con $A_{\text{bruta}}=100$ | 32,8 % | **26,9 %** | 21,3 % | 14,2 % | 1,9 % |
+
+La mediana de $Q_r$ es 0,20 (cuartil 75: 0,52; percentil 90: 0,82) y el 40 % tiene exactamente 0 (todo en un ecosistema). Se elige 0,5 porque: (1) **se lee solo**; (2) **más de 1 de cada 4 cuentas llega al 100**, un umbral alcanzable por una persona normal, mientras que con 1 (igual que el azar) llegaría el 1,9 %; (3) con 0,4 llegaría un tercio y se perdería discriminación; (4) es un **umbral fijo, no un percentil**: la regla se mantiene aunque cambien los datos; (5) **la estabilidad no empeora** frente a 0,6 (abajo: Spearman 0,363 frente a 0,365 entre semanas; misma letra en el 63,9 % frente al 63,2 %).
+
+#### El mínimo de 3 comentarios y el margen {#amplitud-incertidumbre}
+
+Con pocos comentarios $Q_r$ es muy incierta. Para saber cuánto, cada cuenta lleva un **intervalo del 90 %** (**bootstrap** o **intervalo creíble Dirichlet-multinomial**; [apunte sobre intervalos](#ap-bootstrap)). Se eligió el segundo, con una previa poblacional de peso 0,1 comentarios: $a_c=u_c+0{,}1\,\phi(c)$, con media posterior cerrada
+
+$$Q_{\text{post}}=1-\frac{\sum_{c,c'}a_c\,a_{c'}\,S(c,c')+a_{\text{tot}}}{a_{\text{tot}}\,(a_{\text{tot}}+1)},\qquad a_{\text{tot}}=\sum_c a_c$$
+
+**Léela así:** la $Q$ esperada de la cuenta una vez vistos sus comentarios, con un peso pequeño de lo que hace el conjunto, y un intervalo por simulación (100 muestras).
+
+**Calibración** (sin revisión humana): 309 cuentas con 30 comentarios o más; de cada una se sortean 3, 5, 8 o 12 comentarios, se calcula el intervalo del 90 % y se mira si contiene el $Q_r$ de la cuenta entera:
+
+| Comentarios sorteados | Bootstrap: cubre / ancho mediano | Dirichlet con peso 2 (máx. verosimilitud): cubre | **Dirichlet con peso 0,1 (elegido)**: cubre / ancho mediano |
+|---|---|---|---|
+| 3 | 65 % / 0,00 | 44 % | **76 % / 0,38** |
+| 5 | 71 % / 0,00 | 49 % | **73 % / 0,27** |
+| 8 | 72 % / 0,00 | 55 % | **74 % / 0,20** |
+| 12 | 82 % / 0,20 | 58 % | **80 % / 0,20** |
+
+Lectura: **el bootstrap no sirve** con menos de 12 comentarios (ancho 0: la remuestra repite casi siempre el mismo canal y el intervalo engaña). La previa que maximiza la verosimilitud (peso 2) es demasiado «creyente» de la población y cubre menos del 60 %. La previa floja (peso 0,1, elegida por cobertura) cubre **el 73-80 % y no el 90 % nominal**: el intervalo es honesto en su forma, pero corto. Se lee como **orientación**, no como garantía.
+
+**El mínimo.** Medido en la escala de 0 a 100 del eje, el intervalo del 90 % mide, en mediana:
+
+| Comentarios $u$ | Cuentas | Ancho mediano | Con ancho $\le50$ puntos |
+|---|---|---|---|
+| 3 | 10.200 | 68 | 26 % |
+| 4 | 5.528 | 54 | 44 % |
+| **5** | 3.470 | 46 | 56 % |
+| 8 | 1.108 | 33 | 67 % |
+| 10 | 638 | 30 | 69 % |
+
+**Se mide con 3 comentarios o más y la ficha enseña siempre el margen** (±, mitad del ancho). Pasan a medirse 28.621 cuentas de la base (frente a 12.893 con 5 o más) y, con ficha, **5.493 de 6.145 (89,4 %)**. Con 3 o 4 comentarios el valor es «aproximado» (ancho 68 y 54 puntos). El mínimo de 2 no se admite: ningún valor sale razonable. La cuenta sin Amplitud (10,6 %) se puntúa con la media de sus otros ejes y lleva el aviso.
+
+**Corrección del margen (24-11-2026).** El valor de Amplitud lleva la corrección de sesgo por pocos comentarios, $k/(k-1)$, pero el intervalo (cuantiles 5 y 95 de muestras Dirichlet) no la llevaba, y en unas 4.500 de 45.800 cuentas el valor quedaba por encima del extremo alto. Ahora los dos cuantiles se multiplican por el mismo $k/(k-1)$ antes del tope: ya no queda ningún valor fuera de su intervalo. El valor, la nota y la letra no cambian; el «±» sube 2,4 puntos de mediana (13,0 en el percentil 95). El intervalo no se centra en el valor: puede ser asimétrico.
+
+#### Las respuestas cuentan (v4.3) {#amplitud-respuestas}
+
+**Qué cambia.** Una respuesta de YouTube también muestra en qué canal comenta la cuenta: se usa el **canal del vídeo**. Desde la v4.3 (19-11-2026) las respuestas suman al mínimo de 3 y a la $Q_r$ de la cuenta, con las mismas exclusiones de antes (los comentarios en su propio canal y los vídeos de `videos_fuera.csv`). Antes quedaban sin Amplitud 727 cuentas de YouTube con ficha: 471 con 1 o 2 comentarios de primer nivel y 256 que solo responden. Ahora quedan 14.
+
+**Qué no cambia: el mapa.** Los ecosistemas se siguen aprendiendo **solo con el primer nivel**. Con las respuestas dentro del mapa se probó y no se conserva su identidad: aparece un quinto ecosistema (5 canales: «Un abogado contra la demagogia», «la8zaragoza», «Resistencia Salvame»…) y el tercero pasa de 27 a 22 canales. Con el mapa del primer nivel, los cuatro ecosistemas salen con el mismo número, el mismo nombre y exactamente los mismos canales que el mapa de la v4.2. La distribución de azar de $Q_r$ se calcula con todos los comentarios de las cuentas de entrenamiento (la que corresponde a lo que se mide); con la de solo primer nivel sale lo mismo (Spearman 0,99998 entre las dos Amplitudes brutas).
+
+**Población, antes (v4.2) y después (v4.3), YouTube con ficha (6.600 cuentas):**
+
+| | v4.2 | v4.3 |
+|---|---|---|
+| Cuentas sin Amplitud | 727 (471 con 1-2 comentarios; 256 solo responden) | 14 (13 sin comentarios fuera de su propio canal o solo en vídeos excluidos; 1 con menos de 3) |
+| Cuentas con los 5 ejes | 5.107 | 5.729 |
+| Mediana de Amplitud (suavizada) | 59,8 | 53,4 |
+| Mediana de Amplitud bruta | 61,5 | 54,0 |
+| Margen mediano de Amplitud | ±9,6 | ±7,3 |
+| Nota mediana (p95; máximo) | 58,9 (74,5; 88,8) | 58,2 (75,1; 90,0) |
+| Letras A / B / C / D / E (%) | 0,7 / 45,1 / 49,5 / 4,6 / 0,0 | 1,0 / 43,0 / 50,1 / 5,8 / 0,1 |
+| Letras A / B / C / D / E (cuentas) | 45 / 2.979 / 3.268 / 305 / 3 | 69 / 2.836 / 3.307 / 383 / 5 |
+
+**Cuántas cambian de letra:** 757 de 6.620 (11,4 %): 290 suben y 467 bajan. De ellas, 246 son cuentas que no tenían Amplitud (713 pasan a tenerla, con mediana 17,4: quien responde suele quedarse en el canal de la conversación, así que su Amplitud es baja) y 511 ya la tenían. Entre las 5.873 que ya la tenían, la Amplitud nueva se parece a la anterior con un Spearman de 0,86 y la misma media (la diferencia media es 0): el resto es ruido de la validación cruzada, que reparte las cuentas en 5 partes al azar y cambia cuando cambia el número de cuentas.
+
+**Techo.** Responder es conversar con una persona en el canal donde está el vídeo: la Amplitud de quien solo responde mide dónde conversa, no dónde elige comentar, y por eso sale más baja. Las respuestas de un mismo hilo cuentan una a una. El valor de cuentas con 3 a 5 comentarios sigue siendo aproximado (margen en la ficha).
+
+#### X: por qué no se mide la Amplitud (v4.3) {#amplitud-x}
+
+**Qué se miró (19-11-2026, `procesos/30_analizar/botlab_amplitud_x.R`).** En la base hay 1.190 respuestas de X (de 647 cuentas) a 428 cuentas distintas, de las que solo 41 se pueden identificar por su usuario con lo que ya hay descargado. De ellas, 12 son medios con canal de YouTube en el mapa (La SER, Público, El Mundo, RTVE Noticias, elDiario.es, ABC, El Confidencial, La Razón, Libertad Digital, El País, El HuffPost y Canal Red), con 549 respuestas. La asignación de cada medio al ecosistema de su canal de YouTube sale de un fichero de 12 filas (`modelo/botlab/x_medios_canales.csv`, propuesto por el asistente, sin verificar).
+
+**Resultado.** Solo **10 cuentas** (6 con respuestas a medios de 2 ecosistemas o más) tienen 3 respuestas o más a esos medios. Hacen falta **100** (el mínimo que ya exige el percentil de X) para decir algo sobre la población y no solo sobre cuentas sueltas: faltan **10 veces más datos**. Un mapa propio de X (BiCM + Leiden) necesita todavía más: con 647 cuentas que responden y 428 destinos (38 cuentas con 3 respuestas o más a cualquiera) no hay estructura que aprender. Por eso **X sigue sin Amplitud**: no se da ninguna cifra. Además, con 3 comentarios el margen mediano de YouTube ya es de 68 puntos.
+
+**Mínimo propuesto.** 100 cuentas de X con 3 respuestas o más a medios con canal de YouTube: unas 10 veces las lecturas de respuestas de hoy (de las que 549 caen en medios), a decidir con el presupuesto de la API de X (sin rastreo). Con ese volumen bastaría asignar cada medio a su ecosistema de YouTube (vía elegida; más sólida y barata que un mapa propio) con el mismo $Q_r$.
+
+#### Fusión dinámica de ecosistemas (v4.4, provisional) {#amplitud-fusion}
+
+**Por qué.** Los ecosistemas dependen de la muestra de canales: hoy dos de ellos (el 1, con ViOne, COPE y VOX España, y el 2, con Juan Soto Ivars, Canal Iker Jiménez y EL ESPAÑOL) comparten bastante audiencia, y al incorporar canales nuevos el mapa puede reordenarse, partir o unir ecosistemas. Contar ecosistemas tampoco mide cuán distintos son: moverse entre dos que comparten mucho público no es lo mismo que entre dos que apenas comparten.
+
+**Qué hace.** Cada día, antes de medir a nadie, se **unen dos ecosistemas si al menos la mitad de los comentaristas del menor comentan también en el otro** (parámetro `amp_fusion = 0,5` de `.BL40()`; `NULL` la desactiva). Se repite con el par más solapado hasta que no queda ninguno por unir. Como se recalcula cada día, si una muestra nueva separa los bloques, la fusión se deshace sola. El ecosistema unido conserva el número del menor de los dos y se nombra con canales de ambos.
+
+**Con los datos de hoy (20-11-2026).** El solape máximo entre dos ecosistemas es del 26 % de los comentaristas del menor (el 1 y el 2; 13 % entre el 0 y los demás), así que con el 0,5 pedido **no se une ninguno y el resultado es idéntico al de la v4.3**. El 75 % que se había citado era otra medida: entre las cuentas que ya comentan en dos ecosistemas o más, el 76 % de las que comentan en el menor de esos dos lo hacen también en el otro; pero con esa medida también se unirían el 0 y el 1 (65 %) y el 0 y el 2 (60 %), y todo quedaría en un solo ecosistema. Con un umbral de 0,25 sí se unen el 1 y el 2 («ViOne, Juan Soto Ivars, COPE», 61 canales) y la mediana de la Amplitud bruta, con 10 comentarios o más, baja de 54,2 a 16,5. La decisión del umbral queda pendiente de la revisión del 4-12-2026.
+
+#### Amplitud graduada (v4.5) {#amplitud-graduada}
+
+**Por qué.** Hasta la v4.4 dos comentarios en canales de agrupaciones distintas contaban siempre como «sitios distintos» (semejanza 0), aunque las dos agrupaciones compartan buena parte de su público. Una cuenta con 165 comentarios repartidos casi a medias entre dos agrupaciones que comparten audiencia salía con Amplitud 98,6; no es lo mismo que repartirse entre dos agrupaciones que casi no comparten público.
+
+**Qué hace.** Desde la v4.5 (20-11-2026; `regla:sociescore-v4.5`) la semejanza entre dos agrupaciones $g$ y $h$ es el **coseno de sus perfiles de audiencia**: el perfil de $g$ es, para cada canal, la fracción de los comentaristas de $g$ que comentan en él. Dentro de una misma agrupación la semejanza sigue valiendo 1, y entre agrupaciones va de 0 (público sin nada en común) a 1 (mismo público). Para dos canales la semejanza del [apartado de la $Q$](#amplitud-q) pasa a ser
+
+$$S(c,c')=\sum_{g,h}v(c,g)\,\Sigma_{gh}\,v(c',h),\qquad \Sigma_{gg}=1,\quad \Sigma_{gh}=\cos(\text{perfil}_g,\text{perfil}_h)$$
+
+El resto (umbral 0,5, mínimo de 3 comentarios, validación cruzada, margen) no cambia, y `amp_fusion = 0,5` sigue sin unir ninguna agrupación. Las agrupaciones siguen siendo **orgánicas, por audiencia compartida**, y se nombran por sus canales; el método no les pone ninguna etiqueta de otro tipo.
+
+**Población con ficha (7.116 cuentas), antes (v4.4) y después (v4.5), medido con las fichas publicadas:**
+
+| | v4.4 | v4.5 |
+|---|---|---|
+| Mediana de Amplitud (suavizada) | 53,7 | 48,6 |
+| Mediana de la nota | 58,5 | 57,7 |
+| Letras A / B / C / D / E | 87 / 3.112 / 3.519 / 391 / 4 | 71 / 2.918 / 3.702 / 418 / 4 |
+| Cuentas que cambian de letra | | 359 (306 a peor, 53 a mejor) |
+
+Casos: Cuenta ficticia C 98,6 → 54,7 (nota B en las dos); Cuenta ficticia D 98,2 → 98,1 y Cuenta ficticia E 92,1 → 91,5 (siguen altas: reparten entre agrupaciones alejadas); Cuenta ficticia F 9,2 → 8,7. El prototipo, con la población de la mañana, daba una mediana de 48,6 y 337 cambios de letra; los 359 salen de unas horas más de comentarios.
+
+**Techo.** El coseno sale de las mismas cuentas que forman el mapa y se recalcula cada día; con pocos comentaristas por agrupación es ruidoso. Describe cuánto se parecen los públicos de dos agrupaciones, no lo que piensan sus comentaristas. El caso práctico de abajo se calculó con la v4.4 (semejanza 0 entre agrupaciones). **Volver a la v4.4:** `amp_s = "cero"` en `.BL40()` (`R/botlab.R`) y relanzar `procesos/30_analizar/botlab_amplitud.R`.
+
+#### Caso práctico {#amplitud-caso}
+
+<details class="bl-caso">
+<summary>Caso práctico · Amplitud de Cuenta ficticia B (parte poblacional y de una cuenta)</summary>
+
+**La parte de la población: cómo se forman los ecosistemas, las afinidades y lo esperable.**
+
+1. **Ecosistemas.** De 146 canales, 356 parejas validadas (BiCM + FDR, $q=0{,}01$) y Leiden con consenso: ecosistema 1 (30 canales), ecosistema 2 (24 canales, entre ellos COPE y ViOne) y ecosistema 3 (3 canales). Para esta cuenta se usan los ecosistemas de la **parte 3 de la validación cruzada**, construidos **sin sus comentarios**.
+2. **Afinidades de los canales sueltos.** Juan Soto Ivars: $v=(0;\ 0{,}644;\ 0)$ (con todas las cuentas, 0,646); El Cortafuegos: 0,172; Marc Vidal: 0,361 (los dos con el ecosistema 2).
+3. **Lo esperable por azar.** Con las cuentas de entrenamiento, la parte de comentarios en cada canal ($\phi(c)$) y las afinidades dan $1-\sum_{c,c'}\phi(c)\,\phi(c')\,S(c,c')=0{,}6446$.
+
+**La parte de la cuenta** (71 comentarios de primer nivel, $u=71$, YouTube).
+
+| Canal | $u_c$ | Parte | Ecosistema o afinidad |
+|---|---|---|---|
+| Juan Soto Ivars | 37 | 52,1 % | suelto: 0,644 con el 2 |
+| ViOne | 29 | 40,8 % | ecosistema 2 |
+| El Cortafuegos | 3 | 4,2 % | suelto: 0,172 con el 2 |
+| Marc Vidal | 2 | 2,8 % | suelto: 0,361 con el 2 |
+
+**Paso 1 · Afinidad entre canales** ($S(c,c')$: producto de sus afinidades con el ecosistema 2, que es el único que cuenta aquí; ViOne vale 1):
+
+| | Soto Ivars | ViOne | Cortafuegos | Marc Vidal |
+|---|---|---|---|---|
+| Soto Ivars | 1 | 0,644 | 0,111 | 0,233 |
+| ViOne | 0,644 | 1 | 0,172 | 0,361 |
+| Cortafuegos | 0,111 | 0,172 | 1 | 0,062 |
+| Marc Vidal | 0,233 | 0,361 | 0,062 | 1 |
+
+**Paso 2 · Coeficiente $Q$.** La suma $\sum_{c,c'}u_c\,u_{c'}\,S(c,c')$ se hace por partes:
+
+$$\begin{aligned}\text{diagonal:}&\quad 37^2+29^2+3^2+2^2=2.223\\ \text{pares} \times 2:&\quad 2\,(29\cdot37\cdot0{,}644+29\cdot2\cdot0{,}361+29\cdot3\cdot0{,}172\\&\qquad\ \ +2\cdot3\cdot0{,}062+2\cdot37\cdot0{,}233+3\cdot37\cdot0{,}111)=1.513{,}7\\ \text{total:}&\quad 3.736{,}7\end{aligned}$$
+
+$$Q=1-\frac{3.736{,}7}{71^2}=1-\frac{3.736{,}7}{5.041}=0{,}259$$
+
+(Con Soto Ivars como «otro sitio», sin afinidades: $Q=1-[(37^2+29^2+3^2+2^2)/71^2]=0{,}559$.)
+
+**Paso 3 · Lo esperable y $Q_r$.**
+
+$$\begin{aligned}Q_{\text{azar}}&=\Bigl(1-\frac1{71}\Bigr)\cdot0{,}6446=0{,}6355\\ Q_r&=\frac{0{,}259}{0{,}6355}=0{,}407\end{aligned}$$
+
+(Sin afinidades, $Q_r=0{,}77$: contaría como «dos sitios» lo que es una audiencia.)
+
+**Paso 4 · Intervalo.** Con previa Dirichlet de peso 0,1 (la suma de las $a_c$ es 71,1), el intervalo del 90 % de $Q_r$ es **[0,32; 0,49]**.
+
+**Paso 5 · Eje de 0 a 100.**
+
+$$\begin{aligned}A_{\text{bruta}}&=100\cdot\operatorname{tope}\Bigl(\frac{0{,}407}{0{,}5}\Bigr)=81{,}4\quad\text{(intervalo 63,5 a 98,5)}\\ A&=\frac{71\cdot81{,}4+5\cdot44{,}8}{76}=79{,}0\end{aligned}\qquad\text{(la ficha: 79,02)}$$
+
+**Paso 6 · SOCIESCORE™.** Sus otros ejes en la ficha: Variedad 63,52, Tono 83,52, Elaboración 72,59 y Participación 15,13 (la media simple de los cinco se calcula en la [sección 4](#nota-global)): $\frac{63{,}52+83{,}52+72{,}59+15{,}13+79{,}02}{5}=62{,}76$, **grado B**.
+
+**Lectura:** comenta casi a medias en Juan Soto Ivars y ViOne, y el método ve una audiencia con una pequeña salida (Marc Vidal, El Cortafuegos): Amplitud alta, 79. <!-- v4.1: nota y ejes del caso -->
+
+</details>
+
+#### Validación cruzada: medir a cada cuenta sin sus comentarios {#amplitud-cruzada}
+
+**El problema (circularidad).** Las cuentas que dibujan los ecosistemas son las mismas que luego se miden. Una cuenta que comenta en dos canales los acerca entre sí; después los dos canales aparecen «en el mismo ecosistema» y la cuenta sale concentrada. Es como corregir un examen con las respuestas que ha escrito el propio alumno. Rehaciendo los ecosistemas con una mitad de las cuentas y midiendo en la otra, la $Q$ media subía de 0,21 a 0,26.
+
+**La solución** ([apunte sobre validación cruzada](#ap-cruzada)): **cinco partes de cuentas repartidas por una función fija de su identificador** (el resto de dividir entre 5 un número sacado del md5 del id: sin relación con los datos y la misma de un día a otro; unas 29.000 cada una); cada parte se mide con los ecosistemas construidos con las otras cuatro (el 80 % de las cuentas).
+
+**Qué cambia** (cuentas con 5 comentarios o más, 12.893; con $Q_r=1$ lo esperable por azar y 0 todo en un sitio):
+
+| Medida | Sin validación cruzada, sin gradual | Con validación cruzada | Con cruzada y pertenencia gradual (la que se usa) |
+|---|---|---|---|
+| $Q$ media | 0,211 | 0,219 | 0,165 |
+| $Q_r$ media / mediana | 0,333 / 0,197 | 0,342 / 0,242 | 0,294 / 0,149 |
+| Con $Q=0$ | 48,0 % | 46,4 % | 46,4 % |
+| Repartidas ($Q_r\ge0{,}6$) | 27,1 % | 28,1 % | 23,3 % |
+
+La validación cruzada **sube** algo la $Q$ (0,211 a 0,219, un 4 %): la medida sin ella estaba un poco inflada por circularidad, pero poco con el 80 % de las cuentas para construir (con la mitad, el efecto era el 25 %). **El orden apenas cambia** (Spearman 0,97). Los ecosistemas **se mantienen**: en las cinco partes salen 2, 3, 4, 3 y 3 ecosistemas, y el índice de Rand ajustado ([glosario](about.html#g-rand-ajustado)) con el de todas las cuentas es de 0,92; 1,00; 0,70; 1,00 y 1,00. Donde difieren es en el límite: en una parte el tercer ecosistema (catalán) no sale y en otra sale un cuarto de 4 canales.
+
+#### Estabilidad en el tiempo {#amplitud-estabilidad}
+
+**La idea** ([apunte sobre test-retest](#ap-retest)): si Amplitud describe un rasgo de la cuenta, debe salir parecido en dos momentos distintos.
+
+**Resultado.** Semanas 1 a 3 (84.220 comentarios) frente a 4 a 7 (228.554), cada cuenta medida con los ecosistemas de validación cruzada:
+
+| Cuentas con al menos… en cada mitad | Cuentas | Spearman | Mismo tercil | Cambia dos terciles | Misma clase |
+|---|---|---|---|---|---|
+| 3 comentarios | 4.145 | 0,46 | 65 % | 21 % | 66 % |
+| 5 comentarios | 1.605 | 0,54 | 64 % | 17 % | 67 % |
+
+Como techo de ruido, si se parten al azar en dos mitades los comentarios de una misma cuenta (con 10 o más, 3.726 cuentas), el Spearman es 0,64: **la estabilidad en el tiempo (0,54 con 5 por mitad) no es muy inferior al ruido de muestreo**, pero **no es alta**: el eje es una orientación, no una huella firme. La $Q_r$ media sube de 0,20-0,21 a 0,25-0,27 entre ventanas. Con el eje ya convertido en $A_{\text{bruta}}$ y el umbral 0,5, cuentas con valor en las dos mitades (sin mínimo por mitad): Spearman 0,363 y misma letra en el 63,9 % (con 0,6, 0,365 y 63,2 %); con 6 comentarios o más por mitad, 0,40; y el 50 % de las cuentas sale 0 en las dos mitades.
+
+**Ecosistemas entre ventanas.** Con las semanas 4 a 7 (254 pares validados) salen 3 ecosistemas y su índice de Rand con el de todas las semanas es 0,81. Con las semanas 1 a 3 **no hay datos suficientes** (9 pares validados, dos grupos de 5 canales): los ecosistemas no pueden construirse con 3 semanas y 84.220 comentarios, y el índice de Rand entre ventanas ($-0{,}10$) no significa que cambien, sino que la primera ventana no los resuelve. Por eso el test-retest de arriba usa los ecosistemas de todas las semanas; con los propios de cada ventana baja a 0,29. **Una limitación seria:** la estabilidad de los ecosistemas solo se puede comprobar con la [validación cruzada](#amplitud-cruzada) (Rand de 0,70 a 1,00) y hasta que la recogida cubra más semanas no se puede probar el paso del tiempo.
+
+**Ruido de la validación cruzada entre días (medido el 19-11-2026).** Con el reparto al azar de las cinco partes (`sample(n) %% 5`), cada cálculo volvía a barajar las cuentas, y la Amplitud de una cuenta cambiaba de un día a otro solo por ese azar. Con los mismos datos y tres repartos distintos, cambian de letra entre el 1,8 y el 2,9 % de las 6.620 cuentas con ficha (de 120 a 190; con otro estado de la base, hasta 487). Desde esa fecha la parte de cada cuenta sale del md5 de su identificador, así que ese ruido es cero por construcción: dos cálculos con los mismos datos dan las mismas letras. Entre dos estados con un día de datos de diferencia (34.178 comentarios nuevos, el 8 % de la base), cambian de letra 998 de 6.149 cuentas (16,2 %) con el reparto al azar y 883 (14,4 %) con el fijo: lo que queda es cambio real de datos (cuentas con mensajes nuevos, un mapa de ecosistemas que se vuelve a aprender y percentiles que se mueven), no ruido de muestreo. El reparto fijo no cambia la metodología (la parte sigue sin relación con los datos y de tamaño casi igual).
+
+#### Amplitud frente a Variedad {#amplitud-variedad}
+
+**Tabla 2×2** con el corte en la **mediana** de las 5.093 cuentas con ficha y 5 comentarios o más (Variedad 58,4; $Q_r$ 0,20). Se elige la mediana y no los terciles porque deja las cuatro celdas con suficientes cuentas (con terciles, al menos un tercio de las cuentas tiene $Q_r=0$ exacto y el primer corte cae en 0). Ejemplos con seudónimo, con los canales y los comentarios en cada uno: <!-- v4.1: medianas y ejemplos de Variedad -->
+
+| | **Amplitud baja** ($Q_r<0{,}20$) | **Amplitud alta** ($Q_r\ge0{,}20$) |
+|---|---|---|
+| **Variedad alta** ($V\ge58{,}4$) | **1.107 cuentas (21,7 %).** Cuenta ficticia G: SpanishRevolution 19, Canal Red 8, Alán Barroso 7, Pablo Iglesias 1; $V=82{,}9$, $Q_r=0$. Cuenta ficticia H: VOX España 5, OKDIARIO 4, Diario AS 2, ViOne 1; $V=82{,}3$ | **1.436 cuentas (28,2 %).** Cuenta ficticia I: Soto Ivars 5, COPE 4, laSexta 3, RTVE Noticias 3; $V=88{,}8$, $Q_r=0{,}98$ |
+| **Variedad baja** ($V<58{,}4$) | **1.439 cuentas (28,3 %).** Cuenta ficticia J: Alán Barroso 59; $V=5{,}9$, $Q_r=0$ | **1.111 cuentas (21,8 %).** Cuenta ficticia K: Ahotsa Info 4, EL CORREO 2, EL ESPAÑOL 1, HuffPost 1; $V=33{,}2$, $Q_r=1{,}06$, un solo tipo de canal (medio) |
+
+Las dos celdas fuera de la diagonal (el 43,6 %) son lo que Amplitud ve y Variedad no, y al revés. **Variedad alta con Amplitud baja** (Cuenta ficticia G): varios tipos de canal (medio, creador, partido) y temas, pero todos del mismo ecosistema. **Variedad baja con Amplitud alta** (Cuenta ficticia K): un solo tipo de canal (medios), pero en ecosistemas distintos.
+
+**Correlaciones** de Spearman de $Q_r$ con Variedad y sus componentes (cuentas con 5 comentarios o más y ficha):
+
+| Componente | Spearman con $Q_r$ | Cuentas |
+|---|---|---|
+| Variedad $V$ | 0,16 | 5.093 |
+| Entropía por canales (**ya no entra** en Variedad) | **0,47** | 5.093 |
+| Entropía por tipo de canal | 0,20 | 5.085 |
+| Entropía por temas | 0,01 | 2.744 |
+| Repetición literal o casi igual | 0,01 | 5.093 |
+| Autorrepetición casi igual | 0,04 | 5.093 |
+| Dispersión de lo que dice | 0,02 | 4.827 |
+
+**Lectura honesta.** (1) **Contar canales** era lo que Variedad compartía con Amplitud (0,47: quien comenta en más canales suele estar en más ecosistemas), y por eso se quitó de Variedad; con ello la correlación entre los dos ejes es hoy 0,16. Los temas y la repetición no tienen nada que ver con Amplitud. (2) **Hoy hay dos bloques grandes** de audiencia, así que Amplitud se parece mucho a **exposición cruzada entre esos dos bloques**. No es una etiqueta ideológica que pongamos nosotros: es una **consecuencia de cómo salen los ecosistemas en los datos** (qué canales comparten comentaristas). Si la recogida cambia, los bloques pueden ser otros, y la Amplitud con ellos. <!-- v4.1: correlación con Variedad -->
+
+**Qué se validó y su techo (Amplitud).**
+
+- **No hay verdad externa:** no existe una etiqueta de «cuentas que viven en un ecosistema». La validación es interna (cruzada y test-retest); no hay revisión humana.
+- **Intervalos que cubren menos de lo nominal** (73-80 % para el 90 %) y test-retest de 0,46-0,54: Amplitud es orientación.
+- **Solo 7 semanas y solo YouTube.** X queda sin Amplitud: solo 10 cuentas de X tienen datos para medirla, de las 100 necesarias ([detalle](#amplitud-x)). Las respuestas cuentan desde la v4.3 ([detalle](#amplitud-respuestas)).
+- **Resolución de dos bloques:** cualquier lectura de «ecosistema» es «de qué lado de la audiencia»; se ve en el 2×2.
+- **Sesgo de recogida:** ocultando el 20 % de los canales el orden se mantiene (Spearman 0,94-0,96); con el 40 %, 0,69-0,90.
+- **Con 3 comentarios** el margen mediano es de 68 puntos: el valor es aproximado.
+
+## 4 · De los ejes a la nota y la letra {#nota-global}
+
+$$\text{nota}=\frac{V+T+E+P+A}{5}\quad\text{(media de los ejes con dato)}$$
+
+**Léela así:** la nota es la **media simple** de los cinco ejes, con dato en al menos 3 (una cuenta casi sin texto, con Tono sin dato, o sin Amplitud, se puntúa con los que sí se pueden medir y lleva el aviso). No hay restas ni ejes que pesen más que otros.
+
+**La letra.** Los cortes son **fijos y exactos**, sobre la escala de 0 a 100: **E** por debajo de 20, **D** de 20 a 39,9, **C** de 40 a 59,9, **B** de 60 a 79,9 y **A** desde 80 (con al menos 4 ejes con dato: con 3 la letra más alta es la B; v4.19). Es una **escala absoluta respecto a la conducta ideal** (el 100 de cada eje), **no respecto a la población**: el corte de la C no se mueve aunque cambie la población. Qué quiere decir cada letra:
+
+| Letra | Nota | Lectura |
+|---|---|---|
+| A | 80 a 100 | cerca del ideal en casi todos los ejes |
+| B | 60 a 79,9 | buena en la mayoría |
+| C | 40 a 59,9 | mixta: algunos ejes altos y otros bajos |
+| D | 20 a 39,9 | lejos del ideal en varios ejes |
+| E | menos de 20 | muy lejos del ideal en casi todos |
+
+Describe mensajes, no personas: una D no es «mala persona» (por ejemplo, quien no conversa tiene la Participación baja). **Hoy la A es posible pero rara:** el 0,7 % de las cuentas (45 de 6.600) la alcanza, el 45,1 % está en B (la tabla de abajo). La A no se regala: con los máximos de la v4.1 y v4.2, cinco perfiles ideales sintéticos (comenta en varios ecosistemas y temas, sin hostilidad, mensajes bien escritos de longitud media, responde y valora) sacan entre 88 y 94, también uno de X con mensajes cortos y otro con solo 12 mensajes; las cuentas reales se quedan sobre todo por Variedad y Amplitud (comentan en un solo ecosistema y tema), un reflejo del sesgo de la muestra ([sección 1](#sesgo)). Los cortes (20, 40, 60, 80) no se mueven; se espera que, al ampliar la muestra, aparezcan más perfiles en los extremos.
+
+**Percentil** ([glosario](about.html#g-percentil)): entre las $C$ cuentas con ese eje puntuado de la misma red, $\operatorname{pct}(x)=100\cdot\dfrac{\#\{y<x\}+\frac12\#\{y=x\}}{C}$ (los empates ocupan el rango medio). En X solo con 100 cuentas puntuadas o más (hoy no se enseña). La población es **la base del proyecto**, no la sociedad: «percentil 73» quiere decir «el 73 % de las cuentas de la base saca menos». En la web sale en el tooltip del número y **solo informa**: ni la nota ni la letra dependen de él.
+
+**Cómo queda la población, hoy** (cuentas de YouTube con ficha, 19-11-2026, con la v4.2; $C$ = cuentas con el eje puntuado; letras con los cortes de arriba):
+
+| Eje | Cuentas | P5 | Mediana | P95 | A | B | C | D | E |
+|---|---|---|---|---|---|---|---|---|---|
+| Variedad | 6.587 | 28 | 66 | 88 | 24,1 % | 36,4 % | 26,4 % | 11,1 % | 2,0 % |
+| Tono | 5.751 | 40 | 77 | 100 | 48,3 % | 19,2 % | 30,3 % | 1,7 % | 0,5 % |
+| Elaboración | 6.600 | 34 | 58 | 82 | 6,8 % | 37,6 % | 44,8 % | 10,4 % | 0,4 % |
+| Participación | 6.600 | 14 | 49 | 81 | 5,8 % | 17,7 % | 41,1 % | 21,4 % | 13,9 % |
+| Amplitud | 5.873 | 11 | 60 | 91 | 33,8 % | 16,0 % | 10,2 % | 14,0 % | 25,9 % |
+| **Nota** | 6.600 | 40 | 59 | 74 | 0,7 % | 45,1 % | 49,5 % | 4,6 % | 0,0 % |
+
+Lectura: la A exige estar alto en **todos** los ejes a la vez, y quien está arriba en Tono suele no conversar (Participación) ni salir de su ecosistema (Amplitud); por eso solo 45 cuentas la alcanzan aunque en Tono, Variedad o Amplitud muchas sí lo hagan en su eje. Tono sin dato en 849 cuentas (menos de 10 mensajes con texto), Amplitud en 727 (menos de 3 comentarios de primer nivel) y Variedad en 13. Desde la v4 (nota mediana 51,3, nadie en A) la nota ha subido a 59 por tres cambios pedidos: la valoración al creador cuenta entera, los máximos son alcanzables y Elaboración premia la escritura cuidada; además, al pasar los ecosistemas a `igraph` (cuatro en lugar de tres) la mediana de Amplitud pasó de 41 a 60, porque una de las grandes agrupaciones de audiencia se parte en dos y comentar en las dos cuenta como salir de la propia.
+
+<details class="bl-caso">
+<summary>Detalles y caso práctico · Nota, letra y percentil de Cuenta ficticia A</summary>
+**La parte de la población: el percentil con un ejemplo pequeño.** Diez cuentas sacan 20, 30, 40, 40, 50, 60, 70, 80, 90 y 95. Para $x=40$: 2 están por debajo y 2 empatan (una es la propia).
+
+$$\operatorname{pct}(40)=100\cdot\frac{2+\tfrac12\cdot2}{10}=30$$
+
+Con la base real, $C=6.600$ cuentas de YouTube, la nota 59,52 de Cuenta ficticia A tiene 3.451 cuentas por debajo y 1 igual (la suya):
+
+$$\operatorname{pct}=100\cdot\frac{3451+0{,}5}{6600}=52{,}3$$
+
+**La parte de la persona** (Cuenta ficticia A, todos los ejes).
+
+| Eje | Del caso | Valor | Percentil |
+|---|---|---|---|
+| Variedad $V$ | [Variedad](#variedad) | 60,24 | 39,8 |
+| Tono $T$ | [Tono](#tono) | 100 | 95,0 |
+| Elaboración $E$ | [Elaboración](#elaboracion) | 70,28 | 79,3 |
+| Participación $P$ | [Participación](#participacion) | 49,66 | 63,6 |
+| Amplitud $A$ | [Amplitud](#amplitud) | 17,41 | 18,9 |
+
+**Paso 1 · Media de los cinco ejes.**
+
+$$\text{nota}=\frac{60{,}24+100+70{,}28+49{,}66+17{,}41}{5}=\frac{297{,}59}{5}=59{,}52\qquad\text{(la ficha: 59,52)}$$
+
+**Paso 2 · Letra.** 59,52 está entre 40 y 59,9: **grado C** (a 0,5 puntos de la B), percentil global 52,3.
+
+**Lectura:** una nota C con un Tono perfecto y una Participación de «elogia pero no conversa»; lo que más le resta es Amplitud (casi todo en un canal fuera de los dos grandes ecosistemas). Que la nota esté en el percentil 52,3 aunque sea una C recuerda que la nota es absoluta (el corte de la C no cambia) y el percentil, relativo (el 54 % de la base está en C o por debajo).
+
+</details>
+
+## 5 · Lo que acompaña a la nota en la ficha {#ficha}
+
+Tres datos de la ficha **no puntúan**: explican o avisan.
+
+- **Aviso de coincidencia de textos** (antes, el eje Independencia). Sale solo si la cuenta **comparte frases idénticas** (30 letras o más) escritas por 5 cuentas o más de la misma red, y la ficha dice «comparte frases idénticas con N cuentas», con las pruebas plegadas. Hoy lo tienen 31 cuentas (el 0,5 %). Solo cuentan las frases idénticas porque los «casi iguales» y el argumentario tocan al 42 % de las cuentas y no valen como aviso. **Coincidir no es coordinarse**: puede ser una campaña, o personas que siguen un mismo argumentario. Por qué dejó de ser un eje: [historia](#historia).
+- **Constancia.** La ficha dice «activa 6 de 7 semanas»: en cuántas de las semanas que lleva recogiendo la red tiene algún mensaje. La recogida cubre **7 semanas** (del 2-10 al 19-11), así que el máximo es «7 de 7» y el dato es **provisional** hasta tener 12 semanas; solo en YouTube (en X la base lleva publicaciones de años). No entra en la nota: no tiene relación con Amplitud ni con la actividad (correlaciones de 0,02 y 0,03).
+- **El nombre del ecosistema y lo que se ve.** El tooltip de Amplitud dice, por ejemplo, «41 de 41 comentarios fuera del ecosistema de Juan Soto Ivars, ViOne, COPE · por azar ≈ 24 · margen ±16» (Cuenta ficticia A): el **ecosistema principal** es donde cae más de su actividad; «fuera» cuenta los comentarios en canales sin afinidad de 0,5 con él; «por azar» es lo que saldría repartiendo según el tamaño de los ecosistemas ($u\,(1-\text{parte del principal})$); el margen es la mitad del intervalo del 90 % ([mínimo de 3 comentarios](#amplitud-incertidumbre)). Los ecosistemas **se nombran por sus tres canales con más comentarios, nunca con etiquetas ideológicas**, y el mapa **se recalcula cada día**.
+
+## 6 · Validación y límites {#validacion}
+
+| Qué | Cómo se validó | Resultado | Techo |
+|---|---|---|---|
+| **Tono** | 230 mensajes (198 de YouTube, 32 de X) etiquetados a ciegas por Opus 5.5 | $u=0{,}5$: precisión 0,87 y exhaustividad 0,45 en YouTube | hereda errores del modelo; ironía; se pierde más de la mitad de lo hostil ([Tono](#tono)) |
+| **Razones** (Elaboración) | 20 mensajes por señal (6 en X) | con señal, 1 de cada 2 da razones; sin señal, 1 de cada 10 | margen ±20 puntos por señal ([Elaboración](#elaboracion)) |
+| **Temas** (Variedad) | 105 títulos revisados a mano | 9 de 12 asignados acertados (75 %) | muestra pequeña, algo optimista ([Variedad](#variedad)) |
+| **Valoración** (Participación) | muestras pequeñas | recall del 85 al 96 %, sin verificar | léxico aproximado ([Participación](#participacion)) |
+| **Amplitud** | validación cruzada, test-retest | Rand 0,70 a 1,00; Spearman 0,46 a 0,54 entre semanas | sin verdad externa; 7 semanas; dos bloques ([Amplitud](#amplitud-estabilidad)) |
+| **Perfiles completos** | 48 perfiles a ciegas, Opus 5.5 | ver abajo | muestra pequeña, versión anterior |
+
+- **Validación externa de perfiles (2026-11-17, con la versión anterior):** una muestra de 48 perfiles a ciegas, puntuados por Opus 5.5 con las mismas definiciones (`procesos/99_archivo/api_sociescore.py`, 0,35 USD; juicio del asistente, sin verificar: es una referencia, no la verdad). Con la v3.4: Spearman ([glosario](about.html#g-spearman)) Elaboración 0,89, Independencia 0,67, Participación 0,58, Variedad 0,57, Tono 0,57; grado exacto 54 %, ±1 grado 98 %. La v3.5 (reglas locales) da Variedad 0,63, Tono 0,59, Participación 0,60; grado exacto 56 %, ±1 grado 100 %. Con 48 perfiles las diferencias pequeñas están dentro del ruido. **Los ejes han cambiado desde entonces y Amplitud no tiene referencia externa**: la v4 se validó mensaje a mensaje (arriba), no cuenta a cuenta. <!-- v4.1: nueva validación si se repite -->
+- **Estabilidad:** solo la de Amplitud se ha medido en el tiempo ([estabilidad](#amplitud-estabilidad)); los otros ejes no tienen un test-retest.
+- **Sesgos:** [la selección de canales](#sesgo) (medianas y letras describen esta base; Variedad y Amplitud, las más sensibles) y el sesgo de volumen (más mensajes, más estable el eje: por eso el suavizado).
+- **X, provisional:** 23 cuentas (20 puntuadas), sin Variedad ni Amplitud ([por qué](#amplitud-x)) y con umbrales de Elaboración propios que se fijarán al llegar a unas 200 cuentas. No se enseña percentil.
+- **Pesos y umbrales:** propuesta del asistente, validada solo contra muestras pequeñas. Los pesos de cada eje son valores redondos, no ajustados.
+- **Qué no se puede decir:** que una cuenta sea un bot, que escriba por encargo o que una letra «mida» a la persona. Se puede decir qué muestran sus mensajes en la base.
+
+## 7 · Apuntes didácticos de estadística {#apuntes}
+
+Cada apunte explica, con números que se pueden comprobar, una idea que usa el método. Están **ordenados de menos a más difíciles** y plegados; desde los ejes se enlaza a cada uno, sin repetirlo. Los números de ejemplo vienen de los datos reales (COPE y ViOne, Cuenta ficticia A…) salvo donde se dice «inventado».
+
+<details class="bl-caso" id="ap-probabilidad">
+<summary>Apunte 1 · Probabilidad y valor p, con papeletas</summary>
+
+La pregunta de fondo de casi todo el método es (Tumminello, Miccichè, Lillo, Piilo y Mantegna, 2011, *Statistically validated networks in bipartite complex systems*, PLoS ONE 6(3): e17994, acceso abierto, usa este test para decidir qué coincidencias entre elementos no son casualidad): **«si fuera casualidad, ¿qué probabilidad hay de ver lo que hemos visto?»** Esa probabilidad es el **valor p** ([glosario](about.html#g-valor-p)). Se entiende con papeletas en una bolsa.
+
+Un ejemplo con números que se pueden comprobar. De los $N=200$ vídeos de la muestra, la cuenta A comenta en $a=10$ y la cuenta B en $b=8$, y **coinciden en $k=4$**.
+
+**1 · Lo esperable por azar.** Si B eligiera sus vídeos sin mirar los de A, la coincidencia media sería $\lambda=\dfrac{a\,b}{N}=\dfrac{10\cdot8}{200}=0{,}4$ vídeos. Hemos visto 4: diez veces más.
+
+**2 · La pregunta.** Si todo fuera casualidad, ¿qué probabilidad hay de ver lo que hemos visto *o algo aún más llamativo*? Se plantea como un sorteo: los 200 vídeos son 200 papeletas en una bolsa, 10 llevan la marca de A y B saca 8 papeletas a ciegas. Repetido un millón de veces, B coincide con A en:
+
+| Coincide en | Veces de cada millón |
+|---|---|
+| 0 | ~658.000 |
+| 1 | ~288.000 |
+| 2 | ~49.000 |
+| 3 | ~4.300 |
+| 4 | ~200 |
+| 5 o más | ~6 |
+
+<figure class="bl-fig"><svg viewBox="0 0 560 224" role="img" aria-label="Barras de las veces de cada millón de sorteos en que B coincide con A en 0, 1, 2, 3, 4 o 5 o más vídeos; el 4 está resaltado" style="width:100%;max-width:640px;height:auto">
+<text x="70" y="12" font-size="11" fill="currentColor" opacity=".7">veces de cada millón de sorteos (escala logarítmica: cada marca es 10 veces más)</text>
+<text x="62" y="37" text-anchor="end" font-size="13" fill="currentColor">0</text><rect class="bl-bar" x="70" y="22" width="358" height="20" rx="2"/><text x="434" y="37" font-size="12" fill="currentColor">~658.000</text>
+<text x="62" y="67" text-anchor="end" font-size="13" fill="currentColor">1</text><rect class="bl-bar" x="70" y="52" width="336" height="20" rx="2"/><text x="412" y="67" font-size="12" fill="currentColor">~288.000</text>
+<text x="62" y="97" text-anchor="end" font-size="13" fill="currentColor">2</text><rect class="bl-bar" x="70" y="82" width="289" height="20" rx="2"/><text x="365" y="97" font-size="12" fill="currentColor">~49.000</text>
+<text x="62" y="127" text-anchor="end" font-size="13" fill="currentColor">3</text><rect class="bl-bar" x="70" y="112" width="224" height="20" rx="2"/><text x="300" y="127" font-size="12" fill="currentColor">~4.300</text>
+<text x="62" y="157" text-anchor="end" font-size="13" fill="currentColor">4</text><rect class="bl-bar-4" x="70" y="142" width="142" height="20" rx="2"/><text x="218" y="157" font-size="12" fill="currentColor">~200</text>
+<text x="62" y="187" text-anchor="end" font-size="13" fill="currentColor">5 o más</text><rect class="bl-bar" x="70" y="172" width="43" height="20" rx="2"/><text x="119" y="187" font-size="12" fill="currentColor">~6</text>
+<text x="70" y="216" font-size="11" fill="currentColor" opacity=".7">coincide en … vídeos (en la fila resaltada: lo observado)</text></svg>
+<figcaption>Figura 1 · N = 200, a = 10, b = 8. Lo observado (4 coincidencias) deja en el sorteo unas 206 veces de cada millón, 0,0002.</figcaption></figure>
+
+- El **valor p** es la parte de los sorteos en que sale 4 **o más**: $200+6\approx206$ de cada millón, es decir $p=P(X\ge4)=0{,}0002$.
+- **Lectura en una frase:** tan raro por azar que lo razonable es pensar que no es azar. El test **no dice por qué** coinciden (el mismo creador, un aviso entre ellas, una campaña…).
+- **Contraejemplo:** con 1 coincidencia, $P(X\ge1)=1-0{,}658=0{,}34$: pasa en un tercio de los sorteos y no hay nada que explicar.
+
+**3 · Cómo se calcula la tabla sin sortear, papeleta a papeleta.**
+
+- **0 coincidencias.** La primera papeleta de B no debe ser de A: salen 190 de 200 posibles; la segunda, 189 de 199; y así hasta la octava, 183 de 193. Como tienen que pasar todas a la vez, se multiplican: $\frac{190}{200}\cdot\frac{189}{199}\cdot\frac{188}{198}\cdots\frac{183}{193}=0{,}658$.
+- **1 coincidencia.** Si es la primera papeleta la que coincide: $\frac{10}{200}\cdot\frac{190}{199}\cdot\frac{189}{198}\cdots\frac{184}{193}=0{,}036$. Pero puede ser cualquiera de las 8: $8\cdot0{,}036=0{,}288$.
+- **2 o más.** Hay que contar los órdenes posibles; con 2 coincidencias, son $\binom{8}{2}=28$ parejas de papeletas entre las 8. Por eso se usan números combinatorios.
+
+**4 · La fórmula.** $\binom{n}{x}$ es de cuántas formas se eligen $x$ cosas entre $n$, y la probabilidad de $x$ coincidencias exactas es
+
+$$P(X=x)=\frac{\binom{a}{x}\binom{N-a}{b-x}}{\binom{N}{b}}$$
+
+Comprobación con los números: $P(X=1)=\dfrac{\binom{10}{1}\binom{190}{7}}{\binom{200}{8}}=\dfrac{15.859.402.455.600}{55.098.996.177.225}=0{,}288$, lo mismo que papeleta a papeleta. El valor p es la suma desde $k$: $P(X\ge k)=\sum_{x\ge k}P(X=x)$; aquí $0{,}00020$.
+
+**Con canales en lugar de vídeos** (la misma cuenta, aplicada a Amplitud): $N=144.829$ cuentas, COPE con $a=9.855$ comentaristas, ViOne con $b=8.869$, y coinciden $k=1.110$. Lo esperable es $\lambda=ab/N=603{,}5$; la probabilidad de 1.110 o más es tan pequeña que no cabe escribirla con cifras sencillas: ver el apunte de [desviación típica](#ap-desviacion).
+
+</details>
+
+<details class="bl-caso" id="ap-desviacion">
+<summary>Apunte 2 · Desviación típica y cuántas desviaciones se aleja algo</summary>
+
+**Qué es.** La **desviación típica** ([glosario](about.html#g-desviacion-tipica)) mide cuánto se aparta normalmente un resultado de lo esperado. Con 100 monedas se esperan 50 caras y la desviación típica es $\sqrt{100\cdot\tfrac12\cdot\tfrac12}=5$: lo normal es caer entre 40 y 60 (dos desviaciones a cada lado). Sacar 65 caras (3 desviaciones) es raro; 75 (5 desviaciones) no pasa jamás en la práctica.
+
+**Cuánto se aleja.** Se cuenta en desviaciones típicas: $\dfrac{\text{observado}-\text{esperado}}{\text{desviación típica}}$. Y cada distancia tiene su probabilidad (por un lado, aproximada):
+
+| Desviaciones | Probabilidad de alejarse tanto o más | Una de cada… |
+|---|---|---|
+| 2 | 0,023 | 40 |
+| 3 | 0,0013 | 700 |
+| 5 | 0,0000003 | 3,5 millones |
+
+**Con COPE y ViOne** ($N=144.829$ cuentas, 9.855 y 8.869 comentaristas, 1.110 en común):
+
+1. **Cuánto varía el azar.** No da siempre 603: la desviación típica es $\sqrt{603{,}5\cdot\left(1-\tfrac{9.855}{144.829}\right)\left(1-\tfrac{8.869}{144.829}\right)}\approx 23$, así que lo normal por azar es caer entre unas 557 y 650 (dos desviaciones a cada lado).
+2. **Cuánto se aleja lo observado.** $\dfrac{1.110-603{,}5}{23}\approx 22$ desviaciones típicas.
+3. **Qué probabilidad tiene eso.** La tabla llega hasta 5; a 22, la suma hipergeométrica exacta da $p\approx1{,}5\cdot10^{-89}$ (una probabilidad con 88 ceros después de la coma): no ocurre por azar.
+
+Con el modelo BiCM ([apunte](#ap-bicm)) lo esperable sube a 892 y la distancia baja a unas 7 desviaciones ($p\approx10^{-12}$): sigue sin ser casualidad, pero el exceso es mucho menor.
+
+</details>
+
+<details class="bl-caso" id="ap-fdr">
+<summary>Apunte 3 · Muchas comparaciones a la vez y FDR</summary>
+
+**La trampa.** Un solo test con $p=0{,}0002$ es muy raro. Pero con 1.000 cuentas hay $\frac{1000\cdot999}{2}\approx500.000$ parejas, y $500.000\cdot0{,}0002=100$ parecen «sospechosas» **por puro azar**. En un estudio con 10.848 cuentas y 58.834.128 parejas posibles, con ese mismo $p$ saldrían unas 11.800.
+
+**La corrección.** La **FDR de Benjamini-Hochberg** ([glosario](about.html#g-fdr)) controla la *proporción* de falsas alarmas entre lo aceptado. Se ordenan los valores p de menor a mayor y se aceptan las parejas hasta la última de orden $i$ que cumple $p_{(i)}\le q\,i/m$, con $m$ = todas las parejas probadas y $q$ el máximo de falsas alarmas tolerado: con $q=0{,}01$, como mucho el 1 % de lo aceptado se espera que sea un falso positivo.
+
+**Ejemplo pequeño** (inventado): $m=10$ parejas, $q=0{,}05$, valores p ordenados 0,001; 0,004; 0,012; 0,02; 0,03; 0,2; 0,3; 0,5; 0,7; 0,9. Los límites $q\,i/m$ son 0,005; 0,01; 0,015; 0,02; 0,025…: las cuatro primeras cumplen (0,02 ≤ 0,02) y la quinta no (0,03 > 0,025); se aceptan **4 parejas**, y de ellas se espera como mucho 1 falsa entre 20 (el 5 %).
+
+**En el método.** Con 146 canales hay 10.585 parejas de canales; con $q=0{,}01$ pasan 743 con el hipergeométrico y 356 con el BiCM ([Amplitud](#amplitud-ecosistemas)).
+
+</details>
+
+<details class="bl-caso" id="ap-bicm">
+<summary>Apunte 4 · Modelo de configuración (BiCM)</summary>
+
+**El límite del test simple.** El hipergeométrico ([apunte 1](#ap-probabilidad)) supone que **todos los elementos son igual de probables**: todos los vídeos, o todas las cuentas, igual de activos. Pero los populares atraen coincidencias solo por ser populares.
+
+**El modelo** ([glosario](about.html#g-bicm); Saracco, Di Clemente, Gabrielli y Squartini, 2017, *Inferring monopartite projections of bipartite networks: an entropy-based approach*, New J. Phys. 19, 053022): la probabilidad de que la cuenta $u$ comente el vídeo (o el canal) $j$ es $p_{uj}=\dfrac{x_u y_j}{1+x_u y_j}$, con $x_u$ e $y_j$ ajustados para que los grados esperados (elementos por cuenta y cuentas por elemento) sean los observados. Se aproxima por $p_{uj}\approx d_u d_j/E$ ($d$ = grado, $E$ = celdas con comentario). La coincidencia esperada de dos elementos es $\sum_u p_{uj}p_{uj'}$ y la cola $P(X\ge k)$ de esa suma de probabilidades distintas se calcula exacta ([normal o Poisson](#ap-normal-poisson)).
+
+**Por qué importa, con números** (inventados): una cuenta de 6 vídeos que coincide con otra en un vídeo con 300 comentaristas, frente a un vídeo con 5, tiene una probabilidad de coincidir por azar $(300/5)^2=3.600$ veces mayor en el primero. Para el test simple los dos vídeos valen igual.
+
+**Con datos reales:** el caso de COPE y ViOne, de 603 a 892 coincidencias esperadas, está explicado paso a paso en [Amplitud](#amplitud-ecosistemas). Más en [la historia](#historia): con cuentas y vídeos, el BiCM validaba 18 veces menos parejas que el test simple.
+
+</details>
+
+<details class="bl-caso" id="ap-normal-poisson">
+<summary>Apunte 5 · Normal frente a Poisson</summary>
+
+El recuento por azar es la **suma de muchos «sí o no»**, uno por cuenta (¿comenta en los dos canales?), cada uno con una probabilidad pequeña y distinta. Su forma depende de cuánto se espera:
+
+- **Con mucho esperado** (10 o más) tiene forma de campana (**normal**), como al sumar muchos dados. Como la campana no es del todo simétrica, se le añade una corrección por la asimetría (la **normal refinada**).
+- **Con poco esperado** (menos de 10) se usa la **Poisson**, la forma de los sucesos raros: $P(X=k)=\dfrac{\lambda^k e^{-\lambda}}{k!}$. Por ejemplo (inventado), con $\lambda=2$ llamadas por minuto: 0 llamadas, 0,135; 1, 0,271; 2, 0,271; 3, 0,180; 4, 0,090.
+
+La elección apenas cambia el resultado: **352** parejas validadas de canales con Poisson pura, **426** con la normal refinada y **356** con la mezcla que se usa.
+
+</details>
+
+<details class="bl-caso" id="ap-entropia">
+<summary>Apunte 6 · Entropía</summary>
+
+La **entropía** ([glosario](about.html#g-entropia)) mide cuánto se reparte algo entre categorías: $-\sum p\ln p$ con $p$ la parte en cada categoría, dividida por $\ln K$ para que el máximo sea 1. **$K$ no depende de la cuenta**: es el número de categorías que fija la regla.
+
+| Reparto | $K$ | Cálculo | Entropía |
+|---|---|---|---|
+| mitad y mitad | 2 | $-(\tfrac12\ln\tfrac12+\tfrac12\ln\tfrac12)/\ln2$ | 1 |
+| 90 % y 10 % | 2 | $-(0{,}9\ln0{,}9+0{,}1\ln0{,}1)/\ln2=0{,}325/0{,}693$ | 0,469 |
+| 90 % y 10 % | 5 | $0{,}325/\ln5=0{,}325/1{,}609$ | 0,202 |
+
+Con los mismos mensajes, un $K$ mayor da una entropía menor: por eso $K$ se fija en la regla y no se calcula de la cuenta. Con una sola categoría vale 0. Un caso real: los 41 mensajes de Cuenta ficticia A en 2 canales, 40 y 1, dan partes $(0{,}976;\ 0{,}024)$ y, con $K=5$, $0{,}114/1{,}609=0{,}071$. Cuando hay más categorías repartidas que $K$ (6 temas con $K=4$), la entropía pasa de 1 y se limita a 1 ([Variedad](#variedad)).
+
+</details>
+
+<details class="bl-caso" id="ap-leiden">
+<summary>Apunte 7 · Comunidades (Leiden)</summary>
+
+Una **comunidad** ([glosario](about.html#g-comunidades), [Leiden](about.html#g-leiden)) es un grupo de puntos de una red con **muchas líneas dentro y pocas hacia fuera**. En Amplitud cada canal es un punto y cada pareja validada ([FDR](#ap-fdr)), una línea, tanto más gruesa cuanta más evidencia ($-\log_{10}p$).
+
+**Ejemplo pequeño** (inventado): seis canales A, B, C y D, E, F; los tres primeros están unidos entre sí con líneas gruesas, los tres últimos también, y solo hay una línea fina entre C y D. La partición «{A, B, C} y {D, E, F}» tiene casi todas las líneas dentro de sus grupos: puntúa alta en **modularidad** (la medida de «más líneas dentro de las que habría si se repartieran al azar») y es la que el algoritmo elige.
+
+**Leiden** busca la partición de mayor modularidad con la garantía de que cada grupo es un conjunto conexo (mejora a Louvain, que a veces dejaba grupos partidos). Parte de un orden al azar, así que el resultado puede cambiar con la **semilla**: se repite 100 veces y se queda con lo que sale agrupado en la mayoría de las vueltas (**consenso**). En los datos, entre semillas el índice de Rand ajustado es 0,93 ([glosario](about.html#g-rand-ajustado)).
+
+</details>
+
+<details class="bl-caso" id="ap-cruzada">
+<summary>Apunte 8 · Validación cruzada</summary>
+
+La **validación cruzada** ([glosario](about.html#g-validacion-cruzada)) sirve siempre que algo se construye y luego se evalúa con los mismos datos: es como corregir un examen con las respuestas que ha escrito el propio alumno. La solución es **no evaluar con lo que se usó para construir**.
+
+**La idea con un ejemplo.** Diez cuentas, cinco partes de dos. Para medir a las cuentas 1 y 2 se construyen los ecosistemas **solo con las cuentas 3 a 10**; para las 3 y 4, con la 1, la 2 y la 5 a la 10, y así. Cada cuenta se mide con un mapa en el que ella no ha dibujado nada. Aquí son **cinco partes de cuentas repartidas por una función fija de su identificador** (el resto de dividir entre 5 un número sacado del md5 del id: sin relación con los datos y la misma de un día a otro; unas 29.000 cada una) y cada parte se mide con los ecosistemas de las otras cuatro (el 80 % de las cuentas).
+
+</details>
+
+<details class="bl-caso" id="ap-retest">
+<summary>Apunte 9 · Test-retest</summary>
+
+**La idea (test-retest, [glosario](about.html#g-test-retest)).** Si Amplitud describe un rasgo de la cuenta, debe salir parecido en dos momentos distintos. Un ejemplo con seis cuentas: su $Q_r$ en las semanas 1 a 3 es 0; 0,1; 0,3; 0,5; 0,8 y 1,0, y en las semanas 4 a 7 es 0; 0,4; 0,2; 0,6; 1,1 y 0,7. Los órdenes son (1, 2, 3, 4, 5, 6) y (1, 3, 2, 4, 6, 5): con $d$ = diferencia de rango (0, 1, 1, 0, 1, 1), Spearman = $1-\frac{6\cdot4}{6\cdot35}=0{,}89$. Y por **tercil** ([glosario](about.html#g-tercil)): cada pareja de cuentas contigua forma un tercio; la 2.ª y la 3.ª (b y c) cambian de tercil, las otras cuatro no: el 67 % se mantiene.
+
+El techo de un test-retest es el **ruido de muestreo**: si se parten al azar en dos mitades los mensajes de una misma cuenta, el Spearman no llega a 1 (en Amplitud, 0,64). Una estabilidad parecida a ese techo es lo mejor que se puede esperar.
+
+</details>
+
+<details class="bl-caso" id="ap-bootstrap">
+<summary>Apunte 10 · Bootstrap e intervalos de incertidumbre</summary>
+
+Un valor medido con pocos datos necesita un **margen**. Hay dos formas de darlo:
+
+1. **Bootstrap** ([glosario](about.html#g-intervalo-bootstrap)): se remuestrea con reemplazo los $u$ comentarios de la cuenta (por ejemplo, 3 comentarios: A, A, B puede dar A, A, A; A, B, B…), se recalcula el valor cada vez y se toman los extremos del 90 % central. Solo ve lo que ya hay: con 3 comentarios en un mismo canal siempre repite ese canal y da un intervalo de ancho 0 que **engaña**.
+2. **Intervalo creíble bayesiano** ([glosario](about.html#g-intervalo-creible)). Se supone que el reparto verdadero de los comentarios de la cuenta entre canales sigue una distribución **Dirichlet** que parte de una **previa** (lo que hace el conjunto, con un peso pequeño) y se actualiza con los comentarios de la cuenta: $a_c=u_c+0{,}1\,\phi(c)$. Con pocos datos manda la previa y el intervalo es ancho; con muchos, manda la cuenta.
+
+**Qué significa «90 %».** Un intervalo del 90 % debería contener el valor verdadero 9 de cada 10 veces. En la práctica se **comprueba su cobertura**: aquí, el bootstrap cubre el 65-82 % y el Dirichlet con peso 0,1 el 73-80 % ([tabla de calibración](#amplitud-incertidumbre)). Por eso se lee como orientación, no como garantía.
+
+</details>
+
+<details class="bl-caso" id="ap-gradual">
+<summary>Apunte 11 · Pertenencia gradual</summary>
+
+En una clasificación **dura**, cada elemento es de un grupo o de otro. En una **gradual**, cada elemento puede pertenecer en parte a varios: un número de 0 a 1 por grupo ([glosario](about.html#g-pertenencia-gradual)). Sirve para los casos de frontera: **un bar que no está en ningún barrio** se asigna según adónde van sus clientes el resto del tiempo (el ejemplo completo está en [Amplitud](#amplitud-gradual)).
+
+**Ejemplo pequeño** (inventado): un canal cuya audiencia hace el 90 % de sus otros comentarios en el ecosistema 1 y el 10 % en el 2, cuando el conjunto de todas las cuentas reparte a medias (50 % y 50 %). Afinidad con el 1: $\frac{0{,}9-0{,}5}{1-0{,}5}=0{,}8$; con el 2, 0 (va por debajo de lo normal). Queda un 0,2 «propio». En clasificación dura habría sido «del 1 o del 2», y con 0,9 frente a 0,1 se habría perdido el matiz de que no es del todo del 1.
+
+</details>
+
+## 8 · Historia y pilotos descartados {#historia}
+
+Lo que ya no es el método, para que no se confunda con él.
+
+**De la v3.5 a la v4 (19-11-2026).** La v3.5 tenía cuatro ejes (Variedad, Tono, Elaboración y Participación) y un quinto, Independencia, que **solo restaba**: nota = media de los cuatro menos la mitad de lo que faltaba a Independencia para 100. La v4 cambia todos los ejes, con el visto bueno del usuario, eje a eje:
+
+- **Variedad:** el reparto entre canales sale de «lo que ve» (se solapaba con Amplitud: 0,47) y los temas se clasifican también con embeddings.
+- **Tono:** solo cuentan los niveles claros ($u=0{,}5$, validado con la API).
+- **Elaboración:** mediana de palabras en lugar de media; riqueza solo con 100 palabras; razones validadas (sin años sueltos ni enlaces); en X, hilos como un solo mensaje.
+- **Participación:** la valoración a otras personas cuenta entera y el elogio al creador, la mitad; discrepar ya no resta.
+- **Independencia → Amplitud** y nota = media simple de los cinco, con letras por cortes fijos.
+
+Efecto, con 6.154 fichas puntuadas con las dos versiones (medianas v3.5 → v4): Variedad 56,6 → 55,8; Tono 50,8 → 76,8; Elaboración 58,6 → 48,3; Participación 39,5 → 37,8; Amplitud 41,1; nota 47,8 → 51,3. Letras A / B / C / D / E: v3.5 0 / 8,0 / 70,2 / 20,2 / 1,6 %; v4 0 / 20,8 / 63,8 / 15,2 / 0,2 %. Cambian de letra 2.313 cuentas (37,6 %), casi todas un escalón; solo por el nuevo Tono, el 21,6 %. Quitar la resta de Independencia sube la nota 3,8 puntos de media. Las cuentas de los casos: Cuenta ficticia A era 37,07 / 79,38 / 55,57 / 48,25 / (Independencia 95,95): nota 53,04, C; hoy 54,66, C. Cuenta ficticia B era 50,36, C; hoy 62,76, B. Con la v4.2: Cuenta ficticia A, 59,52 (C); Cuenta ficticia B, 58,16 (C).
+
+**De la v4.2 a la v4.3 (19-11-2026).** Amplitud cuenta también las respuestas de YouTube y deja sin dato solo a 14 cuentas con ficha (antes 727; [detalle](#amplitud-respuestas)); X sigue sin Amplitud por falta de datos ([detalle](#amplitud-x)). Para volver a la v4.2: poner `amp_respuestas = FALSE` en `.BL40()` (`R/botlab.R`) y relanzar `procesos/30_analizar/botlab_amplitud.R`.
+
+**v4.4 (20-11-2026, provisional).** Fusión dinámica de ecosistemas (`amp_fusion = 0,5`): con los datos de hoy no une ninguno y la Amplitud no cambia ([detalle](#amplitud-fusion)). Para desactivarla: `amp_fusion = NULL`.
+
+**v4.6 (20-11-2026).** Tras revisar a mano dos perfiles (el diagnóstico completo está en `notas/plan_botlab.md`). Sobre la v4.5: (1) **Tono**: tres léxicos de desprecio, humillación y castigo dan un peso mínimo al mensaje ([detalle](#tono)); (2) **razones estrictas**: sin @menciones ni #etiquetas, cifra con unidad, decimal o %, un conector no cuenta en una pregunta corta y mínimo de 8 palabras ([detalle](#elaboracion)); (3) los **mensajes repetidos literalmente cuentan una vez** en Elaboración; (4) **pesos de Elaboración 30/10/25/35**; y, en la escritura cuidada (`regla:lenguaje-v3`), (5) 3 emojis o más, o 20 palabras o más sin puntuación, y (6) dos faltas nuevas ya no dan un mensaje cuidado. No se aplicaron: escalar el lenguaje por la longitud del mensaje (lo sustituye el cambio de pesos, más suave), una tolerancia de una falta leve por cada 40 palabras (40 % de falsos positivos con palabras coloquiales que el diccionario no conoce) y reescalar la dispersión de Variedad (en estudio). Antes y después con los mismos datos (7.116 cuentas con huella; las fichas de después incluyen ya cuentas y canales nuevos, así que sus totales no coinciden con estos): Elaboración, mediana 58,4 → 53,3; Tono 79,0 → 78,6; nota 57,7 → 56,7; letras A/B/C/D/E 71/2.918/3.702/418/4 → 44/2.718/3.837/511/3; 497 cuentas cambian de letra (421 bajan, 76 suben). Para volver a la v4.5: en `.BL40()`, `elab_pesos = c(longitud = 0.20, riqueza = 0.10, razones = 0.20, lenguaje = 0.50)`, `razon_estricta = FALSE`, `elab_dedup = FALSE` y `tono_lex = numeric(0)`; en `modelo/botlab/lenguaje_params.csv`, `emojis_max` y `sin_punt_pal` a 0, y quitar las dos últimas filas de `lenguaje_faltas.csv`; relanzar `procesos/30_analizar/botlab_lenguaje.R` y exportar.
+
+**v4.21 (24-11-2026, `regla:sociescore-v4.21`, aprobada por el usuario).** Tras revisar 12 afectados por la v4.20, 5 eran agradecimientos casi iguales a un canal, sobre todo con 10 a 19 mensajes. Cambio: el tope por repetición pide 20 mensajes con texto (`rep_n = 20`; v4.20: 10). **Antes y después (8.681 perfiles):** 41 salen del tope y suben de letra (E→C 21, E→D 19, E→B 1; 41 en la simulación); letras A/B/C/D/E 2/810/5.122/2.570/176 → 2/811/5.143/2.589/135 (8.680 perfiles con nota; 29 llevan ahora la etiqueta). Para volver a la v4.20: `rep_n = 10` en `.BL40()` y reexportar.
+
+**v4.20 (24-11-2026, `regla:sociescore-v4.20`, aprobada por el usuario).** Tras ver un perfil que repetía el mismo mensaje con un corazón más cada vez (37 mensajes, 31 en una hora) y sacaba D: sus ejes de Variedad, Elaboración, Participación y Amplitud eran muy bajos, pero Tono (95,7) aportaba 19 puntos y la nota no bajaba de 20. Cambio: con 10 mensajes con texto o más y `autorep` de 0,9 o más, la nota no pasa de 19,99 (E), salvo en canales públicos (`rep_tope = 19.99`, `rep_min = 0.9`, `rep_n = 10`); la ficha dice «repite el mismo mensaje». **Antes y después (8.681 perfiles):** 65 bajan de letra (C→E 34, D→E 28, B→E 3), ninguno sube; letras A/B/C/D/E 2/813/5.156/2.598/111 → 2/810/5.122/2.570/176 (8.680 perfiles con nota; 71 llevan la etiqueta, 6 ya eran E). Revisados 12 al azar: 7 repiten una consigna o un texto pegado, 5 son agradecimientos casi iguales a un canal (el techo de arriba). Descartado: puntuar el ritmo o los horarios (poco fiable: hay quien comenta en ráfagas) y un umbral de 0,7 (afectaría a 80). Para volver a la v4.19: `rep_tope = NULL` en `.BL40()` y reexportar.
+
+**v4.19 (24-11-2026, `regla:sociescore-v4.19`, aprobada por el usuario).** Tras revisar dos perfiles. (1) Un mensaje con «MARIKONA» (insulto homófobo con k) y una frase de «limpieza» salía sin marca y pesaba 0 en Tono: el léxico solo tenía la grafía con c. Cambio: «marikon*» en los léxicos de odio por identidad y de descalificación, y «limpie aquello» en el de deshumanización. (2) La A solo la sacaban 3 perfiles de 8.680 y una era un canal con solo 3 ejes (sin Variedad ni Amplitud), porque los ejes vacíos no restan. Cambio: la A exige 4 ejes con dato (`a_ejes_min = 4` en `.BL40()`; con 3, la letra más alta es B). **Antes y después (8.681 perfiles):** cambia el Tono de 1 perfil (84,7 → 72,9; nota 64,6 → 62,3, sigue en B) y la letra de 1 (A → B, el canal de 3 ejes); letras A/B/C/D/E 3/812/5.156/2.598/111 → 2/813/5.156/2.598/111 (8.680 perfiles con nota). Falsos positivos: 2 mensajes con «marikon*» en toda la base (ambos insultos); «limpie aquello», 1 (no cambia nada: tiene más de 40 palabras). Descartado: «que se limpie» (casi todo inocuo). Para volver a la v4.18: quitar las líneas v4.19 de los tres léxicos y `a_ejes_min = 3`, y reexportar.
+
+**v4.18 (24-11-2026, `regla:sociescore-v4.18`, pedido por el usuario).** Tras ver un mensaje marcado «ataque a la persona» por «aprende a leer» («por criticar a uno no defiendo a otro sabelotodo estoy diciendo que los 2 no lo han hecho bien aprende a leer un poco, te pierde el fanatismo»): el léxico marcaba la fórmula aunque el mensaje era una defensa con su propia postura. Cambio: un mensaje que solo lleva la marca de ataque y conserva al menos 20 palabras propias (10 si da razones) que son el 60 % o más del mensaje se llama «réplica con descalificación» y su peso de Tono no pasa de 0,5 (`replica_pal`, `replica_pal_razon`, `replica_frac`, `replica_peso`). **Antes y después:** 100 mensajes de 214 candidatos cambian de etiqueta, 11 perfiles cambian de Tono, 0 de letra. Para volver a la v4.17: `replica_pal = 0` en `.BL40()` y reexportar.
+
+**v4.17 (24-11-2026, `regla:sociescore-v4.17`, pedido por el usuario).** Tras revisar un perfil con 23 mensajes, una amenaza velada («ten cuidado, que cualquier noche te puedes encontrar a alguien que te de lo que buscas») y nota B (65,1): Tono medía la *frecuencia* de mensajes hostiles (3 de 23: techo 84) y no la *gravedad*. Cambio: un mensaje grave (amenaza velada, o violencia, amenaza o deshumanización con peso ≥ 1 dirigida a otro perfil, fuera de citas y de consignas) limita Tono a 40 (`grave_tono`, `grave_peso`, `grave_dirigido`; léxicos nuevos `lexico_velada.txt` y `lexico_consigna.txt`). **Antes y después (8.681 perfiles):** 9 perfiles bajan de Tono, 4 de letra (B→C 3, C→D 1), ninguno sube; mediana de la nota 45,381 → 45,377. El perfil de partida pasa de 65,1 a 57,3 (C). **Descartado:** contar cualquier mensaje con una palabra de los léxicos (215 perfiles y 62 letras, con muchos falsos positivos: «de rodillas», «iban a morir», «darle una oportunidad»); exigir 2 mensajes graves (solo 2 letras); techo de nota 59,99 (sin efecto sobre esta población: las mismas 4 letras); techo de 50 (el caso de partida queda en 59,3). Para volver a la v4.16: `grave_tono = NULL` en `.BL40()` y reexportar.
+
+**v4.16 (24-11-2026, `regla:sociescore-v4.16`, pedido por el usuario).** Tras revisar un perfil con 21 mensajes de los que solo 2 tenían texto (el resto, emojis y palabras sueltas) y Variedad 58: «lo que dice» medía emojis y el suavizado, con $n=2$, dejaba el eje casi en la media de la población (con 0 mensajes con texto, exactamente en la media). Cambio: con menos de 10 mensajes con texto (3 palabras o más), Variedad no se puntúa y la ficha pone «sin texto suficiente», igual que Tono (`var_min_texto`). **Antes y después (8.680 perfiles):** 1.060 pierden Variedad (sin dato: 17 → 1.077), todos conservan nota (quedan tres ejes); cambian de letra 232 (2,7 %: 132 de C a D, 79 de D a E, 21 suben); mediana de Variedad 55,6 → 56,0 y de la nota 45,6 → 45,4. El perfil de partida pasa de 51,0 a 48,8 (C). Los perfiles con texto no cambian. **Techo:** el corte de 10 mensajes es el de Tono; entre 10 y 20 mensajes con texto sigue el suavizado hacia la media.
+
+**v4.15 (24-11-2026, `regla:autorepeticion-v3`, pedido por el usuario).** Tras revisar a mano un perfil con 25 mensajes cortos, casi todos del mismo tipo de insulto («delincuentes PP VOX», «rata», «burro») repartidos por 19 vídeos, y Variedad 80,9 (percentil 98): la dispersión valía 0,997 porque los mensajes cortos casi no repiten palabras exactas. Corrección: repetición de fondo ([detalle](#variedad)). **Medido en copia** (7.617 perfiles con 10 mensajes de texto o más; el resto no cambia): ningún perfil sube; mediana de la variación $-0{,}16$ (casi todo es el suavizado hacia una media algo menor) y percentil 95 de $-2{,}4$ puntos; 434 perfiles (5,7 %) bajan 2 puntos o más, 182 bajan 5 o más y 80 bajan 10 o más. Letra: 60 de 8.681 cambian (0,7 %; 49 de C a D, 9 de B a C, 2 de D a E); la mediana de la nota global se mueve 0,03 puntos. Perfil de partida: Variedad 80,9 a 66,8 (percentil 98 a 78), nota 53,1 a 50,3 (sigue en C); lo que le queda sale de sus 11 canales y 19 vídeos, que son variados. Cinco perfiles de control con mensajes largos y variados: de $-0{,}03$ a $-0{,}77$ puntos, sin cambio de letra. Revisión a mano de 20 mensajes de los perfiles que más bajan: todos eran descalificación suelta o copias; ninguno argumentaba. **Techo:** el léxico es una lista cerrada y ampliable; un insulto que no esté en ella no se agrupa, y la repetición de fondo no distingue una consigna compartida de una coincidencia.
+
+**v4.12 (21-11-2026, `regla:sociescore-v4.12`).** Sobre la v4.11, un cambio en Tono, sin pesos nuevos entre ejes: léxico de descalificación personal y apodos despectivos nuevos (peso 0,5, menos de 40 palabras, `tono_lex_pal`), sin «hipócrita». Se midió sobre todas las cuentas: unas 116 con Tono que cambia, 16 letras que empeoran y ninguna que mejora; lectura a mano de 10 casos (variante con «hipócrita»): 6 justos, 2 dudosos y 2 falsos positivos, ambos por «hipócrita». Deshacer: quitar `denigra` y `apodo_nuevo` de `tono_lex`.
+
+**v4.11 (21-11-2026, `regla:sociescore-v4.11`).** Tras revisar a mano el perfil Cuenta ficticia AB (Variedad 66, Participación 80 y Tono 82 con mensajes casi todos eslóganes en mayúsculas y cadenas de emojis) y el perfil Cuenta ficticia AC, cuatro cambios generales, sin pesos nuevos entre ejes y cada uno con su parámetro: (1) **Amplitud**: los ecosistemas cuya semejanza $S$ llega a 0,5 se unen en uno (`amp_fusion_s = 0,5`; el mapa pasa de 4 a 3 ecosistemas); (2) **Tono**: se mide sobre los mensajes evaluables y se añaden léxicos de odio por identidad, de apodos despectivos y de emojis de desprecio, y un mensaje de solo emojis de desprecio cuenta solo si va dirigido (`tono_eval`, `tono_emoji`, `tono_emoji_dirigido`); (3) **Participación**: un mensaje con más emojis que palabras no cuenta como diálogo ni como valoración (`part_emoji`); (4) **Variedad**: no pasa de $100\cdot(0{,}3+d)$ con $d$ = lo que dice (`var_cap = 0,3`). Probado y descartado: mínimo de 6 palabras y valoración al 20 % en Participación, medias geométrica o armónica en Variedad, rampa de Tono más dura y suma de probabilidades (recalibraciones que mueven a casi todas las cuentas). **Antes y después con las mismas cuentas** (A/B/C/D/E): **6/1.228/5.305/1.450/16 → 4/852/5.001/2.123/25**; 1.120 cambian de letra, 1.095 a la baja y 25 al alza. Cuenta ficticia AB pasa de 57,3 a 45,8 (C) y Cuenta ficticia AC de 56,6 a 37,0 (D). Límite: Tono sigue sin medir la crítica dura sin insulto ni algunos apodos y descalificaciones suaves, y la hostilidad que el clasificador no ve (en Cuenta ficticia AB, 5 de unos 12 mensajes hostiles). Deshacer: `amp_fusion_s = NULL`, `tono_eval`, `tono_emoji` y `tono_emoji_dirigido` a FALSE, `part_emoji = FALSE`, `var_cap = NULL`, quitar `odio_identidad` y `apodo` de `tono_lex`, y exportar otra vez.
+
+**v4.9 (21-11-2026, `regla:sociescore-v4.9`).** Tras revisar los máximos de Variedad y Amplitud (con la v4.8 el 27 % de las cuentas sacaba 100 en Amplitud y el máximo de Variedad se alcanzaba con dos tipos de canal y tres temas). Sobre la v4.8, dos parámetros: **Variedad**: $K$ de tipos de canal de 2 a 3 y de temas de 3 a 5 (`k_tipos = 3`, `k_temas = 5`; [detalle](#variedad)); **Amplitud**: umbral de $Q_r$ de 0,5 a 0,75 (`amp_umbral = 0,75`; [detalle](#amplitud-eje)). Probado y descartado: temas con $K=8$ (ninguna cuenta con 30 mensajes llega a 90 y castiga tener pocos mensajes con tema), concentración en pocos vídeos desde 0,3, umbral 1,0 (0,5 % llega a 90) y umbral 0,75 con más suavizado. **Antes y después con las mismas 7.993 cuentas con nota** (A/B/C/D/E): **23/2.375/4.723/865/7 → 6/1.227/5.296/1.448/16**; **1.783 cambian de letra, todas a la baja** (B→C 1.165, C→D 592, A→B 17, D→E 9). Nota media 53,75 → 49,44; Variedad media 66,5 → 56,7 y Amplitud 52,6 → 41,2. Cuentas con 90 o más: Variedad 4,4 % → 0,1 % y Amplitud 7,8 % → 1,8 % (con 30 mensajes o más: 11,1 % → 0,5 % y 27,6 % → 11,0 %). **Casos publicados** (nota, v4.8 → v4.9): Cuenta ficticia Z 60,5 B → **55,6 C** (Variedad 80,9 → 74,3 y Amplitud 96,2 → 78,5); Cuenta ficticia AA 65,2 B → **60,2 B** (a 0,2 de la C; Variedad 82,1 → 72,3 y Amplitud 91,2 → 76,1). Referencias: Cuenta ficticia L 80,5 A → **75,3 B**; Cuenta ficticia M 73,5 B → **66,0 B**; Cuenta ficticia N 76,6 B → **72,8 B**. Lectura a mano de 10 cuentas que bajan con cada cambio: Amplitud, 8-9 justas (36 de 45 comentarios en un solo canal con 95 de Amplitud pasan a 66-72); Variedad, unas 6 justas y 4 por el tope del tamaño de la muestra de temas. Para volver a la v4.8: `k_tipos = 2`, `k_temas = 3` y `amp_umbral = 0.5` en `.BL40()` (R/botlab.R); copias previas en `procesos/90_mantener/_copias/2026-11-21_sociescore_v49/`; la Amplitud se rehace con `Rscript procesos/30_analizar/botlab_amplitud.R` y los perfiles, en la siguiente exportación.
+
+**v4.8 (21-11-2026, `regla:sociescore-v4.8`, `regla:lenguaje-v3.2`).** Tras revisar a mano dos perfiles (Cuenta ficticia Z y Cuenta ficticia AA: el primero con Tono 85 pese a «salís ardiendo», «algunas ostias» y un insulto por origen; el segundo con Elaboración 50 y Participación 77 pese a escribir mal y tener el 20 % de mensajes hostiles). Sobre la v4.7, **en una sola exportación**: (1) **Tono**: léxico de insulto (`lexico_insulto.txt`, peso mínimo 1) y `peso_cpu` rehecho con todos los mensajes ([detalle](#tono)); (2) **Participación constructiva**: un hilo que solo sostienen mensajes hostiles ya no cuenta (`dial_host = 0`) y un mensaje hostil no suma en mensajes por hilo ni como valoración ([detalle](#participacion)); (3) **Elaboración**: puntuación más estricta (`regla:lenguaje-v3.2`: «?» «!» «:» pegados y 12 palabras sin signos), riqueza corregida por longitud y, sobre todo, **en la longitud y las razones un mensaje no cuidado cuenta la mitad** (`elab_cuidados = 4`, `elab_mal = 0,5`; [detalle](#elaboracion)); (4) **Amplitud**: el insulto sin argumento (menos de 40 palabras) en canales de fuera del ecosistema principal de la cuenta no cuenta (`amp_hostil`; [detalle](#amplitud)); (5) **Variedad con tipos, temas y lo que dice a partes iguales** (un tercio cada uno; antes 30/40/30). **No se aplicó** la Variedad por dominios de cada mensaje (probada con qwen3:8b: mueve 1.250 letras, casi todas a la baja, por un sesgo de la recogida —el 72 % de los mensajes con dominio son de política—) ni un cuarto componente («lo que lee o ve»: las suscripciones de particulares son categorías especiales de datos y X no es viable por coste; pendiente de jurídico y de un piloto). **Antes y después con las mismas 7.993 cuentas con nota** (A/B/C/D/E): **71/3.551/3.960/408/3 → 23/2.375/4.722/866/7**; **1.798 cambian de letra (1.767 bajan y 31 suben**: B→C 1.251, C→D 462, A→B 48, C→B 29). Nota media 58,1 → 53,8. Medias por eje: Variedad 66,9 → 66,5, Elaboración 53,5 → 43,5, Participación 45,7 → 39,9, Amplitud 55,3 → 52,6; Tono 71,8 → 69,0 (medido en la prueba previa, 1.985 cuentas cambian). **Casos** (Variedad · Tono · Elaboración · Participación · Amplitud = nota; antes → ahora, publicado): Cuenta ficticia Z 82,6 · 85,2 · 40,4 · 37,8 · 96,2 = 68,5 B → 80,9 · 67,8 · 21,0 · 36,6 · 96,2 = **60,5 B**; Cuenta ficticia AA 83,3 · 57,5 · 50,1 · 77,2 · 91,1 = 71,8 B → 82,1 · 40,0 · 37,8 · 74,8 · 91,2 = **65,2 B**. Referencias bien valoradas: Cuenta ficticia L 81,5 A → **80,5 A**; Cuenta ficticia M 79,2 B → **73,5 B** (su Amplitud baja de 85,9 a 78,8 por el recálculo y por insultos en otros canales); Cuenta ficticia N 82,3 A → **76,6 B** (Participación 82,8 → 63,5: contaba como valoración elogios irónicos dentro de ataques). **Por qué siguen en B Cuenta ficticia Z y Cuenta ficticia AA:** el 40 % de su nota sale de Variedad y Amplitud (82 y 96; 82 y 91), que miden dispersión por canales y temas y no la calidad de lo escrito; no se tocaron ahora. **Lectura:** el SOCIESCORE describe los mensajes, no a la persona, y estos dos perfiles comentan en muchos canales. Para volver a la v4.7 basta con los parámetros de `.BL40()` (`tono_lex` sin `insulto`, `part_constr = FALSE`, `dial_host = 0,5` en `.BL35()`, `riqueza_k = 0`, `elab_cuidados = 0`, `amp_hostil = FALSE`, `var_pesos = c(0.3, 0.4, 0.3)`) y `modelo/botlab/lenguaje_params.csv` (`sin_punt_pal` 20, `pegado_ext` 0); copias previas en `procesos/90_mantener/_copias/2026-11-21_sociescore_v48/`.
+
+**v4.7 (20-11-2026, `regla:sociescore-v4.7`).** A partir de la revisión de un tercer perfil. Sobre la v4.6.1: **techo de 55 en Elaboración para las cuentas con menos del 15 % de mensajes cuidados** (la versión suave de las dos propuestas; la otra, el lenguaje como multiplicador, no se aplicó). Antes y después con los mismos datos (7.458 cuentas, exportación de las 13:14 y de las 14:06; solo cambia Elaboración): **380 cuentas tocadas (5,1 %)**, con una bajada mediana de 4,6 puntos (máximo 11,7; su Elaboración mediana pasa de 59,5 a 54,9); Elaboración, mediana de la población 53,51 → 53,43; nota, mediana 57,03 → 56,99; letras A/B/C/D/E 53/2.893/3.996/510/3 → 52/2.881/4.005/513/4; **19 cuentas cambian de letra, todas bajan** (13 de B a C, 4 de C a D, 1 de A a B y 1 de D a E). El tercer perfil (Cuenta ficticia AD) baja de 64,1 a 54,9 en Elaboración y de 56,5 a 54,6 en la nota, y sigue en C; los otros dos perfiles revisados (Cuenta ficticia E y Cuenta ficticia C) no cambian, porque escriben con más cuidado. Cuidado: el techo no distingue faltas por brevedad y registro coloquial de faltas por descuido, y un 55 es solo un tope, no una puntuación. Para volver a la v4.6.1: `elab_techo = NULL` en `.BL40()` (`R/botlab.R`) y reexportar los perfiles (≈ 25 min con 12 núcleos).
+
+**v4.6.1 (20-11-2026, `regla:lenguaje-v3.1`).** Revisión de un tercer perfil. Solo cambia el lenguaje (euskera como otra lengua, «a» por «ha», 23 palabras correctas añadidas; [detalle](#qué-es-un-mensaje-cuidado)): Elaboración mediana 53,3 → 53,5 y 17 cuentas cambian de letra (15 suben). El perfil revisado no se mueve (Elaboración 63,8 → 64,1): sus errores ya le daban casi 0 en «escribir sin faltas» (1 mensaje cuidado de 25) y lo que le sube la Elaboración es la longitud (39 palabras de mediana, el doble del máximo) y dar razones (65 % de sus mensajes). **Propuestas sin aplicar** (criterio): (1) el lenguaje como multiplicador, Elaboración × (0,5 + 0,5 × parte de mensajes cuidados / 0,75): mediana 53,5 → 40,2, 821 cuentas bajan de letra, el perfil pasa de 64,1 a 36,2; (2) **Variedad temática**: medir la variedad de dominios de lo que dice cada mensaje (política, energía, naturaleza, motor, deporte, ciencia, tecnología, cultura, salud, economía, educación, ocio, religión), en lugar de los temas del vídeo (todos subtemas políticos). Solo mide lo que la cuenta dice **en los canales recogidos**, que son sobre todo de actualidad política (el 92 % de los mensajes con dominio son de política), no en toda su actividad; por eso se suavizaría hacia la mezcla de dominios de los canales donde comenta y exigiría un mínimo de 5 mensajes con dominio. Prototipo y números en `notas/plan_botlab.md`.
+
+**v4.5 (20-11-2026).** Amplitud graduada: la semejanza entre agrupaciones es el coseno de sus perfiles de audiencia y no 0 ([detalle](#amplitud-graduada)). Mediana de Amplitud 53,7 → 48,6, nota 58,5 → 57,7 y 359 cuentas cambian de letra. Para volver a la v4.4: `amp_s = "cero"` en `.BL40()`.
+
+**De la v4 a la v4.1 y la v4.2 (19-11-2026).** Se señaló que la selección de canales y medios era sesgada hacia temas polarizados (la nota era baja para todos y nadie llegaba a la A) y pidió: (1) que la valoración al creador valga igual que a otra persona; (2) premiar el uso correcto del lenguaje en Elaboración, sin castigar a redes de mensajes cortos como X; (3) máximos alcanzables, con criterio escrito y no mirando el reparto (2 tipos de canal y 3 temas, 20 palabras, 1 de cada 3 mensajes con razón, riqueza fija, diálogo en 1 de cada 3 hilos); y (4) cortes de letra sin tocar. La v4.1 midió el lenguaje con una media de señales; cuando se señaló un perfil mal escrito con Elaboración 71, se vio que esa media era demasiado blanda y que la longitud dominaba: la v4.2 cuenta la **proporción de mensajes cuidados** (con señales nuevas: minúscula tras punto, espacio antes de signos, falta de ¿ ¡, mayúsculas indebidas, errores típicos) con peso 50 % (20/10/20/50), decidido por el principal. Efecto en la población (6.600 cuentas de YouTube): medianas Variedad 55,8 → 66,4; Tono 76,8 (igual); Elaboración 48,3 → 58,3; Participación 37,8 → 48,9; Amplitud 41,1 → 59,8 (esta, por pasar a ecosistemas con `igraph`); nota 51,3 → 58,9; cuentas en A, de 0 a 0,7 %; en B, del 20,8 % al 45,1 %. El perfil que motivó el cambio pasó de Elaboración 71 a 59. **La A es alcanzable** (cinco perfiles ideales sintéticos entre 88 y 94) y **los umbrales fijos no se mueven al ampliar la muestra, mientras que los percentiles sí**.
+
+### Independencia por texto → aviso de coincidencia
+
+<details class="bl-caso">
+<summary>El eje Independencia (regla v3.3): componentes y por qué apenas distinguía</summary>
+
+**Qué medía:** si lo que escribe coincide con lo que escriben otras cuentas. 100 = «sin rastro», sin suavizar y con 10 mensajes con texto como mínimo; la pérdida crecía en línea con las coincidencias (v3.3, 16-11-2026):
+
+$$I=100\,(1-\text{pérdida})$$
+
+$$\text{pérdida}=\frac{0{,}40\cdot\text{arg}+0{,}30\cdot\text{frases}+0{,}30\cdot\text{equiv}}{\text{suma de los pesos presentes}}$$
+
+Cada componente es $\operatorname{rampa}(\text{parte afectada};\,0;\,0{,}20)$:
+
+- arg (argumentario): parte de sus mensajes con una frase de 5 palabras que 5 cuentas o más escriben en una ventana móvil de 14 días (sin titulares).
+- frases (frases compartidas): parte de sus frases propias idénticas en 5 cuentas o más (si tiene menos de 10 frases, no se calcula).
+- equiv (equivalentes por significado): parte de sus mensajes **equivalentes por significado** a los de otra cuenta en cualquier vídeo y en 14 días (modelo multilingual-e5, coseno $\ge0{,}94$, sin contar cortesías; [embeddings](about.html#g-embeddings)).
+
+**Por qué apenas distingue entre cuentas** (cifras de las 5.040 cuentas con Independencia, 19-11-2026):
+
+- El 48,5 % tiene exactamente 100 y el 83,7 % tiene 80 o más; la mediana es 96,2 y el p10, 72,9. Por decenas, de 0-9 a 90-99: 4, 0, 7, 29, 19, 131, 109, 522, 966 y 807 cuentas, y aparte 2.446 con 100: una pared a la derecha.
+- arg es mayor que 0 en el 15,2 % de las cuentas, frases en el 0,5 % (y no se puede calcular en 945) y equiv en el **45,5 %**. Casi todo el descuento viene de equiv, y entre las cuentas con equiv mayor que 0 la mediana es 0,42: un 8 % de sus mensajes.
+- Parte de ese 45,5 % es **azar de volumen**: con 419.000 comentarios de 169.000 cuentas, encontrar *algún* mensaje parecido de otra cuenta es fácil. Lo muestra que el porcentaje de cuentas con equiv mayor que 0 crece con los mensajes: 35 % con 10-14 mensajes con texto, 49 % con 15-24, 61 % con 25-49 y 78 % con 50 o más. En cambio **no** depende de lo cortos que sean sus mensajes (correlación de Spearman entre palabras por mensaje y equiv: $-0{,}03$), así que la sospecha de que «comentarios cortos y genéricos» lo explican no la sostienen los datos de la cuenta entera (queda sin mirar, mensaje a mensaje, qué tienen en común los equivalentes).
+- La rampa del 20 % hace el resto: con $n=10$, un mensaje equivalente ya cuesta 15 puntos de Independencia (con las tres componentes presentes; sin frases, que no se calcula en 945 cuentas, cuesta 21). En la nota v3.5 la resta era la mitad: 7,5 puntos.
+
+Conclusión honesta: la Independencia publicada separa bien a quien tiene **mucho** rastro de quien no tiene ninguno, pero en el medio mide sobre todo cuánto escribe la cuenta. No se publica percentil mientras más de la mitad de las cuentas saquen 100; hoy el 48,5 % queda por debajo de la mitad y por eso la ficha sí lo muestra.
+
+**Decisión (19-11-2026, usuario):** Independencia deja de ser un eje porque apenas aporta, y la coincidencia de textos pasa a **aviso de ficha con pruebas** ([sección 5](#ficha)). Amplitud ocupa su lugar en la nota.
+
+</details>
+
+### El piloto de co-reacción y sincronía (descartado)
+
+Antes de Amplitud se probó otra forma de medir independencia: no por **lo que escribes**, sino por **a qué reaccionas y cuándo**. Era un piloto exploratorio (`regla:independencia-v4`, que **no debe confundirse con el SOCIESCORE v4**) y **se descartó**: discriminaba menos que la Independencia por texto, medía otra cosa y sus datos tenían un sesgo de muestreo que no se podía quitar. Lo que dejó es la maquinaria (proyección validada, FDR, BiCM, comunidades), que Amplitud reutiliza con canales en lugar de cuentas.
+
+- Cubría YouTube: 10.848 cuentas (el 7,5 % de 144.829) llegaban al mínimo de 5 vídeos distintos; el 92,5 % quedaba sin datos.
+- **No discriminaba:** el 99,8 % de las cuentas sacaba 100 y solo había 2 valores (0 y 100); la correlación con la Independencia por texto era 0,01: miden cosas distintas.
+- **Solo veía los primeros minutos** de cada vídeo y el 83 % de las parejas validadas lo era por un solo canal (seguidores de un creador): sin identidad de las personas no se puede separar coordinación de afinidad. **En ninguno de los diez casos revisados se podía afirmar coordinación.**
+- Por eso la pregunta pasó a **dónde** comenta una cuenta (Amplitud) y no a **cuándo**.
+
+<details class="bl-caso">
+<summary>Detalle técnico del piloto: diseño, popularidad, comunidades, sincronía, resultados y diez casos</summary>
+
+**Símbolos propios del piloto.**
+
+| Símbolo | Significado |
+|---|---|
+| $N,\ a,\ b,\ k,\ \lambda$ | vídeos de la muestra, de cada cuenta y en común; $\lambda=ab/N$ |
+| $\Delta,\ S,\ S_0,\ L,\ n_v$ | ventana de sincronía, vídeos con sincronía y su valor al barajar, barajados y vídeos distintos de la cuenta |
+
+**El diseño.**
+
+La Independencia por texto mira **el texto**: si lo que escribes se parece a lo de otras cuentas. La medida nueva mira **a qué reaccionas**: en qué vídeos, de qué canales y en qué momento. Dos cuentas que comentan los mismos vídeos, y además lo hacen casi a la vez una y otra vez, se parecen en conducta aunque cada una escriba con sus palabras. El diseño tiene cuatro pasos y solo el último resta:
+
+1. una tabla cuenta × vídeo con la hora del comentario;
+2. para cada pareja de cuentas, un test que dice si coinciden en más vídeos de los que daría el azar (**proyección validada**: Tumminello, Miccichè, Lillo, Piilo y Mantegna, 2011, *Statistically validated networks in bipartite complex systems*, PLoS ONE 6(3): e17994, acceso abierto);
+3. grupos con las parejas validadas (**comunidades de audiencia**): describen, **no penalizan**;
+4. **sincronía**: coincidencias en una ventana corta que se repiten en vídeos distintos y superan lo que saldría barajando las horas. Es lo único que resta.
+
+Cubre YouTube. X queda fuera: el proyecto solo tiene 2.122 publicaciones de X de 775 autores, de las que 650 distintas son aquello a lo que responden: una matriz demasiado vacía para un test por parejas.
+
+El test hipergeométrico por pareja está explicado en el [apunte sobre probabilidad y valor p](#ap-probabilidad), y la corrección por muchas parejas en el de [FDR](#ap-fdr). En el piloto se aplicó con $N=1.504$ vídeos y $a$, $b$ de 5 a 93 vídeos por cuenta ([glosario](about.html#g-test-hipergeometrico)).
+
+**Popularidad: dos formas de tenerla en cuenta.** La variante A es la hipergeométrica; la B, el BiCM ([apunte](#ap-bicm)), con $E=94.071$ celdas.
+
+| | A. Hipergeométrica | B. BiCM |
+|---|---|---|
+| Parejas validadas (de 1.736.495 probadas, FDR 1 %) | 374.637 (21,6 %) | **20.517** (1,2 %) |
+| Cuentas con alguna pareja validada (de 10.848) | 10.138 (93 %) | **3.428** (32 %) |
+| Correlación de Spearman entre su grado en la red y su actividad | 0,53 | **0,37** |
+| Parejas validadas cuyos vídeos comunes están todos entre el 5 % más popular | 21,9 % | **11,3 %** |
+
+Las 20.517 de B están todas dentro de las 374.637 de A: B solo quita. **Discrimina mejor B**, por tres razones: valida 18 veces menos parejas; no etiqueta a casi todas las cuentas como «emparejadas» (93 % frente a 32 %); y depende menos de cuánto comenta una cuenta (0,37 frente a 0,53). Es un criterio indirecto: no hay una verdad con la que medir el acierto. Una comprobación de que lo validado no es ruido: se partieron los vídeos al azar en dos mitades; de las 68.522 parejas validadas (con A) en la mitad 1, el 62,8 % vuelve a coincidir en algún vídeo de la mitad 2, frente al 45,6 % de todas las parejas con 2 coincidencias o más en la mitad 1. Hay señal, pero modesta.
+
+**Comunidades de audiencia.**
+
+Con las parejas validadas por B se construye una red (cada pareja pesa $-\log_{10}p$) y se buscan comunidades con **Louvain** ([glosario](about.html#g-comunidades)). Salen 200 comunidades; **57 tienen 3 cuentas o más** y reúnen 3.142 cuentas (29 % de las 10.848). Las diez mayores: 842, 651, 559, 360, 196, 99, 84, 73, 33 y 30 cuentas. En las nueve mayores, **entre el 64 y el 86 % de lo que comentan sus cuentas está en un solo canal**, y el 83 % de las parejas validadas lo son por vídeos de un único canal: son **la audiencia de un mismo creador**, no grupos que se ponen de acuerdo. Se describen y no restan nada.
+
+**Sincronía.**
+
+Dentro de las parejas validadas se mira si comentan **casi a la vez** en vídeos distintos.
+
+- **Ventana $\Delta$ a partir de los datos.** La regla de CooRnet (Giglietto et al., 2020: la mediana del tiempo entre el 1.º y el 2.º que comparten, en el 10 % de contenidos más rápidos) da **0 s**, un valor degenerado: los comentarios van a segundos (el 88 % de los vídeos tiene una mediana de 10 s o menos entre comentarios consecutivos). Se tomó entonces la ventana donde lo observado más supera a lo barajado: con 3 s, el 17,7 % de las coincidencias de horas de parejas validadas cae dentro, frente al 14,7 % al barajar (razón 1,21, $z=34$). Más allá de 5 minutos no hay diferencia.
+- **Barajado** ([glosario](about.html#g-barajado)): se reordenan al azar las horas de los comentarios **dentro de cada vídeo**, de modo que cada cuenta conserva sus vídeos, y se cuenta lo mismo. Se repite $L=3.000$ veces.
+- **Vídeos con sincronía $S$ de una cuenta:** los vídeos distintos donde comenta a menos de $\Delta=3$ s de una pareja validada **que lo repite en 2 o más vídeos**. $S_0$ = su media al barajar. Es significativa si $p\le0{,}01$ y pasa FDR (q = 0,05) entre las 1.719 cuentas que tienen alguna coincidencia. Con $L=400$ ninguna pasaba, por falta de resolución (el menor $p$ posible es 1/401); por eso se subió a 3.000.
+
+**Independencia candidata.**
+
+$$I_4=100\,\Bigl(1-\operatorname{cl}\frac{\max(0,\ S-S_0)}{0{,}20\;n_v}\Bigr)\ \text{si la sincronía es significativa; }I_4=100\ \text{si no}$$
+
+$n_v$ = vídeos distintos de la cuenta, con **mínimo 5**: por debajo, «sin datos suficientes». Es la misma rampa del 20 % que la v3.3. Ejemplo (Cuenta ficticia O, los diez casos de abajo): $n_v=27$, $S=20$, $S_0=7{,}8$: exceso 12,2; $\frac{12{,}2}{0{,}20\cdot27}=2{,}3\to1$; $I_4=0$.
+
+**Resultados del piloto.**
+
+| Medida | Resultado |
+|---|---|
+| Cuentas con comentarios de primer nivel | 144.829 |
+| Cuentas que llegan al mínimo (5 vídeos distintos) | **10.848** (7,5 %), en 1.504 vídeos; mediana 7 vídeos por cuenta |
+| Parejas posibles / con 1 vídeo o más en común / probadas (2 o más) | 58.834.128 / 6.651.579 / 1.736.495 |
+| Parejas validadas: A hipergeométrica / B BiCM | 374.637 / **20.517** |
+| Comunidades (3 cuentas o más) | 57, con 3.142 cuentas (tamaños, en el apartado de comunidades de audiencia) |
+| Cuentas con alguna coincidencia sincrónica en parejas validadas | 1.719 |
+| Con sincronía por encima del azar: $p\le0{,}01$ / tras FDR | 103 (por azar se esperarían 17) / **17** |
+| $I_4$ de las 10.848 | 10.831 con 100 (99,8 %) y 17 con 0 |
+| Misma medida **sin** exigir significación (todo exceso resta) | 87,7 % con 100; 1.330 por debajo; 521 con 0 |
+
+**¿Discrimina más que la publicada?** **No: discrimina menos.** Entre las 3.973 cuentas del piloto que también tienen v3.3: la v3.3 tiene 45,9 % con 100, mediana 94,2, p10 72,7 y 68 valores distintos; la candidata, 99,6 % con 100 y solo 2 valores (0 y 100): es casi binaria (la rampa del 20 % hace que 1 vídeo de cada 5 con exceso ya sature). La correlación entre las dos es 0,01: **miden cosas distintas**. De las 17 cuentas señaladas, 14 también restaban en la v3.3, 2 tenían 100 en ella y 1 no tenía v3.3. Y la v3.3 no se relaciona con pertenecer a un grupo (mediana 93,9 dentro, 94,6 fuera). Lo que aporta la medida nueva no es una escala más fina, sino una explicación distinta («comenta a la vez que otras cuentas, en varios vídeos») para pocas cuentas.
+
+**Diez casos revisados a mano.**
+
+Elegidos por una regla simple, no al azar: 3 de las 17 con sincronía, 2 de la comunidad mayor, la cuenta con más parejas, una con $I_{3.3}$ baja e $I_4$=100, una con $I_{3.3}$=100 e $I_4$ baja, una repartida entre varios canales y una sin parejas. Leí sus primeros comentarios y sus fechas; no se publican textos ni nombres: solo seudónimos. Juicio del asistente, sin verificar.
+
+| # | Cuenta | Datos | Qué pasa | Juicio |
+|---|---|---|---|---|
+| 1 | Cuenta ficticia P | 7 vídeos, 3 parejas; $S=5$ frente a $S_0=0{,}6$ | agradecimientos a un creador (el 86 % en su canal) | **Audiencia normal**: seguidores que comentan nada más publicarse; con 7 vídeos, muy frágil |
+| 2 | Cuenta ficticia O | 27 vídeos, 15 parejas; $S=20$, $S_0=7{,}8$ | opiniones largas y distintas cada vez, en la audiencia de un creador | **Sincronía plausible**: coincide en el minuto, no en el texto; compatible con seguidores que acuden a la publicación |
+| 3 | Cuenta ficticia Q | 18 vídeos, 6 parejas; $S=12$, $S_0=3{,}2$ | frases cortas afines al creador, de cada vídeo | **Sincronía plausible**, misma lectura |
+| 4 | Cuenta ficticia R | 15 vídeos, 15 parejas; $S=15$, $S_0=5{,}0$ ($I_{3.3}$ = 100) | citas y emojis, los 15 vídeos dentro de 3 s de otra cuenta | **Sincronía plausible**, con el 100 % de sus vídeos: el caso para mirar más |
+| 5 | Cuenta ficticia S | comunidad mayor, 8 vídeos; $S=3$, $S_0=3{,}4$ | varios comentarios seguidos en un vídeo, sobre el mismo político | **Audiencia normal** (no supera el azar) |
+| 6 | Cuenta ficticia T | comunidad mayor, 64 vídeos; $S=28$, $S_0=19{,}5$ ($p=0{,}001$, no pasa FDR) | mensajes distintos, algunos hostiles | **Audiencia normal**: comenta pronto, como casi todos |
+| 7 | Cuenta ficticia U | **244 parejas**, 55 vídeos; $S=52$, $S_0=48{,}7$ | la misma frase, idéntica, en cada vídeo | **Artefacto de la muestra / conducta repetitiva**: comenta en todo lo nuevo y se empareja con casi todos; su sincronía no supera el azar, así que la medida no la penaliza (Variedad sí la baja) |
+| 8 | Cuenta ficticia V | 33 vídeos, 5 parejas; repartido entre varios canales | elogios breves a presentadores | **Audiencia normal**, sin sincronía |
+| 9 | Cuenta ficticia W | 10 vídeos, 1 pareja; $I_{3.3}$ = 0, $I_4$ = 100 | consignas de un partido idénticas a las de otras cuentas | **Coincidencia de texto sin co-reacción**: la v3.3 la ve; la v4 no |
+| 10 | Cuenta ficticia X | 48 vídeos, 0 parejas; $I_{3.3}$ = 70, $I_4$ = 100 | misma consigna copiada en varios vídeos | **Consigna textual**: la v3.3 resta; la v4 no ve nada |
+
+Resumen: 4 audiencias normales (1, 5, 6, 8), 3 sincronías plausibles sin demostrar (2, 3, 4), 1 artefacto (7) y 2 casos donde solo ve algo la v3.3 (9, 10). **En ninguno se puede afirmar coordinación**; lo máximo es «comenta en el mismo minuto que otras cuentas de su audiencia».
+
+**Techo y sesgos.**
+
+- **Sesgo de muestreo (el principal).** Solo vemos los 1.504 vídeos que el proyecto recoge, elegidos por estratos (al azar, búsqueda, más comentados, pequeños) y sobre todo del panel dirigido de canales de actualidad. Una cuenta «llega al mínimo» si comenta 5 de **esos** vídeos: eso favorece a quien sigue a esos canales, no a quien es más activo en general. Y solo el 7,5 % de las cuentas llega: el 92,5 % queda «sin datos suficientes».
+- **Solo los primeros minutos.** Los comentarios de cada vídeo se recogieron en los minutos siguientes a su publicación (la mediana de duración entre el primero y el último es de unos 7 minutos y el 88 % de los vídeos tiene saltos de 10 s o menos entre comentarios). Vemos a **los primeros en reaccionar**; la «sincronía» es en buena parte quién estaba pendiente en ese momento. No vemos la conversación posterior.
+- **Un canal explica casi todo.** El 83 % de las parejas validadas lo es por un solo canal: seguidores de un creador. Sin identidad de las personas, no se puede separar coordinación de afinidad.
+- **Cobertura del test:** solo se prueban las parejas con 2 vídeos o más en común (4,9 millones con 1 coincidencia quedan fuera); con FDR del 1 %, de las 20.517 validadas se esperan hasta unas 205 falsas.
+- **Efecto del 20 %:** una rampa copiada de la v3.3 que satura enseguida; con otra se obtendría una escala más fina, pero sin una verdad con la que ajustarla no se justifica.
+- **Sin acierto medible:** no hay cuentas coordinadas conocidas en la muestra, así que no se puede dar precisión ni exhaustividad. Se revisaron 10 casos a mano, con el mismo asistente que diseñó la regla.
+- **Solo comentarios de primer nivel, y el primero de cada cuenta en cada vídeo** (las respuestas son conversación con una persona, no reacción al vídeo; un diálogo entre dos cuentas crearía parejas falsas).
+
+
+</details>
+
+### Amplitud: de la propuesta a la regla
+
+El piloto de Amplitud pasó por dos versiones antes de aplicarse. La v1 (ecosistemas con todas las cuentas, canales sueltos como ecosistemas propios, mínimo 5 comentarios, umbral 0,6) sufría de circularidad y de contar «dos sitios» donde había una audiencia; la v2 añadió la **validación cruzada**, la **pertenencia gradual** y los **intervalos**. Al aplicarla, se fijó el umbral en **0,5** y el mínimo en **3 comentarios**, y se quitó la «constancia» de la nota. En la simulación sobre las fichas de la v3.5 (nota = media de los ejes con dato, sin la resta): cambiaban de letra el 29,7 % de las cuentas (el 17,7 % solo por quitar la resta de Independencia) y la correlación de la nota nueva con la vieja era 0,66.
+
+**Se quita el «peso dentro del ecosistema» ($z$).** Apenas distingue: la $z$ por vídeos distintos tiene una correlación de 0,95 con simplemente contar los vídeos distintos y de 0,72 con la actividad ($u$); la $z$ por compañeros validados solo existe para el 84 % de las cuentas y el 92 % de ellas queda entre −0,5 y 0,5 (la distribución es muy sesgada: casi nadie tiene compañeros validados). Es otra forma de medir cuánto escribe.
+
+**Qué se pierde:** la señal de copia de la Independencia por texto, que solo restaba por coincidencia (por ejemplo, Cuenta ficticia Y perdía 17 puntos de nota); queda como [aviso](#ficha) sin restar.
+
+**Constancia: la fórmula del piloto.** La ficha publica la cuenta simple («activa 6 de 7 semanas»). El piloto la comparaba con las semanas **esperadas** si los comentarios de la cuenta en su ecosistema principal cayeran en semanas al azar según el volumen semanal:
+
+$$\text{semanas esperadas}=\sum_{w=1}^{7}\bigl[1-(1-p_w)^{u_e}\bigr],\qquad \text{constancia}=\frac{\text{semanas con actividad allí}}{\text{semanas esperadas}}$$
+
+con $p_w$ la parte de los comentarios del ecosistema que cae en la semana $w$ y $u_e$ los comentarios de la cuenta allí. Con $u_e=5$ y las semanas del ecosistema 2 (3,5; 6,0; 5,2; 14,9; 37,9; 25,7 y 6,8 %), se esperan 3,19 semanas, no 5. Mediana de la constancia 0,87 (11.860 cuentas con 5 comentarios o más), correlación 0,02 con $Q_r$ y 0,03 con la actividad: no depende de lo que mide el eje.
+
+## 9 · Reproducibilidad {#reproducibilidad}
+
+- **Cálculo (R):** `.BL40()` (parámetros), `.botlab_huella()`, `.botlab_peso_tono()`, `.botlab_razon()`, `.botlab_sociescore()`, `.botlab_grado()` y, para el aviso de coincidencia, `.botlab_independencia()` y `.botlab_casi_iguales()`, en `R/botlab.R`, publicado con `botlab_exportar_perfiles()` (campo `huella` de cada ficha y `huella_ref` en `referencia.json`). Esa función es **incremental** desde el 19-11-2026 (`modo = "auto"`): guarda la huella y la ficha de cada cuenta con la huella dactilar de sus entradas y solo rehace las cuentas con cambios; lo poblacional (suavizado, percentiles, letras y Amplitud) se rehace siempre entero, y una pasada completa cada 7 días (o si cambian las reglas o el código) comprueba que el resultado es el mismo (`modo = "completo"` la fuerza). Las fórmulas de esta nota se comprobaron contra las fichas publicadas el 19-11-2026; donde la nota y el código diferían de redondeo o de definición, manda el código.
+- **Versiones de las reglas:** `regla:sociescore-v4.12` (esta nota; v4.11, v4.9 y anteriores en el historial; v4.8 a v4 en el historial), `regla:lenguaje-v3.2` (v3.1, v3 y v2 en el historial), `regla:tono-cpu-v1`, `regla:temas-v2`, `regla:amplitud-v2` (piloto) y `regla:independencia-v4` (descartada). Los parámetros de la v4 se cambian sin tocar el código con `options(botlab.v40 = list(...))`; `.BL40()` trae ya los de la v4.1, y la v4 se reproduce con `list(val_creador = 0.5, elab_pal = 25, elab_razones = 0.5, umbral_por_red = TRUE, riqueza_p = NULL, elab_pesos = c(longitud = 0.4, riqueza = 0.3, razones = 0.3, lenguaje = 0), len_modo = "media", k_tipos = 3, k_temas = 4, dial_hilos = 0.4, dial_mph = 0.5)`. Los parámetros de la v4.2 son los de `.BL40()`: `len_modo = "cuidada"`, `len_max = 0.75` y, desde la v4.6, `elab_pesos = c(longitud = .30, riqueza = .10, razones = .25, lenguaje = .35)` (v4.2 a v4.5: 20/10/20/50; la v4.1 era `len_modo = "media"` y 25/20/25/30). La v4.6 añade `razon_estricta`, `razon_min_pal`, `razon_preg_pal`, `elab_dedup` y `tono_lex`.
+- **Datos previos:** `procesos/30_analizar/tono_local.py peso_cpu` (probabilidad y peso de cada mensaje; desde la v4.8 se rehace cada día en `diario.R`, con `lexico_insulto.txt` en `modelo/botlab/`), `procesos/30_analizar/botlab_temas_v4.py` (temas de cada vídeo con embeddings; `data/botlab/temas/video_tema.tsv`), `procesos/30_analizar/botlab_autorepeticion.py` (autorrepetición y dispersión) y `procesos/30_analizar/botlab_casi_iguales.py` (equivalentes por significado, para el aviso).
+- **Amplitud:** `R/botlab_amplitud.R` (función `botlab_amplitud()`, lanzador `procesos/30_analizar/botlab_amplitud.R`) calcula los ecosistemas (Leiden de `igraph`, 30 semillas y consenso, emparejados con los del día anterior; con comentarios de primer nivel) y la Amplitud de cada cuenta (con las respuestas de YouTube desde la v4.3, parámetro `amp_respuestas` de `.BL40()`; el mapa de ecosistemas solo con el primer nivel) y se **recalcula cada día** (`data/botlab/amplitud/`, unos 20 s; desde la v4.5 la semejanza entre agrupaciones sale de `.amp_sim_bloques()`, parámetro `amp_s` de `.BL40()`); sustituyó el 19-11-2026 a `py/archivo/botlab_amplitud.py` (Python con `networkx`, 146 s en serie y 41 s en paralelo); reutiliza como referencia `procesos/99_archivo/botlab_amplitud_v2.py` (piloto: validación cruzada, pertenencia gradual, intervalos, test-retest, simulación) y `procesos/99_archivo/botlab_ecosistemas.py` (v1: ecosistemas, $Q$, constancia).
+- **Escritura cuidada:** `R/botlab_lenguaje.R` (función `botlab_lenguaje()`, lanzador `procesos/30_analizar/botlab_lenguaje.R`; con `modelo/botlab/lenguaje_extra.txt`, `lenguaje_faltas.csv` y `lenguaje_pesos.csv`) puntúa cada mensaje y marca los cuidados (`data/botlab/lenguaje/mensajes.tsv`, unos 2,5 minutos para 395.000 mensajes con 20 procesos), cada día antes de exportar. Desde el 19-11-2026 está en R (antes `py/archivo/botlab_lenguaje.py`, 1,5 minutos en un solo proceso): el fichero de salida es **idéntico byte a byte** (452.678 filas) al del Python.
+- **Validación externa:** `procesos/99_archivo/api_validar_v4.py` y `procesos/99_archivo/api_validar_v4_analisis.py` (resultados en `data/botlab/validacion_v4/analisis.md`); `procesos/99_archivo/api_sociescore.py` (los 48 perfiles de la versión anterior).
+- **Piloto descartado:** `procesos/99_archivo/botlab_independencia_v4.py` y `procesos/99_archivo/botlab_independencia_v4_informe.py`; salidas locales en `data/botlab/independencia_v4/`, no publicadas.
+- **Reglas:** léxicos y tablas en `modelo/botlab/`; decisiones fechadas en `notas/plan_botlab.md`.
+- **Citas:** `procesos/30_analizar/botlab_menciones.py` calcula la mediana de cada eje entre quienes citan a una entidad.
+- **Vista:** `web/social-lab.qmd`.
+
+### Detalles de proceso: qué se hace con cada herramienta {#detalles-proceso}
+
+Para quien quiera aprender las herramientas o encontrar luego el código en GitHub: cada paso, con el lenguaje, la biblioteca y la función que lo hace, el archivo del repositorio (ruta relativa), si corre en paralelo o en GPU y cuánto tarda de forma aproximada (en este equipo, de 24 núcleos, con la máquina ocupada con otras tareas). Preferencia del proyecto: **R**, y Python solo cuando no hay alternativa o la mejora del cálculo es sustancial.
+
+| Paso | Lenguaje | Biblioteca y función | Archivo | Paralelo / GPU | Tiempo aprox. |
+|---|---|---|---|---|---|
+| Recogida de comentarios de YouTube | R | `httr2` (peticiones con reintentos y User-Agent propio) y `jsonlite`; `youtube_comentarios()` | `R/youtube_api.R` | Secuencial, con el presupuesto de la API | según cuota; segundos por vídeo |
+| Seudónimos de las cuentas | R | `openssl::sha256()` con clave (HMAC-SHA256 con una sal local, fuera del repositorio); `botlab_seudonimos()` | `R/botlab_seudonimos.R` | Un proceso | 40 s |
+| Tono (clasificador local) | Python | `scikit-learn`: `TfidfVectorizer` + `LogisticRegression` entrenados con etiquetas de un modelo; subcomando `peso_cpu` | `procesos/30_analizar/tono_local.py` | CPU (la opción con ollama usa GPU, ya no se emplea en la nota) | minutos para todos los mensajes (no medido) |
+| Temas de los vídeos | Python | `transformers`/`torch`: embeddings `multilingual-e5-base` (media de tokens, coseno con el prototipo de cada tema) | `procesos/30_analizar/botlab_temas_v4.py` | GPU si hay (en media precisión), si no CPU | unos 15 s para 2.600 vídeos (GPU) |
+| Autorrepetición y dispersión | R | `Matrix` (matriz dispersa de 5-gramas de caracteres y de palabras con contenido; `crossprod` da todas las intersecciones y de ahí el Jaccard) y `stringi` (normalización Unicode); `botlab_autorepeticion()`. Cálculo exacto con todos los pares, sin azar (desde el 2026-11-24; antes Python con 400 pares al azar) | `R/botlab_autorepeticion.R`, `procesos/30_analizar/botlab_autorepeticion.R` | Un proceso | 30 s con las 8.681 cuentas |
+| Uso del lenguaje (Elaboración, 35 %) | R | `hunspell` (`dictionary()` con `/usr/share/hunspell/es_ES`, y `en_US` y `fr_FR` para detectar otra lengua; `hunspell_check()` sobre el vocabulario de cada trozo), `stringi` (mayúsculas y minúsculas de Unicode), expresiones regulares de PCRE (`gregexpr(perl = TRUE)`) y `parallel::mclapply`; `botlab_lenguaje()` | `R/botlab_lenguaje.R`, `procesos/30_analizar/botlab_lenguaje.R`, `modelo/botlab/lenguaje_*.{txt,csv}` | `mclapply`, 20 procesos (trozos de 4.000 mensajes) | 2,4 min para 395.000 mensajes; el Python anterior (`ctypes` + `libhunspell`, `re`) tardaba 1,5 min en un solo proceso: en tiempo no se gana, se gana un solo lenguaje |
+| Techo de Elaboración (v4.7) | R | `data.table`: tras calcular la Elaboración bruta, `pmin(elaboracion, 55)` donde `lenguaje_cuidada < 0,15` (`elab_techo` en `.BL40()`, `.botlab_huella()` de `R/botlab.R`); antes del suavizado; sin dato de lenguaje, sin techo |
+| Léxicos de desprecio, humillación y castigo (Tono) y razones estrictas (Elaboración), v4.6 | R | `.botlab_lexico()` (palabra completa, sin tildes ni mayúsculas, «\*» = cualquier final) y `grepl(perl = TRUE)` sobre el texto sin citas; `.botlab_razon()` (expresiones regulares y recuento de palabras); mensajes repetidos con `duplicated()` sobre el texto normalizado | `R/botlab.R`, `modelo/botlab/lexico_{desprecio,humilla,castigo}.txt` | dentro de `.botlab_huella_calc()` (los mismos procesos de las cuentas) | sin coste apreciable (segundos sobre el cálculo de la huella) |
+| Ejes de cada cuenta (Variedad, Tono, Elaboración, Participación) | R | `data.table` (agrupar por cuenta; un solo hilo dentro de cada proceso) y `parallel::mclapply` (las cuentas, en trozos entre 16 procesos); `.botlab_huella()` y `.botlab_huella_calc()` | `R/botlab.R` | `mclapply`, 16 núcleos | 39 s con todas las cuentas (3 min antes de quitar una búsqueda por nombre que se repetía en cada cuenta: `unname(lenguaje[id])` tardaba 150 ms por cuenta) y 23 s en el modo incremental |
+| Ecosistemas de canales y Amplitud | R | `Matrix` (matrices dispersas y `crossprod`), BiCM por punto fijo con las cuentas agrupadas por grado, `stats` (`pnorm`, `ppois`, `hclust` para el consenso), `igraph::cluster_leiden` (comunidades por modularidad, 30 semillas con `set.seed`) y `parallel::mclapply` (semillas e intervalos); `botlab_amplitud()` | `R/botlab_amplitud.R`, `procesos/30_analizar/botlab_amplitud.R` (y, para X, solo diagnóstico: `procesos/30_analizar/botlab_amplitud_x.R` con `data.table`, `jsonlite` y `modelo/botlab/x_medios_canales.csv`); las 5 partes de la validación cruzada salen del md5 del id (`digest::getVDigest("md5")`, `.amp_fold()`) | `mclapply`, 8 núcleos | 16 s (el Python anterior, con `networkx`: 146 s en serie, 41 s en paralelo) |
+| Nota y letra | R | funciones base: media de los ejes, `.botlab_sociescore()` y `.botlab_grado()` (`cut`) | `R/botlab.R` | Un proceso | segundos |
+| Exportación de perfiles y fichas | R | `jsonlite::toJSON` (cada ficha como texto, guardado en `data/botlab/cache/perfiles/fichas.rds`), `digest::digest2int` (huella dactilar de 64 bits de las entradas de cada cuenta y, con otra semilla, el bloque de cada ficha: hash del seudónimo módulo 8.192), `tools::md5sum` (un fichero solo se reescribe si cambia), `parallel::mclapply` (16 procesos); lectura de miniaturas de los JSON brutos una sola vez (`data/botlab/cache/miniaturas.rds`); hallazgos de datos personales guardados por texto (`data/botlab/cache/perfiles/dp.rds`); `botlab_exportar_perfiles(modo = "auto")` | `R/botlab.R` (`botlab_exportar_perfiles()`) | `mclapply`, 16 núcleos | **modo completo** (cada 7 días o si cambian las reglas o el código) 9 a 10 min, frente a 27 a 33 min antes; **modo incremental** (el diario) 3,5 a 4 min con un día de datos nuevo y unos 2 min sin cambios; salida idéntica (las 186.556 fichas, el índice, las referencias y la huella, medidas con una copia de la base) entre el formato anterior (bloques por orden de mensajes, con las puntuaciones dentro de la ficha) y el actual |
+| Ejecución diaria | R y shell | `cron`; `diario.R` llama a los pasos de arriba | `procesos/40_publicar/diario.R` | un lanzador por tarea | ver cada paso |
+
+**Bloques fijos y `puntos.json` (2026-11-20):** cada ficha va a uno de 8.192 bloques (`web/datos/botlab/bloques/NNNN.json`) según un hash estable de su seudónimo, no según su puesto por mensajes; un perfil nuevo o una cuenta que sube de puesto ya no mueve a las demás. Todo lo que depende de la población (los cuatro ejes suavizados hacia la media, la Amplitud y sus márgenes, la nota, la letra y los percentiles) sale de la ficha y va a `puntos.json` (una fila por cuenta con huella, en columnas); la página lo une a la ficha al abrirla. Así, el cambio diario de las puntuaciones de todas las cuentas ya no obliga a reescribir los bloques. El número de bloques salió de medir un día ligero (1 % de fichas distintas): con 1.244 bloques por orden cambiaban el 100 %; con 2.048 por hash, el 55 %; con 8.192, el 18 %.
+
+**Qué hace cada herramienta**
+
+- **R:** lenguaje pensado para estadística y análisis de datos; el proyecto es un paquete de R (`R/`), que se carga con `devtools::load_all()`.
+- **`data.table`:** biblioteca de R para tablas grandes: agrupa, filtra y suma millones de filas muy rápido y con poca memoria. Aquí agrupa los mensajes por cuenta para calcular los ejes.
+- **`parallel` (`mclapply`):** parte de R que reparte un trabajo entre varios procesos hijos (con `fork`) y recoge los resultados; aquí, los bloques de fichas.
+- **`jsonlite`:** convierte las tablas de R a JSON, el formato que lee la web.
+- **`httr2`:** cliente web moderno de R: peticiones con reintentos y cabeceras propias.
+- **Python:** lenguaje general; se usa donde existe una biblioteca que en R no hay o es mucho más lenta (modelos de lenguaje, grafos de comunidades). Se ejecuta siempre en modo aislado (`python3 -I`).
+- **`numpy` y `scipy`:** cálculo con matrices (`numpy`) y matrices dispersas, estadística y agrupación jerárquica (`scipy`). El BiCM, que dice cuántos comentaristas comparte por azar cada pareja de canales, se resuelve con matrices de este tipo.
+- **`scikit-learn`:** modelos clásicos de aprendizaje automático. `TfidfVectorizer` convierte el texto en pesos de palabras y de trozos de palabras; `LogisticRegression` aprende a clasificar a partir de ejemplos etiquetados (aquí, el tono).
+- **`transformers` y `torch` (embeddings):** convierten un texto en un vector de números que conserva el sentido; dos textos parecidos dan vectores cercanos. `multilingual-e5-base` es un modelo abierto que funciona en español.
+- **`igraph`:** grafos (puntos y líneas) en R; `cluster_leiden` busca comunidades: grupos de canales muy conectados entre sí, maximizando la modularidad. Es la implementación de referencia: en estos datos encuentra una partición mejor (modularidad 0,497) que la de `networkx` (0,43), la biblioteca de grafos de Python que se usó antes.
+- **`Matrix`:** matrices dispersas de R (casi todo ceros) y sus productos rápidos, que aquí representan «qué cuenta comentó en qué canal».
+- **`hunspell`:** corrector ortográfico de código abierto (el de LibreOffice y Firefox); el paquete de R del mismo nombre da el diccionario español (`es_ES`, del sistema) con el que se comprueba cada palabra, sin red.
+- **`ollama`, `faster-whisper` y `pyannote`:** no intervienen en el cálculo del SOCIESCORE: `ollama` ejecuta modelos de lenguaje locales (se probó para el tono), `faster-whisper` transcribe audio a texto y `pyannote` separa las voces de una grabación; son de las otras pestañas del proyecto.
+- **`cron` y `systemd`:** el planificador que lanza los procesos periódicos y el gestor de servicios del sistema; ejecutan `diario.R` y las colas.

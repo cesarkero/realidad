@@ -1,0 +1,18 @@
+# SOCIAL-LAB · regla:tono-hostil-v1 (2026-11-23, asistente:claude, sin verificar; pedido del usuario). Burla del aspecto físico, la edad o la salud de una persona. Peso mínimo de Tono 0,5 (leve). Solo en mensajes de menos de 40 palabras.
+# Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final.
+viejo sin dientes
+vieja sin dientes
+viejo decrepito
+vieja decrepita
+viejo chocho
+vieja chocha
+desdentad*
+cara de culo
+cara de rata
+cara de cerdo
+cara de mono
+cara de perro
+gordo asqueroso
+gorda asquerosa
+feo de cojones
+fea de cojones

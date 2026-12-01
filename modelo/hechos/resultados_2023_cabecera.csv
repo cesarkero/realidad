@@ -1,0 +1,2 @@
+electores,votantes,validos,blancos,nulos,escanos_total,fuente,sha256,nota
+37469458,24952447,24688087,200673,264360,350,BOE-A-2023-18907 (Junta Electoral Central; Cuadro I «Total estatal»),f2146cfbf00d2b6eb6f8dd0dcdebc1e10298019589b2254e244e0ebc513d2f8a,"Elecciones generales del 23-7-2023. Archivo en fuentes/INFOELECTORAL/congreso/2023/ (sha256 del PDF). La corrección de errores BOE-A-2023-19537 no altera estos totales. regla:resultados-2023-v1 (asistente:claude, sin verificar)"

@@ -1,0 +1,9 @@
+parametro,valor,nota
+minimo_apoyos,2,"apoyos independientes entre titulo, descripcion y direccion (slug) para publicar el enlace persona-noticia"
+apoyo_slug_minimo_palabras,3,"una direccion solo cuenta como slug si trae al menos 3 palabras alfabeticas (youtube, ivoox y mp3 no tienen)"
+exento_titulo_de_url,1,"si el titulo se ha sacado de la propia direccion (medios sin sitemap de titulares) no hay incoherencia posible"
+solo_titulo_video,separar,"video sin descripcion ni slug que lo confirme: sale aparte como sin corroborar"
+solo_titulo_texto_sin_slug,aceptar,"audio o pagina sin direccion legible (ivoox, mp3): se publica, marcado solo titulo"
+slug_contradice,error_fuente,"la direccion nombra a otra persona del proyecto y no a la del titulo: no se enlaza; se anota como posible error de la fuente"
+solo_titulo_texto_con_slug_distinto,aceptar,"titulo que nombra a la persona y direccion que no la nombra pero tampoco nombra a otra (direcciones truncadas, normal): se publica, marcado solo titulo"
+descripcion_basta,1,"la descripcion del propio medio que nombra a la persona basta por si sola (es texto aparte del titulo); lo debil es el titulo solo"

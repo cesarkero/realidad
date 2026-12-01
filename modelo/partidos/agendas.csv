@@ -1,0 +1,3 @@
+id,partido,url,metodo,estado,robots,nota
+pp,PP,https://www.pp.es/actualidad/agenda/,pp,activo,User-agent * sin Disallow,"Agenda con todos los actos del día y los siguientes (JSON en la página: título, hora, lugar). Sirve a nuestro User-Agent."
+pnv,EAJ-PNV,https://www.eaj-pnv.eus/es/agenda/,pnv,activo,/es/agenda/ libre,"Agenda con tipo de evento en la URL (actos, entrevistas…); hoy casi solo entrevistas."

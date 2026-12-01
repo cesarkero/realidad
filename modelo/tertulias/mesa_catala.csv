@@ -1,0 +1,11 @@
+tipo,patron,ejemplo,nota
+descripcion,(?:l')?an[àa]lisi\s+amb,"Anàlisi amb Sara González, Toni Bolaño, Pau Llonch i Aitor Arriaga.","Entradeta de los cortes de El matí de Catalunya Ràdio (API 3Cat). Mesa de L'àgora. 2026-11-10, regla:mesa-catala-v1."
+descripcion,(?:ho\s+)?analitzem\s+amb,"Ho analitzem amb Jordi Cuminal, Milagros Pérez Oliva, Ferran Espada i Arturo Puente.",2026-11-10
+descripcion,"(?:ho\s+)?comentem(?:\s+a\s+[^.;:]{0,40}?)?\s+amb","Ho comentem a ""L'àgora"" amb Marta Pascal, Joan Puigcercós, Jordi Mir i Jofre Llombart.",2026-11-10
+descripcion,"tot\s+plegat,?\s+amb","Tot plegat, amb Aitor Arriaga, Sara González, Pau Llonch i Toni Bolaño.",2026-11-10
+descripcion,tert[úu]lia\s+amb,,2026-11-10
+descripcion,debat\s+amb,,2026-11-10
+descripcion,"a\s+la\s+taula(?:\s+d[e'][^.;:]{0,30}?)?,?\s+amb",,2026-11-10
+excluir,esportiv|esports|\bBarça\b|futbol|Champions|Lliga de Campions,"En parlem a ""L'àgora esportiva"" amb…","Una descripción con «esportiva», «esports», «Barça», «futbol» o «Champions» es la tertulia de deportes (L'àgora esportiva): fuera entera. 2026-11-10"
+descartado,parlem amb|conversem amb|entrevistem,"Parlem amb la consellera Niubó i la USTEC…","No es mesa: entrevistas. No se aplica (documentación). 2026-11-10"
+descartado,bon dia,"Madrid, Tania Tàpia, bon dia.","En las transcripciones de El matí los «bon dia» son a corresponsales (Madrid, Girona, Lleida, Tarragona), enviados y entrevistados, no a la mesa: L'àgora no presenta a sus contertulios por el nombre en el audio. No se aplica (documentación; revisado con 6 horas de L'àgora, 2026-11-10)."

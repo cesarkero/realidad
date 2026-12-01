@@ -1,0 +1,7 @@
+clave,patron,etiqueta,denominadores,nota
+viviendas,"viviendas|pisos|casas","viviendas","hab;terminadas;deficit","Vivienda: por 1.000 habitantes, frente a las terminadas en un año y frente al déficit acumulado estimado por el Banco de España."
+plazas_escolares,"plazas (de )?(escolares?|educativas?|en (la )?(escuela|educaci[oó]n|colegio\\w*)|infantiles?)|plazas .{0,25}(escuela p[uú]blica|educaci[oó]n infantil)","plazas escolares","pob_3_16","Plazas escolares: por 1.000 personas de 3 a 16 años."
+camas,"camas( hospitalarias)?","camas","hab","Camas: por 1.000 habitantes."
+sanitarios,"m[eé]dicos|enfermer[oa]s|sanitarios","profesionales sanitarios","hab","Personal sanitario: por 1.000 habitantes."
+docentes,"docentes|profesores|maestros","docentes","pob_3_16","Docentes: por 1.000 personas de 3 a 16 años."
+policias,"polic[ií]as|guardias civiles|agentes de (la )?(polic[ií]a|guardia civil)","agentes de policía","hab","Agentes: por 1.000 habitantes."

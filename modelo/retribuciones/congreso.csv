@@ -1,0 +1,21 @@
+anio,concepto,cargo,grupo,importe_mes,tributa,fuente,consultado
+2026,asignacion,Diputado,asignacion,3366.99,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,indemnizacion,Circunscripción distinta de Madrid,indemnizacion,2162.85,no,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,indemnizacion,Madrid,indemnizacion,1032.38,no,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,complemento,Presidente,mesa,3683.74,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,complemento,Vicepresidentes,mesa,1449.90,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,complemento,Secretarios,mesa,1132.08,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,representacion,Presidente,representacion,4000.26,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,representacion,Vicepresidentes,representacion,1211.65,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,representacion,Secretarios,representacion,981.04,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,representacion,Portavoces,representacion,2087.08,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,representacion,Portavoces adjuntos,representacion,1704.48,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,representacion,Presidentes de Comisión,representacion,1712.50,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,representacion,Vicepresidentes de Comisión,representacion,1252.04,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,representacion,Secretarios de Comisión,representacion,834.71,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,representacion,Portavoces de Comisión,representacion,1252.04,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,libre_disposicion,Presidente,libre_disposicion,3279.85,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,libre_disposicion,Vicepresidentes,libre_disposicion,847.57,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,libre_disposicion,Secretarios,libre_disposicion,811.91,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,libre_disposicion,Portavoces,libre_disposicion,1110.33,si,https://www.congreso.es/es/cem/regecodip,2026-11-03
+2026,libre_disposicion,Portavoces adjuntos,libre_disposicion,792.57,si,https://www.congreso.es/es/cem/regecodip,2026-11-03

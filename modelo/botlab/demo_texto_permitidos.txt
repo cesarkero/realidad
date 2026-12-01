@@ -1,0 +1,36 @@
+# regla:demo-texto-v1 · nombres propios de varias palabras que NO cuentan como
+# «tercero sin vida pública» en los textos de la minibase de SOCIAL-LAB
+# (países, instituciones, medios, lugares). Uno por línea, sin tildes ni
+# mayúsculas. Además valen los nombres y alias de entes públicos de menciones.
+estados unidos
+union europea
+reino unido
+unidos podemos
+canal sur
+canal red
+casa blanca
+tribunal supremo
+tribunal constitucional
+audiencia nacional
+guardia civil
+policia nacional
+banco central
+comunidad de madrid
+comunidad valenciana
+castilla la mancha
+castilla y leon
+pais vasco
+buenos aires
+nueva york
+hong kong
+corea del norte
+corea del sur
+arabia saudi
+franja de gaza
+cisjordania
+medio oriente
+oriente medio
+sahara occidental
+america latina
+republica checa
+juan soto ivars

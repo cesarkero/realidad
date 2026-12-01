@@ -1,0 +1,2 @@
+ente_id,qid,propiedad,red,valor_wikidata,valor_correcto,fuente_correccion,fecha,autor
+ent_3d54f25b305ffe0d,Q66663393,P2002,x,https://x.com/PauCambroneroCs,https://x.com/PabloCamPiq,"Su propia cuenta @PabloCamPiq, leída por la API de X el 2026-11-12 (la antigua PauCambroneroCs ya no existe)",2026-11-12,asistente:claude

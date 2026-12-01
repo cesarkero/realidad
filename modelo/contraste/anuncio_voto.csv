@@ -1,0 +1,7 @@
+id,voto,patron,nota
+si_votaremos,Sí,"\b(votaremos|vamos a votar|votaré|voy a votar|(nuestro|mi) grupo( parlamentario)?( \w+)? (votará|va a votar))\s+(a favor|que sí|sí\b|favorablemente|afirmativamente)","Anuncio en primera persona (o de su grupo) de voto a favor."
+si_voto_sera,Sí,"\b(nuestro|mi) voto (será|va a ser)\s+(a favor|favorable|afirmativo|que sí|un sí|sí\b)","Anuncio explícito de voto a favor."
+no_votaremos,No,"\b(votaremos|vamos a votar|votaré|voy a votar|(nuestro|mi) grupo( parlamentario)?( \w+)? (votará|va a votar))\s+(en contra|que no\b|no\b|negativamente)","Anuncio en primera persona (o de su grupo) de voto en contra."
+no_voto_sera,No,"\b(nuestro|mi) voto (será|va a ser)\s+(en contra|negativo|contrario|que no\b|un no\b|no\b)","Anuncio explícito de voto en contra."
+abs_abstendremos,Abstención,"\b(nos abstendremos|nos vamos a abstener|vamos a abstenernos|me abstendré|me voy a abstener|(nuestro|mi) grupo( parlamentario)?( \w+)? se (abstendrá|va a abstener))\b","Anuncio explícito de abstención."
+abs_voto_sera,Abstención,"\b(nuestro|mi) voto (será|va a ser)\s+(la |una )?abstención","Anuncio explícito de abstención."

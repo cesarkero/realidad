@@ -1,0 +1,13 @@
+<!-- Web instalable en el móvil (2026-11-11): manifiesto, iconos y service worker (solo en contexto seguro: https o localhost) -->
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="32x32" href="icono/icono-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icono/icono-48.png">
+<link rel="apple-touch-icon" href="icono/icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="realidad">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>

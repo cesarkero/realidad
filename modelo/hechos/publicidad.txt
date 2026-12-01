@@ -1,0 +1,50 @@
+# Marcas de cuña publicitaria (expresiones regulares, sin distinguir mayúsculas).
+# Un turno de voz de 90 segundos o menos con alguna se trata como publicidad:
+# sus frases no cuentan como datos ni mensajes y en la transcripción se pliega.
+# Solo marcas inequívocas de anuncio: palabras como «Gobierno de España» o
+# «aprovecha» salen en la conversación normal y no se usan.
+# Redactadas por asistente:claude el 2026-11-05, revisables.
+\bhasta un \d+ ?(%|por ciento) de descuento\b|\b\d+ ?(%|por ciento) de descuento\b
+\bblack friday\b
+\b(llama|llámanos|llame) (ya |ahora )?(al|gratis)\b
+\bwww\.|\bpunto (com|es)\b
+\b(consulta|consulte) (las )?condiciones\b
+\binf[óo]rmate en\b
+\breg[áa]late\b|\bp[íi]delo ya\b|\bpide ya (tu|el)\b
+\b(TAE|TIN) (del )?\d
+\bsin compromiso\b|\bpor solo \d+ ?(euros|€)\b
+\b(loter[íi]a|cup[óo]n de la once|euromill[óo]n|bonoloto|la primitiva)\b.*\bpremios?\b|\bpremios? de un mill[óo]n\b
+\bprobi[óo]ticos?\b|\bcomplemento alimenticio\b
+\bMinisterio de [^.]{3,60}\.\s*Gobierno de España\b|\bDirecci[óo]n General de Tr[áa]fico\b.*\bGobierno de España\b|\bsi conduces, solo conduce\b
+\b(leroy merlin|mediamarkt|el corte ingl[ée]s|carrefour|lidl|mercadona|ikea)\b
+# Añadidas por asistente:claude el 2026-11-05 (cuñas repetidas en SER y COPE)
+\bl[íi]nea directa\b.*\b(seguro|pagas|pagar[áa]s)\b|\b(pagas|pagar[áa]s) un \d+ ?(%|por ciento) menos garantizado\b
+\bcaixabank te (impulsa|ayuda|acompaña)\b
+\bprograma mi primera vivienda puede ayudarte\b
+# Añadidas por asistente:claude el 2026-11-09 (usuario: «quita lo del número premiado del sorteo... es un dato de publicidad»):
+# resultados de sorteos leídos en antena y cuñas de juegos
+\bn[úu]mero premiado\b|\bsorteo\b.*\b(premiad[oa]|serie|reintegro|n[úu]mero)\b
+\b(cuponazo|cup[óo]n diario|sueldazo|eurojackpot|euromill[óo]n(es)?|bonoloto|mi d[íi]a de la once)\b
+\b(de|con) la (once|11)\b.*\b(premios?|millones|sorteo|cup[óo]n|jugad[oa])\b|\bbien jugado\b
+# Añadidas por asistente:claude el 2026-11-09 (usuario: cuñas locales de Onda Cero Barcelona, Les Golondrines y Autortuño)
+\b9\d{1,2}[- .]\d{2,3}[- .]\d{2}[- .]\d{2}\b|\b[6-9]\d{2}[- .]\d{3}[- .]\d{3}\b
+\b[a-z0-9-]{3,}\.(com|es|cat|net)\b
+\b(compra|reserva|descobreix|gaudeix|demana) (les teves|la teva|els teus|ja)\b|\bfes realitat\b|\bsin cita previa\b|\btasaci[óo]n al momento\b
+# Añadidas por asistente:claude el 2026-11-09 (usuario: cuñas de furgoneta y supermercado en DICEN)
+\b(nuevo|nueva) [A-ZÁÉÍÓÚ]\w+( \w+){0,3} desde \d[\d.]* ?(euros|€)
+\bahorra (un|hasta un) \d+ ?(%|por ciento)\b
+\bestar[áa]s content[oa]\b.*\b(euros|€)\b|\b(euros|€)\b.*\bestar[áa]s content[oa]\b
+# 2026-11-12 (usuario vía el principal; asistente:claude): marcas de lotería y apuestas y llamadas a la acción de cuñas (Tulotero, Eurodreams: «Atención al bote de hoy en Tulotero…»).
+# Medidas contra 4.474 etiquetas: todas las que casan son publicidad, 0 comprobables perdidos. No incluye «el Gordo», «lotería de Navidad» ni «cuponazo» a secas: salen en noticias y en política.
+\b(tu ?lotero|tulotero|eurodreams|euro dreams)\b
+\b(atenci[óo]n al bote|el bote de hoy|bote (de hoy|del euromill[óo]n(es)?)|pone(n)? (hoy )?en juego \d)\b
+\b(reg[íi]strate|inscr[íi]bete|date de alta) con (el )?c[óo]digo\b|\bc[óo]digo promocional\b|\bc[óo]digo (de )?(descuento|promo)\b
+\bdesc[áa]rga(te|lo|la)? (ya )?(la|nuestra|nuestro|esta|gratis) (app|aplicaci[óo]n)\b|\bdisponible en (app store|google play)\b
+\b(prueba|probar|pru[eé]balo|pru[eé]bala) gratis\b|\btodav[íi]a no (la|lo) tien(es|e)\b
+# Añadidas por asistente:claude el 2026-11-14 (cuña de streaming en The Wild Project: «Ahorra más de un 25 % en Disney+», «Desde 4,99 euros al mes durante dos meses»)
+\bahorra m[áa]s de un \d+ ?(%|por ciento)\b|\bdisney ?(\+|plus)|\bdesde \d+([.,]\d+)? ?(euros|€) al mes\b
+# Añadidas por asistente:claude el 2026-11-19 (usuario: «¿es publirreportaje?» sobre Más de uno 17-11: cuñas de VIX/A3 Player y del patrocinio de Repsol-Waylet leído en antena sin plegar)
+# La marca «por solo N euros» no casaba con decimales (3,99): se admite coma o punto. Medido en 8.000+ segmentos: todas las que casan son anuncios.
+\bpor solo \d+[.,]\d+ ?(euros|€)
+\ben exclusiva en a3 ?player\b|\bvix, en exclusiva\b
+\bsaldo en (waylet|wailet|wiley)\b|\bapp (waylet|wailet|wiley)\b|\boferta multi-?energ[íi]a desde la que\b

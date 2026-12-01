@@ -1,0 +1,24 @@
+grupo_cod,grupo,caja_cod,caja
+GF01,Servicios generales,GF0107,Intereses de la deuda
+GF01,Servicios generales,GF0102,
+GF01,Servicios generales,RESTO,Administración y otros
+GF02,Defensa,RESTO,Defensa
+GF03,Orden público y seguridad,RESTO,Orden público y seguridad
+GF04,Asuntos económicos,GF0405,Transporte
+GF04,Asuntos económicos,RESTO,Otros económicos
+GF05,Medio ambiente,RESTO,Medio ambiente
+GF06,Vivienda y servicios comunitarios,RESTO,Vivienda y servicios comunitarios
+GF07,Sanidad,GF0703,Hospitales
+GF07,Sanidad,GF0702,Ambulatoria
+GF07,Sanidad,RESTO,Otra sanidad
+GF08,Cultura y deporte,RESTO,Cultura y deporte
+GF09,Educación,GF0901,Infantil y primaria
+GF09,Educación,GF0902,Secundaria
+GF09,Educación,GF0904,Universitaria
+GF09,Educación,RESTO,Otra educación
+GF10,Protección social,GF1002,Pensiones de vejez
+GF10,Protección social,GF1003,Viudedad y orfandad
+GF10,Protección social,GF1001,Incapacidad
+GF10,Protección social,GF1005,Desempleo
+GF10,Protección social,GF1004,Familia e hijos
+GF10,Protección social,RESTO,Otras prestaciones

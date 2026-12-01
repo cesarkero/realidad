@@ -1,0 +1,131 @@
+# Descalificaciones e insultos frecuentes en comentarios en español (uno por línea).
+# Autoría: asistente:claude, 2026-11-03, sin verificar. Amplíalo o corrígelo a mano.
+# Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final.
+# HurtLex (fuentes/BOTLAB/hurtlex) se probó y se descartó: es una traducción automática
+# con mucho ruido («curioso», «espectador», «amiga»).
+idiota*
+imbecil*
+gilipoll*
+subnormal*
+estupido
+estupida
+estupidos
+estupidas
+cretin*
+retrasado mental
+retrasados mentales
+anormal*
+inutil
+inutiles
+payas*
+mamarrach*
+sinverguenza*
+caradura*
+cabron*
+hijo de puta
+hijos de puta
+hijoputa*
+hdp
+de mierda
+una mierda
+eres basura
+sois basura
+escoria
+gentuza
+chusma
+rata
+ratas
+parasito*
+chupoptero*
+garrapata*
+sanguijuela*
+vendidos
+vendida
+vendidas
+traidor*
+lameculos
+borrego*
+aborregad*
+facha
+fachas
+fascista*
+nazi
+nazis
+feminazi*
+perroflauta*
+progre
+progres
+progresia
+zurdos
+rojeras
+charito*
+panchito*
+maricon*
+marikon*
+travelo*
+mongol*
+analfabet*
+ignorante*
+paleto*
+palurdo*
+cateto*
+garrul*
+lerdo*
+zopenco*
+cobarde*
+miserable*
+asqueros*
+das asco
+dais asco
+callate
+callaos
+muerete
+ojala te mueras
+paredon
+fusilar*
+estomago agradecido
+estomagos agradecidos
+pesebrer*
+bufon*
+payasete*
+lavado de cerebro
+# ampliado 2026-11-04 (asistente:claude, sin verificar)
+sifilitic*
+kbron*
+cabron*
+lavativa
+cerdo*
+rata*
+gallinaza
+nido de serpientes
+gentuza
+chusma
+escoria
+
+# Revisión 2026-11-16 (SOCIESCORE v3, muestra de 200 mensajes marcados hostiles; asistente:claude, sin verificar): quitadas/acotadas estupid*, retrasad*, inutil*, basura, vendido, charo, charos, menas, basura
+# v3.1 2026-11-16 (caso de mensajes de emojis y consignas; asistente:claude, sin verificar): añadidas; «asesin*» solo en sus formas de persona o colectivo (no «asesinato»)
+hdlgp
+disminuid*
+asesino
+asesina
+asesinos
+asesinas
+# v3.1b 2026-11-16 (descalificación dirigida al interlocutor; asistente:claude, sin verificar): frases dirigidas al otro; «borreg*» ya existía y ahora admite plurales
+razonamiento muy pobre
+razonamiento pobre
+razonamiento nulo
+nivel de razonamiento
+nivel muy pobre
+argumentos pobres
+argumentos nulos
+pareces un cri*
+parecen un cri*
+parece un cri*
+expresiones de un cri*
+dices tonterias
+dice tonterias
+dicen tonterias
+se dicen tonterias
+abducid*
+borreg*
+lobotomizad*

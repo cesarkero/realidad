@@ -1,0 +1,1154 @@
+---
+title: "Cooperación"
+subtitle: "Cuánto dinero público español va a la cooperación internacional, adónde, en qué y qué documentos lo recogen."
+description: "Cuánto dinero público español va a la cooperación internacional, adónde, en qué y qué documentos lo recogen."
+---
+
+[← Metapolítica](metapolitica.qmd){.mp-volver}
+
+```{ojs}
+//| echo: false
+//| output: false
+co = FileAttachment("datos/cooperacion.json").json()
+mapa = FileAttachment("datos/cooperacion_mapa.json").json()
+partidas = FileAttachment("datos/cooperacion_partidas.json").json()
+n1 = (x, d = 0) => x == null || isNaN(x) ? "—" : x.toLocaleString("es-ES", {maximumFractionDigits: d, minimumFractionDigits: d, useGrouping: "always"})
+n2 = x => n1(x, 2)
+// importe: M€ desde 1 M€; por debajo, euros enteros
+eurs = x => x == null ? "—" : Math.abs(x) >= 1e6 ? `${n1(x / 1e6, 1)} M€` : `${n1(x)} €`
+// M€ con una cifra decimal si es pequeña
+meur = x => x == null ? "—" : `${n1(x / 1e6, Math.abs(x) < 1e7 ? 1 : 0)} M€`
+musd = x => x == null ? "—" : `${n1(x / 1e6, Math.abs(x) < 1e7 ? 1 : 0)} M US$`
+eur = x => x == null ? "—" : `${n1(x, 2)} €`
+pct = (x, d = 2) => x == null ? "—" : `${n1(x, d)} %`
+ANIOS = co.anios.map(a => a.a)
+ANIOS_P = co.paises.map(p => p.a).filter(a => a >= 2000)
+AN = a => co.anios.find(x => x.a === a)
+fechaes = f => f ? f.split("-").reverse().join("/") : "—"
+// Marca pequeña año · legislatura (2026-11-18): color = partido del gobierno a mitad de legislatura (PCOL, igual que la franja de gobierno); sin fecha o antes de la VI, sin marca. La última legislatura queda abierta por arriba (en curso)
+marcaLeg = (f, que = "Fecha") => {
+  const d = (f ?? "").slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return "";
+  const L = co.legislaturas, i = L.findIndex((l, k) => d >= l.desde && (d <= l.hasta || k === L.length - 1)); if (i < 0) return "";
+  const l = L[i], mid = new Date((Date.parse(l.desde) + Date.parse(l.hasta)) / 2).toISOString().slice(0, 10), g = co.gobiernos.find(g => g.desde <= mid && (!g.hasta || g.hasta > mid));
+  return html`<span class="co-leg" style="--lc:${PCOL[g?.partido] ?? "#777"}" title="${que}: ${fechaes(d)}. Legislatura ${l.leg} (${l.desde.slice(0, 4)}-${i === L.length - 1 ? "en curso" : l.hasta.slice(0, 4)}); gobierno de ${g?.nombre_corto ?? "—"}${g?.partido ? " (" + g.partido + ")" : ""}, desde ${g ? fechaes(g.desde) : "—"}. Color: partido del gobierno.">${d.slice(0, 4)} · ${l.leg}</span>`;
+}
+```
+
+::: {.co-credito}
+```{ojs}
+//| echo: false
+html`<span title="Idea inspirada en el contenido compartido por ${co.credito.nombre} en X. Esta página es neutral y solo usa fuentes primarias oficiales.">Idea inspirada en contenido de <a href="${co.credito.ficha}" title="Su ficha en HACEN: exdiputado del Congreso, con su cuenta de X entre sus fuentes">${co.credito.nombre}</a> <span class="co-i" aria-hidden="true">i</span></span>`
+```
+:::
+
+::: {.co-autor}
+{{< include ../about/cooperacion/00_entrada.md >}}
+:::
+
+## Antes de nada…
+
+{{< include ../about/cooperacion/01_antes_de_nada.md >}}
+
+```{ojs}
+//| echo: false
+ctx = FileAttachment("datos/cooperacion_contexto.json").json()
+```
+
+```{ojs}
+//| echo: false
+// Gasto público por funciones (COFOG, Eurostat) de una legislatura: media anual con prorrata de días; la AOD (OCDE) es una caja propia
+cajasLeg = l => {
+  const ys = ctx.anios.map(y => ({y, w: pesoAnio(l, y.a)})).filter(z => z.w > 0), W = d3.sum(ys, z => z.w);
+  const med = f => d3.sum(ys, z => z.w * f(z.y)) / W;
+  const aod = d3.sum(ys, z => z.w * (AN(z.y.a)?.aod_eur ?? 0)) / W;
+  // euros constantes (IPC del INE, base co.constantes.base): solo si todos los años del tramo tienen deflactor (desde 2002); si no, c = null
+  const cte = ys.every(z => z.y.k != null);
+  const medK = f => d3.sum(ys, z => z.w * z.y.k * f(z.y)) / W;
+  const cajas = ctx.cajas.map(c => ({...c, u: med(y => y.v[c.id] * 1e6), c: cte ? medK(y => y.v[c.id] * 1e6) : null}));
+  return {total: med(y => y.total * 1e6), aod, ayuda: med(y => y.ayuda_cofog * 1e6), cajas, anios: ys.map(z => z.y.a),
+          aodC: cte ? d3.sum(ys, z => z.w * z.y.k * (AN(z.y.a)?.aod_eur ?? 0)) / W : null, ayudaC: cte ? medK(y => y.ayuda_cofog * 1e6) : null};
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const y = selCtx.anio, ye = Math.min(y, ctx.anios.at(-1).a), d = cajasLeg({desde: `${ye}-01-01`, hasta: `${ye}-12-31`});
+  // mismo año que las cajas: si el seleccionado no tiene COFOG (Eurostat la publica con retraso), el último publicado
+  const tot = d.total, aod = AN(ye).aod_eur;
+  return html`<p class="co-frase"><span>La ayuda al desarrollo es el <b>${n2(100 * aod / tot)} %</b> del gasto público <span class="co-i" aria-hidden="true" title="AOD neta de la OCDE-CAD (desembolsos netos hasta 2017, equivalente en subvención desde 2018) ÷ gasto total de las administraciones públicas (COFOG, Eurostat gov_10a_exp) de ${ye}, el año seleccionado o, si aún no tiene COFOG, el último publicado. Una parte de la AOD (condonaciones de deuda, refugiados acogidos en España, becas) no figura como gasto de la función 01.2 «ayuda económica exterior» de la contabilidad nacional.">i</span> (<b>${n2(100 * aod / AN(ye).pib_eur)} %</b> del PIB)</span><small>${selCtx.etiqueta}</small></p>`;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const ye = Math.min(selCtx.anio, ctx.anios.at(-1).a), d = cajasLeg({desde: `${ye}-01-01`, hasta: `${ye}-12-31`}), tot = d.total;
+  const W = Math.max(300, Math.min(width - 24, 760)), H = Math.round(Math.max(250, Math.min(W * 0.52, 400))), pie = 30;
+  const COLG = {"Protección social": "#4f7ba8", "Sanidad": "#2f7f6f", "Educación": "#8a6bb1", "Servicios generales": "#9c755f", "Defensa": "#5b8c9e", "Orden público y seguridad": "#7a7a9d",
+                "Asuntos económicos": "#c9822b", "Medio ambiente": "#6aa84f", "Vivienda y servicios comunitarios": "#b5651d", "Cultura y deporte": "#8a8a8a"};
+  const orden = ["Protección social", "Sanidad", "Educación", "Servicios generales", "Asuntos económicos", "Defensa", "Orden público y seguridad", "Vivienda y servicios comunitarios", "Medio ambiente", "Cultura y deporte"];
+  const AODC = "#d6336c";
+  const hijos = orden.map(g => ({g, children: d.cajas.filter(c => c.gn === g && c.u > 0).sort((a, b) => b.u - a.u).map((c, i) => ({n: c.n, g, u: c.u, cc: c.c, i}))}));
+  hijos.push({g: "Ayuda oficial al desarrollo", children: [{n: "Ayuda oficial al desarrollo", g: "Ayuda oficial al desarrollo", u: d.aod, i: 0, aod: true, c: d.aodC}]});
+  const raiz = d3.hierarchy({children: hijos}).sum(n => n.u ?? 0);
+  d3.treemap().size([W, H]).paddingInner(1).paddingOuter(0).tile(d3.treemapSquarify.ratio(1))(raiz);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H + pie}`).attr("class", "co-franja").attr("role", "img").attr("aria-label", "Gasto público español por funciones; la ayuda oficial al desarrollo, resaltada");
+  const tt = html`<div class="co-tt" role="tooltip" hidden></div>`;
+  let aodR = null;
+  raiz.leaves().forEach(f => {
+    const n = f.data, w = f.x1 - f.x0, h = f.y1 - f.y0, c = n.aod ? AODC : d3.color(COLG[n.g]).brighter(0.22 * n.i).formatHex();
+    const pc = 100 * n.u / tot;
+    const BC = co.constantes?.base, mt = (corr, cons) => cons != null ? `${meur(cons)} en euros de ${BC} (${meur(corr)} corrientes)` : `${meur(corr)} corrientes (sin deflactor: el IPC del INE empieza en 2002)`;
+    const tip = n.aod ? `Ayuda oficial al desarrollo: ${mt(n.u, n.c)} en el año (${n2(pc)} % del gasto público). AOD de la OCDE-CAD; no incluye la caja «ayuda económica exterior» (COFOG 01.2, ${mt(d.ayuda, d.ayudaC)}), que ya está dentro de ella.` : `${n.g} · ${n.n}: ${mt(n.u, n.cc)} (${n1(pc, 1)} % del gasto público). COFOG de Eurostat, año seleccionado.`;
+    svg.append("rect").attr("x", f.x0).attr("y", f.y0).attr("width", Math.max(0, w)).attr("height", Math.max(0, h)).attr("fill", c).attr("data-tt", tip).attr("stroke", n.aod ? "#111" : "none").attr("stroke-width", n.aod ? 1.5 : 0);
+    if (n.aod) aodR = f;
+    else if (w > 38 && h > 24) {
+      const t = svg.append("text").attr("pointer-events", "none").style("fill", "#fff").attr("font-size", 10).attr("x", f.x0 + 5).attr("y", f.y0 + 14);
+      const maxc = Math.floor((w - 8) / 5.4), nombre = n.n.length > maxc ? n.n.slice(0, Math.max(3, maxc - 1)) + "…" : n.n;
+      t.append("tspan").attr("font-weight", 600).text(nombre);
+      if (h > 44) t.append("tspan").attr("x", f.x0 + 5).attr("dy", 13).attr("opacity", .9).text(`${n1(pc, 1)} %`);
+    }
+  });
+  if (selCtx.anio > ye) svg.append("text").attr("x", 0).attr("y", H + 20).attr("font-size", 10.5).style("fill", "#888").text(`${ye}, último publicado`);
+  if (aodR) {
+    const cx = (aodR.x0 + aodR.x1) / 2, ay = H + 8, izq = cx > W * 0.45;
+    svg.append("line").attr("x1", cx).attr("x2", cx).attr("y1", aodR.y1).attr("y2", ay).attr("stroke", AODC).attr("stroke-width", 1.2);
+    svg.append("text").attr("x", cx + (izq ? -5 : 5)).attr("y", ay + 12).attr("text-anchor", izq ? "end" : "start").attr("font-size", 11).attr("font-weight", 700).style("fill", AODC).text(`Ayuda oficial al desarrollo · ${n2(100 * d.aod / tot)} %${selCtx.anio > ye ? ` (${ye})` : ""}`);
+  }
+  const fig = html`<figure class="co-fig co-rel co-4b">${svg.node()}${tt}</figure>`;
+  const muestra = e => { const t = e.target.closest("[data-tt]"); if (!t) { tt.hidden = true; return; } mostrarTT(tt, t, t.getAttribute("data-tt")); };
+  fig.addEventListener("mouseover", muestra); fig.addEventListener("click", muestra); fig.addEventListener("mouseleave", () => tt.hidden = true);
+  return fig;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof selCtx = crearTiempo(LEGP, invalidation, "Legislatura del gasto público")
+```
+## Legislatura a legislatura
+
+{{< include ../about/cooperacion/02_legislatura.md >}}
+
+```{ojs}
+//| echo: false
+// tooltip propio: position fixed, limitado al viewport (nunca desborda ni cuenta en el scroll del contenedor)
+mostrarTT = (tt, objetivo, texto, ms = 0) => {
+  tt.textContent = texto; tt.hidden = false;
+  const b = objetivo.getBoundingClientRect(), w = Math.min(260, innerWidth - 16);
+  tt.style.maxWidth = w + "px";
+  const h = tt.offsetHeight, tw = tt.offsetWidth;
+  const left = Math.max(8, Math.min(b.left, innerWidth - tw - 8));
+  // vertical: debajo si cabe, si no encima, y si tampoco se ajusta al viewport (con scroll interno solo si el texto es muy largo)
+  const hh = Math.min(h, innerHeight - 16); tt.style.maxHeight = (innerHeight - 16) + "px"; tt.style.overflowY = "auto";
+  const abajo = b.bottom + 6, arriba = b.top - hh - 6;
+  const top = abajo + hh <= innerHeight - 8 ? abajo : (arriba >= 8 ? arriba : Math.max(8, Math.min(abajo, innerHeight - hh - 8)));
+  tt.style.left = left + "px"; tt.style.top = top + "px";
+  if (ms) { clearTimeout(tt._t); tt._t = setTimeout(() => tt.hidden = true, ms); }
+}
+```
+
+```{ojs}
+//| echo: false
+// Fórmulas (en tooltips) con los datos reales del exportador; las usan la cabecera y las cifras del mapa
+FORM = {
+  const L = co.legislaturas, Lv = L.find(l => l.precio_vivienda), anios = co.anios, aY = anios.at(-1).a;
+  return {
+    eur_ano: `Cuánto pone cada trabajador, en € al año: AOD media anual de la legislatura ÷ ocupados medios (EPA 15+, Eurostat lfsa_egan), en euros constantes de ${co.constantes?.base ?? 2025} (IPC general del INE; sin deflactor antes de 2002). Acumulado de la legislatura: ver tooltip de cada barra`,
+    aod_hab_const: `AOD media anual de la legislatura ÷ población residente a 1 de enero (INE, ECP), por año y en euros constantes de ${co.constantes?.base ?? 2025} (IPC general del INE; sin deflactor antes de 2002)`,
+    eur_por_ocupado: `AOD de la legislatura ÷ ocupados medios (EPA 15+, Eurostat lfsa_egan, ${anios[0].a}-${aY}), en euros constantes de ${co.constantes?.base ?? 2025}`,
+    pib_pct: `AOD de la legislatura ÷ PIB a precios corrientes (Eurostat nama_10_gdp), ponderado por días`,
+    deuda_pib_media: `deuda PDE media de la legislatura ÷ PIB (Eurostat gov_10dd_edpt1 y nama_10_gdp)`,
+    viviendas: Lv ? `AOD de cada año ÷ el precio de ese año × 90 m² (media ponderada de la legislatura: ${n1(Lv.precio_vivienda)} €; ${Lv.precio_fuente}); euros corrientes, comparables con la AOD del mismo año` : "AOD de la legislatura ÷ precio típico de una vivienda en ciudad (pendiente de dato)"
+  };
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const L = co.legislaturas.map(l => ({...l, eur_ano: l.eur_por_ocupado_const == null ? null : l.eur_por_ocupado_const / l.anios})), estr = width < 520, W = estr ? Math.max(300, width - 24) : Math.max(720, Math.min(width - 24, 960)), izq = estr ? 10 : 136, der = 10, sup = 22, carril = estr ? 76 : 62;
+  const Y0 = d3.min(L, l => +l.desde.slice(0, 4)), T = d3.scaleTime([new Date(Y0, 0, 1), new Date(2026, 0, 1)], [izq, W - der]);
+  const x0 = l => T(new Date(l.desde)), x1 = l => T(new Date(l.hasta)), anchoL = l => x1(l) - x0(l);
+  const nombre = l => `${l.leg} · ${l.desde.slice(0, 4)}-${l.hasta.slice(0, 4)}`;
+  const parcial = l => l.hasta >= "2025-12-31";
+  const tt = html`<div class="co-tt" role="tooltip" hidden></div>`;
+  const carriles = [
+    {k: "eur_ano", t: "cuánto pone cada trabajador", f: v => `${n1(v)} €`, tip: l => l.eur_por_ocupado_const == null ? `sin deflactor: el IPC del INE empieza en 2002 (en euros corrientes serían ${n1(l.eur_por_ocupado / l.anios)} € por ocupado y año)` : `AOD de la legislatura (${meur(l.aod_total_const)} en euros de ${co.constantes?.base ?? 2025}; ${meur(l.aod_total)} corrientes) ÷ ocupados medios (${n1(l.ocupados_medios)} personas; EPA 15+, Eurostat lfsa_egan; media anual ponderada por días) = ${n1(l.eur_por_ocupado_const)} €, es decir ${n1(l.eur_por_ocupado_const / l.anios)} € por ocupado y año de legislatura (${n1(l.eur_por_ocupado / l.anios)} € corrientes)`},
+    {k: "aod_hab_const", t: "por habitante y año", f: v => `${n1(v)} €`, tip: l => l.aod_hab_const == null ? `sin deflactor: el IPC del INE empieza en 2002 (en euros corrientes: ${n1(l.aod_hab, 1)} € por habitante y año)` : `AOD media anual de la legislatura (${meur(l.aod_anual_const)} en euros de ${co.constantes?.base ?? 2025}) ÷ población residente (INE, ECP) = ${n1(l.aod_hab_const, 1)} € por habitante y año (${n1(l.aod_hab, 1)} € corrientes)`},
+  ];
+  const H = sup + carriles.filter(c => c.siempre || L.some(l => l[c.k] != null && isFinite(l[c.k]))).length * carril + 70;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("class", "co-serie co-lin").attr("role", "img")
+    .attr("aria-label", "Ayuda oficial al desarrollo por legislatura: cuánto pone cada trabajador (euros al año por ocupado), porcentaje del PIB y deuda pública");
+  svg.append("g").selectAll("text").data(d3.range(Math.ceil(Y0 / 5) * 5, 2026, 5)).join("text").attr("class", "co-eje").attr("x", a => T(new Date(a, 0, 1))).attr("y", 10).attr("text-anchor", "middle").text(a => a);
+  const activos = carriles.filter(c => c.siempre || L.some(l => l[c.k] != null && isFinite(l[c.k])));
+  activos.forEach((c, i) => {
+    const y0 = sup + i * carril, base = y0 + carril - 8, alto = carril - 26;
+    svg.append("line").attr("class", "co-rej").attr("x1", izq).attr("x2", W - der).attr("y1", base).attr("y2", base);
+    const rot = svg.append("text").attr("class", "co-eje co-tit").attr("x", 0).attr("y", estr ? y0 + 6 : base - 2).style("cursor", "help").text(c.t);
+    rot.append("title").text(FORM[c.k]);
+    rot.on("click", ev => mostrarTT(tt, ev.currentTarget, `${c.t}: ${FORM[c.k]}`, 6000));
+    const vals = L.map(l => l[c.k]).filter(v => v != null && isFinite(v)), mx = d3.max(vals) || 1;
+    L.forEach(l => {
+      const v = l[c.k], xa = x0(l), w = Math.max(7, anchoL(l) - 2);
+      if (v == null || !isFinite(v)) {
+        svg.append("text").attr("class", "co-eje").attr("fill", "#9a9a9a").attr("font-style", "italic").attr("x", xa + w / 2).attr("y", base - 6).attr("text-anchor", "middle").text(w > 34 ? "sin dato" : "").append("title").text(`${nombre(l)}. ${c.tip(l)}`);
+        return;
+      }
+      const h = Math.max(1.5, alto * v / mx);
+      svg.append("rect").attr("x", xa + 1).attr("y", base - h).attr("width", w).attr("height", h).attr("rx", 1.5).attr("fill", "#4f7ba8").attr("opacity", parcial(l) ? 0.45 : 0.85)
+        .attr("stroke", parcial(l) ? "#4f7ba8" : null).attr("stroke-dasharray", parcial(l) ? "3 2" : null).append("title").text(`${nombre(l)}${parcial(l) ? " (parcial: la serie llega a 2025)" : ""}. ${c.tip(l)}`);
+      if (w >= 30) svg.append("text").attr("class", "co-eje co-bar-n").attr("x", xa + 1 + w / 2).attr("y", base - h - 3).attr("text-anchor", "middle").text(c.f(v));
+    });
+  });
+  // eje inferior: tramos con nombre, franja de gobierno y bolita de toma de posesión
+  const yEje = sup + activos.length * carril + 6;
+  L.forEach(l => {
+    svg.append("text").attr("class", "co-eje").attr("x", (x0(l) + x1(l)) / 2).attr("y", yEje + 8).attr("text-anchor", "middle").text(anchoL(l) >= 34 ? l.leg : "").append("title").text(`${nombre(l)}${l.gobierno ? " · " + l.gobierno : ""}${parcial(l) ? " (en curso, parcial)" : ""}`);
+    svg.append("line").attr("class", "co-rej").attr("x1", x0(l)).attr("x2", x0(l)).attr("y1", sup).attr("y2", yEje - 2).attr("opacity", 0.5).attr("stroke-dasharray", "1 3");
+  });
+  // pastilla del partido de gobierno de cada tramo (gobierno vigente a mitad de legislatura; socios de coalición de modelo/programas/gobiernos.csv)
+  L.forEach(l => {
+    const mid = new Date((new Date(l.desde).getTime() + new Date(l.hasta).getTime()) / 2).toISOString().slice(0, 10);
+    const g = co.gobiernos.find(g => g.desde <= mid && (!g.hasta || g.hasta > mid));
+    const sig = [g?.partido, ...(co.socios ?? []).filter(z => z.legislatura === l.leg).map(z => z.siglas)].filter(Boolean);
+    const w = anchoL(l), pw = sig.length > 1 ? 23 : 28, tot = sig.length * pw + (sig.length - 1) * 2;
+    sig.forEach((sg, i) => {
+      const xx = (x0(l) + x1(l)) / 2 - tot / 2 + i * (pw + 2), c = PCOL[sg] ?? "#777";
+      const gr = svg.append("g"); gr.append("title").text(`${nombre(l)}: gobierno de ${g?.nombre_corto ?? "—"} (${sig.join(" + ")})`);
+      gr.append("rect").attr("x", xx).attr("y", yEje + 12).attr("width", w < 34 ? Math.max(8, w - 4) : pw).attr("height", 11).attr("rx", 5.5).attr("fill", c);
+      if (w >= 34) gr.append("text").attr("x", xx + pw / 2).attr("y", yEje + 20.5).attr("text-anchor", "middle").attr("font-size", 7.5).attr("font-weight", 600).attr("fill", "#fff").text(sg);
+    });
+  });
+  franjaGob(svg, T, yEje + 38, new Date(Y0, 0, 1), new Date(2026, 0, 1));
+  return html`<figure class="co-fig co-scroll co-rel">${svg.node()}${tt}<figcaption class="co-pie" title="AOD por legislatura, en euros constantes de ${co.constantes?.base ?? 2025} (IPC general del INE; antes de 2002 no hay deflactor y la legislatura sale sin dato): de las elecciones generales a las siguientes; el año que cruza dos se reparte por días. Tramo discontinuo y claro: legislatura en curso, con datos hasta 2025. Franja inferior: gobierno desde su nombramiento; la bolita marca la toma de posesión.">AOD · € constantes de ${co.constantes?.base ?? 2025} · EPA, PIB y deuda de Eurostat <span class="co-i" aria-hidden="true">i</span></figcaption></figure>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// Un solo gráfico: barras de AOD (eje izquierdo, % del PIB) y deuda pública (línea con puntos, eje derecho, % del PIB) por legislatura; empieza en la VI, primera con dato de alguna de las dos series
+{
+  const estr = width < 520, L = co.legislaturas.filter(l => l.pib_pct != null || l.deuda_pib_media != null), W = estr ? Math.max(300, width - 24) : Math.max(640, Math.min(width - 24, 900)), H = 330, izq = estr ? 40 : 52, der = estr ? 40 : 52, sup = 34, base = 230;
+  const x = d3.scaleBand().domain(L.map(l => l.leg)).range([izq, W - der]).paddingInner(0.22).paddingOuter(0.1);
+  const A = co.anios;
+  const ratio = (l, num, den) => { let n = 0, d = 0; A.forEach(a => { const w = pesoAnio(l, a.a); if (w > 0 && a[num] != null && a[den] != null) { n += w * a[num]; d += w * a[den]; } }); return d ? [n, d] : null; };
+  const filas = L.map(l => ({l, intereses: ratio(l, "aod_eur", "intereses_eur"), parcial: l.hasta >= "2025-12-31"}));
+  const CB = "#4f7ba8", CD = "#c9822b";
+  const yb = d3.scaleLinear([0, 0.5], [base, sup]), yl = d3.scaleLinear([0, 125], [base, sup]);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("class", "co-serie").attr("role", "img").attr("aria-label", "Ayuda al desarrollo y deuda pública, en porcentaje del PIB, por legislatura");
+  [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach(t => { svg.append("line").attr("class", "co-rej").attr("x1", izq).attr("x2", W - der).attr("y1", yb(t)).attr("y2", yb(t)).attr("opacity", 0.3);
+    svg.append("text").attr("class", "co-eje").attr("x", izq - 5).attr("y", yb(t) + 3).attr("text-anchor", "end").attr("fill", CB).text(`${n1(t, 1)} %`); });
+  [0, 25, 50, 75, 100, 125].forEach(t => svg.append("text").attr("class", "co-eje").attr("x", W - der + 5).attr("y", yl(t) + 3).attr("fill", CD).text(`${t} %`));
+  svg.append("text").attr("class", "co-eje co-tit").attr("x", izq - 5).attr("y", 12).attr("text-anchor", "start").attr("fill", CB).text("Ayuda al desarrollo, % del PIB");
+  svg.append("text").attr("class", "co-eje co-tit").attr("x", W - der + 5 + (estr ? 0 : 0)).attr("y", 12).attr("text-anchor", "end").attr("fill", CD).text("Deuda pública, % del PIB");
+  const tip = f => { const l = f.l; const aodDeuda = l.pib_pct && l.deuda_pib_media ? 100 * l.pib_pct / l.deuda_pib_media : null;
+    return `${l.leg} · ${l.desde.slice(0, 4)}-${l.hasta.slice(0, 4)}${f.parcial ? " (parcial)" : ""}. AOD: ${n2(l.pib_pct)} % del PIB. Deuda PDE: ${n1(l.deuda_pib_media)} % del PIB${l.deuda_pib_cambio == null ? "" : ` (${l.deuda_pib_cambio > 0 ? "+" : ""}${n1(l.deuda_pib_cambio, 1)} puntos frente a la anterior)`}. AOD en % de la deuda: ${n2(aodDeuda)} %.${f.intereses ? ` La AOD equivale al ${n1(100 * f.intereses[0] / f.intereses[1])} % de los intereses de la deuda.` : ""} Medias con prorrata de días (Eurostat, euros corrientes).`; };
+  filas.forEach(f => { const l = f.l, xa = x(l.leg), w = x.bandwidth();
+    if (l.pib_pct == null) svg.append("text").attr("class", "co-eje").attr("fill", "#9a9a9a").attr("font-style", "italic").attr("x", xa + w / 2).attr("y", base - 6).attr("text-anchor", "middle").text("sin dato");
+    else { svg.append("rect").attr("x", xa).attr("width", w).attr("y", yb(l.pib_pct)).attr("height", base - yb(l.pib_pct)).attr("rx", 1.5).attr("fill", CB).attr("opacity", f.parcial ? 0.45 : 0.85)
+        .attr("stroke", f.parcial ? CB : null).attr("stroke-dasharray", f.parcial ? "3 2" : null).append("title").text(tip(f));
+      svg.append("text").attr("class", "co-eje co-bar-n").attr("x", xa + w / 2).attr("y", yb(l.pib_pct) - 3).attr("text-anchor", "middle").attr("fill", CB).text(`${n2(l.pib_pct)} %`); }
+    // eje X: número romano y años en dos líneas (sin montarse)
+    svg.append("text").attr("class", "co-eje").attr("x", xa + w / 2).attr("y", base + 14).attr("text-anchor", "middle").text(`${l.leg}${f.parcial ? "*" : ""}`);
+    if (!estr) svg.append("text").attr("class", "co-eje").attr("x", xa + w / 2).attr("y", base + 25).attr("text-anchor", "middle").attr("opacity", .7).text(`${l.desde.slice(0, 4)}-${l.hasta.slice(2, 4)}`);
+    franjaLeg(svg, l, xa, xa + w, base + (estr ? 24 : 34)); });
+  const px = f => x(f.l.leg) + x.bandwidth() / 2, fd = filas.filter(f => f.l.deuda_pib_media != null);
+  svg.append("path").attr("fill", "none").attr("stroke", CD).attr("stroke-width", 2).attr("stroke-linecap", "round").attr("d", d3.line().x(px).y(f => yl(f.l.deuda_pib_media))(fd));
+  svg.append("g").selectAll("circle").data(fd).join("circle").attr("fill", CD).attr("stroke", "#fff").attr("stroke-width", 1).attr("cx", px).attr("cy", f => yl(f.l.deuda_pib_media)).attr("r", 3.6).append("title").text(tip);
+  // valores de la deuda rotulados solo en el primero, el último y el máximo (el resto, al pasar el ratón)
+  const mx = d3.maxIndex(fd, f => f.l.deuda_pib_media), mostrar = new Set([0, fd.length - 1, mx]);
+  svg.append("g").selectAll("text").data(fd.filter((f, i) => mostrar.has(i))).join("text").attr("class", "co-eje co-bar-n").attr("fill", CD).attr("x", px).attr("y", f => yl(f.l.deuda_pib_media) - 8).attr("text-anchor", "middle").text(f => `${n1(f.l.deuda_pib_media)} %`);
+  return html`<figure class="co-fig co-scroll">${svg.node()}<figcaption class="co-pie" title="Barras: AOD de cada legislatura en % del PIB corriente. Línea: deuda de las administraciones públicas (PDE, Eurostat gov_10dd_edpt1) en % del PIB, media de la legislatura. Magnitudes de orden distinto: dos paneles con su propia escala. La razón AOD/deuda casi coincide con AOD/PIB (la deuda ronda el 100 % del PIB) y se ve en el tooltip, con los intereses de la deuda. Medias con prorrata de días. * Legislatura en curso, parcial.">Eurostat · razones, sin efecto de la inflación <span class="co-i" aria-hidden="true">i</span></figcaption></figure>`;
+}
+```
+## Concesión directa y ejecución
+
+{{< include ../about/cooperacion/03_concesion_ejecucion.md >}}
+
+```{ojs}
+//| echo: false
+// Seis proyectos al azar de los revisados (regla:coop-ejecucion-v1, sin verificar), con etiquetas pequeñas y su fuente; los desplegables de abajo traen todo lo demás
+{
+  const EJ = co.ejecucion; if (!EJ) return html``;
+  const P = EJ.proyectos;
+  const EST = {"sin rastro público": ["sin rastro público", "ej-sin", "No se ha encontrado rastro público de ejecución: no dice que no exista."], "rastro de actividad": ["rastro de actividad", "ej-rastro", "Hay rastro de actividad de la entidad en el país, sin evaluación."], "evaluado": ["evaluado", "ej-evaluado", "Hay un informe de evaluación público."]};
+  const fuente = f => { const m = /^BOE-A-\d{4}-\d+/.exec(f ?? ""); return m ? html`<a href="https://www.boe.es/diario_boe/txt.php?id=${m[0]}" target="_blank" rel="noopener">${f}</a>` : html`<span>${f}</span>`; };
+  // etiquetas: dos familias que no se repiten: ESTADO de la ejecución (sin rastro / rastro / evaluado, punteada si falta rastro) y ORIGEN del proyecto (una sola, sólida: «Concesión directa», «Partida del BOE»…)
+  const limpia = t => String(t ?? "").trim().replace(/[\s.;,]+$/, "");
+  const imp = x => { if (x == null) return ""; if (x >= 1e6) { const v = x / 1e6; return `${n1(v, Number.isInteger(v) ? 0 : Math.abs(v * 10 - Math.round(v * 10)) < 1e-6 ? 1 : 2)} M€`; } return `${n1(x, 0)} €`; };
+  // enlaces a lo que sostiene el estado (2026-11-23, usuario): rastro de actividad (prensa local) o informe de evaluación, abiertos en otra pestaña
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return "enlace"; } };
+  const evid = p => { const e = (p.evidencias ?? []).filter(x => /^https?:\/\//.test(x.enlace ?? "") && (x.nivel === "actividad" || x.nivel === "resultado"));
+    const rep = new Set(e.map(x => x.medio || host(x.enlace))).size < e.length;   // mismo organismo varias veces: «informe 1, informe 2…»
+    return e.length ? html`<div class="co-az-f">${p.estado === "evaluado" ? "Evaluación" : "Rastro"}: ${e.map((x, i) => html`${i ? " · " : ""}<a href="${x.enlace}" target="_blank" rel="noopener" title="${x.acredita ?? ""}">${rep ? `informe ${i + 1}` : (x.medio || host(x.enlace))}${x.fecha ? ` (${String(x.fecha).slice(0, 7)})` : ""}</a>`)}</div>` : ""; };
+  const tarjeta = p => { const det = [limpia(p.entidad) || "Entidad no indicada en la fuente", limpia(p.pais)].filter(Boolean).join(" · ");
+    return html`<article class="co-az-t"><b class="co-az-n" title="${p.proyecto}">${p.proyecto}</b>
+    <div class="co-az-e">${marcaLeg(p.fecha, "Fecha del proyecto")}<span class="co-marca ${EST[p.estado][1]}" title="${EST[p.estado][2]}">${EST[p.estado][0]}</span><span class="co-marca as" title="${/directa/i.test(p.origen) ? "Concesión directa: sin convocatoria pública, por real decreto (procedimiento legal)" : "De dónde sale el proyecto en nuestros datos"}">${p.origen}</span></div>
+    <div class="co-az-d">${det}${p.importe_eur ? html`<b class="co-az-i ${det ? "" : "solo"}">${imp(p.importe_eur)}</b>` : ""}</div>
+    ${evid(p)}<div class="co-az-f">Fuente: ${fuente(p.fuente_primaria)}</div></article>`; };
+  const caja = html`<div class="co-az"></div>`;
+  const otra = html`<button type="button" class="co-az-otra" title="Saca otros seis proyectos al azar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg><span>Otra muestra</span></button>`;
+  const pinta = () => caja.replaceChildren(...d3.shuffle(P.slice()).slice(0, 6).map(tarjeta));
+  otra.onclick = pinta; pinta();
+  return html`<div class="co-az-cab">${otra}<p class="li-meta co-az-c">Muestra al azar de ${P.length} proyectos revisados · ${EJ.cobertura.sin_rastro} sin rastro público, ${EJ.cobertura.evaluado} evaluados</p></div>${caja}`;
+}
+```
+
+
+```{ojs}
+//| echo: false
+{
+  const CD = (co.concesiones_directas ?? []).filter(r => r.cooperacion === true || r.cooperacion === "TRUE");
+  const CM = co.consejo_ministros ?? [], EJ = co.ejecucion;
+  const por = d3.groups(CD, r => r.doc).map(([doc, f]) => ({doc, norma: f[0].norma, fecha: f[0].fecha, enlace: f[0].enlace, sha: f[0].sha256, base: f[0].base_juridica, titulo: f[0].titulo, f, total: d3.sum(f, r => r.importe_eur)}))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const totCD = d3.sum(por, d => d.total);
+  const blq = html`<details class="co-fuentes"><summary title="Reales decretos del BOE que conceden subvenciones directamente (art. 22.2.c y 28 de la Ley 38/2003: sin convocatoria pública, por razones de interés público, social, económico o humanitario, con la norma publicada en el BOE). «Directa» es el procedimiento legal, no una valoración. Lectura automática del texto del BOE (regla:coop-concesion-v1), sin verificar. Conector: R/cooperacion_vigilar.R.">Concesión directa en reales decretos del BOE (${por.length} reales decretos, ${CD.length} concesiones, ${meur(totCD)}; desde 2023)</summary>
+    <ol class="co-proy">${por.map(d => html`<li><div class="co-pn"><a href="${d.enlace}" target="_blank" rel="noopener" title="${d.titulo}">${d.norma}</a> <span class="co-marca" title="${d.base}">concesión directa</span></div>
+      <div class="co-pm"><span>${fechaes(d.fecha)}</span>${marcaLeg(d.fecha, "Fecha de concesión (BOE)")}<b>${eurs(d.total)}</b><span class="co-sha" title="sha256 del BOE archivado: ${d.sha}">BOE</span></div>
+      ${d.f.map(r => html`<div class="co-pm"><b>${eurs(r.importe_eur)}</b><span>${r.beneficiario}</span><span>${r.pais ?? ""}</span>${r.objeto ? html`<span class="co-nota" title="${r.objeto}">${r.objeto.replace(/^la finalidad de la subvenci[oó]n ser[aá] /, "").slice(0, 150)}…</span>` : ""}</div>`)}</li>`)}</ol></details>`;
+  const bcm = CM.length ? html`<details class="co-fuentes"><summary title="Puntos de las referencias del Consejo de Ministros (La Moncloa) sobre cooperación, aportaciones y contribuciones a organismos internacionales y tomas de razón de emergencias en el exterior. Archivadas con sha256.">Consejo de Ministros: ${CM.length} puntos de cooperación y ayuda exterior en ${new Set(CM.map(r => r.fecha)).size} reuniones</summary>
+    <ol class="co-proy">${[...CM].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 60).map(r => html`<li><div class="co-pn"><a href="${r.enlace}" target="_blank" rel="noopener">${r.punto.slice(0, 220)}</a></div>
+      <div class="co-pm"><span>${fechaes(r.fecha)}</span><span class="co-marca">${r.clase}</span>${r.importe_eur ? html`<b>${eur(r.importe_eur)}</b>` : ""}<span class="co-sha" title="sha256: ${r.sha256}">referencia</span></div></li>`)}</ol></details>` : "";
+  let bej = "";
+  if (EJ) {
+    const C = EJ.cobertura;
+    const ES = {"sin rastro público": "sin rastro público", "rastro de actividad": "rastro de actividad", "evaluado": "evaluado"};
+    bej = html`<details class="co-fuentes"><summary title="¿Se llevan a cabo los proyectos? Rastros públicos en webs y memorias de la entidad, prensa local y del país, revistas del sector e informes de evaluación. Señal técnica (regla:coop-ejecucion-v1), no un juicio: «sin rastro público» solo dice que no se ha encontrado, no que no exista. Rastros propuestos por asistente:claude, sin verificar.">Ejecución verificable: ${C.proyectos} proyectos revisados, ${C.evaluado} evaluados, ${C.actividad} con rastro de actividad, ${C.sin_rastro} sin rastro público; ${C.con_publicidad_entidad} con la entidad publicando cuentas o memorias (solo acredita su existencia)</summary>
+      <ol class="co-proy">${EJ.proyectos.map(p => html`<li><div class="co-pn">${p.proyecto}<span class="co-marca ej-${p.estado.split(" ")[0]}">${ES[p.estado]}</span></div>
+        <div class="co-pm">${marcaLeg(p.fecha, "Fecha del proyecto")}<span>${p.entidad}</span><span>${p.pais ?? ""}</span>${p.importe_eur ? html`<b>${eur(p.importe_eur)}</b>` : ""}<span>${p.fuente_primaria}</span></div>
+        ${(p.evidencias ?? []).map(e => html`<div class="co-pm"><a href="${e.enlace}" target="_blank" rel="noopener" title="${e.acredita}">${e.medio}</a><span>${e.fecha}</span>${marcaLeg(e.fecha, "Fecha del rastro")}<span class="co-nota">${e.acredita} (${e.fuerza})</span><span class="co-sha" title="sha256: ${e.sha256}">sha256</span></div>`)}</li>`)}</ol></details>`;
+  }
+  return html`${blq}${bcm}${bej}`;
+}
+```
+
+
+
+```{ojs}
+//| echo: false
+//| output: false
+proyectos = {
+  const D = new Map(co.documentos.map(d => [d.id, d]));
+  return partidas.filter(p => p.p && p.i != null && !/^total\.?$/i.test(p.p.trim()))
+    .map(p => ({...p, doc: D.get(p.d), y: (p.f ?? "").slice(0, 4), dn: p.dn, pr: p.pr, cb: p.cb})).sort((a, b) => b.i - a.i);
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const C = co.senalados_fuente, it = C.items ?? [];
+  if (!it.length) return html``;
+  const ET = {coincide: "coincide con el IATI", parcial: "coincide en parte", sin_fuente_archivada: "sin fuente archivada", sin_proyecto_concreto: "sin proyecto concreto"};
+  const TIP = {coincide: "La actividad del IATI de la AECID corresponde a lo que cita (mismo lugar, entidad o proyecto).",
+    parcial: "Coincide el tema, la entidad o el país, pero no el importe o no se puede asegurar que sea la misma actuación.",
+    sin_fuente_archivada: "Lo que cita no está en el BOE ni en el IATI archivados (otra fecha u otra fuente, como la BDNS o la referencia del Consejo de Ministros).",
+    sin_proyecto_concreto: "Habla de una entidad o de una cifra global sin identificar un proyecto."};
+  const li = x => html`<li><div class="co-pn"><a href="${x.u}" target="_blank" rel="noopener" title="Enlace a su publicación o a la prensa que la recoge">${x.p}</a>
+      <span class="co-marca cb ${x.c}" title="${TIP[x.c]}">${ET[x.c]}</span></div>
+    <div class="co-pm"><span>${fechaes(x.f)}</span><span title="Lo que dice: un señalamiento suyo, no un hecho establecido">${x.d}</span></div>
+    ${x.iati ? html`<div class="co-pm co-ia"><b>${eur(x.iati.i)}</b><span>${x.iati.t}</span><span>${x.iati.e}</span><span>${[].concat(x.iati.pa ?? []).join(", ")}</span>
+      <span class="co-sha" title="IATI de la AECID, compromisos. Actividad ${x.iati.id}. sha256 del archivo ${x.iati.sha}">IATI ${x.iati.id.slice(-12)}</span></div>` : x.fp ? html`<div class="co-pm"><span>${x.fp}</span></div>` : ""}
+    ${x.n ? html`<div class="co-pm"><span class="co-nota">${x.n}</span></div>` : ""}</li>`;
+  return html`<details class="co-fuentes co-cam"><summary title="${Object.entries(C.cuenta).map(([k, v]) => `${v} ${ET[k]}`).join(", ")}. Sus afirmaciones son señalamientos, discutidos en algunos casos, no hechos establecidos. El cruce con las fuentes primarias lo propone ${it[0].a} y no está verificado.">Citados por ${co.credito.nombre} · ${it.length} citas · ${C.cuenta.coincide ?? 0} casan con el IATI</summary>
+    <ol class="co-proy">${it.map(li)}</ol></details>`;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  // Listado de proyectos en un plegable: buscador, filtros, recuentos y lista. Se abre solo si la URL trae un filtro (?q=, ?a=, ?m=) o #proyectos.
+  const par = new URLSearchParams(location.search), norm = s => (s ?? "").toLowerCase();
+  const q = {q: (par.get("q") ?? "").toLowerCase(), a: par.get("a") ?? "", m: par.get("m") ?? ""};
+  const anios = [...new Set(proyectos.map(r => r.y))].filter(Boolean).sort().reverse();
+  const nDn = proyectos.filter(r => r.dn).length, nPr = proyectos.filter(r => r.pr).length, nCb = proyectos.filter(r => r.cb).length;
+  const form = html`<form class="co-filtro">
+    <input type="search" placeholder="Buscar proyecto, entidad, país…" aria-label="Buscar proyecto" value="${q.q}">
+    <select name="a" aria-label="Año"><option value="">Todos los años</option>${anios.map(a => html`<option ${a === q.a ? "selected" : ""}>${a}</option>`)}</select>
+    <select name="m" aria-label="Marca"><option value="">Todos</option>
+      <option value="dn" ${q.m === "dn" ? "selected" : ""}>Denominación poco clara (${n1(nDn)})</option>
+      <option value="pr" ${q.m === "pr" ? "selected" : ""}>Con productos o justificaciones (${n1(nPr)})</option>
+      <option value="cb" ${q.m === "cb" ? "selected" : ""}>Citados por ${co.credito.nombre} (${n1(nCb)})</option></select></form>`;
+  const lista = html`<ol class="co-proy"></ol>`, pag = html`<div class="co-pag"></div>`, suma = html`<p class="li-meta co-suma"></p>`;
+  const dn = co.denominacion, pd = co.productos;
+  const MOT = {g01: "«fortalecimiento»", g02: "«empoderamiento»", g03: "«apoyo» sin objeto concreto", g04: "sensibilización o difusión", g05: "«desarrollo» sin objeto", g06: "gobernabilidad o cohesión social", g07: "capacitación sin decir a quién", g08: "aportación sin destino concreto", g09: "verbo de proceso sin resultado", g10: "intercambio o asistencia técnica", g11: "sin actividad identificada", s01: "nombre de programa corto", sin_pais: "sin país claro"};
+  const tipMarca = r => `Regla ${dn.regla} (${dn.autoria}, ${dn.estado}): términos genéricos y ningún producto o beneficiario concreto en el nombre. Motivos: ${r.dn.split(";").map(c => MOT[c] ?? c).join(", ")}. Es una señal técnica, no un juicio.`;
+  const SECN = new Map(co.asignacion.anual.flatMap(a => a.sector.map(x => [x.c, x.n])));
+  const tipAs = r => `Asignado por regla de nombre (${co.asignacion.reglas.nombre}, ${co.asignacion.reglas.autoria}, ${co.asignacion.reglas.estado})${r.s ? `: sector ${SECN.get(r.s.c) ?? r.s.c} (regla ${r.s.r})` : ""}${r.g && r.g.o === "r" ? `; país ${r.g.n} (regla ${r.g.r})` : ""}.`;
+  const item = r => html`<li><div class="co-pn">${r.p}${(r.s || (r.g && r.g.o === "r")) ? html`<span class="co-marca as" title="${tipAs(r)}">${r.s ? (SECN.get(r.s.c) ?? r.s.c) : r.g.n}${r.s && r.g && r.g.o === "r" ? " · " + r.g.n : ""}</span>` : ""}${r.dn ? html`<span class="co-marca" title="${tipMarca(r)}">denominación poco clara</span>` : ""}${r.cb ? r.cb.map(c => html`<a class="co-marca cb" href="${c.u}" target="_blank" rel="noopener" title="Señalado por Pablo Cambronero (${c.f || "sin fecha"}); la partida se lee del BOE, no de su resumen">señalado por Pablo Cambronero</a>`) : ""}</div>
+    <div class="co-pm"><b>${eur(r.i)}</b>${r.b ? html`<span>${r.b}</span>` : ""}${r.pa ? html`<span>${r.pa.replace(/\.$/, "")}</span>` : ""}<span>${r.y}</span><span>${r.c}</span>
+    <a href="${r.doc.url}" target="_blank" rel="noopener" title="sha256 ${r.doc.sha}">BOE</a></div>
+    ${r.pr ? html`<details class="co-prod"><summary>Productos y justificaciones (${r.pr.length})</summary><ul>${r.pr.map(x => html`<li><span class="co-pt-t">${x.t}</span><a href="${x.u}" target="_blank" rel="noopener" title="${x.s}. ${x.e}, ${x.a ? "año " + x.a + ". " : ""}sha256 de la página ${x.h}…">${x.n}</a></li>`)}</ul></details>` : ""}</li>`;
+  let n = 30, R = [];
+  const pinta = () => { lista.replaceChildren(...R.slice(0, n).map(item));
+    pag.replaceChildren(...(n < R.length ? [html`<button type="button">Mostrar más (${n1(R.length - n)} más)</button>`] : []));
+    pag.querySelector("button")?.addEventListener("click", () => { n += 60; pinta(); }); };
+  const filtra = () => {
+    q.q = form.querySelector("input").value.trim().toLowerCase(); q.a = form.querySelector("[name=a]").value; q.m = form.querySelector("[name=m]").value; n = 30;
+    R = proyectos.filter(r => (!q.a || r.y === q.a) && (!q.m || r[q.m]) && (!q.q || norm(r.p).includes(q.q) || norm(r.b).includes(q.q) || norm(r.pa).includes(q.q)));
+    suma.textContent = `${n1(R.length)} proyectos · por importe`; pinta();
+  };
+  form.addEventListener("input", filtra); filtra();
+  form.addEventListener("submit", e => e.preventDefault()); // antes onsubmit en línea (2026-11-17, XSS)
+  const cob = html`<div class="co-cob" title="Cobertura real del método: ${pd.proyectos_con} proyectos con enlaces de ${n1(pd.proyectos)}. Fuente: evaluaciones de cooperacionespanola.es enlazadas por coincidencia de nombre; IATI de la AECID no trae enlaces a documentos.">
+      <span><b>${n1(pd.proyectos_con)}</b> de ${n1(pd.proyectos)} con productos o justificaciones</span>
+      <span title="${dn.regla} (${dn.autoria}, ${dn.estado})"><b>${n1(dn.marcadas)}</b> con denominación poco clara</span>
+      <span><b>${n1(co.senalados_fuente.n)}</b> citados por ${co.credito.nombre}</span></div>`;
+  const abre = !!(q.q || q.a || q.m) || location.hash === "#proyectos";
+  const det = html`<details class="co-fuentes co-docs" id="proyectos" ${abre ? "open" : ""}><summary title="Todas las partidas del BOE con nombre de proyecto, por importe: buscador, filtros por año y por marca (denominación poco clara, con productos, señalados por Pablo Cambronero) y enlace al BOE con su sha256.">Listado de proyectos · ${n1(proyectos.length)} · por importe</summary>${form}${cob}${suma}${lista}${pag}</details>`;
+  if (abre) det.open = true;
+  return det;
+}
+```
+## Transparencia, legislatura a legislatura
+
+{{< include ../about/cooperacion/04_transparencia.md >}}
+
+```{ojs}
+//| echo: false
+{
+  // regla:coop-transparencia-v1 (asistente:claude, sin verificar): señal técnica por componente, sin índice compuesto.
+  // La mejor fuente de cada época: OCDE (país, todas), BOE (hasta 2016), IATI (2024-26). Un «·» solo donde esa celda no tiene fuente.
+  const dentro = (f, l) => f >= l.desde && f <= l.hasta, eurPart = p => p.i ?? 0;
+  const IATI = co.asignacion.anual.filter(a => a.iati.n > 0);
+  const iatiEnLeg = l => IATI.filter(a => pesoAnio(l, a.a) > 0);
+  const rdLeg = l => (co.concesiones_directas ?? []).filter(r => (r.cooperacion === true || r.cooperacion === "TRUE") && r.fecha && dentro(r.fecha, l));
+  const filas = co.legislaturas.map(l => {
+    const P = partidas.filter(p => p.f && dentro(p.f, l) && !(p.p && /^total\.?$/i.test(p.p.trim())));
+    const tot = d3.sum(P, eurPart), num = f => d3.sum(P.filter(f), eurPart), totCon = d3.sum(P.filter(p => p.p), eurPart);
+    const cobB = l.aod_total ? 100 * tot / l.aod_total : null, boe = tot > 0, debil = boe && cobB < 5;
+    const iat = iatiEnLeg(l), boeOk = boe && !(debil && iatiEnLeg(l).length > 0), tiati = d3.sum(iat, a => a.iati.eur), aodI = d3.sum(iat, a => (co.anios.find(x => x.a === a.a)?.aod_eur ?? 0) * pesoAnio(l, a.a));
+    const rd = rdLeg(l), trd = d3.sum(rd, r => r.importe_eur ?? 0);
+    // país: OCDE DAC2a, ponderado por días
+    let pn = 0, pd = 0; co.paises.forEach(y => { const w = pesoAnio(l, y.a); if (w > 0 && y.bilateral) { pn += w * d3.sum(y.v, v => Math.max(0, v.u)); pd += w * y.bilateral; } });
+    const E = x => eur(x), mk = (x, f, t) => x == null || !isFinite(x) ? null : {x, f, t: f === "P" ? t + (boe ? ` (BOE leído: ${n1(cobB, 1)} % de la AOD)` : "") : debil && f === "B" ? `Cobertura baja: el BOE leído solo cubre el ${n1(cobB, 1)} % de la AOD de esta legislatura, la lectura no es representativa. ${t}` : t, d: (debil && f === "B") || (f === "P" && parcialP) || (f === "C" && parcialC)};
+    // PACI (volcados anuales proyecto a proyecto, todas las administraciones): prevalece si cubre al menos el 20 % de la legislatura
+    const px = (co.paci ?? []).map(r => ({...r, w: pesoAnio(l, r.anio)})).filter(r => r.w > 0), cov = d3.sum(px, r => r.w) / l.anios, paciOk = px.length > 0 && cov >= 0.2, parcialP = paciOk && cov < 0.9;
+    const pE = d3.sum(px, r => r.w * r.eur_total), pN = d3.sum(px, r => r.w * r.eur_neto), pT = d3.sum(px, r => r.w * r.eur_con_titulo), pP = d3.sum(px, r => r.w * r.eur_poco_clara), pA = d3.sum(px, r => r.w * r.aod_ocde_eur);
+    const nota_p = `PACI (volcados del Seguimiento PACI de la DGPOLDES, años ${px.map(r => r.anio).join(", ")}: ${px.length} de ${n1(l.anios, 1)} años de la legislatura${parcialP ? ", cobertura parcial" : ""}). Cubre toda la AOD española (todas las administraciones), no solo la AECID. `;
+    // CRS de la OCDE (donante España, proyecto a proyecto): solo rellena la celda que PACI, BOE, IATI y OCDE dejan vacía; nunca las pisa
+    const cx = (co.crs ?? []).map(r => ({...r, w: pesoAnio(l, r.anio)})).filter(r => r.w > 0 && r.usd_total > 0), covC = d3.sum(cx, r => r.w) / l.anios, crsOk = cx.length > 0 && covC >= 0.2;
+    const cT = d3.sum(cx, r => r.w * r.usd_total), cTit = d3.sum(cx, r => r.w * r.usd_con_titulo), cPa = d3.sum(cx, r => r.w * r.usd_con_pais), cPo = d3.sum(cx, r => r.w * r.usd_poco_clara), cB = d3.sum(cx, r => r.w * (r.usd_bilateral_ocde || 0));
+    const cobC = cB > 0 ? 100 * cT / cB : null, parcialC = crsOk && (covC < 0.9 || (cobC != null && cobC < 60)), U = x => n1(x / 1e6) + " M USD";
+    const nota_c = `OCDE CRS, donante España (${cx.map(r => r.anio).join(", ")}; ${cx.reduce((a, r) => a + r.proyectos, 0).toLocaleString("es")} proyectos; importe en ${[...new Set(cx.map(r => r.base_importe))].join(" y ")}; AOD bilateral bruta${parcialC ? "; cobertura parcial: España informó poco a la CRS en esos años" : ""}). `;
+    const di = (co.iati_denom ?? []).filter(y => pesoAnio(l, y.a) > 0), diE = d3.sum(di, y => pesoAnio(l, y.a) * y.eur), diP = d3.sum(di, y => pesoAnio(l, y.a) * y.poco);
+    const nota = f => ({B: "BOE leído (resoluciones y reales decretos, hasta 2016)", I: "IATI de la AECID (2024-2026)", O: "OCDE-CAD, DAC2a (desde 1995)"})[f];
+    const C = [
+      paciOk ? mk(100 * pT / pE, "P", nota_p + `${E(pT)} de ${E(pE)} de importe llevan título de intervención`) : boeOk ? mk(100 * totCon / tot, "B", `${E(totCon)} de ${E(tot)} leídos del BOE llevan nombre de proyecto concreto`) : (iat.length ? mk(100, "I", `Todas las ${n1(d3.sum(iat, a => a.iati.n))} actividades del IATI (${meur(tiati)}) son proyectos concretos`) : (crsOk && cT > 0 ? mk(100 * cTit / cT, "C", nota_c + `${U(cTit)} de ${U(cT)} llevan título de proyecto informativo (no cuenta el nombre del sector repetido ni «varios proyectos»)`) : null)),
+      pd > 0 ? mk(100 * pn / pd, "O", `${meur(pn)} de ${meur(pd)} de AOD bilateral tienen país de destino en la OCDE (el resto, programas regionales o gastos sin país), media ponderada por días`) : (crsOk && cT > 0 ? mk(100 * cPa / cT, "C", nota_c + `${U(cPa)} de ${U(cT)} tienen país receptor concreto`) : null),
+      boeOk ? mk(100 * num(p => p.k === "Subvenciones directas (Real Decreto)") / tot, "B", `${E(num(p => p.k === "Subvenciones directas (Real Decreto)"))} de ${E(tot)} se concedieron por real decreto de concesión directa, sin convocatoria pública (procedimiento legal tasado)`)
+        : (trd > 0 && tiati > 0 ? mk(100 * trd / (trd + tiati), "I", `${E(trd)} en reales decretos de concesión directa de cooperación (BOE) frente a ${E(tiati)} de actividades del IATI de la AECID en esos años: ${n1(100 * trd / (trd + tiati))} % del conjunto; universo distinto al del BOE histórico`) : null),
+      paciOk ? mk(100 * pP / pE, "P", nota_p + `${E(pP)} de ${E(pE)} tienen un título y descripción de denominación poco clara (regla:coop-denominacion-v1)`) : boeOk && totCon > 0 ? mk(100 * num(p => p.dn) / totCon, "B", `${E(num(p => p.dn))} de ${E(totCon)} con proyecto tienen denominación poco clara (regla:coop-denominacion-v1)`) : (diE > 0 ? mk(100 * diP / diE, "I", `${E(diP)} de ${E(diE)} de compromisos del IATI de la AECID tienen un título de denominación poco clara (regla:coop-denominacion-v1 aplicada a los títulos del IATI)`) : (crsOk && cT > 0 ? mk(100 * cPo / cT, "C", nota_c + `${U(cPo)} de ${U(cT)} tienen denominación poco clara: rótulo vacío (el nombre del sector o «varios proyectos») o regla:coop-denominacion-v1`) : null)),
+      boeOk ? mk(100 * (tot - num(p => p.pr)) / tot, "B", `${E(tot - num(p => p.pr))} de ${E(tot)} no tienen informe final ni evaluación pública (hoy solo hay evaluaciones de cooperacionespanola.es)`) : (diE > 0 ? mk(100, "I", `Ninguna de las actividades del IATI de la AECID (${E(diE)}) tiene evaluación o informe final enlazado en cooperacionespanola.es; es ausencia de lo encontrado, no prueba de que no exista`) : null),
+      paciOk ? mk(Math.min(100, 100 * pN / pA), "P", nota_p + `${meur(pN)} de AOD neta leída de los volcados frente a ${meur(pA)} de ${(co.paci[0]?.universo_ocde ?? "AOD")}, de la OCDE (2000-2006: AOD bilateral; 2007, 2008 y 2015: total, con lo multilateral). ${100 * pN / pA > 100 ? `Sale ${n1(100 * pN / pA)} %: se muestra con tope en 100 % por diferencias de universo y de cómputo entre el PACI (toda la AOD española) y la OCDE.` : ""}`) : boeOk ? mk(cobB, "B", `${meur(tot)} de ${meur(l.aod_total)} de AOD de la OCDE en esta legislatura aparecen desglosados proyecto a proyecto en el BOE leído. Indica cuánto pesa la fila; desde 2016 casi todo va a la BDNS.`)
+        : (aodI > 0 ? mk(100 * tiati / aodI, "I", `${meur(tiati)} de compromisos del IATI de la AECID frente a ${meur(aodI)} de AOD de la OCDE en esos años (otra medida: compromisos frente a desembolsos)`) : (crsOk && cB > 0 ? mk(Math.min(100, cobC), "C", nota_c + `${U(cT)} de ${U(cB)} de AOD bilateral de la OCDE están desglosados proyecto a proyecto en la CRS${cobC > 100 ? ` (sale ${n1(cobC)} %: se muestra con tope en 100 %, la CRS es bruta y la OCDE neta)` : ""}`) : null))
+    ];
+    const mid = new Date((Date.parse(l.desde) + Date.parse(l.hasta)) / 2).toISOString().slice(0, 10), gob = co.gobiernos.find(g => g.desde <= mid && (!g.hasta || g.hasta > mid));
+    const sig = [gob?.partido, ...(co.socios ?? []).filter(z => z.legislatura === l.leg).map(z => z.siglas)].filter(Boolean);
+    return {l, C, nota, gob, sig};
+  });
+  const COLS = [["Proyecto", "b", "Mide qué parte del dinero se puede atribuir a un proyecto concreto. ↑ más es mejor."], ["País", "b", "Mide qué parte de la AOD bilateral tiene país de destino (OCDE). ↑ más es mejor."], ["Directa", "n", "Mide qué parte se concedió por concesión directa, sin convocatoria. Es un procedimiento legal: no es ni mejor ni peor por sí mismo."],
+    ["Poco clara", "m", "Mide qué parte lleva una denominación que no deja claro el destino. ↓ menos es mejor."], ["Sin eval.", "m", "Mide qué parte no tiene informe final ni evaluación pública. ↓ menos es mejor."], ["Visible", "n", "Mide qué parte de la AOD total de la OCDE está desglosada proyecto a proyecto (BOE, PACI o IATI): cuánto pesa la fila. ●●● ≥ 50 %, ●●○ ≥ 15 %, ●○○ ≥ 1 %."]];
+  const ARR = {b: "↑", m: "↓", n: ""}, FN = {B: "BOE leído", I: "IATI AECID", O: "OCDE-CAD", P: "PACI (DGPOLDES)", C: "OCDE CRS"};
+  const LETRA = {B: "B = BOE leído (resoluciones y reales decretos, hasta 2016)", P: "P = Seguimiento PACI (volcados anuales de la DGPOLDES, toda la AOD española)", O: "O = OCDE-CAD (desde 1995)", I: "I = IATI de la AECID (2024-26)", C: "C = OCDE CRS (donante España, proyecto a proyecto; rellena donde no hay otra fuente)"};
+  const tt = html`<div class="co-tt" role="tooltip" hidden></div>`;
+  const cel = (c, q, k) => !c ? html`<div class="co-tr-c sin" data-tt="Sin registro público: no hay una fuente abierta cargada para esta celda en esta época (BOE hasta 2016, PACI 2000-08 y 2015, IATI desde 2024, OCDE desde 1995). No es un cero.">sin registro</div>`
+    : html`<div class="co-tr-c q-${q} ${c.d ? "debil" : ""}" data-tt="Fuente: ${FN[c.f]}. ${c.t}"><span class="co-tr-bar" style="width:${Math.min(100, c.x)}%"></span><b>${n1(c.x)}<small> %</small></b><sup data-tt="${LETRA[c.f]}">${c.f}</sup>${k === 5 ? html`<em data-tt="${c.x >= 50 ? "●●● : al menos el 50 %" : c.x >= 15 ? "●●○ : al menos el 15 %" : "●○○ : al menos el 1 %"} de la AOD total de la legislatura está desglosada proyecto a proyecto">${c.x >= 50 ? "●●●" : c.x >= 15 ? "●●○" : "●○○"}</em>` : ""}</div>`;
+  const vacias = filas.filter(f => f.C.every(c => !c));
+  const btn = vacias.length ? html`<button type="button" class="co-tr-mas" aria-expanded="false" title="Legislaturas en las que ninguna columna tiene fuente abierta cargada: no es un cero, es ausencia de dato">mostrar legislaturas sin datos (${vacias.map(f => f.l.leg).join(", ")})</button>` : "";
+  const el = html`<div class="co-tr co-rel"><div class="co-tr-f co-tr-h"><div></div>${COLS.map(([n, q, t]) => html`<div class="q-${q}" data-tt="${t}">${n}<small>${ARR[q]}</small></div>`)}</div>
+    ${btn}${filas.map(f => html`<div class="co-tr-f ${f.C.every(c => !c) ? "co-tr-vacia" : ""}" ${f.C.every(c => !c) ? "hidden" : ""}><div class="co-tr-t" data-tt="Legislatura ${f.l.leg}, ${f.l.desde.slice(0, 4)}-${f.l.hasta.slice(0, 4)}; gobierno de ${f.gob?.nombre_corto ?? "—"}"><b>${f.l.leg}</b> <span>${f.l.desde.slice(2, 4)}-${f.l.hasta.slice(2, 4)}</span><span class="co-tr-g">${f.gob?.nombre_corto ?? ""}${f.sig.map(sg => html`<em style="background:${PCOL[sg] ?? "#777"}">${sg}</em>`)}</span></div>${f.C.map((c, k) => cel(c, COLS[k][1], k))}</div>`)}
+    <div class="co-tr-sin" data-tt="La fuente cambia de época: B = BOE leído (hasta 2016), P = Seguimiento PACI (volcados de 2000-2008 y 2015, toda la AOD española), I = IATI de la AECID (2024-26), O = OCDE-CAD (desde 1995). Las celdas con fuente distinta no son comparables entre sí sin aviso. Las celdas tenues del BOE tienen cobertura baja. C = OCDE CRS (donante España, proyecto a proyecto; descarga a mano por el usuario el 2026-11-16): solo rellena las celdas que ninguna otra fuente cubre. No hay fuente abierta para Directa ni Sin eval. antes de 2000.">B BOE · P PACI · I IATI · O OCDE · C CRS · la fuente cambia de época <span class="co-i" aria-hidden="true">i</span></div>${tt}</div>`;
+  if (btn) btn.onclick = () => { const ab = btn.getAttribute("aria-expanded") === "true"; el.querySelectorAll(".co-tr-vacia").forEach(r => r.hidden = ab); btn.setAttribute("aria-expanded", String(!ab)); btn.textContent = ab ? `mostrar legislaturas sin datos (${vacias.map(f => f.l.leg).join(", ")})` : "ocultar legislaturas sin datos"; };
+  const muestra = e => { const t = e.closest("[data-tt]"); if (!t) { tt.hidden = true; return; } mostrarTT(tt, t, t.dataset.tt); };
+  el.addEventListener("mouseover", ev => muestra(ev.target)); el.addEventListener("click", ev => muestra(ev.target)); el.addEventListener("mouseleave", () => tt.hidden = true);
+  return el;
+}
+```
+## Los documentos
+
+{{< include ../about/cooperacion/05_documentos.md >}}
+
+```{ojs}
+//| echo: false
+{
+  const B = co.boe, W = Math.max(300, Math.min(width - 24, 680));
+  const A = B.por_anio, g = d3.scaleBand().domain(d3.range(2004, 2027)).range([44, W - 10]).padding(0.15);
+  const y = d3.scaleLinear([0, d3.max(A, a => a.importe) * 1.05], [120, 8]);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} 150`).attr("class", "co-serie co-boe").attr("role", "img")
+    .attr("aria-label", "Importes leídos de las resoluciones del BOE por año");
+  svg.append("g").selectAll("line").data(y.ticks(3)).join("line").attr("class", "co-rej").attr("x1", 44).attr("x2", W - 10).attr("y1", y).attr("y2", y);
+  svg.append("g").selectAll("text").data(y.ticks(3)).join("text").attr("class", "co-eje").attr("x", 39).attr("y", d => y(d) + 3).attr("text-anchor", "end").text(d => d === 0 ? "0" : n1(d / 1e6) + " M€");
+  svg.append("g").selectAll("rect").data(A).join("rect").attr("class", "co-bar").attr("x", a => g(a.a)).attr("width", g.bandwidth()).attr("y", a => y(a.importe)).attr("height", a => 120 - y(a.importe))
+    .append("title").text(a => `${a.a}: ${meur(a.importe)} leídos en ${a.docs} documento(s) del BOE`);
+  svg.append("g").selectAll("text").data(g.domain().filter(a => W < 520 ? a % 4 === 0 : a % 2 === 0)).join("text").attr("class", "co-eje").attr("x", a => g(a) + g.bandwidth() / 2).attr("y", 138).attr("text-anchor", "middle").text(a => a);
+  const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const LG = (co.logos ?? []).map(l => ({...l, re: new RegExp(l.patron)}));
+  const ini = n => n.replace(/\(.*$/, "").split(/\s+/).filter(w => w.length > 2 && /^[A-ZÁÉÍÓÚÑ]/.test(w)).slice(0, 2).map(w => w[0]).join("") || n[0];
+  const ins = n => { const l = LG.find(l => l.re.test(norm(n))); return l && l.archivo_local ? html`<img class="co-logo" src="img/${l.archivo_local}" alt="" loading="lazy" title="Logo: ${l.autor ? l.autor + " · " : ""}Wikimedia Commons (${l.licencia}); enlazado por ${l.aportado_por}">` : html`<span class="co-logo co-ini" aria-hidden="true">${ini(n)}</span>`; };
+  const top = (L, k) => html`<ol class="co-lista co-bo">${L.slice(0, k).map(v => html`<li title="${v.n}: ${eur(v.importe)}"><span class="co-n">${ins(v.n)}${v.n}</span>
+    <span class="co-b"><i style="width:${100 * v.importe / L[0].importe}%"></i></span><span class="co-v">${meur(v.importe)}</span></li>`)}</ol>`;
+  return html`<h3 class="co-h3" title="Importes leídos de las tablas y listas de cada resolución del BOE publicada en el año de la resolución. Es lo publicado en el BOE, no el total concedido: desde 2016 casi todo va a la BDNS.">Leído en el BOE por año</h3><figure class="co-fig">${svg.node()}</figure>
+    <div class="co-col co-ancho"><h3 title="Ranking histórico y acumulado: suma de los importes leídos en todas las resoluciones del BOE de 2004 a 2016 (no es el reparto de un año). Varias grafías de un mismo nombre pueden salir por separado. Logos: Wikimedia Commons, enlazados por asistente:claude, sin verificar (modelo/cooperacion/logos.csv). Personas físicas: nunca se publican.">Mayores beneficiarios <span class="co-sub">2004-2016 · acumulado</span></h3>${top(B.por_beneficiario, 15)}</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+filas = {
+  const D = new Map(co.documentos.map(d => [d.id, d]));
+  const R = partidas.map(p => ({f: p.f, d: p.d, c: p.c, k: p.k, b: p.b, p: p.p, pa: p.pa, i: p.i, doc: D.get(p.d), tipo: "partida"}));
+  for (const d of co.documentos) {
+    if (d.pn > 0) R.push({f: d.f, d: d.id, c: d.c, k: d.k, b: `${d.pn} personas físicas (nombres no publicados)`, p: d.t, pa: null, i: d.pe, doc: d, tipo: "personas"});
+    else if (d.n === 0) R.push({f: d.f, d: d.id, c: d.c, k: d.k, b: null, p: d.t, pa: null, i: d.i, doc: d, tipo: "documento"});
+  }
+  return R.sort((a, b) => (b.f ?? "").localeCompare(a.f ?? ""));
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const q = {q: "", a: "", k: ""}, norm = s => (s ?? "").toLowerCase();
+  const anios = [...new Set(filas.map(r => (r.f ?? "").slice(0, 4)))].filter(Boolean).sort().reverse();
+  const cats = [...new Set(filas.map(r => r.k))].sort();
+  const form = html`<form class="co-filtro">
+    <input type="search" placeholder="Buscar beneficiario, proyecto, país…" aria-label="Buscar">
+    <select name="a" aria-label="Año"><option value="">Todos los años</option>${anios.map(a => html`<option>${a}</option>`)}</select>
+    <select name="k" aria-label="Tipo de ayuda"><option value="">Todos los tipos</option>${cats.map(a => html`<option>${a}</option>`)}</select></form>`;
+  const pag = html`<div class="co-pag"></div>`, cuerpo = html`<tbody></tbody>`, suma = html`<p class="li-meta co-suma"></p>`;
+  let n = 40, R = [];
+  const fila = r => html`<tr class="${r.doc?.s ? "" : "co-fuera"}">
+    <td class="co-f">${fechaes(r.f)}</td><td class="co-bn"><span class="co-clamp" title="${r.c}">${r.b ?? "—"}</span></td>
+    <td class="co-pr"><span class="co-clamp" title="${r.p ?? ""}">${r.p ?? "—"}</span></td><td class="co-pa">${r.pa ?? ""}</td>
+    <td class="co-im">${r.i == null ? html`<span title="Importe en un anexo que no es texto (PDF) o no legible: sin leer">sin leer</span>` : eur(r.i)}</td>
+    <td class="co-doc"><a href="${r.doc.url}" target="_blank" rel="noopener" title="sha256 del archivo guardado: ${r.doc.sha}">BOE</a></td></tr>`;
+  const pinta = () => { cuerpo.replaceChildren(...R.slice(0, n).map(fila));
+    pag.replaceChildren(...(n < R.length ? [html`<button type="button">Mostrar más (${R.length - n} más)</button>`] : []));
+    pag.querySelector("button")?.addEventListener("click", () => { n += 80; pinta(); }); };
+  const filtra = () => {
+    q.q = form.querySelector("input").value.trim().toLowerCase(); q.a = form.querySelector("[name=a]").value; q.k = form.querySelector("[name=k]").value; n = 40;
+    R = filas.filter(r => (!q.a || (r.f ?? "").startsWith(q.a)) && (!q.k || r.k === q.k) && (!q.q || norm(r.b).includes(q.q) || norm(r.p).includes(q.q) || norm(r.pa).includes(q.q) || norm(r.c).includes(q.q)));
+    suma.textContent = `${n1(R.length)} filas · ${eur(d3.sum(R, r => r.doc?.s && r.i ? r.i : 0))} leídos de partidas que cuentan en la suma`; pinta();
+  };
+  form.addEventListener("input", filtra); filtra();
+  form.addEventListener("submit", e => e.preventDefault()); // antes onsubmit en línea (2026-11-17, XSS)
+  const ds = co.documentos.map(d => d.f).filter(Boolean).sort();
+  return html`<details class="co-fuentes co-docs"><summary title="Todas las resoluciones y reales decretos del BOE leídos (importes de tablas y listas; sin leer los anexos en PDF). El sha256 de cada archivo está en el tooltip del enlace.">Documentos del BOE · ${n1(co.documentos.length)} resoluciones · ${ds[0].slice(0, 4)}-${ds.at(-1).slice(0, 4)}</summary>
+    ${form}<div class="co-tabla-caja"><table class="co-tabla"><thead><tr><th>Fecha</th><th>Beneficiario</th><th>Proyecto</th><th>País</th><th class="co-im">Importe</th><th>Doc.</th></tr></thead>${cuerpo}</table></div>${suma}${pag}</details>`;
+}
+```
+
+```{ojs}
+//| echo: false
+html`<details class="co-fuentes"><summary>Fuentes y lo que queda solo a mano</summary>
+  <ul class="co-fu">${co.fuentes.map(f => html`<li><span class="co-est ${f.estado}">${{leida: "leída", a_mano: "solo a mano", no_alcanzada: "pendiente"}[f.estado]}</span>
+  <a href="${f.url}" target="_blank" rel="noopener">${f.nombre}</a> <span class="li-meta">${f.nota}</span></li>`)}</ul>
+  <details class="co-hash"><summary>sha256 de los archivos descargados (OCDE y Eurostat)</summary><ul>${Object.entries({...co.hashes.oecd, ...co.hashes.eurostat}).map(([k, v]) => html`<li><code>${v}</code> ${k}</li>`)}</ul>
+  <p class="li-meta" title="Cada documento del BOE lleva su sha256 en la última columna de la tabla (8 primeros caracteres; el completo, al pasar el ratón). Archivados en fuentes/COOPERACION/.">sha256 por documento <span class="co-i" aria-hidden="true">i</span></p></details></details>`
+```
+## ¿Dónde va el dinero?
+
+{{< include ../about/cooperacion/06_donde_va.md >}}
+
+```{ojs}
+//| echo: false
+GR = new Map(co.continentes.map(c => [c.iso, c.grupo]))
+CONT = ["América Latina y Caribe", "África subsahariana", "Norte de África y Oriente Medio", "Asia y Pacífico", "Europa y Asia Central"]
+COLC = ({"América Latina y Caribe": "#2f7f6f", "África subsahariana": "#c9822b", "Norte de África y Oriente Medio": "#8a6bb1", "Asia y Pacífico": "#c4577a", "Europa y Asia Central": "#4f7ba8"})
+```
+
+```{ojs}
+//| echo: false
+// Legislaturas con datos de la OCDE por país (≥ 50 % de sus días dentro de la serie 2012-2024); prorrata por días
+pesoAnio = (l, a) => { const y0 = Date.UTC(a, 0, 1), y1 = Date.UTC(a + 1, 0, 1); const s = Math.max(Date.parse(l.desde), y0), f = Math.min(Date.parse(l.hasta) + 864e5, y1); return Math.max(0, (f - s) / (y1 - y0)); }
+LEGP = co.legislaturas.filter(l => { const dias = (Date.parse(l.hasta) + 864e5 - Date.parse(l.desde)) / 864e5; const cub = d3.sum(ANIOS_P, a => pesoAnio(l, a) * (Date.UTC(a + 1, 0, 1) - Date.UTC(a, 0, 1)) / 864e5); return cub / dias >= 0.5; })
+// agregado de un periodo (legislatura o año): media anual ponderada por días de AOD por país, sector y multilateral
+aggLeg = l => {
+  const ys = ANIOS_P.map(a => ({a, w: pesoAnio(l, a)})).filter(y => y.w > 0), W = d3.sum(ys, y => y.w);
+  const paises = new Map(), imp = new Map(), sect = new Map(), mult = new Map(), regs = new Map(), fin = {refugiados: 0, admin: 0, sensibilizacion: 0, estudiantes: 0}, grupos = new Map(); let sinp = 0, bil = 0, cond = 0;
+  ys.forEach(({a, w}) => {
+    const P = co.paises.find(p => p.a === a);
+    P.v.forEach(v => { const o = paises.get(v.iso) ?? {iso: v.iso, n: v.n, u: 0}; o.u += w * v.u / W; paises.set(v.iso, o); });
+    sinp += w * P.sin_pais / W; bil += w * P.bilateral / W;
+    (co.sectores.find(s => s.a === a)?.v ?? []).forEach(v => sect.set(v.s, (sect.get(v.s) ?? 0) + w * v.u / W));
+    (co.multilaterales.find(s => s.a === a)?.v ?? []).forEach(v => { mult.set(v.n, (mult.get(v.n) ?? 0) + w * v.u / W); grupos.set(v.g ?? "Otros", (grupos.get(v.g ?? "Otros") ?? 0) + w * Math.max(0, v.u) / W); });
+    (P.reg ?? []).forEach(v => regs.set(v.n, (regs.get(v.n) ?? 0) + w * v.u / W));
+    (P.imp ?? []).forEach(v => imp.set(v.iso, (imp.get(v.iso) ?? 0) + w * v.u / W));
+    Object.keys(fin).forEach(k => { fin[k] += w * (P.fin?.[k] ?? 0) / W; }); cond += w * (P.condonacion ?? 0) / W;
+  });
+  return {l, W, paises, imp, sect, mult, grupos, regs, fin, condon: cond, sin_pais: sinp, bilateral: bil, anios: ys.map(y => y.a)};
+}
+// partido de gobierno al inicio/mitad de cada tramo y franja de gobiernos dentro del tramo (bolita en cada toma de posesión)
+franjaLeg = (svg, l, xa, xb, y) => {
+  const d0 = Date.parse(l.desde), d1 = Date.parse(l.hasta) + 864e5, f = d => xa + (d - d0) / (d1 - d0) * (xb - xa);
+  co.gobiernos.forEach(g => {
+    const gs = Date.parse(g.desde), ge = g.hasta ? Date.parse(g.hasta) : 9e15;
+    if (ge <= d0 || gs >= d1) return;
+    const u = Math.max(gs, d0), v = Math.min(ge, d1), c = PCOL[g.partido] ?? "#777";
+    const tip = `${g.nombre_corto} (${g.partido}), toma de posesión ${fechaes(g.desde)}. ${g.boe_nombramiento}`;
+    svg.append("rect").attr("x", f(u)).attr("y", y).attr("width", Math.max(0, f(v) - f(u))).attr("height", 4).attr("rx", 2).attr("fill", c).append("title").text(tip);
+    if (gs >= d0) svg.append("circle").attr("cx", f(gs)).attr("cy", y + 2).attr("r", 4.5).attr("fill", c).attr("stroke", "#fff").append("title").text(tip);
+  });
+}
+```
+
+```{ojs}
+//| echo: false
+// Línea de tiempo con play (patrón de AHORA): por legislatura (por defecto) o por año
+crearTiempo = (items, invalidation, aria) => {
+  // Cursor y play año a año; las legislaturas (franjas, numeración romana y chips de gobierno) son el fondo, a escala de tiempo
+  const U = ANIOS_P.at(-1), A1 = ANIOS.at(-1), Y0 = Math.max(+items[0].desde.slice(0, 4), ANIOS_P[0]), years = d3.range(Y0, A1 + 1), n = years.length;
+  const el = html`<div class="co-tiempo" role="group" aria-label="${aria}">
+    <button type="button" class="co-play" aria-label="reproducir" title="reproducir">▶</button>
+    <div class="co-pista"><svg class="co-marcas"></svg><input type="range" class="co-rango" min="0" step="1" aria-label="año"></div>
+    <span class="co-dia"></span></div>`;
+  const pista = el.querySelector(".co-pista"), msvg = d3.select(el.querySelector(".co-marcas")), rango = el.querySelector(".co-rango"), dia = el.querySelector(".co-dia"), play = el.querySelector(".co-play");
+  let k = n - 1, Wp = 0;
+  const mid = a => Date.UTC(a, 6, 1);
+  const xa = i => 6 + i * (Wp - 12) / (n - 1);                       // centro de la bolita del año i
+  const xt = t => 6 + (t - mid(Y0)) / (mid(A1) - mid(Y0)) * (Wp - 12);   // fecha → x (los tramos se recortan a la pista)
+  const cl = x => Math.max(1, Math.min(Wp - 1, x));
+  const legDe = t => items.find(l => Date.parse(l.desde) <= t && t < Date.parse(l.hasta) + 864e5) ?? items.at(-1);
+  const gobDe = t => co.gobiernos.find(g => Date.parse(g.desde) <= t && (!g.hasta || t < Date.parse(g.hasta) + 864e5));
+  function valor() { const y = years[k], t = mid(y), l = legDe(t), g = gobDe(t);
+    return {modo: "anio", anio: y, leg: l, per: {desde: `${y}-01-01`, hasta: `${y}-12-31`}, etiqueta: `${y} · ${l.leg} legislatura${g ? ` · ${g.nombre_corto}` : ""}${y > U ? " · avance" : ""}`}; }
+  function cursor() { msvg.select("line.cur").attr("x1", xa(k)).attr("x2", xa(k)); msvg.selectAll("text.co-yr").classed("sel", d => d === years[k]); }
+  function emitir() { rango.value = k; dia.textContent = years[k]; cursor(); el.value = valor(); el.dispatchEvent(new Event("input", {bubbles: true})); }
+  function marcas() {
+    Wp = pista.clientWidth; if (!Wp) return;
+    msvg.attr("width", Wp).attr("height", 60).selectAll("*").remove();
+    // franja de gobierno dentro de cada tramo (bolita en cada toma de posesión)
+    items.forEach(l => {
+      const d0 = Date.parse(l.desde), d1 = Date.parse(l.hasta) + 864e5, x0 = cl(xt(d0)), x1 = cl(xt(d1));
+      if (x1 - x0 < 1) return;
+      msvg.append("line").attr("class", "dia").attr("x1", x0).attr("x2", x0).attr("y1", 18).attr("y2", 27);
+      msvg.append("text").attr("class", "co-ano").attr("x", (x0 + x1) / 2).attr("y", 15).attr("text-anchor", "middle").text(x1 - x0 > 14 ? l.leg : "");
+      co.gobiernos.forEach(g => {
+        const gs = Date.parse(g.desde), ge = g.hasta ? Date.parse(g.hasta) + 864e5 : 9e15;
+        if (ge <= d0 || gs >= d1) return;
+        const u = cl(xt(Math.max(gs, d0))), v = cl(xt(Math.min(ge, d1))), c = PCOL[g.partido] ?? "#777";
+        const tip = `${g.nombre_corto} (${g.partido}), toma de posesión ${fechaes(g.desde)}. ${g.boe_nombramiento}`;
+        msvg.append("rect").attr("x", u).attr("y", 3).attr("width", Math.max(0, v - u - 1)).attr("height", 4).attr("rx", 2).attr("fill", c).append("title").text(tip);
+        if (gs >= d0) msvg.append("circle").attr("cx", u).attr("cy", 5).attr("r", 4.5).attr("fill", c).attr("stroke", "#fff").append("title").text(tip);
+      });
+    });
+    // años en letra pequeña: todos, uno de cada dos o múltiplos de 5 según quepan (el paso del cursor sigue siendo anual)
+    const px = n > 1 ? (Wp - 12) / (n - 1) : 40, paso = px >= 24 ? 1 : px * 2 >= 34 ? 2 : 5;
+    msvg.selectAll("text.co-yr").data(years.filter(y => paso === 1 || y % paso === 0 || y === A1 && px * 2 >= 34)).join("text").attr("class", "co-yr").attr("x", y => xa(y - Y0)).attr("y", 56).attr("text-anchor", y => y === Y0 ? "start" : y === A1 ? "end" : "middle").classed("av", y => y > U).text(y => String(y)).append("title").text(y => y > U ? `${y}: avance; algunos gráficos muestran su último año publicado` : `${y}`);
+    msvg.append("line").attr("class", "cur").attr("y1", 0).attr("y2", 30);
+    msvg.append("rect").attr("x", 0).attr("y", 0).attr("width", Wp).attr("height", 30).attr("fill", "transparent").style("cursor", "pointer")
+      .on("click", e => { const r = msvg.node().getBoundingClientRect(); parar(); k = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left - 6) / (Wp - 12) * (n - 1)))); emitir(); });
+    cursor();
+  }
+  let reloj = null;
+  const parar = () => { clearInterval(reloj); reloj = null; play.textContent = "▶"; };
+  play.onclick = () => { if (reloj) return parar(); if (k >= n - 1) { k = 0; emitir(); } play.textContent = "❚❚";
+    reloj = setInterval(() => { if (k >= n - 1) parar(); else { k++; emitir(); } }, 900); };
+  rango.oninput = e => { parar(); k = +e.target.value; emitir(); e.stopPropagation(); };
+  new ResizeObserver(marcas).observe(pista);
+  requestAnimationFrame(() => { rango.max = n - 1; marcas(); emitir(); });
+  invalidation.then(parar);
+  el.value = valor(); rango.max = n - 1; rango.value = k; dia.textContent = years[k];
+  return el;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof sel = crearTiempo(LEGP, invalidation, "Legislatura del mapa")
+```
+
+```{ojs}
+//| echo: false
+anio = sel.anio
+ult = ANIOS_P.at(-1)
+perDatos = sel.anio > ult ? {desde: `${ult}-01-01`, hasta: `${ult}-12-31`} : sel.per
+etqDatos = sel.anio > ult ? `${ult}, último publicado` : sel.etiqueta
+ag = aggLeg(perDatos)
+```
+
+
+```{ojs}
+//| echo: false
+// Mapa: se construye una vez y se actualiza con transición al cambiar de periodo
+mapaVista = {
+  // mapa recortado (sin polos), con la leyenda de color, el rótulo del periodo y la lectura del país dentro del propio mapa
+  const W = Math.max(300, Math.min(width - 24, 680)), H = Math.round(W * 0.5);
+  const proj = d3.geoNaturalEarth1().fitSize([W, H], {type: "Sphere"}), path = d3.geoPath(proj);
+  const y0 = Math.round(H * 0.06), h = Math.round(H * 0.80);
+  const svg = d3.create("svg").attr("viewBox", `0 ${y0} ${W} ${h}`).attr("class", "co-mapa").attr("role", "img").attr("aria-label", "Mapa del mundo con la ayuda oficial al desarrollo española por país receptor");
+  svg.append("path").attr("d", path({type: "Sphere"})).attr("class", "co-esfera");
+  let dato = new Map(), titulo = "", primera = true;
+  const dir = d => { const v = dato.get(d.properties.iso); return v && v.u > 0 ? `${d.properties.n}: ${musd(v.u)}${titulo}` : `${d.properties.n}: sin ayuda bilateral registrada`; };
+  const paises = svg.selectAll("path.p").data(mapa.features).join("path").attr("class", "p co-pais").attr("d", path).attr("fill", "#f1f1f1");
+  paises.append("title");
+  const col = d3.scaleSequentialLog(d3.interpolateRgb("#d9e6f1", "#0a3a5f")).domain([2e5, 2e8]).clamp(true);
+  const pos = m => (Math.log(m * 1e6) - Math.log(2e5)) / (Math.log(2e8) - Math.log(2e5));
+  // leyenda en el hueco del Pacífico sur (abajo a la izquierda)
+  const lx = W * 0.05, ly = y0 + h - 24, lw = Math.min(150, W * 0.28);
+  const grad = svg.append("defs").append("linearGradient").attr("id", "co-mapa-grad");
+  [0, 0.5, 1].forEach(t => grad.append("stop").attr("offset", `${100 * t}%`).attr("stop-color", col(Math.exp(Math.log(2e5) + t * (Math.log(2e8) - Math.log(2e5))))));
+  const leyG = svg.append("g").attr("class", "co-ley-svg");
+  leyG.append("rect").attr("x", lx).attr("y", ly).attr("width", lw).attr("height", 5).attr("fill", "url(#co-mapa-grad)");
+  [0.2, 1, 10, 100].forEach(m => leyG.append("text").attr("x", lx + lw * pos(m)).attr("y", ly + 14).attr("text-anchor", "middle").attr("font-size", 7).style("fill", "#777").text(m < 1 ? "0,2" : `${m}`));
+  leyG.append("text").attr("x", lx + lw + 5).attr("y", ly + 5).attr("font-size", 7).style("fill", "#777").text("M US$");
+  leyG.append("rect").attr("x", lx).attr("y", ly + 18).attr("width", 6).attr("height", 5).attr("fill", "#f1f1f1").attr("stroke", "#ccc").attr("stroke-width", 0.5);
+  leyG.append("text").attr("x", lx + 10).attr("y", ly + 23).attr("font-size", 7).style("fill", "#777").text("sin ayuda registrada");
+  leyG.append("title").text("Escala de color fija entre periodos. Gris: sin ayuda bilateral registrada o con silueta fuera de la escala del mapa (islas pequeñas).");
+  // rótulo del periodo (arriba a la izquierda) y lectura del país (arriba a la derecha)
+  const etq = svg.append("text").attr("x", 6).attr("y", y0 + 14).attr("font-size", 11).attr("font-weight", 600).style("fill", "#333");
+  const lec = svg.append("text").attr("x", W - 6).attr("y", y0 + 14).attr("font-size", 10).attr("text-anchor", "end").style("fill", "#555").text("toca un país");
+  paises.on("mouseover click", (e, d) => { lec.text(dir(d)); });
+  const marcasL = [0.2, 1, 10, 100];
+  const leyM = html`<div class="co-ley co-ley-m"><div class="co-ley-barra" style="background:linear-gradient(to right, ${col(2e5)}, ${col(Math.sqrt(2e5 * 2e8))}, ${col(2e8)})"></div>
+    <div class="co-ley-marcas">${marcasL.map(m => html`<span style="left:${100 * pos(m)}%">${m < 1 ? "0,2" : m} M US$</span>`)}</div>
+    <div class="co-ley-n" title="Gris: sin ayuda bilateral registrada o con silueta fuera de la escala del mapa (islas pequeñas). La escala de color es fija entre periodos.">gris: sin ayuda registrada</div></div>`;
+  const nodo = html`<figure class="co-fig co-mapafig">${svg.node()}${leyM}</figure>`;
+  const actualizar = (ag, etiqueta, media) => {
+    dato = new Map([...ag.paises].map(([k, v]) => [k, v])); titulo = media ? " (media anual)" : "";
+    etq.text(etiqueta);
+    const relleno = d => { const v = dato.get(d.properties.iso); return v && v.u > 0 ? col(v.u) : "#f1f1f1"; };
+    if (primera) { paises.attr("fill", relleno); primera = false; } else paises.interrupt().transition().duration(700).attr("fill", relleno);
+    paises.select("title").text(dir);
+  };
+  return {nodo, actualizar};
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  mapaVista.actualizar(ag, etqDatos, false);
+  return mapaVista.nodo;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  // cuatro barras horizontales apiladas al 100 %, del periodo activo: continentes, países, sectores y organismos multilaterales
+  const med = "";
+  const W = Math.max(300, Math.min(width - 24, 760)), H = 4 * 62 + 8, x = d3.scaleLinear([0, 100], [0, W]);
+  const tt = html`<div class="co-tt" role="tooltip" hidden></div>`;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("class", "co-franja").attr("role", "img").attr("aria-label", "Reparto de la AOD por continente, país, sector y organismo multilateral");
+  const corto = u => `${n1(u / 1e6, u < 1e7 ? 1 : 0)} M`;
+  const palS = ["#4f7ba8", "#2f7f6f", "#c9822b", "#8a6bb1", "#c4577a", "#6aa84f", "#b5651d", "#5b8c9e", "#9c755f", "#7a7a9d"];
+  const paisesOrd = [...ag.paises.values()].filter(v => v.u > 0).sort((a, b) => b.u - a.u);
+  const sectOrd = [...ag.sect].map(([n, u]) => ({n, u})).filter(v => v.u > 0 && v.n !== "Sin asignar").sort((a, b) => b.u - a.u), sinS = ag.sect.get("Sin asignar") ?? 0;
+  const ETQ = {"Unión Europea": "UE (Comisión + FED)", "Banco Mundial": "Banco Mundial", "Agencias de la ONU": "ONU", "Bancos regionales": "Bancos regionales", "Otros (FMI y otros)": "Otros"};
+  const COLG = {"Unión Europea": "#4f7ba8", "Banco Mundial": "#2f7f6f", "Agencias de la ONU": "#8a6bb1", "Bancos regionales": "#c9822b", "Otros (FMI y otros)": "#c9c9c9"};
+  const topK = (L, k, resto) => { const t = L.slice(0, k), r = d3.sum(L.slice(k), v => v.u); return r > 0 ? [...t, {n: resto, u: r, resto: true}] : t; };
+  const regiones = CONT.map(c => ({n: c, u: d3.sum(paisesOrd.filter(v => GR.get(v.iso) === c), v => v.u), c: COLC[c]})).concat([{n: "Otras regiones", u: d3.sum(paisesOrd.filter(v => !CONT.includes(GR.get(v.iso))), v => v.u), c: "#d9d9d9"}]).filter(v => v.u > 0);
+  const filaP = topK(paisesOrd, 9, "Resto de países").map((v, i) => { const c = COLC[GR.get(v.iso)] ?? "#9a9a9a"; return {...v, c: v.resto ? "#d9d9d9" : d3.color(c).brighter(0.15 * (i % 4)).formatHex()}; });
+  const filaS = topK(sectOrd, 9, "Resto de sectores").map((v, i) => ({...v, c: v.resto ? "#d9d9d9" : palS[i % palS.length]}));
+  const filaM = [...ag.grupos].map(([g, u]) => ({n: ETQ[g] ?? g, u, c: COLG[g] ?? "#c9c9c9"})).filter(v => v.u > 0).sort((a, b) => b.u - a.u);
+  const barras = [
+    {t: "Continentes", L: regiones, nota: ag.sin_pais > 0 ? `+ ${corto(ag.sin_pais)} sin país asignado · ${pct(100 * ag.sin_pais / ag.bilateral, 0)} de lo bilateral` : "", ntip: "Parte de la AOD bilateral que la OCDE-CAD no atribuye a un país; va fuera de las barras y de la escala"},
+    {t: "Países", L: filaP, nota: ag.sin_pais > 0 ? `+ ${corto(ag.sin_pais)} sin país asignado` : "", ntip: "Parte de la AOD bilateral que la OCDE-CAD no atribuye a un país"},
+    {t: "Sectores", L: filaS, nota: sinS > 0 ? `+ ${corto(sinS)} sin sector asignado` : "", ntip: "Sector no atribuido por la OCDE-CAD; el desglose por proyectos está más abajo"},
+    {t: "Organismos multilaterales", L: filaM, nota: "", ntip: ""}];
+  barras.forEach((b, i) => {
+    const y0 = 4 + i * 62, T = d3.sum(b.L, v => v.u); let ac = 0;
+    svg.append("text").style("fill", "#333").attr("font-size", 11).attr("font-weight", 600).attr("x", 0).attr("y", y0 + 11).text(b.t);
+    svg.append("text").style("fill", "#777").attr("font-size", 9.5).attr("x", b.t.length * 6.4 + 8).attr("y", y0 + 11).text(`${corto(T)} US$${med.length ? " al año" : ""}`);
+    if (b.nota) svg.append("text").style("fill", "#888").attr("font-size", 9.5).attr("x", W).attr("y", y0 + 11).attr("text-anchor", "end").attr("data-tt", `${b.nota}. ${b.ntip}${med}.`).text(b.nota);
+    b.L.forEach(v => {
+      const w = x(100 * v.u / T);
+      svg.append("rect").attr("x", x(100 * ac / T)).attr("y", y0 + 17).attr("width", Math.max(0.5, w - 1)).attr("height", 30).attr("fill", v.c).attr("data-tt", `${v.n}: ${musd(v.u)} (${n1(100 * v.u / T, 1)} % de ${b.t.toLowerCase()})${med}.`);
+      if (w > 74) svg.append("text").style("fill", (v.resto || v.c === "#d9d9d9" || v.c === "#c9c9c9") ? "#444" : "#fff").attr("font-size", 9).attr("x", x(100 * ac / T) + w / 2).attr("y", y0 + 36).attr("text-anchor", "middle").attr("pointer-events", "none").text(`${v.n.replace(/ \(.*$/, "").slice(0, Math.floor(w / 5.2) - 6)} · ${corto(v.u)}`);
+      ac += v.u;
+    });
+  });
+  const fig = html`<figure class="co-fig co-rel co-4b">${svg.node()}${tt}</figure>`;
+  const muestra = e => { const t = e.target.closest("[data-tt]"); if (!t) { tt.hidden = true; return; } mostrarTT(tt, t, t.getAttribute("data-tt")); };
+  fig.addEventListener("mouseover", muestra); fig.addEventListener("click", muestra); fig.addEventListener("mouseleave", () => tt.hidden = true);
+  return fig;
+}
+```
+
+<!-- Oculto el 2026-11-16 (usuario): «Sin asignar, según los proyectos». Para volver a mostrarlo, restaurar la línea «### Sin asignar, según los proyectos» y poner MOSTRAR_SIN_ASIGNAR = true (celda siguiente). -->
+
+```{ojs}
+//| echo: false
+//| output: false
+MOSTRAR_SIN_ASIGNAR = false
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!MOSTRAR_SIN_ASIGNAR) return html``;
+  // un solo gráfico: dos barras (sector y país o región) del periodo activo, apiladas por cómo se sabe el destino
+  const A = co.asignacion, an = A.anual.find(x => x.a === anio), cu = A.cuadre.find(x => x.a === anio);
+  if (!an || (an.boe.n + an.iati.n) === 0) return html`<p class="mp-vacio">Sin proyectos leídos de ${anio}</p>`;
+  const tot = r => r.f + r.r + r.x, E = x => meur(x);
+  const fuenteTxt = [an.iati.n ? `${n1(an.iati.n)} actividades del IATI de la AECID` : "", an.boe.n ? `${n1(an.boe.n)} partidas del BOE` : ""].filter(Boolean).join(" y ");
+  const W = Math.max(300, Math.min(width - 24, 680)), izq = 88, der = 70, alto = 26;
+  const COLS = {fuente: "#0a3a5f", regla: "#0a3a5f", destino: "#c9822b", asignar: "#b5b5b5"};
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} 112`).attr("class", "co-serie co-asg").attr("role", "img").attr("aria-label", `Cómo se conoce el destino de los proyectos de ${anio}, por sector y por país o región`);
+  svg.append("defs").append("pattern").attr("id", "co-trama").attr("width", 5).attr("height", 5).attr("patternTransform", "rotate(45)").call(p => { p.append("rect").attr("width", 5).attr("height", 5).attr("fill", "#fff"); p.append("rect").attr("width", 2.2).attr("height", 5).attr("fill", "#0a3a5f"); });
+  const fila = (y0, titulo, lista, tipo) => {
+    const T = d3.sum(lista, tot) || 1, x = d3.scaleLinear([0, T], [izq, W - der]);
+    const norm = lista.filter(r => r.t !== "sin_asignar" && r.t !== "sin_destino");
+    const dest = lista.filter(r => r.t === "sin_destino"), sin = lista.filter(r => r.t === "sin_asignar");
+    const seg = [
+      {k: "de la fuente", u: d3.sum(norm, r => r.f), fill: COLS.fuente, tip: "Dato de la propia fuente (IATI o columna País del BOE)"},
+      {k: "por regla de nombre", u: d3.sum(norm, r => r.r), fill: "url(#co-trama)", tip: `Asignado por regla de nombre (${A.reglas.nombre}, ${A.reglas.autoria}, ${A.reglas.estado})`},
+      {k: "sin destino concreto", u: d3.sum(dest, tot), fill: COLS.destino, tip: `Etiqueta propia, no va a un ${tipo}: ${dest.map(r => `${r.n} ${E(tot(r))}`).join("; ") || "—"}`},
+      {k: "sin asignar", u: d3.sum(sin, tot), fill: COLS.asignar, tip: `Sin regla clara ni dato en la fuente: ${sin.map(r => `${r.n} ${E(tot(r))}`).join("; ") || "—"}`}
+    ];
+    svg.append("text").attr("class", "co-eje co-tit").attr("x", 0).attr("y", y0 + 17).text(titulo);
+    let ac = 0;
+    seg.filter(z => z.u > 0).forEach(z => { const w = x(ac + z.u) - x(ac);
+      svg.append("rect").attr("x", x(ac)).attr("y", y0).attr("width", Math.max(0.5, w - 1)).attr("height", alto).attr("fill", z.fill).attr("stroke", z.k === "por regla de nombre" ? "#0a3a5f" : null).attr("stroke-width", 0.6)
+        .append("title").text(`${titulo}: ${z.k}: ${E(z.u)} (${pct(100 * z.u / T, 1)}). ${z.tip}. Proyectos de ${anio}: ${fuenteTxt}. Compromisos del IATI o importe de la partida del BOE; no comparable euro a euro con el agregado de la OCDE.`);
+      if (w > 38) svg.append("text").attr("font-size", 9.5).attr("x", x(ac) + w / 2).attr("y", y0 + 17).attr("text-anchor", "middle").attr("pointer-events", "none").style("fill", z.k === "sin asignar" ? "#444" : z.k === "por regla de nombre" ? "#0a3a5f" : "#fff").style("paint-order", "stroke").style("stroke", z.k === "por regla de nombre" ? "#fff" : "none").style("stroke-width", 2.5).text(`${n1(100 * z.u / T)} %`);
+      ac += z.u; });
+    svg.append("text").attr("class", "co-eje").attr("x", W - der + 6).attr("y", y0 + 17).text(E(T));
+  };
+  fila(8, "Por sector", an.sector, "sector");
+  fila(50, "Por país o región", an.pais, "país");
+  const ley = html`<div class="co-chips"><span><i style="background:#0a3a5f"></i>de la fuente</span><span><i style="background:repeating-linear-gradient(135deg,#0a3a5f 0 2px,#fff 2px 4px);border:1px solid #0a3a5f"></i>por regla</span><span><i style="background:#c9822b"></i>sin destino concreto</span><span><i style="background:#b5b5b5"></i>sin asignar</span></div>`;
+  return html`<figure class="co-fig">${svg.node()}${ley}<figcaption class="co-pie" title="Proyectos de ${anio}: ${fuenteTxt}, clasificados por sector y por país o región según cómo se conoce el destino. Total sectorial de la OCDE-CAD ese año: ${musd((cu?.oecd_sector_musd ?? 0) * 1e6)}, de los que sin asignar ${musd((cu?.oecd_sin_sector_musd ?? 0) * 1e6)}; el agregado de la OCDE no se reparte, se clasifican los proyectos. Detalle y reglas en la ficha metodológica de Cooperación.">IATI y BOE · euros <span class="co-i" aria-hidden="true">i</span></figcaption></figure>`;
+}
+```
+## ¿Quién recibe?
+
+{{< include ../about/cooperacion/07_quien_recibe.md >}}
+
+```{ojs}
+//| echo: false
+//| output: false
+// Grupo de botones como los de Ratios (.mp-metricas): opciones [valor, etiqueta, nota de una línea]; el elemento lleva `value` y emite «input»
+grupoBotones = (opts, valor0, clase = "", aria = "") => {
+  const el = html`<div class="mp-metricas ${clase}" role="radiogroup" aria-label="${aria}">${opts.map(([v, t, n]) =>
+    html`<button type="button" role="radio" data-v="${v}" class="${v === valor0 ? "on" : ""}" aria-checked="${v === valor0}" data-nota="${n}"><span>${t}</span></button>`)}</div>`;
+  el.value = valor0;
+  el.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return;
+    el.querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+    el.value = b.dataset.v; el.dispatchEvent(new Event("input", {bubbles: true})); });
+  return el;
+}
+```
+
+
+```{ojs}
+//| echo: false
+// Controles de «¿Quién recibe?»: una fila de botones para el desglose, a la derecha M US$ | %, y una casilla discreta para repartir lo no declarado
+viewof ctlRecibe = {
+  const g = grupoBotones([["Continentes", "Continentes", "Ayuda bilateral por continente de destino"], ["Países", "Países", "Los ocho países que más reciben y el resto"],
+    ["Multilateral", "Organismos", "Aportaciones a la UE, el Banco Mundial, los bancos regionales y las agencias de la ONU"], ["Sin país", "Sin país asignado", "Gasto sin país de destino: refugiados en España, costes administrativos, programas regionales…"]], "Continentes", "co-gran", "Desglose");
+  const u = html`<div class="co-seg" role="radiogroup" aria-label="Unidad"><button type="button" role="radio" data-u="usd" class="on" aria-checked="true" title="Millones de dólares corrientes, media anual de cada legislatura">M US$</button><button type="button" role="radio" data-u="pct" aria-checked="false" title="Porcentaje del total de cada legislatura">%</button></div>`;
+  const imp = html`<label class="co-imp" title="Con imputación: reparte por receptor lo que la OCDE no declara con país (aportaciones a organismos multilaterales, DAC2a medida 106). Sin marcar, solo lo declarado con país."><input type="checkbox"> repartir lo no declarado</label>`;
+  const el = html`<div class="co-ctl">${g}${u}${imp}</div>`;
+  el.value = {g: "Continentes", u: "usd", imp: false};
+  const emite = () => { el.value = {g: g.value, u: u.querySelector(".on").dataset.u, imp: imp.querySelector("input").checked};
+    imp.hidden = !(g.value === "Continentes" || g.value === "Países"); el.dispatchEvent(new Event("input", {bubbles: true})); };
+  g.addEventListener("input", ev => { ev.stopPropagation(); emite(); });
+  u.addEventListener("click", ev => { const x = ev.target.closest("button"); if (!x) return; u.querySelectorAll("button").forEach(y => { y.classList.toggle("on", y === x); y.setAttribute("aria-checked", y === x); }); emite(); });
+  imp.querySelector("input").addEventListener("change", emite);
+  return el;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+granul = ctlRecibe.g
+unidad = ctlRecibe.u === "pct" ? "% del total" : "M US$ (media anual)"
+imputacion = ctlRecibe.imp ? "con imputación" : "declarado"
+```
+
+```{ojs}
+//| echo: false
+PCOL = ({PP: "#1f5fa8", PSOE: "#c8102e", UP: "#6a3d9a", UCD: "#d9a400"})
+// franja fina de cada gobierno sobre el eje X y bolita en la toma de posesión (modelo/cooperacion/gobiernos.csv)
+franjaGob = (svg, T, yg, ini, fin) => {
+  co.gobiernos.forEach(g => {
+    const d = new Date(g.desde), h = g.hasta ? new Date(g.hasta) : fin;
+    if (h <= ini || d >= fin) return;
+    const xa = T(d < ini ? ini : d), xb = T(h > fin ? fin : h), c = PCOL[g.partido] ?? "#777";
+    const tip = `${g.nombre_corto} (${g.partido}), toma de posesión ${fechaes(g.desde)}${g.hasta ? `; hasta ${fechaes(g.hasta)}` : ""}. ${g.boe_nombramiento}`;
+    svg.append("rect").attr("x", xa).attr("y", yg).attr("width", xb - xa).attr("height", 4).attr("rx", 2).attr("fill", c).append("title").text(tip);
+    svg.append("circle").attr("cx", xa).attr("cy", yg + 2).attr("r", 4.5).attr("fill", c).attr("stroke", "#fff").attr("stroke-width", 1).append("title").text(tip);
+    if (xb - xa > 48) svg.append("text").attr("class", "co-eje").attr("fill", c).attr("x", xa + 7).attr("y", yg - 5).text(`${g.nombre_corto} · ${g.partido}`);
+  });
+}
+```
+
+
+
+```{ojs}
+//| echo: false
+{
+  // barras apiladas por legislatura (media anual con prorrata de días, OCDE-CAD DAC2a); una barra por legislatura con datos
+  const AG = LEGP.map(aggLeg), A1 = ANIOS_P.at(-1), pctU = unidad.startsWith("%");
+  let claves, color, valor;
+  if (granul === "Continentes") {
+    claves = [...CONT, "Otras regiones"]; color = {...COLC, "Otras regiones": "#d9d9d9"};
+    valor = (g, k) => d3.sum([...g.paises.values()], v => { const gr = GR.get(v.iso); return (k === "Otras regiones" ? !CONT.includes(gr) : gr === k) ? Math.max(0, v.u) : 0; });
+  } else if (granul === "Multilateral") {
+    claves = ["Unión Europea", "Banco Mundial", "Bancos regionales", "Agencias de la ONU", "Otros (FMI y otros)"];
+    color = {"Unión Europea": "#4f7ba8", "Banco Mundial": "#2f7f6f", "Bancos regionales": "#c9822b", "Agencias de la ONU": "#8a6bb1", "Otros (FMI y otros)": "#d9d9d9"};
+    valor = (g, k) => g.grupos.get(k) ?? 0;
+  } else if (granul === "Sin país") {
+    claves = ["Refugiados en España", "Costes administrativos", "Sensibilización y educación", "Estudiantes (coste imputado)", "Programas regionales: América", "Programas regionales: África", "Programas regionales: Asia y otros", "Sin especificar"];
+    color = {"Refugiados en España": "#c4577a", "Costes administrativos": "#8a6bb1", "Sensibilización y educación": "#c9822b", "Estudiantes (coste imputado)": "#4f7ba8", "Programas regionales: América": "#2f7f6f", "Programas regionales: África": "#6aa84f", "Programas regionales: Asia y otros": "#93c47d", "Sin especificar": "#bdbdbd"};
+    const regK = g => { const o = {a: 0, f: 0, o: 0}; g.regs.forEach((u, n) => { if (/América|Centroamérica|Sudamérica|Caribe/.test(n)) o.a += u; else if (/África/.test(n)) o.f += u; else o.o += u; }); return o; };
+    valor = (g, k) => { const r = regK(g), f = g.fin, conocido = d3.sum(Object.values(f)) + r.a + r.f + r.o;
+      return ({"Refugiados en España": f.refugiados, "Costes administrativos": f.admin, "Sensibilización y educación": f.sensibilizacion, "Estudiantes (coste imputado)": f.estudiantes, "Programas regionales: América": r.a, "Programas regionales: África": r.f, "Programas regionales: Asia y otros": r.o, "Sin especificar": Math.max(0, g.sin_pais - conocido)})[k]; };
+  } else {
+    const tot = new Map(); AG.forEach(g => g.paises.forEach(v => tot.set(v.n, (tot.get(v.n) ?? 0) + Math.max(0, v.u))));
+    const top = [...tot].sort((a, b) => b[1] - a[1]).slice(0, 8).map(d => d[0]);
+    claves = [...top, "Resto de países"]; const pal = d3.schemeTableau10; color = Object.fromEntries(top.map((n, i) => [n, pal[i]])); color["Resto de países"] = "#d9d9d9";
+    valor = (g, k) => k === "Resto de países" ? d3.sum([...g.paises.values()].filter(v => !top.includes(v.n)), v => Math.max(0, v.u)) : Math.max(0, [...g.paises.values()].find(v => v.n === k)?.u ?? 0);
+  }
+  const GRIS = ["Sin país asignado", "Multilateral"], colorG = {"Sin país asignado": "#9a9a9a", "Multilateral": "#bdbdbd"};
+  const todas = [...claves], col = k => color[k] ?? colorG[k];
+  const val = (g, k) => valor(g, k);
+  const recep = granul === "Continentes" || granul === "Países", conImp = recep && imputacion.startsWith("con");
+  const gi = g => ({...g, paises: new Map([...g.imp].map(([iso, u]) => [iso, {iso, n: g.paises.get(iso)?.n ?? iso, u}]))});
+  const vimp = (g, k) => conImp ? valor(gi(g), k) : 0;
+  const estr = width < 520, W = estr ? Math.max(300, width - 24) : Math.max(640, Math.min(width - 24, 900)), H = 400, izq = estr ? 62 : 72, der = 10, sup = 12, inf = 64;
+  const x = d3.scaleBand().domain(AG.map(g => g.l.leg)).range([izq, W - der]).paddingInner(0.22).paddingOuter(0.1);
+  const totales = AG.map(g => d3.sum(todas, k => val(g, k) + vimp(g, k)));
+  const y = pctU ? d3.scaleLinear([0, 100], [H - inf, sup]) : d3.scaleLinear([0, d3.max(totales)], [H - inf, sup]).nice();
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("class", "co-serie co-bump").attr("role", "img")
+    .attr("aria-label", "Ayuda oficial al desarrollo bilateral por legislatura, apilada por receptor");
+  svg.append("defs").append("pattern").attr("id", "co-hat").attr("width", 4).attr("height", 4).attr("patternTransform", "rotate(45)").append("rect").attr("width", 1.6).attr("height", 4).attr("fill", "#fff").attr("opacity", 0.7);
+  const tk = y.ticks(4);
+  svg.append("g").selectAll("line").data(tk).join("line").attr("class", "co-rej").attr("x1", izq).attr("x2", W - der).attr("y1", y).attr("y2", y).attr("opacity", 0.35);
+  svg.append("g").selectAll("text").data(tk).join("text").attr("class", "co-eje").attr("x", izq - 5).attr("y", d => y(d) + 3).attr("text-anchor", "end").text(d => pctU ? `${d} %` : `${n1(d / 1e6)} M US$`);
+  AG.forEach((g, i) => {
+    const parcial = g.l.hasta >= `${A1}-12-31` && g.l.hasta.slice(0, 4) >= "2025" ? true : g.l.hasta >= "2025-12-31";
+    let acum = 0; const T = totales[i], nom = `${g.l.leg} · ${g.l.desde.slice(0, 4)}-${g.l.hasta.slice(0, 4)}${parcial ? " (parcial: la serie llega a 2024)" : ""}`;
+    todas.forEach(k => {
+      [[val(g, k), false], [vimp(g, k), true]].forEach(([v, esImp]) => {
+        if (!(v > 0)) return;
+        const a0 = pctU ? 100 * acum / T : acum, a1 = pctU ? 100 * (acum + v) / T : acum + v; acum += v;
+        const hh = y(a0) - y(a1);
+        const r = svg.append("rect").attr("x", x(g.l.leg)).attr("width", x.bandwidth()).attr("y", y(a1)).attr("height", Math.max(0.5, hh - 0.5)).attr("fill", col(k)).attr("opacity", parcial ? 0.55 : (esImp ? 0.6 : 0.95))
+          .attr("stroke", parcial ? col(k) : null).attr("stroke-dasharray", parcial ? "3 2" : null);
+        r.append("title").text(`${nom}. ${k}${esImp ? " · imputada" : ""}: ${musd(v)} al año de media (${n1(100 * v / T, 1)} % del total). ${esImp ? "AOD multilateral imputada por la OCDE (DAC2a, medida 106): las contribuciones a organismos repartidas por receptor según su desembolso. " : ""}Los valores negativos (reembolsos) cuentan como cero.`);
+        if (esImp) svg.append("rect").attr("x", x(g.l.leg)).attr("width", x.bandwidth()).attr("y", y(a1)).attr("height", Math.max(0.5, hh - 0.5)).attr("fill", "url(#co-hat)").attr("pointer-events", "none");
+        if (!esImp && hh >= 15 && x.bandwidth() >= 70) svg.append("text").attr("class", "co-eje").style("fill", "#fff").attr("font-size", 8.5).attr("x", x(g.l.leg) + x.bandwidth() / 2).attr("y", y(a1) + hh / 2 + 3).attr("text-anchor", "middle").attr("pointer-events", "none").text(k.length > 22 ? k.replace(/ y .*$/, "") : k);
+      });
+    });
+    const impTot = conImp ? d3.sum([...g.imp.values()]) : 0, apart = g.sin_pais + d3.sum([...g.mult.values()], u => Math.max(0, u)) - impTot;
+    if (recep) svg.append("circle").attr("cx", x(g.l.leg) + x.bandwidth() / 2).attr("cy", y(pctU ? 100 : T) - 7).attr("r", 3).attr("fill", "#9a9a9a")
+      .append("title").text(`${nom}. Aparte, fuera de las barras: ${musd(g.sin_pais)} sin país asignado (${n1(100 * g.sin_pais / (T + apart), 1)} % del total de la AOD) y ${musd(d3.sum([...g.mult.values()], u => Math.max(0, u)))} multilateral (${n1(100 * d3.sum([...g.mult.values()], u => Math.max(0, u)) / (T + apart), 1)} %). Media anual.${estr && g.condon > 0.08 * (totales[i] + g.sin_pais) ? ` Incluye condonación de deuda: ${musd(g.condon)} al año de media contados como AOD.` : ""}`);
+    const conPeso = g.condon > 0.08 * (totales[i] + g.sin_pais);
+    if (recep && conPeso && !estr) svg.append("text").attr("class", "co-eje").style("fill", "#b5651d").attr("font-size", 8.5).attr("x", x(g.l.leg) + x.bandwidth() / 2).attr("y", y(pctU ? 100 : T) - 16).attr("text-anchor", "middle").text("incluye condonación")
+      .append("title").text(`${nom}. Incluye condonación de deuda: ${musd(g.condon)} al año de media contados como AOD (OCDE-CAD, DAC1, línea «Debt relief»); en 2015-16 corresponde sobre todo a la conversión de deuda de Cuba. Es una anotación contable, no un reparto de recursos del año.`);
+    svg.append("text").attr("class", "co-eje").attr("x", x(g.l.leg) + x.bandwidth() / 2).attr("y", H - inf + 14).attr("text-anchor", "middle").text(estr ? `${g.l.leg}${parcial ? "*" : ""}` : `${g.l.leg} · ${g.l.desde.slice(0, 4)}-${g.l.hasta.slice(0, 4).slice(2)}${parcial ? " *" : ""}`);
+    franjaLeg(svg, g.l, x(g.l.leg), x(g.l.leg) + x.bandwidth(), H - inf + 24);
+  });
+  const leyenda = html`<div class="co-chips">${todas.filter(k => AG.some(g => val(g, k) > 0)).map(k => html`<span><i style="background:${col(k)}"></i>${k}</span>`)}${conImp ? html`<span title="AOD multilateral imputada por la OCDE (DAC2a, medida 106): las contribuciones a organismos multilaterales repartidas por receptor según el desembolso de cada organismo. Media de las legislaturas mostradas: ${musd(d3.mean(AG, g => d3.sum([...g.imp.values()])))} al año; es una estimación de la OCDE, no un pago español a ese país."><i style="background:#999;opacity:.55"></i>tono claro: multilateral imputado (OCDE)</span>` : ""}${recep ? html`<span title="Fuera de las barras: sin país asignado y multilateral, con sus importes en el tooltip de cada punto"><i style="background:#9a9a9a;border-radius:50%"></i>sin país y multilateral (aparte)</span>` : ""}</div>`;
+  return html`<figure class="co-fig co-scroll">${svg.node()}${leyenda}<figcaption class="co-pie" title="Cada barra es la media anual de una legislatura (prorrata de días), para poder comparar legislaturas de distinta duración. Receptores: regiones del Banco Mundial (Natural Earth, modelo/cooperacion/continentes.csv). «Sin país asignado» y lo multilateral van aparte (punto gris sobre cada barra, con su importe en el tooltip). Los picos pueden ser condonaciones de deuda. * Legislatura en curso, parcial (serie hasta 2024). Franja inferior: gobierno desde el nombramiento; bolita: toma de posesión.">OCDE-CAD · US$ corrientes <span class="co-i" aria-hidden="true">i</span></figcaption></figure>`;
+}
+```
+## ¿En qué se traduce?
+
+{{< include ../about/cooperacion/08_en_que_se_traduce.md >}}
+
+```{ojs}
+//| echo: false
+// Calidad de la AOD española: dos series en un solo gráfico (eje 0-100 %). Naranja = parte que llega a los países más pobres (el texto la nombra como «línea naranja»). Sin línea de referencia: no hay en los datos cargados una serie comparable (media del CAD) y no se inventa.
+{
+  const Wf = Math.max(300, Math.min(width - 4, 900)), est = Wf < 520, H = 250, m = {l: 34, r: est ? 40 : 46, t: 10, b: 56};
+  const ini = new Date(Date.UTC(2000, 0, 1)), fin = new Date(Date.UTC(2025, 0, 1));
+  const T = d3.scaleUtc([ini, fin], [m.l, Wf - m.r]), Y = d3.scaleLinear([0, 100], [H - m.b, m.t]), px = a => T(new Date(Date.UTC(a, 6, 1)));
+  const tt = html`<div class="co-tt" role="tooltip" hidden></div>`;
+  const C1 = "#2f7f6f", C2 = "#c9822b";
+  const s1 = ctx.ligamiento.map(d => ({a: d.a, v: d.no_ligada})), s2 = ctx.pma.map(d => ({a: d.a, v: d.pct}));
+  const tecnica = "Sin obligación de comprar a empresas españolas: la ayuda ligada obliga a comprar bienes o servicios del país donante. Aquí, el % de los compromisos bilaterales de AOD española que NO está ligada (OCDE-CAD, DAC7B; la serie termina en 2022: España no publica después). Llega a los países más pobres: países menos adelantados (PMA), lista de la ONU. Aquí, el % de la AOD bilateral española desembolsada que va a esos países (OCDE-CAD, DAC2a, medida 206) sobre el total a países en desarrollo.";
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${Wf} ${H}`).attr("class", "co-franja").attr("role", "img").attr("aria-label", "Calidad de la ayuda: parte sin obligación de comprar a empresas españolas y parte que llega a los países más pobres");
+  [0, 25, 50, 75, 100].forEach(v => { svg.append("line").attr("x1", m.l).attr("x2", Wf - m.r).attr("y1", Y(v)).attr("y2", Y(v)).attr("stroke", "#e6e6e6"); svg.append("text").attr("class", "co-eje").attr("x", m.l - 5).attr("y", Y(v) + 3).attr("text-anchor", "end").text(`${v} %`); });
+  d3.range(2000, 2025, est ? 8 : 4).forEach(a => svg.append("text").attr("class", "co-eje").attr("x", px(a)).attr("y", H - m.b + 13).attr("text-anchor", "middle").text(a));
+  [[s1, C1], [s2, C2]].forEach(([serie, color]) => {
+    svg.append("path").attr("d", d3.line().x(d => px(d.a)).y(d => Y(d.v))(serie)).attr("fill", "none").attr("stroke", color).attr("stroke-width", 2);
+    const u = serie.at(-1);
+    svg.append("circle").attr("cx", px(u.a)).attr("cy", Y(u.v)).attr("r", 3).attr("fill", color);
+    svg.append("text").attr("x", px(u.a) + 6).attr("y", Y(u.v) + 4).attr("font-size", 11).attr("font-weight", 700).style("fill", color).text(`${n1(u.v, 0)} %`);
+  });
+  franjaGob(svg, T, H - m.b + 38, ini, fin);
+  const tip = a => {
+    const l = ctx.ligamiento.find(x => x.a === a), p = ctx.pma.find(x => x.a === a);
+    return [`${a}`, l ? `Sin obligación de comprar a empresas españolas: ${n1(l.no_ligada, 0)} % de los compromisos bilaterales sin ligar a comprar bienes o servicios españoles (${n1(l.ligada, 0)} % ligada)` : null, p ? `Llega a los países más pobres: ${n1(p.pct, 1)} % de la AOD bilateral a países menos adelantados (${musd(p.musd * 1e6)})` : null].filter(Boolean).join(" · ");
+  };
+  const anios = [...new Set([...s1.map(d => d.a), ...s2.map(d => d.a)])].sort((a, b) => a - b);
+  anios.forEach(a => svg.append("rect").attr("x", px(a) - (Wf - m.l - m.r) / 50).attr("y", m.t).attr("width", (Wf - m.l - m.r) / 25).attr("height", H - m.b - m.t).attr("fill", "transparent").attr("data-tt", tip(a)));
+  const leyenda = html`<div class="co-chips"><span><i style="background:${C1}"></i>Sin obligación de comprar a empresas españolas</span><span><i style="background:${C2}"></i>Llega a los países más pobres</span><span class="co-i" aria-hidden="true" title="${tecnica}">i</span></div>`;
+  const fig = html`<figure class="co-fig co-rel co-4b">${leyenda}${svg.node()}${tt}</figure>`;
+  const muestra = e => { const t = e.target.closest("[data-tt]"); if (!t) { tt.hidden = true; return; } mostrarTT(tt, t, t.getAttribute("data-tt")); };
+  fig.addEventListener("mouseover", muestra); fig.addEventListener("click", muestra); fig.addEventListener("mouseleave", () => tt.hidden = true);
+  return html`${fig}<p class="co-pie" title="La OCDE (Peer Review a España, 2022) y la Alianza Global (GPEDC) miden también el uso de los sistemas del país receptor y la previsibilidad; esas series por país donante son una descarga a mano, sin cargar.">OCDE-CAD · 2000-2024 <span class="co-i" aria-hidden="true">i</span></p>`;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof indic = grupoBotones([["Mortalidad infantil", "Mortalidad infantil", "Muertes de menores de 5 años por mil nacidos vivos en los diez mayores receptores"], ["Desarrollo humano (IDH)", "Desarrollo humano (IDH)", "Índice de desarrollo humano del PNUD en los diez mayores receptores"]], "Mortalidad infantil", "co-m2", "Indicador")
+```
+
+```{ojs}
+//| echo: false
+// Resultados en los diez primeros receptores de AOD bilateral española desde 2000: columnas = AOD española anual media de cada legislatura; línea = indicador oficial
+{
+  const mort = indic.startsWith("Mortalidad");
+  const ini = new Date(Date.UTC(2000, 0, 1)), fin = new Date(Date.UTC(2025, 0, 1));
+  const W = 380, H = 50, T = d3.scaleUtc([ini, fin], [2, W - 2]);
+  const dom = mort ? [0, 90] : [0.3, 1], Y = d3.scaleLinear(dom, [H - 3, 4]);
+  const serie = iso => mort ? Object.entries(ctx.u5mr[iso] ?? {}).map(([a, v]) => ({a: +a, v})) : Object.entries(ctx.idh[iso] ?? {}).map(([a, v]) => ({a: +a, v}));
+  const pa = new Map(co.paises.filter(p => p.a >= 2000).flatMap(p => p.v.map(v => [p.a + "|" + v.iso, v.u])));
+  const nom = new Map(co.paises.flatMap(p => p.v.map(v => [v.iso, v.n])));
+  const acum = iso => d3.sum(ANIOS_P.filter(a => a >= 2000), a => pa.get(a + "|" + iso) ?? 0);
+  const filas = ctx.receptores.map(iso => ({iso, n: nom.get(iso) ?? iso, s: serie(iso), acum: acum(iso)})).sort((a, b) => b.acum - a.acum);
+  if (!mort) filas.push({iso: "ZZK.WORLD", n: "Mundo (referencia)", s: serie("ZZK.WORLD"), acum: null});
+  const tt = html`<div class="co-tt" role="tooltip" hidden></div>`;
+  const px = a => T(new Date(Date.UTC(a, 6, 1))), lin = d3.line().x(d => px(d.a)).y(d => Y(d.v));
+  const li = filas.map(f => {
+    const s = f.s.filter(d => d.a >= 2000), a0 = s[0], a1 = s.at(-1), maxL = f.acum != null ? d3.max(LEGP, l => aodLeg(f.iso, l, pa)) : 0;
+    const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("class", "co-sp").attr("role", "img").attr("aria-label", `${f.n}: ${indic}`);
+    if (f.acum != null) LEGP.forEach(l => { const u = aodLeg(f.iso, l, pa), x0 = T(new Date(Math.max(Date.parse(l.desde), +ini))), x1 = T(new Date(Math.min(Date.parse(l.hasta) + 864e5, +fin))), hh = maxL ? (H - 6) * u / maxL : 0;
+      svg.append("rect").attr("x", x0).attr("y", H - hh).attr("width", Math.max(1, x1 - x0 - 1)).attr("height", hh).attr("fill", "#b9cde0")
+        .attr("data-tt", `${f.n} · ${l.leg} (${l.desde.slice(0, 4)}-${l.hasta.slice(0, 4)}): AOD bilateral española ${musd(u)} al año de media (OCDE-CAD, DAC2a, US$ corrientes).`); });
+    if (s.length) {
+      svg.append("path").attr("d", lin(s)).attr("fill", "none").attr("stroke", "#1b3a57").attr("stroke-width", 1.8).attr("pointer-events", "none");
+      svg.append("circle").attr("cx", px(a1.a)).attr("cy", Y(a1.v)).attr("r", 2.6).attr("fill", "#1b3a57");
+      svg.append("rect").attr("x", 0).attr("y", 0).attr("width", W).attr("height", H).attr("fill", "transparent").attr("data-tt", `${f.n}: ${mort ? `mortalidad de menores de 5 años ${n1(a0.v, 1)} por mil en ${a0.a} → ${n1(a1.v, 1)} en ${a1.a}` : `IDH ${n2(a0.v)} en ${a0.a} → ${n2(a1.v)} en ${a1.a}`}.`).lower();
+    }
+    const cambio = !s.length ? "sin dato" : mort ? `${a1.v < a0.v ? "−" : "+"}${n1(Math.abs(100 * (a1.v - a0.v) / a0.v), 0)} %` : `${a1.v < a0.v ? "−" : "+"}${n2(Math.abs(a1.v - a0.v))}`;
+    const fin2 = s.length ? (mort ? `${n1(a0.v, 0)} → ${n1(a1.v, 0)}` : `${n2(a0.v)} → ${n2(a1.v)}`) : "";
+    return html`<li><span class="co-rn"><b>${f.n}</b>${f.acum != null ? html`<small title="AOD bilateral española acumulada 2000-2024 (OCDE-CAD, DAC2a, US$ corrientes)">${musd(f.acum)}</small>` : ""}</span>${svg.node()}<span class="co-rc" title="${mort ? "Variación de la mortalidad de menores de 5 años entre " : "Cambio del IDH entre "}${a0?.a ?? ""} y ${a1?.a ?? ""}"><b>${cambio}</b><small>${fin2}</small></span></li>`;
+  });
+  const fig = html`<figure class="co-fig co-rel co-res co-res2"><ul>${li}</ul>${tt}<figcaption class="co-pie" title="Línea: ${mort ? "mortalidad de menores de 5 años por mil nacidos vivos (UN IGME, vía UNICEF SDMX), escala común 0-90" : "índice de desarrollo humano (PNUD, HDR 2025), escala común 0,3-1"}. Columnas: AOD bilateral española anual media de cada legislatura, con escala propia en cada país (la cifra acumulada va bajo su nombre). Son los diez primeros receptores de AOD bilateral española desde 2000 (en AOD, Cuba incluye condonaciones de deuda). Correlación no es efecto: estos indicadores dependen de muchos factores (crecimiento, otros donantes, política propia, conflictos) y la AOD española es una fracción pequeña de la ayuda y de la economía de cada país. Pobreza extrema (Banco Mundial): descarga bloqueada por el servidor, solo a mano.">${mort ? "UN IGME" : "PNUD"} · AOD OCDE-CAD <span class="co-i" aria-hidden="true">i</span></figcaption></figure>`;
+  const muestra = e => { const t = e.target.closest("[data-tt]"); if (!t) { tt.hidden = true; return; } mostrarTT(tt, t, t.getAttribute("data-tt")); };
+  fig.addEventListener("mouseover", muestra); fig.addEventListener("click", muestra); fig.addEventListener("mouseleave", () => tt.hidden = true);
+  return fig;
+}
+```
+
+```{ojs}
+//| echo: false
+// AOD bilateral anual media (US$) de un receptor en una legislatura, con prorrata de días
+aodLeg = (iso, l, pa) => { const ys = ANIOS_P.filter(a => a >= 2000).map(a => ({a, w: pesoAnio(l, a)})).filter(y => y.w > 0), W = d3.sum(ys, y => y.w); return W ? d3.sum(ys, y => y.w * (pa.get(y.a + "|" + iso) ?? 0)) / W : 0; }
+```
+## ¿Y si hiciéramos otra cosa?
+
+{{< include ../about/cooperacion/09_otra_cosa.md >}}
+
+```{ojs}
+//| echo: false
+{
+  // frase-cifra: acumulado de las tres equivalencias desde el primer año con datos de cada una (euros corrientes de cada año)
+  const E = co.equiv_anual, suma = k => d3.sum(E, e => e[k] ?? 0), anios = k => E.filter(e => e[k] != null), desde = k => anios(k)[0].a, hasta = k => anios(k).at(-1).a;
+  const f = v => v >= 1e6 ? `${n1(v / 1e6, 1)} M` : n1(Math.round(v / 1000) * 1000);
+  const items = [
+    ["viv", "viviendas", () => f(suma("viv")), `de ${desde("viv")} a ${hasta("viv")}`, `Viviendas que se podrían haber pagado con la AOD de cada año al precio de ese año: AOD del año ÷ (valor tasado medio del m² de la vivienda libre × 90 m²; Ministerio de Vivienda vía ICANE), sumado año a año`],
+    ["san", "sanitarios pagados cada año", () => f(suma("san") / anios("san").length), `a jornada completa, durante los ${anios("san").length} años de ${desde("san")} a ${hasta("san")}`, `Personal sanitario cuyo coste laboral completo (retribución más cotizaciones del empleador, media del sector, INE) pagaría la AOD cada año: AOD del año ÷ coste anual del puesto, promediado en los ${anios("san").length} años (≈ ${f(suma("san"))} años de sueldo en total)`],
+    ["edu", "docentes pagados cada año", () => f(suma("edu") / anios("edu").length), `a jornada completa, durante los ${anios("edu").length} años de ${desde("edu")} a ${hasta("edu")}`, `Docentes cuyo coste laboral completo (retribución más cotizaciones del empleador, media del sector, INE) pagaría la AOD cada año: AOD del año ÷ coste anual del puesto, promediado en los ${anios("edu").length} años (≈ ${f(suma("edu"))} años de sueldo en total)`]];
+  return html`<div class="co-fr">${items.map(([k, t, v, per, tip]) => html`<div class="co-fr-c" title="${tip}. Euros corrientes de cada año; equivalencia ilustrativa."><b>≈ ${v()}</b><span>${t}</span><small>${per}</small></div>`)}</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof eqMetrica = Inputs.radio(["Viviendas", "Personal sanitario", "Docentes"], {value: "Viviendas"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const M = {"Viviendas": {k: "viv", u: "viviendas", c: "#4f7ba8"}, "Personal sanitario": {k: "san", u: "años de sueldo sanitario", c: "#2f7f6f"}, "Docentes": {k: "edu", u: "años de sueldo docente", c: "#c4577a"}}[eqMetrica];
+  const E = co.equiv_anual.filter(e => e[M.k] != null), A0 = E[0].a, A1 = E.at(-1).a;
+  let ac = 0; const cum = E.map(e => ({a: e.a, v: e[M.k], c: (ac += e[M.k])}));
+  let av = 0; const vp = M.k === "viv" ? E.filter(e => e.vp != null).map(e => ({a: e.a, v: e.vp, c: (av += e.vp)})) : [];
+  const W = Math.max(640, Math.min(width - 24, 960)), H = 330, izq = 58, der = 12, sup = 14, inf = 70;
+  const T = d3.scaleTime([new Date(A0, 0, 1), new Date(A1 + 1, 0, 1)], [izq, W - der]), X = a => T(new Date(a, 6, 1));
+  // barras por legislatura (misma unidad y misma escala que el acumulado): equivalente de la AOD de esa legislatura, con prorrata de días
+  const dom0 = new Date(A0, 0, 1).getTime(), dom1 = new Date(A1 + 1, 0, 1).getTime();
+  const barras = co.legislaturas.map(l => { const d0 = Date.parse(l.desde), d1 = Date.parse(l.hasta) + 864e5, dentro = Math.max(0, Math.min(d1, dom1) - Math.max(d0, dom0)) / (d1 - d0);
+    return {l, v: d3.sum(co.equiv_anual, e => e[M.k] != null ? pesoAnio(l, e.a) * e[M.k] : 0), dentro, parcial: l.hasta >= `${A1}-12-31`}; }).filter(b => b.dentro >= 0.5 && b.v > 0);
+  const gobDe = l => { const mid = new Date((Date.parse(l.desde) + Date.parse(l.hasta)) / 2).toISOString().slice(0, 10); return co.gobiernos.find(g => g.desde <= mid && (!g.hasta || g.hasta > mid)); };
+  const y = d3.scaleLinear([0, Math.max(d3.max(cum, d => d.c), vp.length ? d3.max(vp, d => d.c) : 0, d3.max(barras, b => b.v) ?? 0, 0)], [H - inf, sup]).nice();
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("class", "co-serie co-lin").attr("role", "img").attr("aria-label", `Acumulado de ${M.u} que habría pagado la ayuda oficial al desarrollo, año a año`);
+  const fm = v => v >= 1e6 ? `${n1(v / 1e6, 1)} M` : n1(Math.round(v / 1000) * 1000), f2 = v => n1(Math.round(v / 1000) * 1000);
+  svg.append("g").selectAll("line").data(y.ticks(4)).join("line").attr("class", "co-rej").attr("x1", izq).attr("x2", W - der).attr("y1", y).attr("y2", y).attr("opacity", 0.35);
+  svg.append("g").selectAll("text").data(y.ticks(4)).join("text").attr("class", "co-eje").attr("x", izq - 5).attr("y", d => y(d) + 3).attr("text-anchor", "end").text(d => d === 0 ? "0" : fm(d));
+  const fmb = v => M.k === "viv" ? n1(Math.round(v / 100) * 100) : f2(v);
+  const clipX = t => Math.max(izq, Math.min(W - der, T(new Date(t))));
+  barras.forEach(b => { const l = b.l, xa = clipX(Math.max(Date.parse(l.desde), dom0)), xb = clipX(Math.min(Date.parse(l.hasta) + 864e5, dom1)), w = Math.max(6, xb - xa - 1), g = gobDe(l), col = PCOL[g?.partido] ?? "#999";
+    svg.append("rect").attr("x", xa).attr("y", y(b.v)).attr("width", w).attr("height", H - inf - y(b.v)).attr("fill", col).attr("opacity", b.parcial ? 0.14 : 0.3).attr("stroke", b.parcial ? col : null).attr("stroke-dasharray", b.parcial ? "3 2" : null)
+      .append("title").text(`${l.leg} · ${l.desde.slice(0, 4)}-${l.hasta.slice(0, 4)} (${g?.nombre_corto ?? ""})${b.parcial ? " · en curso" : ""}: ≈ ${fmb(b.v)} ${M.u} con la AOD de la legislatura.`);
+    const tx = (xa + xa + w) / 2, estrecha = w < 30;
+    svg.append("text").attr("class", "co-eje").style("fill", "#333").style("font-weight", 600).attr("font-size", 10).attr("x", tx).attr("y", y(b.v) - 4).attr("text-anchor", estrecha ? "start" : "middle")
+      .attr("transform", estrecha ? `rotate(-90 ${tx} ${y(b.v) - 4})` : null).text(`≈ ${fmb(b.v)}`);
+  });
+  svg.append("path").attr("d", d3.area().x(d => X(d.a)).y0(H - inf).y1(d => y(d.c)).curve(d3.curveMonotoneX)(cum)).attr("fill", M.c).attr("opacity", 0.16);
+  svg.append("path").attr("class", "co-bump-l").attr("stroke", M.c).attr("stroke-width", 1.8).attr("d", d3.line().x(d => X(d.a)).y(d => y(d.c)).curve(d3.curveMonotoneX)(cum));
+  if (vp.length) { svg.append("path").attr("class", "co-bump-l").attr("stroke", "#111").attr("stroke-width", 1).attr("d", d3.line().x(d => X(d.a)).y(d => y(d.c)).curve(d3.curveMonotoneX)(vp));
+    const u = vp.at(-1); svg.append("text").attr("class", "co-eje").style("fill", "#111").attr("x", X(u.a) - 4).attr("y", y(u.c) - 6).attr("text-anchor", "end").text(`protegidas terminadas ${fm(u.c)}`); }
+  const vsS = [];   // línea de vivienda social retirada: el proxy de EU-SILC incluía la cesión gratuita familiar (ver ficha)
+  const u = cum.at(-1); svg.append("text").attr("class", "co-eje").style("fill", M.c).style("font-weight", 600).attr("x", X(u.a) - 4).attr("y", y(u.c) - 7).attr("text-anchor", "end").text(`≈ ${fm(u.c)} ${M.u}`);
+  svg.append("g").selectAll("text").data(d3.range(Math.ceil(A0 / 5) * 5, A1 + 1, 5)).join("text").attr("class", "co-eje").attr("x", a => T(new Date(a, 0, 1))).attr("y", H - inf + 14).attr("text-anchor", "middle").text(a => a);
+  franjaGob(svg, T, H - inf + 32, new Date(A0, 0, 1), new Date(A1 + 1, 0, 1));
+  const tt = html`<div class="co-tt" role="tooltip" hidden></div>`, marca = svg.append("circle").attr("r", 4).attr("fill", M.c).attr("stroke", "#fff").attr("stroke-width", 1).attr("opacity", 0);
+  const mover = ev => { const r = svg.node().getBoundingClientRect(), xp = (ev.clientX - r.left) * W / r.width, a = Math.max(A0, Math.min(A1, Math.round(T.invert(xp).getFullYear() + (T.invert(xp).getMonth() >= 6 ? 0 : -1))));
+    const d = cum.find(z => z.a === a), p = vp.find(z => z.a === a), e = co.equiv_anual.find(z => z.a === a), vs1 = vsS.find(z => z.a === a);
+    marca.attr("cx", X(a)).attr("cy", y(d.c)).attr("opacity", 1);
+    mostrarTT(tt, marca.node(), `${a}: AOD de ${meur(e.aod)} ≈ ${n1(Math.round(d.v / 10) * 10)} ${M.u} ese año; acumulado desde ${A0}: ≈ ${fm(d.c)}.${M.k === "viv" ? ` Precio de ese año: ${n1(e.precio)} € (valor tasado × 90 m²).` : M.k === "san" ? ` Coste del puesto: ${n1(e.coste_san)} €.` : ` Coste del puesto: ${n1(e.coste_edu)} €.`}${p ? ` Viviendas protegidas terminadas ese año: ${n1(p.v)}; acumuladas: ${fm(p.c)}.` : ""}`); };
+  svg.append("rect").attr("x", izq).attr("y", sup).attr("width", W - der - izq).attr("height", H - inf - sup).attr("fill", "transparent").on("mousemove", mover).on("click", mover).on("mouseleave", () => { tt.hidden = true; marca.attr("opacity", 0); });
+  return html`<figure class="co-fig co-scroll co-rel">${svg.node()}${tt}<figcaption class="co-pie" title="Equivalencia ilustrativa, no una contabilidad ni una propuesta. Cada año compra a su precio o a su coste (euros corrientes del año, comparables con la AOD de ese año). Viviendas: AOD ÷ valor tasado medio del m² de la vivienda libre × 90 m² (ICANE, desde 1995; AOD en euros de la OCDE desde 2000). Sanitarios y docentes: AOD ÷ coste laboral anual medio del sector (INE, desde 2008): años de sueldo, es decir, puestos pagados un año. Las barras son el equivalente de la AOD de cada legislatura (misma unidad y misma escala que el acumulado, con prorrata de días; color del gobierno; tenue y discontinua la legislatura en curso); la línea es el acumulado. La línea negra es la vivienda protegida terminada acumulada (calificación definitiva, desde 2008). Cada línea empieza donde empiezan sus datos; no se extrapola.">equivalencias ilustrativas · barras: cada legislatura, línea: acumulado · euros corrientes <span class="co-i" aria-hidden="true">i</span></figcaption></figure>`;
+}
+```
+
+## Metodología
+
+- **Fuentes:** OCDE-CAD (AOD por receptor y sector), Eurostat (PIB, deuda PDE, gasto [COFOG](about.html#g-cofog), empleo EPA), BOE, referencias del Consejo de Ministros, IATI de la AECID y Registradores de España; todo archivado con sha256. La BDNS queda «solo a mano» (su robots.txt prohíbe la consulta automática).
+- **Legislaturas:** de unas elecciones generales a las siguientes; los años que cruzan dos se reparten por prorrata de días. Las cifras en euros se dan en [euros constantes](about.html#g-euros-constantes) de 2025 ([deflactadas](about.html#g-deflactar) con el IPC del INE, desde 2002; el corriente, en el tooltip); la AOD se compara en [% del PIB](about.html#g-pib).
+- **Señales técnicas:** denominación poco clara, transparencia, ejecución y equivalencia en viviendas son señales de reglas públicas; no son juicios. Los señalamientos de Pablo Cambronero son suyos y discutidos, no hechos establecidos.
+- **Licencias y citas:** Contiene información del [fichero IATI de la AECID](https://www.aecid.es/documents/d/guest/aecid-activity), disponible con la licencia [Open Data Commons Attribution 1.0](https://opendatacommons.org/licenses/by/1-0/). Datos de la OCDE, bajo las [condiciones de uso de datos de la OCDE](https://www.oecd.org/en/about/terms-conditions.html) (apartado Data, leídas el 01-12-2026): uso libre, también comercial, con cita obligatoria; quien reutilice estos datos derivados debe conservar la cita de la OCDE. Citas, con la fecha de consulta (la de archivo con sha256): OECD (2026), *DAC1: Flujos totales del CAD* (España), <https://sdmx.oecd.org/public/rest/data/OECD.DCD.FSD,DSD_DAC1@DF_DAC1> (consultado el 11-11-2026; histórico, 12-11-2026); OECD (2026), *DAC2a: AOD por receptor* (España), <https://sdmx.oecd.org/public/rest/data/OECD.DCD.FSD,DSD_DAC2@DF_DAC2A> (consultado el 11-11-2026; histórico, 12-11-2026); OECD (2026), *DAC5: AOD por sector* (España), <https://sdmx.oecd.org/public/rest/data/OECD.DCD.FSD,DSD_DAC1@DF_DAC5> (consultado el 11-11-2026; histórico, 12-11-2026); OECD (2026), *DAC7B: AOD de España por condición de ligamiento*, <https://sdmx.oecd.org/public/rest/data/OECD.DCD.FSD,DSD_DAC1@DF_DAC7B,/ESP........> (consultado el 12-11-2026); OECD (2026), *Creditor Reporting System (CRS)*, extracto de España, <https://webfs-dcd.oecd.org/files/dotStat/DSD_CRS/> (descarga a mano, consultado el 16-11-2026). El conjunto MULTI (*Providers' total use of the multilateral system*) aún no se usa: queda pendiente de descarga a mano y sin cita hasta entonces.
+- **Ficha completa con fórmulas, techos y solo a mano:** [Cooperación · ficha metodológica](cooperacion-metodo.qmd).
+
+Detalles en [Método de Cooperación](about.qmd#metodo-cooperacion).
+
+```{=html}
+<script>
+// El «i» (ⓘ) y, en pantallas táctiles, las barras/puntos con <title> muestran su texto en un cuadro propio que siempre cabe en la pantalla
+// (el title nativo no sale en el móvil y en escritorio se cortaba por la derecha). Se abre al pasar el ratón por el «i» o al tocarlo.
+(function () {
+  const tactil = matchMedia("(hover: none)").matches;
+  let pop = null, t0;
+  const cierra = () => { clearTimeout(t0); if (pop) { pop.remove(); pop = null; } };
+  const textoDe = i => { const e = i.closest("[title],[data-tip]"); if (!e) return ""; if (e.hasAttribute("title")) { e.dataset.tip = e.getAttribute("title"); e.removeAttribute("title"); } return e.dataset.tip ?? ""; };
+  const abre = (txt, r) => {
+    cierra(); if (!txt.trim()) return;
+    pop = document.createElement("div"); pop.className = "co-pop"; pop.textContent = txt; document.body.appendChild(pop);
+    const w = Math.min(320, innerWidth - 16); pop.style.width = w + "px";
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + scrollX + "px";
+    pop.style.top = (r.bottom + scrollY + 8) + "px";
+    t0 = setTimeout(cierra, 12000);
+  };
+  document.addEventListener("click", ev => {
+    const i = ev.target.closest?.(".co-i"), f = tactil ? ev.target.closest?.(".co-fig svg *") : null;
+    if (i) { abre(textoDe(i), i.getBoundingClientRect()); return; }
+    if (f) { const x = [f, f.parentElement].find(e => e?.querySelector?.(":scope > title")); abre(x?.querySelector(":scope > title").textContent ?? "", f.getBoundingClientRect()); return; }
+    cierra();
+  });
+  if (!tactil) {
+    document.addEventListener("mouseover", ev => { const i = ev.target.closest?.(".co-i"); if (i) abre(textoDe(i), i.getBoundingClientRect()); });
+    document.addEventListener("mouseout", ev => { if (ev.target.closest?.(".co-i")) cierra(); });
+  }
+})();
+</script>
+```
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}

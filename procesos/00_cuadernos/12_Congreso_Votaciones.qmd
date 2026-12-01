@@ -1,0 +1,104 @@
+---
+title: "12 · Congreso — votaciones nominales"
+subtitle: "Resultado de cada votación y voto de cada diputado; disciplina de grupo"
+date: today
+lang: es
+format:
+  html:
+    theme:
+      light: [cosmo, ../web/estilo/base.scss]
+      dark: [cosmo, ../web/estilo/base.scss, ../web/estilo/oscuro.scss]
+    toc: true
+    toc-depth: 3
+    self-contained: true
+execute:
+  warning: true
+  message: true
+---
+
+```{r setup}
+#| include: false
+source("../_params.R")
+devtools::load_all(ROOT, quiet = TRUE)
+q <- function(sql, ...) DBI::dbGetQuery(con, sql, ...)
+con <- db_conectar(DB_SQLITE)
+db_migrar(con)
+```
+
+## Propósito
+
+Lo que se vota es la otra mitad de VERDAD: permite contrastar lo dicho con
+lo votado. Los datos son el JSON oficial de cada votación (resultado y voto
+nominal de cada diputado), archivado en `fuentes/CONGRESO/votaciones/`.
+
+La recogida es larga (una petición por votación) y se hace en segundo plano:
+
+```bash
+Rscript procesos/10_recoger/congreso_votaciones.R XV
+```
+
+Este documento solo analiza lo ya cargado.
+
+## Lo cargado
+
+```{r totales}
+q("SELECT legislatura, COUNT(*) AS votaciones, MIN(fecha) AS desde, MAX(fecha) AS hasta,
+          (SELECT COUNT(*) FROM voto) AS votos_individuales
+   FROM votacion GROUP BY legislatura")
+q("SELECT COUNT(*) AS votos_sin_ente, COUNT(DISTINCT diputado_literal) AS nombres
+   FROM voto WHERE ente_id IS NULL")
+```
+
+Los votos sin ente son nombres de la votación que no casan con el literal
+de ningún diputado cargado. Se revisan y, si es la misma persona con el
+nombre escrito de otra forma, se registra con `votante_alias()` (queda en el
+historial con el motivo). Ya registrado: «Cuesta Rodríguez, María del
+Socorro» = María Cuesta Rodríguez (GP, Segovia).
+
+## Disciplina de grupo
+
+Para cada votación y grupo, la posición del grupo es el voto mayoritario
+entre sus miembros que votan (Sí, No o Abstención): vista
+`v_posicion_grupo` (migración 011), la misma que usa la web. Si hay empate
+en cabeza no hay posición, y el Grupo Mixto no tiene posición porque reúne
+partidos distintos. Un voto **se aparta del grupo** si es distinto de esa
+posición. No votar no cuenta como apartarse.
+
+```{r disciplina_grupo}
+q("SELECT v.grupo, COUNT(*) AS votos,
+          SUM(v.voto <> p.posicion) AS se_apartan,
+          ROUND(100.0 * SUM(v.voto <> p.posicion) / COUNT(*), 2) AS pct
+   FROM voto v JOIN v_posicion_grupo p ON p.votacion_id = v.votacion_id AND p.grupo = v.grupo
+   WHERE v.voto <> 'No vota'
+   GROUP BY v.grupo ORDER BY pct DESC")
+```
+
+### Quién más se aparta de su grupo
+
+```{r rebeldes}
+q("SELECT COALESCE(e.nombre, v.diputado_literal) AS diputado, v.grupo,
+          COUNT(*) AS votos, SUM(v.voto <> p.posicion) AS se_aparta
+   FROM voto v JOIN v_posicion_grupo p ON p.votacion_id = v.votacion_id AND p.grupo = v.grupo
+   LEFT JOIN ente e ON e.id = v.ente_id
+   WHERE v.voto <> 'No vota'
+   GROUP BY v.diputado_literal, v.grupo
+   HAVING se_aparta > 0
+   ORDER BY se_aparta DESC LIMIT 20")
+```
+
+## Votaciones más ajustadas
+
+```{r ajustadas}
+q("SELECT fecha, sesion, numero, a_favor, en_contra, abstenciones,
+          ABS(a_favor - en_contra) AS margen, substr(texto_expediente, 1, 110) AS expediente
+   FROM votacion WHERE asentimiento = 'No'
+   ORDER BY margen, fecha DESC LIMIT 15")
+```
+
+## Votaciones por mes
+
+```{r por_mes}
+q("SELECT substr(fecha, 1, 7) AS mes, COUNT(*) AS votaciones FROM votacion
+   GROUP BY mes ORDER BY mes")
+DBI::dbDisconnect(con)
+```

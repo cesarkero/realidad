@@ -1,0 +1,10 @@
+clase,qid_tipo,min_sitelinks,prop_creador,extra,nota
+cine,Q11424,25,P57,,"Película; creador: dirección."
+serie,Q5398426,25,P170,,"Serie de televisión; creador."
+libro,Q7725634,20,P50,,"Obra literaria; autor."
+libro,Q571,20,P50,,"Libro; autor."
+disco,Q482994,30,P175,,"Álbum; intérprete."
+cuadro,Q3305213,20,P170,,"Pintura; autor."
+videojuego,Q7889,30,P178,,"Videojuego; desarrollador."
+persona,Q5,15,,"?i wdt:P27 wd:Q29.","Personas con nacionalidad española y 15 o más artículos en las distintas Wikipedias."
+persona,Q5,120,,,"Resto del mundo: 120 o más artículos (consulta aparte para que no agote el tiempo)."

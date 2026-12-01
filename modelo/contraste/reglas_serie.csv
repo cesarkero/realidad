@@ -1,0 +1,57 @@
+serie,regla,funcion,conector,nota
+ine_ipc,regla:ipc-v1,contraste_ipc,si,
+ine_ipc_grupos,regla:ipc-alimentos-v1,contraste_ipc_alimentos,si,Variación anual del grupo 01 (alimentos).
+ine_ipc_grupos,regla:ipc-acumulado-v1,contraste_ipc_acumulado,si,Alimentos y precios: subida acumulada con o sin fecha; relativo frente al IPC general y a los salarios.
+seg_afiliacion,regla:afiliacion-v1,contraste_afiliacion,si,
+seg_afiliacion_provincia,regla:afiliacion-provincia-v1,contraste_afiliacion_provincia,si,Afiliados medios por provincia (Tabla_3_6); municipal solo a mano.
+ine_padron,regla:padron-v5,contraste_padron_ampliado,si,Islas; dos cifras; homónimos por provincia o lugar del acto; provincias, comunidades, España.
+ine_padron,regla:padron-v1,contraste_municipios,si,Municipios.
+ine_padron,regla:ine-ecp-v1,contraste_poblacion,si,Población total de España (tabla 56934 del INE).
+boe_smi,regla:smi-v1,contraste_smi,si,
+ine_epa,regla:epa-v1,contraste_epa,si,
+ine_epa_territorial,regla:epa-territorial-v1,contraste_epa_territorial,si,Tasa de paro por comunidad y provincia (tablas 65335 y 65349).
+ine_compraventas,regla:vivienda-ine-v1,contraste_vivienda,si,
+ine_hipotecas,regla:vivienda-ine-v1,contraste_vivienda,si,
+ine_ipv,regla:vivienda-ine-v1,contraste_vivienda,si,
+bde_informe_anual,regla:bde-vivienda-v1,contraste_deficit_vivienda,si,Solo «faltan 750.000 viviendas».
+eurostat_deuda_deficit,regla:eurostat-pib-v1,contraste_pib,si,Deuda y déficit en % del PIB.
+eurostat_crecimiento_pib,regla:eurostat-crecimiento-v1,contraste_crecimiento,si,Crecimiento del PIB (trimestral y anual).
+ine_pib,regla:eurostat-crecimiento-v1,contraste_crecimiento,si,El INE y Eurostat publican la misma Contabilidad Nacional; se usa Eurostat (tabla del INE 30679 caducada en 2024T2).
+sepe_paro,,,mano,robots.txt de sepe.es prohíbe xls/xlsx/pdf y URLs con «?» y niega ClaudeBot y Claude-User.
+seg_pensiones,,,mano,El xlsx de pensiones en vigor de seg-social.es cuelga de un portal sin enlace en el HTML; hay que localizarlo en el navegador (robots.txt lo permite).
+interior_irregulares,,,mano,interior.gob.es devuelve 403 al User-Agent del proyecto; no se sortea.
+cis_barometro,regla:cis-problemas-v1,contraste_cis,si,Barómetros del CIS (marginales PDF): problemas principales de España; «más de la mitad», porcentaje o puesto; serie de los barómetros archivados.
+ine_salarios,,,pendiente,Tablas del INE (csv_bdsc) descargables; pocas frases medibles (salario medio e inflación mezclados).
+boe_pge,,,pendiente,Presupuestos: PDF/tablas del BOE y la IGAE; sin conector.
+balance_suceso,,,mano,Balance de cada suceso: documento oficial de cada caso.
+organismos_citados,,,mano,Se busca en la publicación del organismo citado.
+ine_ipc,regla:ine_ipc-ficha-v1,contraste_ficha_dir,si,Comparación fija con la ficha de la API (serie + periodo + valor); R/contraste_ficha.R.
+ine_epa,regla:ine_epa-ficha-v1,contraste_ficha_dir,si,Comparación fija con la ficha de la API (serie + periodo + valor); R/contraste_ficha.R.
+seg_afiliacion,regla:seg_afiliacion-ficha-v1,contraste_ficha_dir,si,Comparación fija con la ficha de la API (serie + periodo + valor); R/contraste_ficha.R.
+boe_smi,regla:boe_smi-ficha-v1,contraste_ficha_dir,si,Comparación fija con la ficha de la API (serie + periodo + valor); R/contraste_ficha.R.
+ine_compraventas,regla:ine_compraventas-ficha-v1,contraste_ficha_dir,si,Comparación fija con la ficha de la API (serie + periodo + valor); R/contraste_ficha.R.
+ine_hipotecas,regla:ine_hipotecas-ficha-v1,contraste_ficha_dir,si,Comparación fija con la ficha de la API (serie + periodo + valor); R/contraste_ficha.R.
+eurostat_deuda_deficit,regla:eurostat_deuda_deficit-ficha-v1,contraste_ficha_dir,si,Comparación fija con la ficha de la API (serie + periodo + valor); R/contraste_ficha.R.
+bce_euribor,regla:bce-euribor-v1,contraste_euribor,si,Patrones locales (sin API); R/contraste_mercados.R.
+bce_euribor,regla:bce_euribor-ficha-v1,contraste_ficha_dir,si,Comparación fija con la ficha de la API.
+ue_carburantes,regla:ue-petrolero-v1,contraste_carburantes,si,Patrones locales (sin API); R/contraste_mercados.R.
+ue_carburantes,regla:ue_carburantes-ficha-v1,contraste_ficha_dir,si,Comparación fija con la ficha de la API.
+ree_electricidad,regla:ree-omie-v1,contraste_electricidad,si,Patrones locales (sin API); R/contraste_mercados.R.
+ree_electricidad,regla:ree_electricidad-ficha-v1,contraste_ficha_dir,si,Comparación fija con la ficha de la API.
+ine_extranjeros,regla:ine-ecp-extranjeros-v1,contraste_extranjeros,si,Patrones locales (sin API); R/contraste_mercados.R.
+ine_extranjeros,regla:ine_extranjeros-ficha-v1,contraste_ficha_dir,si,Comparación fija con la ficha de la API.
+ine_ipva,regla:ine-ipva-v1,contraste_alquiler
+ine_etcl,regla:ine-etcl-v1,contraste_costelaboral
+ine_idb,regla:ine-idb-v1,contraste_demografia
+ree_generacion,regla:ree-generacion-v1,contraste_generacion
+interior_electoral,regla:infoelectoral-v1,contraste_electoral
+ine_proyecciones,regla:ine-prop-v1,contraste_proyecciones,si,R/contraste_cifras2.R
+ine_extranjeros,regla:ine-ecp-origen-v1,contraste_origen_extranjero,si,R/contraste_cifras2.R
+ine_etcl,regla:ine-etcl-horas-v1,contraste_absentismo,si,R/contraste_cifras2.R
+eurostat_cofog,regla:eurostat-cofog-v1,contraste_cofog,si,R/contraste_cifras2.R (COFOG; presión fiscal; I+D; emisiones)
+seg_pensiones,regla:ss-pensiones-v1,contraste_pensiones,si,R/contraste_cifras2.R
+bde_deuda_ccaa,regla:bde-deuda-ccaa-v1,contraste_deuda_ccaa,si,R/contraste_cifras2.R
+aeat_recaudacion,regla:aeat-recaudacion-v1,contraste_recaudacion,si,R/contraste_cifras2.R
+boe_tipos,regla:boe-tipos-v1,contraste_tipos,si,R/contraste_cifras2.R
+hacienda_eell,,,mano,"Liquidaciones, deuda viva y participación en tributos del Estado de las entidades locales: solo a mano (cargador local_cargar_manual)."
+seg_afiliacion_municipal,,,mano,"Afiliación por municipio: la página no enlaza el fichero en su HTML; solo a mano (cargador local_cargar_manual)."

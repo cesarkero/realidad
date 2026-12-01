@@ -1,0 +1,129 @@
+---
+title: "30 · Medios — canales, entrevistas y canales propios"
+subtitle: "Descubrimiento diario de vídeos y episodios: cola de trabajo, nada publicable"
+date: today
+lang: es
+format:
+  html:
+    theme:
+      light: [cosmo, ../web/estilo/base.scss]
+      dark: [cosmo, ../web/estilo/base.scss, ../web/estilo/oscuro.scss]
+    toc: true
+    toc-depth: 3
+    self-contained: true
+execute:
+  warning: true
+  message: true
+---
+
+```{r setup}
+#| include: false
+source("../_params.R")
+devtools::load_all(ROOT, quiet = TRUE)
+con <- db_conectar(DB_SQLITE)
+db_migrar(con)
+q <- function(sql, ...) DBI::dbGetQuery(con, sql, ...)
+```
+
+## Propósito
+
+Llevar a la base lo que se dice fuera del Parlamento: entrevistas de radio y
+televisión, ruedas de prensa y vídeos de los canales propios de partidos y
+Gobierno. Plan completo en `notas/plan_medios.md`.
+
+- Canales: `modelo/medios/canales.csv`. Solo se captura de un canal *activo*,
+  cuya oficialidad está comprobada (`comprobado_via`).
+- Una **pieza** es un vídeo o episodio descubierto, con los metadatos del
+  canal. No es fuente de lo dicho: sirve para decidir qué capturar.
+- Tipo de pieza (`tipo_pieza.csv`) y entes mencionados (nombres exactos y
+  `alias.csv`) salen de reglas deterministas.
+
+## Sincronizar y descubrir
+
+El feed de YouTube solo trae los 15 últimos vídeos: ejecutar a diario.
+
+```{r descubrir}
+dm <- file.path(DIR_MODELO, "medios")
+canales_sincronizar(con, file.path(dm, "canales.csv"))
+res <- medios_descubrir(con, claves = medios_claves(con, alias = file.path(dm, "alias.csv")),
+                        reglas = utils::read.csv(file.path(dm, "tipo_pieza.csv"),
+                                                 colClasses = "character", encoding = "UTF-8"))
+knitr::kable(res)
+```
+
+## Rastreo de canales (mensual)
+
+Wikidata (partidos, medios, programas, agencias y personas con QID verificado)
+→ web oficial → enlaces a YouTube, X y Bluesky. Solo añade filas nuevas a
+`canales.csv`: revisar el diff antes de sincronizar. Tarda en torno a una hora.
+
+```{r rastreo}
+#| eval: false
+r <- canales_rastrear(con, clases = file.path(dm, "clases_wikidata.csv"),
+                      dir = file.path(dm, "rastreo"))
+canales_incorporar(con, r, ruta = file.path(dm, "canales.csv"))
+canales_sincronizar(con, file.path(dm, "canales.csv"))
+```
+
+## Histórico (una vez por canal nuevo)
+
+Archivo completo: YouTube con yt-dlp (sin descargar) y RTVE por su API.
+
+```{r historico}
+#| eval: false
+medios_historico(con, dir = file.path(DIR_RAW, "MEDIOS", "listados"),
+                 claves = medios_claves(con, alias = file.path(dm, "alias.csv")),
+                 reglas = utils::read.csv(file.path(dm, "tipo_pieza.csv"),
+                                          colClasses = "character", encoding = "UTF-8"))
+```
+
+## Captura y transcripción
+
+Lo marcado como «Capturar» en la pestaña Medios del verificador. Audio
+original + sha256 + Wayback; transcripción local con Whisper (candidata).
+
+```{r captura}
+#| eval: false
+capturadas <- capturar_cola(con, dir = file.path(DIR_RAW, "MEDIOS"))
+for (f in DBI::dbGetQuery(con, "SELECT f.id FROM fuente f JOIN pieza p ON p.fuente_id = f.id
+                                WHERE NOT EXISTS (SELECT 1 FROM transcripcion t WHERE t.fuente_id = f.id)")$id)
+    transcribir_fuente(con, f)
+```
+
+## Estado de la cola
+
+```{r cola}
+knitr::kable(q("SELECT c.id AS canal, c.estado AS canal_estado, COUNT(*) AS piezas,
+                       SUM(p.tipo_pieza = 'entrevista') AS entrevistas,
+                       SUM(EXISTS (SELECT 1 FROM pieza_ente pe WHERE pe.pieza_id = p.id)) AS con_ente,
+                       SUM(p.estado = 'capturar') AS a_capturar,
+                       substr(MIN(p.publicado_en), 1, 10) AS desde
+                FROM pieza p JOIN canal c ON c.id = p.canal_id GROUP BY 1, 2 ORDER BY piezas DESC"))
+```
+
+## Quién aparece
+
+Menciones en título o descripción (solo para priorizar: no dicen quién habla).
+
+```{r entes}
+knitr::kable(q("SELECT e.nombre, COUNT(*) AS piezas,
+                       SUM(p.tipo_pieza = 'entrevista') AS entrevistas
+                FROM pieza_ente pe JOIN ente e ON e.id = pe.ente_id JOIN pieza p ON p.id = pe.pieza_id
+                GROUP BY 1 ORDER BY piezas DESC LIMIT 30"))
+```
+
+## Entrevistas con algún diputado
+
+```{r entrevistas}
+knitr::kable(q("SELECT substr(p.publicado_en, 1, 10) AS fecha, c.nombre AS canal,
+                       group_concat(e.nombre, ' · ') AS entes, p.titulo
+                FROM pieza p JOIN canal c ON c.id = p.canal_id
+                JOIN pieza_ente pe ON pe.pieza_id = p.id JOIN ente e ON e.id = pe.ente_id
+                WHERE p.tipo_pieza = 'entrevista'
+                GROUP BY p.id ORDER BY p.publicado_en DESC"))
+```
+
+```{r fin}
+#| include: false
+DBI::dbDisconnect(con)
+```

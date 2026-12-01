@@ -1,0 +1,39 @@
+---
+toc: true
+description: "Cómo funciona realidad.eu: fuentes primarias, método de cada sección, glosario, licencias y privacidad."
+---
+
+::: {#mensaje .mensaje-fundamental}
+{{< include ../about/mensaje.md >}}
+:::
+
+{{< include ../about/about.md >}}
+
+::: {.tablas-compactas}
+{{< include ../modelo/origenes/origenes.md >}}
+:::
+
+{{< include ../about/similares.md >}}
+
+{{< include ../about/fuentes.md >}}
+
+{{< include ../about/metodo.md >}}
+
+{{< include ../about/glosario.md >}}
+
+{{< include ../about/pruebas.md >}}
+
+{{< include ../about/notas.md >}}
+
+{{< include ../about/comunidad.md >}}
+
+{{< include ../about/correcciones.md >}}
+
+{{< include ../about/licencias.md >}}
+
+{{< include ../about/datos_abiertos.md >}}
+
+{{< include ../about/privacidad.md >}}
+
+{{< include ../about/juridico.md >}}
+

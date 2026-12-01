@@ -1,0 +1,3 @@
+Es complicado saber en qué se traduce todo esto. Una forma de verlo es saber si el dinero llega realmente a los países más pobres (en vías de desarrollo). Eso reflejaría la línea naranja. Como se puede ver, por lo que sea no es tanto porcentaje en realidad (rara vez supera el 25% del total). Otra forma de "ayudar" es dando dinero para que se lo tengan que gastar en comprarte cosas. Ético o no, lo cierto es que la mayor parte de la AOD no implica esa obligación. ¿Mejor?
+
+Además, si vemos algunos de los países en bas ea dos métricas mejores que el PIB para ver su desarrollo podemos ver que gran parte de esos países, sí ha mejorado en cuando a los indicadores analizados (mortalidad infantil y desarrollo humano). 

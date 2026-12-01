@@ -1,0 +1,51 @@
+legislatura,siglas,grupo,nota
+X,PP,GP,
+X,PSOE,GS,
+X,CiU,GC-CiU,
+X,IU-LV,GIP,Izquierda Plural
+X,EAJ-PNV,GV (EAJ-PNV),
+XI,PP,GP,
+XI,PSOE,GS,
+XI,Podemos,GP-EC-EM,"Podemos, En Comú y En Marea"
+XI,En Marea,GP-EC-EM,
+XI,Cs,GCs,
+XI,ERC-CatSí,GER,
+XI,EAJ-PNV,GV (EAJ-PNV),
+XII,PP,GP,
+XII,PSOE,GS,
+XII,UP,GCUP-EC-EM,
+XII,Cs,GCs,
+XII,ERC-CatSí,GER,
+XII,EAJ-PNV,GV (EAJ-PNV),
+XIII,PSOE,GS,
+XIII,PP,GP,
+XIII,Cs,GCs,
+XIII,UP,GCUP-EC-GC,
+XIII,ECP,GCUP-EC-GC,
+XIII,Vox,GVOX,
+XIII,ERC-Sobiranistes,GR,
+XIII,EAJ-PNV,GV (EAJ-PNV),
+XIV,PSOE,GS,
+XIV,PP,GP,
+XIV,Vox,GVOX,
+XIV,UP,GCUP-EC-GC,
+XIV,ECP,GCUP-EC-GC,
+XIV,ERC-Sobiranistes,GR,
+XIV,Cs,GCs,
+XIV,EAJ-PNV,GV (EAJ-PNV),
+XIV,EH Bildu,GEH Bildu,
+XIV,JxCat,GPlu,Grupo Plural
+XIV,Más País,GPlu,Grupo Plural
+XV,PSOE,GS,
+XV,PP,GP,
+XV,Vox,GVOX,
+XV,Sumar-ECP,GSUMAR,
+XV,Compromís-Sumar,GSUMAR,
+XV,ERC,GR,
+XV,Junts,GJxCAT,
+XV,EH Bildu,GEH Bildu,
+XV,EAJ-PNV,GV (EAJ-PNV),
+IX,PSOE,Grupo Parlamentario Socialista,"IX sin votos nominales en la base: nombre del grupo del vínculo miembro_grupo (regla:programa-grupo-v1, 2026-11-09, asistente:claude)"
+IX,PP,Grupo Parlamentario Popular en el Congreso,"IX: nombre del grupo del vínculo miembro_grupo"
+IX,CiU,Grupo Parlamentario Catalán (Convergència i Unió),"IX: nombre del grupo del vínculo miembro_grupo"
+IX,EAJ-PNV,Grupo Parlamentario Vasco (EAJ-PNV),"IX: nombre del grupo del vínculo miembro_grupo"

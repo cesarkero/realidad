@@ -1,0 +1,12 @@
+orden,lado,patron,nota
+1,despues,"(?i:(?:tiene|tienes|ten|doy|damos|dar(?:le)?|paso|pasar(?:le|os)?|cedo|ceder(?:le)?|dejo|dejar(?:le)?)\s+(?:\p{Ll}+\s+){0,2}?la\s+palabra)","Presentación del siguiente orador: el nombre que sigue (hasta el final de la frase, el último que casa con la base o con un nombre escrito). regla:mitin-v1 (2026-11-10; asistente:claude)."
+2,despues,"(?i:(?:os|les|te|vos)\s+(?:dejo|dejamos)\s+con)",
+3,despues,"(?i:con\s+(?:todos\s+)?vosotr[oa]s)",
+4,despues,"(?i:(?:recibimos|recibamos|reciban|recibid)\s+(?:con\s+un\s+(?:fuerte|gran)\s+aplauso\s+)?a)",
+5,despues,"(?i:(?:un\s+)?(?:fuerte|gran)\s+aplauso\s+(?:para|a))",
+6,despues,"(?i:vamos\s+(?:a\s+escuchar\s+a|con|a\s+la|al))",
+7,despues,"(?i:(?:deixo|deixovos|deixámosvos)\s+con|ten\s+a\s+palabra)","En gallego."
+8,despues,"(?i:(?:es\s+el\s+turno\s+de|turno\s+para))",
+9,antes,"(?i:,?\s+(?:tuya|suya|vuestra)\s+es\s+la\s+palabra)","El nombre va delante: «X, tuya es la palabra»."
+10,despues,"(?i:(?:os|les)\s+(?:lo\s+)?(?:dice|va\s+a\s+decir|cuenta|va\s+a\s+contar))","«…y ahora os lo dice nuestra alcaldesa, María José Catalá»."
+11,final,"$","Si nada de lo anterior casa: el nombre con que termina lo que se dice justo antes de que hable la voz («…nuestro presidente regional, Juanfran Pérez Llorca»), si casa con la base o con un nombre escrito."

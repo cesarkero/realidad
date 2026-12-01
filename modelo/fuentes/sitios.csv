@@ -1,0 +1,105 @@
+id,tipo,ambito,institucion,ccaa,url_listado,robots,formato,estado,nombres_localizados,notas
+dip_almeria,diputacion,provincial,dip_almeria,Andalucía,https://dipalme.org/,robots_no:bloq_0,,solo_a_mano,0,robots.txt o host inaccesible (robots_no:bloq_0)
+dip_cadiz,diputacion,provincial,dip_cadiz,Andalucía,https://www.dipucadiz.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+dip_cordoba,diputacion,provincial,Diputación de Córdoba,Andalucía,https://www.dipucordoba.es/la-diputacion/pleno/,rp,html,peinado,4,4 nombres de candidatos 2026 localizados
+dip_granada,diputacion,provincial,Diputación de Granada,Andalucía,https://www.dipgra.es/diputacion/corporacion/composicion/,rp,html,peinado,3,3 nombres de candidatos 2026 localizados
+dip_huelva,diputacion,provincial,Diputación de Huelva,Andalucía,https://www.diphuelva.es/servicios/corporacion/,rp,html,peinado,2,2 nombres de candidatos 2026 localizados
+dip_jaen,diputacion,provincial,dip_jaen,Andalucía,https://www.dipujaen.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+dip_malaga,diputacion,provincial,dip_malaga,Andalucía,https://www.malaga.es/,robots_no:bloq_202,,solo_a_mano,0,robots.txt con 202 (desafío): solo a mano
+dip_sevilla,diputacion,provincial,dip_sevilla,Andalucía,https://www.dipusevilla.es/,rp,,solo_a_mano,0,bloqueo en portada: solo a mano
+dip_huesca,diputacion,provincial,Diputación de Huesca,Aragón,https://www.dphuesca.es/composicion-y-organos-de-gobierno,rp,html,peinado,1,1 nombres de candidatos 2026 localizados
+dip_teruel,diputacion,provincial,Diputación de Teruel,Aragón,https://www.dpteruel.es/DPTweb/la-diputacion/organos-de-gobierno/,rp,html,peinado,8,8 nombres de candidatos 2026 localizados
+dip_zaragoza,diputacion,provincial,Diputación de Zaragoza,Aragón,https://dpz.es/corporacion-y-organos-de-gobierno/,rp,html,peinado,2,2 nombres de candidatos 2026 localizados
+dip_albacete,diputacion,provincial,dip_albacete,Castilla-La Mancha,https://www.dipualba.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://web.dipualba.es/sesiones-de-pleno/ <Sesiones de Pleno>
+dip_ciudadreal,diputacion,provincial,Diputación de Ciudad Real,Castilla-La Mancha,https://www.dipucr.es/diputacion/diputados,rp,html,peinado,3,3 nombres de candidatos 2026 localizados
+dip_cuenca,diputacion,provincial,dip_cuenca,Castilla-La Mancha,https://www.dipucuenca.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+dip_guadalajara,diputacion,provincial,dip_guadalajara,Castilla-La Mancha,https://www.dguadalajara.es/,robots_no:bloq_0,,solo_a_mano,0,robots.txt o host inaccesible (robots_no:bloq_0)
+dip_toledo,diputacion,provincial,Diputación de Toledo,Castilla-La Mancha,https://www.diputoledo.es/global/27/263/734,rp,html,peinado,4,4 nombres de candidatos 2026 localizados
+dip_avila,diputacion,provincial,Diputación de Ávila,Castilla y León,https://www.diputacionavila.es/la-diputacion/organos-de-gobierno/,rp,html,peinado,6,6 nombres de candidatos 2026 localizados
+dip_burgos,diputacion,provincial,dip_burgos,Castilla y León,https://www.diputaciondeburgos.es/,robots_no:bloq_0,,solo_a_mano,0,robots.txt o host inaccesible (robots_no:bloq_0)
+dip_leon,diputacion,provincial,Diputación de León,Castilla y León,https://www.dipuleon.es/diputacion/organos-de-gobierno/pleno/,sin_robots,html,peinado,0,0 nombres de candidatos 2026 localizados
+dip_palencia,diputacion,provincial,Diputación de Palencia,Castilla y León,https://www.diputaciondepalencia.es/diputacion/corporacion-provincial,rp,html,peinado,3,3 nombres de candidatos 2026 localizados
+dip_salamanca,diputacion,provincial,Diputación de Salamanca,Castilla y León,https://www.lasalina.es/lasalina/ladiputacion/index.html,rp,html,peinado,18,18 nombres de candidatos 2026 localizados
+dip_segovia,diputacion,provincial,dip_segovia,Castilla y León,https://www.dipsegovia.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+dip_soria,diputacion,provincial,dip_soria,Castilla y León,https://www.dipsoria.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+dip_valladolid,diputacion,provincial,dip_valladolid,Castilla y León,https://www.diputaciondevalladolid.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://comunicacion.diputaciondevalladolid.es/-/pleno-constitucion-nueva-corporacion <Corporación 2023-2027>
+dip_zamora,diputacion,provincial,dip_zamora,Castilla y León,https://www.diputaciondezamora.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://gobiernoabierto.diputaciondezamora.es <WEB GOBIERNO ABIERTO> | https://dipuzamora.seneca.tv/ <PLENOS EN DIRECTO>
+dip_barcelona,diputacion,provincial,dip_barcelona,Cataluña,https://www.diba.cat/,robots_no:rp,,solo_a_mano,0,robots.txt no permite: solo a mano
+dip_girona,diputacion,provincial,dip_girona,Cataluña,https://www.ddgi.cat/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+dip_lleida,diputacion,provincial,dip_lleida,Cataluña,https://www.diputaciolleida.cat/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://seu-e.cat/ca/web/diputaciolleida/govern-obert-i-transparencia <Transparència Obre en una nova finestra>
+dip_tarragona,diputacion,provincial,Diputació de Tarragona,Cataluña,https://www.dipta.cat/diputacio/corporacio-govern,rp,html,peinado,3,3 nombres de candidatos 2026 localizados
+dip_alicante,diputacion,provincial,Diputación de Alicante,Comunitat Valenciana,https://www.diputacionalicante.es/la-diputacion/corporaciones-provinciales/corporacion-provincial-2023-2027/,rp,html,peinado,5,5 nombres de candidatos 2026 localizados
+dip_castellon,diputacion,provincial,dip_castellon,Comunitat Valenciana,https://www.dipcas.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://www.dipcas.es/va/premsa.html <Agenda govern provincial>
+dip_valencia,diputacion,provincial,dip_valencia,Comunitat Valenciana,https://www.dival.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://altoscargos.dival.es/cargos-y-agendas <https://altoscargos.dival.es/cargos-y-agendas>
+dip_badajoz,diputacion,provincial,Diputación de Badajoz,Extremadura,https://www.dip-badajoz.es/diputacion/organgob/index.php,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+dip_caceres,diputacion,provincial,Diputación de Cáceres,Extremadura,https://www.dip-caceres.es/diputacion/el-pleno/,rp,html,peinado,4,4 nombres de candidatos 2026 localizados
+dip_coruna,diputacion,provincial,Deputación da Coruña,Galicia,https://www.dacoruna.gal/organizacion,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+dip_lugo,diputacion,provincial,Deputación de Lugo,Galicia,https://www.deputacionlugo.gal/gl/a-deputacion/corporacion_goberno,rp,html,peinado,2,2 nombres de candidatos 2026 localizados
+dip_ourense,diputacion,provincial,dip_ourense,Galicia,https://www.depourense.es/,robots_no:bloq_0,,solo_a_mano,0,robots.txt o host inaccesible (robots_no:bloq_0)
+dip_pontevedra,diputacion,provincial,dip_pontevedra,Galicia,https://www.depontevedra.gal/,robots_no:bloq_0,,solo_a_mano,0,robots.txt o host inaccesible (robots_no:bloq_0)
+dforal_bizkaia,diputacion foral,provincial,dforal_bizkaia,País Vasco,https://www.bizkaia.eus/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+dforal_gipuzkoa,diputacion foral,provincial,dforal_gipuzkoa,País Vasco,https://www.gipuzkoa.eus/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+dforal_araba,diputacion foral,provincial,dforal_araba,País Vasco,https://web.araba.eus/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+cab_tenerife,cabildo,provincial,cab_tenerife,Canarias,https://www.tenerife.es/,robots_no:bloq_0,,solo_a_mano,0,robots.txt o host inaccesible (robots_no:bloq_0)
+cab_grancanaria,cabildo,provincial,cab_grancanaria,Canarias,https://www.grancanaria.com/,sin_robots,html,pendiente,0,portada archivada; listado sin localizar: 
+cab_fuerteventura,cabildo,provincial,cab_fuerteventura,Canarias,https://www.cabildofuer.es/,sin_robots,html,pendiente,0,portada archivada; listado sin localizar: https://www.cabildofuer.es/cabildo/el-cabildo/plenos-cabildo/ <Plenos Cabildo>
+cab_lanzarote,cabildo,provincial,cab_lanzarote,Canarias,https://www.cabildodelanzarote.com/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://www.cabildodelanzarote.com/turismo-lanzarote/miembros-y-accionistas <Miembros y Accionistas> | https://www.gobiernodecanarias.org/deportes/servicios/reg
+cab_lapalma,cabildo,provincial,cab_lapalma,Canarias,https://www.cabildodelapalma.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: http://cabildolapalma.seneca.tv/activity <Sesiones del Pleno> | https://sedeelectronica.cabildodelapalma.es/portal/sede/se_contenedor1.jsp?seccion=s_ldoc_d11_v1
+cab_gomera,cabildo,provincial,cab_gomera,Canarias,https://www.lagomera.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://www.lagomera.es/transparencia/actas-plenos <Plenos>
+cab_hierro,cabildo,provincial,Cabildo de El Hierro,Canarias,https://www.elhierro.es/es/miembros-de-la-corporacion,rp,html,peinado,8,8 nombres de candidatos 2026 localizados
+cons_mallorca,consell insular,provincial,Consell de Mallorca,Illes Balears,https://www.conselldemallorca.cat/el-govern-de-mallorca,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+cons_menorca,consell insular,provincial,cons_menorca,Illes Balears,https://www.conselldemenorca.cat/,robots_no:bloq_0,,solo_a_mano,0,robots.txt o host inaccesible (robots_no:bloq_0)
+cons_eivissa,consell insular,provincial,Consell d'Eivissa,Illes Balears,https://www.conselldeivissa.es/el-consell/organos-de-gobierno,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+cons_formentera,consell insular,provincial,cons_formentera,Illes Balears,https://www.consellinsulardeformentera.cat/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://www.consellinsulardeformentera.cat/index.php?option=com_content&view=article&id=5462%3A2018-05-03-10-04-17&catid=400%3Aels-plens&Itemid=560&lang=es <Ses
+gob_andalucia,gobierno autonomico,autonómico,Junta de Andalucía,Andalucía,https://www.juntadeandalucia.es/organismos/transparencia/altos-cargos.html,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+gob_aragon,gobierno autonomico,autonómico,Gobierno de Aragón,Aragón,https://www.aragon.es/gobierno/organigrama,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+gob_asturias,gobierno autonomico,autonómico,Principado de Asturias,Asturias,https://transparencia.asturias.es/gobierno/equipo-gobierno,rp,html,peinado,1,1 nombres de candidatos 2026 localizados
+gob_baleares,gobierno autonomico,autonómico,Govern de les Illes Balears,Illes Balears,https://www.caib.es/webgoib/govern,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+gob_canarias,gobierno autonomico,autonómico,Gobierno de Canarias,Canarias,https://www.gobiernodecanarias.org/principal/gobierno.html,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+gob_cantabria,gobierno autonomico,autonómico,Gobierno de Cantabria,Cantabria,https://www.cantabria.es/web/gobierno/gobierno-de-cantabria1,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+gob_clm,gobierno autonomico,autonómico,Junta de Comunidades de Castilla-La Mancha,Castilla-La Mancha,https://www.castillalamancha.es/gobierno,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+gob_cyl,gobierno autonomico,autonómico,Junta de Castilla y León,Castilla y León,https://gobierno.jcyl.es,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+gob_cataluna,gobierno autonomico,autonómico,gob_cataluna,Cataluña,https://govern.cat/,robots_no:bloq_403,,solo_a_mano,0,403 en robots.txt: solo a mano
+gob_valencia,gobierno autonomico,autonómico,gob_valencia,Comunitat Valenciana,https://www.gva.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+gob_extremadura,gobierno autonomico,autonómico,gob_extremadura,Extremadura,https://www.juntaex.es/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://www.juntaex.es/lajunta/acuerdos-consejo-gobierno <Acuerdos del Consejo de Gobierno>
+gob_galicia,gobierno autonomico,autonómico,gob_galicia,Galicia,https://www.xunta.gal/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+gob_madrid,gobierno autonomico,autonómico,Comunidad de Madrid,Madrid,https://www.comunidad.madrid/gobierno/institucion/equipo-gobierno,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+gob_murcia,gobierno autonomico,autonómico,gob_murcia,Murcia,https://www.carm.es/,rp,,solo_a_mano,0,bloqueo en portada: solo a mano
+gob_navarra,gobierno autonomico,autonómico,Gobierno de Navarra,Navarra,https://www.navarra.es/es/gobierno-de-navarra,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+gob_euskadi,gobierno autonomico,autonómico,gob_euskadi,País Vasco,https://www.euskadi.eus/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://www.linkedin.com/company/eusko-jaurlaritza-gobierno-vasco <Linkedin (leiho berrian irekiko da)>
+gob_rioja,gobierno autonomico,autonómico,Gobierno de La Rioja,La Rioja,https://www.larioja.org/consejo-de-gobierno,rp,html,peinado,0,0 nombres de candidatos 2026 localizados
+parl_asturias,parlamento,autonómico,parl_asturias,Asturias,https://www.jgpa.es/,robots_no:bloq_403,,solo_a_mano,0,bloqueo 403 en robots.txt y portada: solo a mano
+parl_murcia,parlamento,autonómico,parl_murcia,Murcia,https://www.asambleamurcia.es/,robots_no:bloq_400,,solo_a_mano,0,400 en robots.txt (host a revisar): solo a mano
+parl_cyl,parlamento,autonómico,parl_cyl,Castilla y León,https://www.ccyl.es/,robots_no:bloq_0,,solo_a_mano,0,host real no localizado (ccyl.es no resuelve): revisar a mano
+parl_extremadura,parlamento,autonómico,parl_extremadura,Extremadura,https://www.asambleaex.es/,robots_no:rp,,solo_a_mano,0,robots.txt: Disallow / para todos: solo a mano
+parl_euskadi,parlamento,autonómico,parl_euskadi,País Vasco,https://www.legebiltzarra.eus/,robots_no:rp,,solo_a_mano,0,robots.txt: Disallow / para todos salvo buscadores: solo a mano
+parl_baleares,parlamento,autonómico,parl_baleares,Illes Balears,https://www.parlamentib.es/,robots_no:bloq_0,,solo_a_mano,0,certificado TLS incompleto en el servidor; no se desactiva la verificación: solo a mano
+part_psoe,partido,estatal,part_psoe,,https://www.psoe.es/,rp,html,solo_a_mano,0,sitemap.xml devuelve desafío Incapsula (anti-bot); no se sortea (2026-11-10)
+part_pp,partido,estatal,part_pp,,https://www.pp.es/,rp,html,pendiente,0,sitemap sin páginas de candidaturas generales 2026 (2026-11-10); portada archivada; listado sin localizar: 
+part_vox,partido,estatal,part_vox,,https://www.voxespana.es/,rp,,solo_a_mano,0,403 en portada: solo a mano
+part_sumar,partido,estatal,part_sumar,,https://movimientosumar.es/,rp,html,pendiente,0,sitemap sin páginas de candidaturas generales 2026 (2026-11-10); portada archivada; listado sin localizar: 
+part_podemos,partido,estatal,Podemos,,https://podemos.info/organos-estatales/,rp,html,peinado,23,23 nombres de candidatos 2026 localizados
+part_erc,partido,estatal,part_erc,,https://www.esquerra.cat/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+part_junts,partido,estatal,part_junts,,https://junts.cat/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+part_pnv,partido,estatal,part_pnv,,https://www.eaj-pnv.eus/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+part_bildu,partido,estatal,part_bildu,,https://ehbildu.eus/,rp,html,pendiente,0,portada archivada; listado sin localizar: 
+part_bng,partido,estatal,part_bng,,https://www.bng.gal/,rp,html,pendiente,0,portada archivada; listado sin localizar: https://www.bng.gal/estaticas/alcaldias-do-bng.html <Alcaldías do BNG> | https://www.bng.gal/opinion/ana-ponton-mondelo/evencio-moito-mais-que-gran-alcalde/2025
+part_cc,partido,estatal,Coalición Canaria,,https://coalicioncanaria.org/organos-del-partido/,rp,html,peinado,1,1 nombres de candidatos 2026 localizados
+part_upn,partido,estatal,UPN,,https://www.upn.org/cargos-publicos/,rp,html,peinado,3,3 nombres de candidatos 2026 localizados
+parl_andalucia,parlamento,autonómico,Parlamento de Andalucía,Andalucía,https://www.parlamentodeandalucia.es/webdinamica/portal-web-parlamento/composicionyfuncionamiento/diputadosysenadores.do?accion=Ver%20Diputados&codorg=3&cirele=0,rp ok,html,peinado,115,listado completo de diputados con parser propio (procesos/10_recoger/fuentes_peinar.py)
+parl_galicia,parlamento,autonómico,Parlamento de Galicia,Galicia,https://www.parlamentodegalicia.gal/Composicion/Deputados,rp ok,html,peinado,75,listado completo de diputados con parser propio (procesos/10_recoger/fuentes_peinar.py)
+parl_valencia,parlamento,autonómico,Corts Valencianes,Comunitat Valenciana,https://www.cortsvalencianes.es/ca-va/composicio/diputats,rp ok,html,peinado,99,listado completo de diputados con parser propio (procesos/10_recoger/fuentes_peinar.py)
+parl_aragon,parlamento,autonómico,Cortes de Aragón,Aragón,https://www.cortesaragon.es/Diputados-y-diputadas.2164.0.html,rp ok,html,peinado,72,listado completo de diputados con parser propio (procesos/10_recoger/fuentes_peinar.py)
+parl_navarra,parlamento,autonómico,Parlamento de Navarra,Navarra,https://www.parlamentodenavarra.es/es/composicion-organos/parlamentarios-forales,rp ok,html,peinado,50,listado completo de diputados con parser propio (procesos/10_recoger/fuentes_peinar.py)
+parl_canarias,parlamento,autonómico,Parlamento de Canarias,Canarias,https://www.parcan.es/composicion/diputados/busqueda_alfabetico/11/,rp ok,html,peinado,80,listado completo de diputados con parser propio (procesos/10_recoger/fuentes_peinar.py)
+parl_larioja,parlamento,autonómico,Parlamento de La Rioja,La Rioja,https://www.parlamento-larioja.org/composicion-y-organos/diputados,rp ok,html,peinado,33,listado completo de diputados con parser propio (procesos/10_recoger/fuentes_peinar.py)
+parl_cantabria,parlamento,autonómico,Parlamento de Cantabria,Cantabria,https://www.parlamento-cantabria.es/informacion-general/composicion/pleno-del-parlamento-de-cantabria,rp ok,html,peinado,34,listado completo de diputados con parser propio (procesos/10_recoger/fuentes_peinar.py)
+parl_cataluna,parlamento,autonómico,Parlament de Catalunya,Cataluña,https://www.parlament.cat/pcat/parlament/els-diputats-del-parlament/,ok,,solo_a_mano,0,listado cargado por JavaScript (no hay nombres en el HTML); probar datos abiertos del Parlament
+parl_clm,parlamento,autonómico,Cortes de Castilla-La Mancha,Castilla-La Mancha,https://www.cortesclm.es/index.php/composicion,ok,,solo_a_mano,0,portada archivada; la URL del listado de diputados no aparece en el HTML (menú JS)
+parl_madrid,parlamento,autonómico,Asamblea de Madrid,Madrid,https://www.asambleamadrid.es/composicion/diputados,ok (Sucuri 307),,solo_a_mano,0,WAF Sucuri responde 307 a las peticiones sin navegador: no se sortea
+infoelectoral,datos abiertos,estatal,"Ministerio del Interior, infoelectoral",,https://infoelectoral.interior.gob.es/,403 Cloudflare,ZIP/DAT,solo_a_mano,0,ZIP de candidaturas y electos municipales/autonómicos: los baja el usuario; se archivan en fuentes/FUENTES/infoelectoral/ con sha256
+datosgob,datos abiertos,estatal,datos.gob.es (catálogo),,https://datos.gob.es/,rp ok,API,sin_candidatos,0,sin candidatos en bloque (solo clasificaciones de territorio)
+ckan_autonomicos,datos abiertos,autonómico,"CKAN/Socrata autonómicos (Aragón, Navarra, Cataluña, Euskadi, Valencia, Madrid…)",,,,CKAN/JSON,pendiente,0,"buscar conjuntos «altos cargos», «corporaciones locales», «cargos electos»; una petición por conjunto"
+bop_nombramientos,boletin provincial,provincial,BOP (52 provincias): nombramientos y tomas de posesión,,,,html/pdf,pendiente,0,cientos de documentos por convocatoria; solo con buscador o datos abiertos; sin pedir uno a uno
+ayto_capitales,ayuntamiento,municipal,"Ayuntamientos de capitales de provincia y de más de 50.000 hab. (portal de transparencia, corporación)",,,,html,pendiente,0,~150 sitios; primero sondeo robots+portada como en py/fuentes_sondeo.py; parser genérico (procesos/10_recoger/fuentes_peinar.py)
+boe_autonomicos,boletin autonomico,autonómico,"Boletines autonómicos (BOJA, DOGC, DOG, BOCM, DOCV…): nombramientos de altos cargos",,,,html/xml,pendiente,0,varios ofrecen sumarios XML/ELI; una petición por día

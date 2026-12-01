@@ -1,0 +1,5 @@
+tipo,patron,nota
+presupuestos,"\b(pressupostos|orzamentos|aurrekontu\p{L}*)\b","Presupuestos, en catalán, gallego y euskera."
+real_decreto,"\b(reials? decrets?|errege[- ]dekretu\p{L}*)\b","Real decreto, en catalán y euskera."
+ley,"\b(llei|lleis|lei|leis|lege|legea|legeak|legearen)\b","Ley, en catalán, gallego y euskera."
+plan,"\b(pla|plans|plano|estratègia|estratexia|programa|egitasmo\p{L}*|plana)\b","Plan o estrategia, en catalán, gallego y euskera."

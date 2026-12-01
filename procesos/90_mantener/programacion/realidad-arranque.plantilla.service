@@ -1,0 +1,25 @@
+# Unidad systemd --user que arranca los servicios realidad-* tras encender el
+# equipo (plantilla, 2026-11-25). __RAIZ__ es la ruta del repositorio: la pone
+# comparar.sh al comparar o instalar (en
+# ~/.config/systemd/user/realidad-arranque.service).
+# Lo primero tras encender: la tarea de cada hora (AHORA, publicación y
+# Wayback) se lanza ya, sin esperar al minuto 5 del cron; el resto arranca en
+# paralelo.
+[Unit]
+Description=realidad: arranca los servicios realidad-* tras un reinicio
+After=default.target network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=__RAIZ__
+ExecStartPre=/bin/sleep 120
+ExecStartPre=/usr/bin/systemd-run --user --collect \
+    --unit=realidad-tarea-ahora-arranque --working-directory=__RAIZ__ \
+    __RAIZ__/procesos/40_publicar/tarea_hora.sh
+ExecStart=/usr/bin/bash __RAIZ__/procesos/90_mantener/arrancar_systemd.sh
+StandardOutput=append:__RAIZ__/procesos/90_mantener/_tareas/arranque.log
+StandardError=append:__RAIZ__/procesos/90_mantener/_tareas/arranque.log
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

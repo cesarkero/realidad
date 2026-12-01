@@ -1,0 +1,19 @@
+codigo_cap,tema,bloque,patron,nota
+1,Economía y fiscalidad,Economía y empleo,presupuestos generales|impuesto|tributari|fiscal|iva\b|irpf|d[ée]ficit|deuda p[úu]blica|estabilidad presupuestaria|techo de gasto|inflaci[óo]n|pol[íi]tica econ[óo]mica|crecimiento econ[óo]mico|recuperaci[óo]n econ[óo]mica,"Tema mayor CAP 1 (macroeconomía). Reglas de asistente:claude, 2026-11-09, revisables."
+2,Derechos y libertades,Derechos y justicia,igualdad|g[ée]nero|libertad sexual|paritaria|mujeres|lgtbi|trans\b|memoria democr[áa]tica|memoria hist[óo]rica|libertad de expresi[óo]n|libertad religiosa|derechos fundamentales|ley mordaza|seguridad ciudadana|discriminaci[óo]n,CAP 2.
+3,Sanidad,Bienestar,sanidad|sanitari|salud|hospital|medicament|eutanasia|farmac|atenci[óo]n primaria,CAP 3.
+4,Agricultura y pesca,"Ambiente, energía y campo",agrari|agricult|agr[íi]col|ganad|pesca|pesquer|alimentari|cadena alimentaria|regad[íi]o|pac\b|forestal,CAP 4.
+5,Trabajo y empleo,Economía y empleo,laboral|trabajador|empleo|salario m[íi]nimo|smi\b|jornada|desempleo|paro\b|convenio colectivo|aut[óo]nomos|despido,CAP 5.
+6,Educación y ciencia,Bienestar,educaci[óo]n|educativ|ciencia|investigaci[óo]n cient|universidad|universitari|escolar|becas?\b|formaci[óo]n profesional|ense[ñn]anza,CAP 6.
+7,Medio ambiente,"Ambiente, energía y campo",medio ambiente|ambiental|clim[áa]tic|emisiones|residuos|biodiversidad|contaminaci[óo]n|agua|h[íi]dric|sequ[íi]a|incendio|dana\b|mar menor|animales|bienestar animal,CAP 7.
+8,Energía,"Ambiente, energía y campo",energ[ée]tic|energ[íi]a|el[ée]ctric|nuclear|renovable|gas natural|carburante|luz\b|hidrocarburo,CAP 8.
+9,Inmigración,Inmigración,inmigra|migra|extranjer|asilo|refugiad|frontera|menores no acompa[ñn]ados|regularizaci[óo]n,CAP 9.
+10,Transporte,Economía y empleo,transporte|ferrocarril|ferroviari|renfe|adif|tren\b|trenes|aeropuerto|a[ée]reo|carretera|autov[íi]a|movilidad|puerto,CAP 10.
+12,Justicia e interior,Derechos y justicia,justicia|judicial|penal|c[óo]digo penal|delito|amnist[íi]a|fiscal general|poder judicial|cgpj|polic[íi]a|guardia civil|terroris|violencia de g[ée]nero|prisi[óo]n|tribunal,CAP 12.
+13,Política social,Bienestar,pensi[óo]n|pensiones|dependencia|ingreso m[íi]nimo|discapacidad|familia|infancia|mayores|pobreza|servicios sociales|seguridad social,CAP 13.
+14,Vivienda,Bienestar,vivienda|alquiler|hipotec|desahucio|okupa|suelo\b|urban[íi]stic,CAP 14.
+15,Empresa y consumo,Economía y empleo,empresa|consumidor|consumo|clientela|banc|financier|mercado|competencia|comercio|pyme|industria|turismo|telecomunicaci,CAP 15 y 17 juntos.
+16,Defensa,Exterior y defensa,defensa|fuerzas armadas|militar|ej[ée]rcito|otan|armamento,CAP 16.
+19,Exterior y UE,Exterior y defensa,exterior|internacional|uni[óo]n europea|europe[oa]|tratado|convenio entre|acuerdo entre|ucrania|rusia|israel|gaza|palestin|marruecos|sahara|venezuela|kosovo|cooperaci[óo]n internacional,CAP 19.
+20,Estado y administración,Estado y territorio,auton[óo]mic|comunidades aut[óo]nomas|financiaci[óo]n auton[óo]mica|estatuto de autonom[íi]a|catalu[ñn]a|pa[íi]s vasco|administraci[óo]n p[úu]blica|funci[óo]n p[úu]blica|electoral|reglamento del congreso|rtve|corrupci[óo]n|transparencia|constituci[óo]n,CAP 20.
+23,Cultura,Bienestar,cultura|cultural|patrimonio|deporte|lengua|cine|audiovisual|toros|tauromaquia,CAP 23.

@@ -1,0 +1,2 @@
+"patron","nota"
+"(?i)^(Ione|Irene|Pablo|Yolanda|Ada|Mónica|Monica|Jaume|Oriol|Carles|Gabriel|Santiago|Íñigo|Inigo|Joan|Aitor|Arnaldo|Oskar|Gorka|Pello|Imanol|Andoni|Maribel|Mertxe)\s+\p{Lu}","Nombre de pila de persona + apellido que no está en la base («Irene Montero», «Ione Belarra»): no es un lugar. Las personas de la base se excluyen solas. regla:mitin-v1 (2026-11-14; asistente:claude)."

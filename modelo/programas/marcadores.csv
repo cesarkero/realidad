@@ -1,0 +1,16 @@
+categoria,patron,nota
+cumple,aprobad[ao]s?,regla:promesa-senales-v1
+cumple,entra(n)? en vigor|en vigor,
+cumple,publicad[ao] en el boe,
+cumple,ya (cobran|perciben|se aplica|es ley|disponen),
+cumple,se ha aprobado|ha aprobado|aprobó|aprueba,
+cumple,puesta en marcha|pone en marcha|ha puesto en marcha,
+cumple,hemos cumplido|ha cumplido|cumpl(io|ió),
+incumple,sin financiaci[oó]n|sin dotaci[oó]n|sin presupuesto|sin fondos|ni un euro,
+incumple,sin desarroll(ar|o)|sin reglamento|sin aplicar|no se ha aplicado|no se aplica,
+incumple,paralizad[ao]|bloquead[ao]|en el cajón|en el cajon|papel mojado,
+incumple,incumpl(e|en|imiento|ida|ido)|no ha cumplido|promesa incumplida,
+incumple,sigue pendiente|todav[ií]a no|a[uú]n no|sigue sin|siguen sin|continúa sin|continua sin,
+incumple,retraso|demora|falta de (financiaci[oó]n|recursos)|qu[eé] ha sido de,
+incumple,cr[ií]ticas? (al|a la|por el|por la) (desarrollo|aplicaci[oó]n|implementaci[oó]n|retraso)|reclam(a|an|ar|ando) (el )?(cumplimiento|desarrollo|financiaci[oó]n)|exig(e|en|ir) (el )?(cumplimiento|desarrollo|financiaci[oó]n)|denunc(ia|ian) (que )?(la falta|el incumplimiento),
+incumple,insuficien(te|tes|cia)|no esper[aá]bamos|argumento presupuestario|no llega a|solo llega al,

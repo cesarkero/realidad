@@ -1,0 +1,5 @@
+# Apodos despectivos hallados en el corpus que no están en apodos.csv (regla:sociescore-v4.12; pendiente de curar en apodos.csv con su referente: Freijolito y Feijoito → Feijóo, Sanchito → Sánchez, Endongo sin confirmar).
+freijolito*
+endongo
+sanchito*
+feijoito*

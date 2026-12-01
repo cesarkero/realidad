@@ -1,0 +1,11 @@
+regla,valor,unidad,descripcion
+gpu_uso_min,30,%,GPU local con uso medio por debajo de esto durante gpu_ventana_min y trabajo pendiente
+gpu_ventana_min,15,min,Ventana para la media de uso de GPU (muestras de 30 s del monitor)
+minipc_ocioso_min,30,min,Mini PC sin tarea abierta (la tarea relleno no cuenta)
+vast_faltan_min,30,min,Orquestador de vast vivo con menos maquinas que las pedidas
+vast_sin_entregar_min,20,min,Maquinas de vast encendidas mas de este tiempo sin ficheros nuevos en data/vast/salidas
+nube_sin_maquina_min,20,min,Google con audio pendiente y ninguna maquina encendida
+trabajador_sin_avanzar_min,30,min,Trabajador vivo cuyo registro no se mueve
+reintentos_max,3,veces,Una transcripcion que falla tantas veces en el registro de rehacer
+relanzar_espera_min,60,min,Un trabajador local solo se relanza una vez por hora
+relanzar_max,3,veces,Relanzamientos en 6 h tras los cuales deja de relanzar y solo alerta

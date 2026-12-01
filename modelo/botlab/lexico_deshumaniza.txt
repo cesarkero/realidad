@@ -1,0 +1,64 @@
+# SOCIAL-LAB · regla:tono-hostil-v1 (2026-11-23, asistente:claude, sin verificar; pedido del usuario). Deshumanización: comparar a una persona o a un grupo con un animal, un excremento o una plaga, o llamarla «invasora». Peso mínimo de Tono 1.
+# Se compara sin mayúsculas ni tildes, por palabra completa; «*» = cualquier final. Lo que va entre comillas o negado no cuenta. Solo cuenta en mensajes de menos de 40 palabras (`tono_lex_pal`).
+mono asqueroso
+mono sucio
+mono inmundo
+mono con traje
+orangutan*
+mono mierda
+mlerda
+excremento humano
+excremento comunista
+excremento socialista
+excremento criminal
+excremento politico
+excremento de la sociedad
+excremento facha
+excremento marxista
+heces de
+alimana*
+subhumano*
+subhumana*
+bichos asquerosos
+rata inmunda
+rata asquerosa
+rata de alcantarilla
+ratas de alcantarilla
+ratas inmundas
+ratas asquerosas
+cerdo asqueroso
+cerdos asquerosos
+cerdo inmundo
+cerdos inmundos
+perro asqueroso
+perros asquerosos
+invasores marroquies
+invasores moros
+invasores musulmanes
+invasores africanos
+invasores ilegales
+invasores magrebies
+invasores islamicos
+horda de moros
+horda de inmigrantes
+horda de musulmanes
+plaga de moros
+plaga de inmigrantes
+plaga de musulmanes
+plaga de rojos
+plaga de socialistas
+mono de mierda
+monos de mierda
+mono de feria
+# «mono de» suelto fuera: «moño de» (hasta el moño de) se normaliza igual sin la eñe.
+# 3.ª revisión: «simio*» y «inmundicia*» acotados (en singular «simio»: «planeta de los simios» es una película; «inmundicia» a secas, «vivimos en la inmundicia», no es un insulto a nadie):
+simio
+simia
+esta inmundicia
+esa inmundicia
+estas inmundicias
+esas inmundicias
+la peor inmundicia
+inmundicia humana
+# v4.19 (2026-11-24, asistente:claude, sin verificar; aprobada por el usuario): frases de limpieza de un grupo (solo en mensajes de menos de 40 palabras). «que se limpie» se probó y se descartó: 22 mensajes con «limpie», casi todos inocuos (limpiarse la nariz, limpiar calles).
+limpie aquello

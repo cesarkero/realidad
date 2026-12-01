@@ -1,0 +1,494 @@
+---
+title: "Nota 06 · De las entrevistas a los escaños"
+image: img/tarjetas/nota-06-encuestas.png
+subtitle: "Guía de ENCUESTAS para todo el público: quién responde a una encuesta, cómo se pondera, qué decide cada cocina y cómo reparte D'Hondt, con datos públicos del CIS, la JEC, el INE y el BOE."
+---
+
+[← Cuaderno metodológico](cuaderno.qmd){.volver} · <span class="li-meta">Nota 06 · noviembre de 2026</span>
+
+```{ojs}
+//| echo: false
+//| output: false
+CN = fetch("datos/encuestas/cis_3584_cobertura.json").then(r => r.ok ? r.json() : null).catch(() => null)
+CP = fetch("datos/encuestas/cis_3584_cobertura_prov.json").then(r => r.ok ? r.json() : null).catch(() => null)
+mod_pes = import(new URL("js/encuestas_pesos_graficos.js", document.baseURI).href).then(m => ({ ...m }))
+histogramaPesos = (await mod_pes).histogramaPesos
+gruposPesos = (await mod_pes).gruposPesos
+cocientesBarras = (await mod_pes).cocientesBarras
+barrasGallagher = (await mod_pes).barrasGallagher
+mod_dh = import(new URL("js/encuestas_dhondt_paso.js", document.baseURI).href).then(m => ({ ...m }))
+pasoAPaso = (await mod_dh).pasoAPaso
+textosPaso = (await mod_dh).textosPaso
+mismoPorcentaje = (await mod_dh).mismoPorcentaje
+metodosProvincia = (await mod_dh).metodosProvincia
+PS = fetch("datos/encuestas/cis_3584_pesos.json").then(r => r.ok ? r.json() : null).catch(() => null)
+num = (x, d = 0) => x == null || isNaN(x) ? "—" : x.toLocaleString("es-ES", { maximumFractionDigits: d, minimumFractionDigits: d })
+pct = (x, d = 1) => x == null ? "—" : num(100 * x, d)
+dis = CN ? new Map(CN.disimilitud.map(d => [d.dim, d])) : new Map()
+tab = CN ? d3.group(CN.tablas, d => d.dim) : new Map()
+val = (dim, cat, k) => tab.get(dim)?.find(d => d.cat === cat)?.[k]
+```
+
+## Pregunta
+
+Una encuesta no da escaños: da respuestas. Entre la respuesta y el escaño hay decisiones (a quién se pregunta, cuánto pesa cada entrevista, qué se hace con quien no sabe, quién irá a votar y cómo se reparten los escaños), y cada una mueve el resultado. Esta nota explica, sin dar nada por sabido, todo lo que hay en la página [Encuestas](encuestas.qmd) y responde a tres preguntas:
+
+1. **¿Se parece la muestra a la población**, provincia a provincia, antes y después de ponderar?
+2. **¿Cuánto cambia el resultado** según la [cocina](about.html#g-cocina) (el método de estimación) que se elija?
+3. **¿Cómo pasa el voto a escaños** con la ley D'Hondt y la barrera del 3 % en 52 circunscripciones?
+
+### Qué es y qué no es
+
+- **Es una herramienta educativa** hecha solo con datos públicos: los microdatos de la encuesta preelectoral del CIS para las generales del 29-N de 2026 (estudio 3584), el resultado oficial de 2023 de la Junta Electoral Central (JEC), la población del INE y el real decreto de convocatoria del BOE.
+- **No es una encuesta propia.** Nadie de este proyecto ha entrevistado a nadie. El CIS ya publicó su estimación y sus horquillas; aquí se muestran al lado, sin mezclarlas con los cálculos propios.
+- **No es una predicción.** Enseña qué dicen los mismos datos con cada decisión, para que se vea cuánto pesa cada una.
+
+## Las tres vistas
+
+La página tiene tres pestañas. Lo que se calcula al cargar los datos está hecho en **R** (el paquete del proyecto); lo que cambia al mover un control lo recalcula el navegador en **JavaScript** con una traducción literal del mismo código.
+
+### Muestra y población {#vista-cobertura}
+
+[Abrir la vista](encuestas.html?v=cobertura)
+
+![](img/encuestas/vista_cobertura.png){fig-alt="Vista Muestra y población: cifras de cabecera, selector de muestra sin ponderar o ponderada, selector de color y mapa de teselas de las 52 provincias coloreado según la desviación."}
+
+- **Cifras de cabecera:** entrevistas, rango de entrevistas por provincia, margen de error por provincia según la ficha técnica y la mediana provincial de la disimilitud del recuerdo de voto.
+- **Selector «Muestra»:** *sin ponderar* (cada entrevista cuenta 1) o *ponderada* (cada entrevista cuenta su peso PESOPROV). Cambia todo lo de abajo.
+- **Selector «Color del mapa y orden»:** qué se mide en cada provincia: la [disimilitud](about.html#g-indice-disimilitud) en recuerdo de voto, sexo × edad, tamaño de municipio, estudios o lugar de nacimiento; las entrevistas frente a su parte del censo, o la [muestra efectiva](about.html#g-tamano-efectivo) frente a la real.
+- **Mapa de teselas:** una casilla por provincia, colocada más o menos en su sitio, todas del mismo tamaño (Soria se ve tanto como Madrid, porque cada provincia es una elección). Cuanto más oscura, más se aparta de la población. La cifra es el valor de la medida elegida. Pulsar una casilla abre su panel.
+
+![](img/encuestas/vista_ranking.png){fig-alt="Ranking de provincias: entrevistas, error y disimilitud en cada dimensión, con el porqué del recuerdo de voto."}
+
+- **Ranking de provincias:** las 52, de más a menos desviada según la medida elegida. Columnas: entrevistas realizadas (debajo, las diseñadas y las que tocarían por censo), error de la ficha técnica (debajo, el real con el tamaño efectivo), y la disimilitud (%) en seis dimensiones: recuerdo, sexo×edad, 65+, municipio, estudios y nacimiento. Cada número tiene una explicación al pasar el ratón. El «porqué» del recuerdo está en el panel de cada provincia, con frases y cifras reales.
+
+![](img/encuestas/vista_panel.png){fig-alt="Panel de Madrid: entrevistas, margen de error, peso frente al censo y muestra efectiva; debajo, cada grupo con la barra gris de la población y los puntos de la muestra."}
+
+- **Panel de la provincia:** cuatro cifras (entrevistas frente a diseño y reparto proporcional; margen de error con y sin [Kish](about.html#g-tamano-efectivo); peso de la provincia frente a su parte del censo; muestra efectiva y rango de PESOPROV) y, debajo, cada grupo: **barra gris = población**, **punto negro = muestra sin ponderar**, **círculo rojo = ponderada**. A la derecha, población y muestra en % y el [índice de representación](about.html#g-indice-representacion) (×1 es exacto; en rojo, más de un 25 % por encima o por debajo).
+- **España en conjunto:** la misma comparación para toda España con PESO.
+
+### Escaños {#vista-escanos}
+
+[Abrir la vista](encuestas.html?v=escanos)
+
+![](img/encuestas/vista_escanos.png){fig-alt="Vista Escaños: datos de entrada, barrera, escaños por provincia, hemiciclo de 350 escaños y tabla de candidaturas con el resultado oficial al lado."}
+
+- **Datos de entrada:** *resultado oficial de 2023 (JEC)*, por defecto, o *encuesta CIS 3584*. Con 2023 no hay método que elegir: son votos reales. Con el CIS aparecen los controles de la cocina (respuesta de partida, recuerdo, participación, indecisos) y unos ajustes de puntos por candidatura para jugar con escenarios.
+- **Barrera electoral:** del 0 al 10 %; la legal es el 3 %.
+- **Escaños por provincia:** los de 2023 o los de 2026 (Madrid gana uno y Cádiz lo pierde).
+- **Hemiciclo y tabla:** voto sobre válidos y escaños. Con 2023 y los escaños de 2023, la columna «Oficial 2023» coincide en todas las candidaturas: es la prueba de que el reparto está bien programado. Con el CIS, la tabla añade la [horquilla](about.html#g-horquilla) propia y la estimación publicada por el CIS.
+- **Suma de candidaturas:** marca partidos para ver si llegan a la mayoría absoluta (176).
+- **Comparar cocinas:** seis métodos encadenados sobre el CIS 3584, con la estimación publicada por el CIS al final.
+
+### D'Hondt provincia a provincia {#vista-dhondt}
+
+[Abrir la vista](encuestas.html?v=provincias)
+
+![](img/encuestas/vista_dhondt.png){fig-alt="Vista D'Hondt: mapa de primera fuerza por provincia, control para mover votos y tabla de cocientes de Madrid con los escaños ganados marcados."}
+
+- **Mapa:** color de la primera fuerza y escaños en juego de cada provincia.
+- **Mover voto en esta provincia:** suma o resta puntos a una candidatura (el resto se reparte en proporción) y la tabla cambia en directo.
+- **Tabla de cocientes:** los votos de cada candidatura que supera la barrera, divididos entre 1, 2, 3… Las celdas sombreadas ganan escaño; el número pequeño es el puesto. El último escaño va recuadrado y el siguiente cociente, con borde rojo discontinuo. Debajo, cuántos votos le faltan al siguiente para quitar ese escaño.
+
+## Conceptos, uno a uno
+
+Cada ejemplo usa datos reales: una provincia del CIS 3584 o del resultado de 2023.
+
+### Muestra y afijación no proporcional {#c-afijacion}
+
+El CIS entrevistó a **45.074 personas** por teléfono entre el 7 y el 30 de octubre de 2026. Si las hubiera repartido en proporción al censo, a Soria (el 0,19 % de los electores) le habrían tocado unas **85** entrevistas (0,19 % de 45.074 = 85,6), y con 85 no se puede decir nada de Soria. Por eso la [afijación](about.html#g-afijacion) es **no proporcional**: cada provincia tiene un mínimo de 300 (50 en Ceuta y Melilla). Soria tuvo **357**: 357 / 85 = 4,2 veces lo que le tocaba. Madrid, en cambio, tuvo 4.744, el 75 % de las 6.314 que le corresponderían (4.744 / 6.314 = 0,75). Para sumar toda España, la ponderación deshace ese reparto.
+
+### Margen de error {#c-error}
+
+El [margen de error](about.html#g-margen-error) dice cuánto puede apartarse una proporción solo por el azar de a quién se entrevista. La ficha técnica lo calcula al 95,5 % con la fórmula $\pm 2\sqrt{0{,}25/n}$. Con las 45.074 entrevistas sale $\pm 2\sqrt{0{,}25/45074} = \pm 0{,}0047$, es decir **±0,5 puntos**; en Madrid (4.744), $\pm 2\sqrt{0{,}25/4744} = \pm 0{,}0145$, **±1,5**; en Soria (357), $\pm 2\sqrt{0{,}25/357} = \pm 0{,}0529$, **±5,3**: si en Soria un partido sale con el 20 %, lo razonable es leer «entre el 15 y el 25 %». El error crece en las provincias pequeñas porque depende del número de entrevistas de la provincia, no de su población. Y es un mínimo: la fórmula supone una muestra aleatoria simple, sin cuotas ni pesos.
+
+### Ponderación: PESO y PESOPROV {#c-ponderacion}
+
+La [ponderación](about.html#g-ponderacion) dice por cuántas personas cuenta cada entrevista. El CIS da tres pesos:
+
+- **PESO**, para toda España (por sexo, edad, territorio, estudios y hábitat). Una entrevista de Soria pesa de media **0,23** (cuenta por menos de una cuarta parte de una persona en el total nacional, porque Soria está sobrerrepresentada); una de Madrid, **1,19**.
+- **PESOPROV**, para estimar cada provincia por separado (hábitat, estudios, sexo y edad). Dentro de Soria, solo 4 de las 357 personas entrevistadas (el 1,2 %) tienen como mucho estudios primarios, frente al 13,1 % de la población de 25 o más años: con PESOPROV esas 4 entrevistas pesan entre 2,2 y 11,7 (una sola persona cuenta por casi 12), y aun así el grupo solo sube al 6,4 %. Los universitarios, el 48,7 % de la muestra frente al 27,8 % de la población, bajan al 31,3 %.
+- **PESOCCAA**, lo mismo para cada comunidad (aquí se usa para suavizar el recuerdo de las provincias pequeñas).
+
+#### Cómo se lee un peso
+
+Un peso es un número por entrevista. La muestra ponderada de un grupo es la **suma de los pesos de sus entrevistas dividida entre la suma de todos los pesos**; la muestra sin ponderar es el recuento normal. Ejemplo con 3 entrevistas (no es del CIS, solo para ver la cuenta): un joven con peso 0,5 y dos mayores con peso 1,5 cada uno. Sin ponderar, los mayores son 2 de 3 = 66,7 %; ponderados, $(1{,}5 + 1{,}5) / (0{,}5 + 1{,}5 + 1{,}5) = 3 / 3{,}5 = 85{,}7$ %. Subir el peso de un grupo hace que cuente más; bajarlo, que cuente menos. Lo que cambia entre PESO, PESOCCAA y PESOPROV es el **territorio** con el que se compara cada entrevista: toda España, su comunidad o su provincia.
+
+#### Un ejemplo con los mayores de 65 {#c-pesos-mayores}
+
+La edad y la situación laboral están en los microdatos del 3584 (variables EDADEXACTA y SITLAB, codificadas en el cuestionario como «Jubilado/a o pensionista (anteriormente ha trabajado)» y «Pensionista (anteriormente no ha trabajado)»). La población de referencia es el censo electoral de residentes (CER) de 2026, que sí trae la edad. **La situación laboral no tiene referencia de población** en las fuentes archivadas (el Censo del INE que se usa es por estudios, no por situación laboral), así que de los pensionistas solo se puede ver la muestra, no compararla con nadie. Los mayores de 65 sí:
+
+| 65 o más (%) | Pobl. (CER) | Sin pond. | PESO | PESO-CCAA | PESO-PROV |
+|---|---|---|---|---|---|
+| **España** (45.074 entrevistas) | 28,3 | 22,2 | 26,8 | 27,4 | 27,7 |
+| **Soria** (357 entrevistas, 80 de 65 o más) | 35,4 | 22,4 | 27,3 | 30,2 | 32,4 |
+
+Lectura. La muestra telefónica se queda corta de mayores (22,2 % frente a 28,3 %, y 22,4 % frente a 35,4 % en Soria). En España, los tres pesos acercan el grupo a la población y casi coinciden. En Soria, donde los mayores son más de un tercio de los adultos, importa **con qué se compara**: PESO, que mira a toda España (donde los mayores son el 28,3 %), solo sube a los mayores de Soria hasta el 27,3 %; PESOCCAA, con Castilla y León, hasta el 30,2 %; y PESOPROV, que mira a Soria, hasta el 32,4 %, la más cercana al 35,4 % real. Ningún peso llega: las 80 entrevistas de mayores no bastan para tapar todo el hueco, y el CIS pondera por edad dentro de otras variables (hábitat, estudios, sexo).
+
+Los jubilados o pensionistas, solo como muestra: son el 22,1 % de las entrevistas en España y el 22,7 % en Soria (81 de 357); ponderados suben, en Soria, al 26,9 % con PESO, al 29,7 % con PESOCCAA y al 30,3 % con PESOPROV, un orden igual al de los mayores de 65. El jubilado y el mayor de 65 no son lo mismo: hay mayores de 65 que trabajan y jubilados de menos de 65; por eso no se mezclan.
+
+La misma comparación para cualquier provincia, y para España:
+
+```{ojs}
+//| echo: false
+viewof ambitoPesos = { const w = Inputs.select(new Map([["España", "00"], ...(CP ? CP.provincias.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, "es")).map(p => [p.nombre, p.prov]) : [])]), { value: "42", label: "Ámbito" }); w.style.cssText = "max-width:26rem;margin:.6rem auto"; return w; }
+```
+
+```{ojs}
+//| echo: false
+nombreAmbito = ambitoPesos === "00" ? "España" : CP?.provincias.find(p => p.prov === ambitoPesos)?.nombre
+PS ? html`<figure><figcaption><b>Grupos de la muestra frente a la población en ${nombreAmbito}.</b> Barra gris: población. Círculo negro: muestra sin ponderar. Círculos de color: muestra ponderada con cada peso. Cada bloque tiene su propia escala. Pasar el ratón por una fila da las cifras.</figcaption>${gruposPesos(PS, ambitoPesos, nombreAmbito)}</figure>` : md``
+```
+
+#### Cuánto pesa cada entrevista
+
+Los pesos de Soria no son iguales: unos cuentan mucho más que otros, y esa desigualdad cuesta precisión (es lo que mide el tamaño efectivo de la sección siguiente).
+
+```{ojs}
+//| echo: false
+PS ? html`<figure><figcaption><b>Cuántas entrevistas de ${nombreAmbito} tienen cada peso.</b> Escala logarítmica compartida: cada barra es un tramo de peso (el siguiente tramo multiplica por 1,4). La línea discontinua marca el peso 1, una entrevista que cuenta por una persona. Cada panel tiene su propia altura.</figcaption>${histogramaPesos(PS, ambitoPesos, nombreAmbito)}</figure>` : md``
+```
+
+En Soria, PESO deja casi todas las entrevistas por debajo de 1 (la media es 0,23: Soria está sobrerrepresentada y cada entrevista cuenta por un cuarto de persona del total nacional); PESOCCAA y PESOPROV las llevan a una media de 0,93 y 1. PESOPROV tiene la cola más larga: unas pocas entrevistas, las de los grupos que faltan, cuentan hasta 11,7. Con los pesos más desiguales, la muestra efectiva baja de 357 a 161 (PESOPROV), 193 (PESOCCAA) o 210 (PESO).
+
+*Lenguaje:* las tablas de grupos y de pesos se calculan en **R** (`R/encuestas_pesos.R`, con contadores por tramo: no sale ninguna entrevista suelta) y los dos gráficos los dibuja el navegador en **JavaScript** (SVG propio, `web/js/encuestas_pesos_graficos.js`). El mismo selector de peso está en el panel de cada provincia de la [vista de cobertura](encuestas.html?v=cobertura).
+
+### Tamaño efectivo (Kish) {#c-kish}
+
+Cuando unos pesos son muy grandes y otros muy pequeños, la muestra informa menos de lo que parece. El [tamaño efectivo de Kish](about.html#g-tamano-efectivo), $n_{ef} = (\sum w_i)^2 / \sum w_i^2$, dice cuántas entrevistas «valen» de verdad. En Soria, las 357 entrevistas con PESOPROV valen como **161**, y el margen de error real pasa de ±5,3 a **±7,9 puntos** (se repite la fórmula del margen con 161 en vez de 357: $2\sqrt{0{,}25/161} = 0{,}0788$). En Madrid, 4.744 valen como 2.927 (±1,8 en vez de ±1,5).
+
+### Índice de disimilitud {#c-disimilitud}
+
+Para medir cuánto se parece la muestra a la población en un reparto de varios grupos se usa el [índice de disimilitud](about.html#g-indice-disimilitud): la mitad de la suma de las diferencias absolutas, $D = \tfrac12 \sum_k |m_k - p_k|$. Es el porcentaje de la muestra que habría que cambiar de grupo para igualar la población. Ejemplo sencillo: una muestra con 60 % de mujeres y 40 % de hombres frente a una población con 50 y 50. La diferencia en valor absoluto es $|60 - 50| = 10$ en las mujeres y $|40 - 50| = 10$ en los hombres, así que
+
+$$D = \tfrac12\bigl(|60-50| + |40-50|\bigr) = \tfrac12(10 + 10) = 10\ \%.$$
+
+Hay que cambiar de grupo a 10 de cada 100 entrevistas (10 mujeres pasarían a hombres) para igualar la población. El ½ evita contar dos veces el mismo traslado: lo que sobra en un grupo es lo que falta en otro.
+
+Con los estudios de Soria (personas de 25 o más años, en %):
+
+| Estudios | Pobl. | Sin pond. | \|dif.\| | PESOPROV | \|dif.\| |
+|---|---|---|---|---|---|
+| Hasta primaria | 13,1 | 1,2 | 11,9 | 6,4 | 6,7 |
+| Secundaria 1.ª etapa | 29,3 | 13,4 | 15,9 | 32,4 | 3,1 |
+| Secundaria 2.ª etapa y FP medio | 19,7 | 21,6 | 1,9 | 20,4 | 0,7 |
+| FP superior | 10,0 | 15,2 | 5,2 | 9,6 | 0,4 |
+| Universitarios | 27,8 | 48,7 | 20,9 | 31,3 | 3,5 |
+| **Suma** | | | 55,8 | | 14,4 |
+| **D = ½ de la suma** | | | **27,9 %** | | **7,2 %** |
+
+Sin ponderar, 27,9 de cada 100 entrevistas estarían en el grupo equivocado; con PESOPROV, 7,2. (Los decimales de la tabla están redondeados: las sumas salen de los valores sin redondear.)
+
+### Recuerdo de voto: el sesgo que los pesos no corrigen {#c-recuerdo}
+
+```{ojs}
+//| echo: false
+CN ? md`A cada persona se le pregunta qué votó en julio de 2023. Como el resultado de 2023 se conoce, la comparación mide el sesgo político de la muestra. En toda España, ya ponderado, solo el **${pct(val("rec", "ABST", "pond"))} %** dice que no votó, frente al **${pct(val("rec", "ABST", "pob"))} %** de abstención real entre los residentes; el PSOE aparece en el ${pct(val("rec", "PSOE", "pond"))} % del censo (real: ${pct(val("rec", "PSOE", "pob"))} %) y el PP en el ${pct(val("rec", "PP", "pond"))} % (real: ${pct(val("rec", "PP", "pob"))} %). La disimilitud del [recuerdo](about.html#g-recuerdo-voto) es del **${pct(dis.get("rec")?.pond)} %** con PESO, prácticamente la misma que sin ponderar (${pct(dis.get("rec")?.bruto)} %): los pesos sociodemográficos no la tocan. En sexo × edad, en cambio, la ponderación la baja del ${pct(dis.get("sexo_edad")?.bruto)} % al ${pct(dis.get("sexo_edad")?.pond)} %. En Soria, el PSOE recordado es el 43,9 % del censo (real: 21,9 %) y la abstención, el 8,1 % (real: 25,3 %). La mediana provincial de la disimilitud del recuerdo es del 22 %.` : md``
+```
+
+**Por qué faltan abstencionistas.** En la muestra hay muchas menos personas que dicen no haber votado en 2023 de las que hubo en realidad. Pasa por dos motivos: quien no vota suele tampoco responder a las encuestas, y quien responde tiende a decir que votó aunque no lo hiciera.
+
+**Por qué a un partido le sobran votantes.** Si en la muestra hay más votantes de un partido en 2023 de los que tuvo en las urnas, caben dos explicaciones:
+
+- **sesgo de muestra:** sus votantes aceptan contestar más que los de otros partidos;
+- **sesgo de recuerdo:** la gente recuerda mal a quién votó o prefiere no decirlo.
+
+Los microdatos no permiten saber cuánto pesa cada una.
+
+### Intención directa, voto + simpatía, participación y cocina {#c-cocina}
+
+Con los mismos microdatos del CIS 3584 y la barrera del 3 %, cada paso de la cocina cambia el reparto (cálculo propio en R, toda España, escaños de 2026):
+
+| Método | PSOE | PP | VOX |
+|---|---|---|---|
+| [Intención directa](about.html#g-intencion-directa) | 36,0 % · 158 | 22,3 % · 88 | 18,4 % · 63 |
+| [Voto + simpatía](about.html#g-voto-simpatia) | 35,4 % · 155 | 21,9 % · 88 | 17,1 % · 62 |
+| Cascada (alternativo → simpatía → cercanía → preferido) | 34,9 % · 153 | 22,3 % · 91 | 16,7 % · 60 |
+| + [filtro de participación](about.html#g-filtro-participacion) | 35,6 % · 156 | 22,5 % · 91 | 16,6 % · 58 |
+| + recuerdo a media fuerza (α = 0,5, por defecto) | 32,0 % · 138 | 25,0 % · 104 | 18,3 % · 66 |
+| + recuerdo a fuerza completa (α = 1) | 28,4 % · 124 | 27,4 % · 113 | 20,1 % · 72 |
+| Estimación publicada por el CIS | 33,3 % · 134-143 | 25,5 % · 98-106 | 18,4 % · 57-65 |
+
+- **Intención directa:** lo que cada uno dice que votará. El 18,2 % no sabe todavía o no contesta y solo el 1,6 % dice que no votará.
+- **Voto + simpatía:** a quien no sabe se le asigna el partido por el que siente más simpatía (indicador del CIS desde 2018).
+- **Cascada:** a quien sigue sin partido se le da la primera respuesta válida de voto alternativo, simpatía, partido más cercano y partido que le gustaría que ganase.
+- **Participación:** el 83,3 % dice un 10 en la escala de probabilidad de votar, y en 2023 se abstuvo casi un 30 % de los residentes: la escala ordena, no mide. Por eso se usa como peso, $(\text{prob}/10)^\gamma$ con γ = 2 (un 10 cuenta 1; un 7, 0,49; un 5, 0,25), y quien no votó en 2023 cuenta la mitad (ρ = 0,5).
+- **Corrección por recuerdo:** se ajustan los pesos para que el recuerdo de 2023 se acerque al resultado oficial de cada provincia. La fuerza α va de 0 (no corregir, lo que hace hoy el CIS) a 1 (corregir del todo, lo que hacían el CIS hasta 2018 y la mayoría de casas privadas). Por defecto, 0,5: en 2023 las privadas, que corrigen, infraestimaron al PSOE entre 2,3 y 3,4 puntos, y el CIS, que no corrige, sobreestimó a Sumar en 4,1. La fórmula, para cada provincia $p$ y categoría de recuerdo $k$:
+  $$f_{pk} = \left(\frac{R_{pk}}{\tilde s_{pk}}\right)^{\alpha}, \qquad \tilde s_{pk} = \frac{n_p\, s_{pk} + \lambda\, s_{c(p)k}}{n_p + \lambda}$$
+  donde $R_{pk}$ es el resultado oficial sobre el censo, $s_{pk}$ la proporción en la muestra de la provincia y $s_{c(p)k}$ la de su comunidad, mezcladas con λ = 300 porque con 300 entrevistas un partido pequeño tiene 3 o 4 votantes recordados. Los factores se recortan a [1/3; 3]. Ejemplo sin el suavizado, para ver la idea: en Soria, el PSOE recordado es el 43,9 % de la muestra y fue el 21,9 % del censo; el factor es $(21{,}9/43{,}9)^{\alpha}$ = 0,50 con α = 1 (cada recuerdo del PSOE pasa a contar la mitad) y 0,71 con α = 0,5.
+
+La cocina es la decisión que más mueve el resultado: entre la intención directa y la corrección completa, el PSOE pasa de 158 a 124 escaños y el PP de 88 a 113.
+
+### Barrera del 3 % y voto en blanco {#c-barrera}
+
+La [barrera electoral](about.html#g-barrera-electoral) deja fuera del reparto a quien no llega al 3 % de los **votos válidos** de la provincia, y el voto en blanco es válido (LOREG, art. 96.5). En Madrid, en 2023, hubo 3.608.673 votos válidos: la barrera era de 0,03 × 3.608.673 = **108.260 votos**, y PACMA, Frente Obrero y otras cinco listas quedaron por debajo. Cuanto más voto en blanco, más alta la barrera en votos: el blanco no beneficia a nadie, pero sí perjudica a las candidaturas que rozan el 3 %. En la página se puede mover la barrera para ver qué pasaría con otra.
+
+### D'Hondt paso a paso {#c-dhondt}
+
+Elige una provincia: todo lo de abajo (la barrera, quién queda fuera, las rondas, el último escaño y lo que costó cada escaño) se calcula con sus votos de 2023. Cáceres es la de partida; la elección queda en la dirección (por ejemplo, `?prov=10` es Cáceres) para poder enlazar un caso. Con Melilla se ve un reparto de un solo escaño; con Madrid, uno de 37.
+
+```{ojs}
+//| echo: false
+J23 = fetch("datos/encuestas/jec_2023.json").then(r => r.ok ? r.json() : null).catch(() => null)
+viewof provPaso = {
+  if (!J23) return html``;
+  const opc = J23.resumen.slice().sort((a, b) => a.provincia.localeCompare(b.provincia, "es")).map(r => [r.provincia, r.cod_prov]);
+  const ini = new URLSearchParams(location.search).get("prov");
+  const w = Inputs.select(new Map(opc), { value: opc.some(o => o[1] === ini) ? ini : "10", label: "Provincia" });
+  w.style.cssText = "max-width:26rem;margin:.6rem auto";
+  w.addEventListener("input", () => { const u = new URL(location.href); u.searchParams.set("prov", w.value); history.replaceState(null, "", u); });
+  if (opc.some(o => o[1] === ini)) setTimeout(() => document.getElementById("c-dhondt")?.scrollIntoView(), 600);
+  return w;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!J23) return md``;
+  const D = pasoAPaso(J23, provPaso), T = textosPaso(D);
+  const cont = html`<div class="paso-dhondt"><style>.paso-dhondt table{width:100%;max-width:38rem;margin:.4rem auto 1rem;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem;}.paso-dhondt table.rondas{max-width:none}.paso-dhondt th,.paso-dhondt td{padding:.3rem .5rem;border-bottom:1px solid rgba(128,128,128,.3);vertical-align:top;text-align:left}.paso-dhondt h5{margin:1.4rem 0 .4rem;font-size:1rem}@media(max-width:480px){.paso-dhondt table{font-size:.75rem}.paso-dhondt th,.paso-dhondt td{padding:.25rem .3rem}}</style><h4>D'Hondt paso a paso: ${D.nombre}, 2023</h4></div>`;
+  const parte = (h) => { const e = document.createElement("div"); e.innerHTML = h; return e; };
+  cont.append(parte(T.intro), parte(T.barrera), parte(T.rondas));
+  if (D.ok.length > 1) {
+    const f = document.createElement("figure");
+    const cap = document.createElement("figcaption");
+    cap.innerHTML = `<b>Cocientes de ${D.nombre} en 2023, de mayor a menor.</b> Barras llenas: los que ganan escaño, con su orden. La línea roja discontinua es el corte: lo que queda debajo no tiene escaño.${D.M > 12 ? " Con tantos escaños solo se muestran los 8 últimos que ganan y los 3 siguientes." : ""}`;
+    f.append(cap, cocientesBarras(D.ok.map(c => ({ cand: c.cand, votos: c.votos })), D.M));
+    cont.append(f);
+  }
+  cont.append(parte(T.ultimo), parte(T.coste));
+  return cont;
+}
+```
+
+*Lenguaje:* el cálculo y los textos de este apartado y de los dos siguientes los hace el navegador en **JavaScript** (`web/js/encuestas_dhondt_paso.js`) con los datos de la JEC de `jec_2023.json`; la prueba de que da el reparto oficial de 2023 en las 52 provincias está en `procesos/90_mantener/encuestas_comprobar_js.mjs`. Cuando dos cocientes empatan, la ley da el escaño a la candidatura con más votos en total (LOREG, art. 163.1.d). En la vista [D'Hondt provincia a provincia](encuestas.html?v=provincias) la misma tabla se calcula en directo y permite mover votos.
+
+### El mismo porcentaje, escaños distintos {#c-provincias}
+
+Esta parte y la siguiente siguen a la provincia elegida en «D'Hondt paso a paso» (la misma dirección, `?prov=`).
+
+```{ojs}
+//| echo: false
+{
+  if (!J23) return md``;
+  const e = document.createElement("div");
+  e.innerHTML = mismoPorcentaje(J23, provPaso);
+  return e;
+}
+```
+
+### Otros métodos de reparto {#c-metodos}
+
+¿Hay formas «más justas» de pasar de votos a escaños? Depende de qué se llame justo. Aquí se usa una medida, el [índice de Gallagher](about.html#g-indice-gallagher): la raíz cuadrada de la mitad de la suma de los cuadrados de las diferencias, en puntos, entre el % de votos y el % de escaños de cada candidatura, $G = \sqrt{\tfrac12 \sum_i (v_i - s_i)^2}$. Vale 0 si el reparto es exactamente proporcional y crece cuanto más se aparta. Es una definición entre otras posibles (también se mide la relación entre escaños y votos de cada candidatura, o el sesgo hacia la primera fuerza); no dice qué sistema es mejor, solo cuánto se aparta cada uno de la proporcionalidad estricta.
+
+**El mismo caso, con el método que cambia**, para la provincia elegida arriba (Cáceres por defecto): solo cambia cómo se reparten los escaños entre las candidaturas que superan la barrera. En cada celda, los escaños y, pequeña, la diferencia con D'Hondt.
+
+```{ojs}
+//| echo: false
+{
+  if (!J23) return md``;
+  const e = document.createElement("div");
+  e.innerHTML = metodosProvincia(J23, provPaso);
+  return e;
+}
+```
+
+**Quién usa cada uno** (solo con la ley comprobada en esta pasada se enlaza la fuente; el resto es de conocimiento general y está sin comprobar contra el texto legal):
+
+- **D'Hondt:** Congreso de los Diputados, [LOREG art. 163](https://www.boe.es/buscar/act.php?id=BOE-A-1985-11672){target="_blank" rel="noopener noreferrer"}; también Portugal y Bélgica (sin comprobar).
+- **Sainte-Laguë:** Bundestag alemán y Nueva Zelanda (sin comprobar).
+- **Sainte-Laguë modificado:** **Suecia**, primer divisor **1,2** ([Vallagen, SFS 2005:837, cap. 14, 3 §](https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/vallag-2005837_sfs-2005-837/){target="_blank" rel="noopener noreferrer"}) y **Noruega**, primer divisor **1,4** ([Valgloven, §11-4](https://lovdata.no/lov/2002-06-28-57/§11-4){target="_blank"}). En Suecia, un empate lo decide el sorteo (cap. 14, 2 §).
+- **Cuota Hare con restos mayores:** Italia en el reparto proporcional de las cámaras, y Alemania hasta que pasó a Sainte-Laguë (sin comprobar). **Droop:** la usan Irlanda y Malta en el voto único transferible (sin comprobar).
+
+**Lo que más cuenta es el tamaño de la circunscripción.** Estas dos piezas son de **toda España** (no de la provincia elegida): con los votos de 2023 y los mismos 350 escaños, el índice de Gallagher es:
+
+```{ojs}
+//| echo: false
+RP = fetch("datos/encuestas/reparto_2023.json").then(r => r.ok ? r.json() : null).catch(() => null)
+ETIQ = ({
+  dhondt: ["D'Hondt", "D'Hondt"], sainte_lague: ["Sainte-Laguë", "S-Laguë"], sl14: ["Sainte-Laguë mod. 1,4", "S-L mod. 1,4"],
+  sl12: ["Sainte-Laguë mod. 1,2", "S-L mod. 1,2"], hare: ["Cuota Hare", "Hare"], droop: ["Cuota Droop", "Droop"],
+  nacional_dhondt: ["D'Hondt, barrera 3 %", "D'Hondt, 3 %"], nacional_sainte_lague: ["Sainte-Laguë, barrera 3 %", "S-L, 3 %"],
+  nacional0_dhondt: ["D'Hondt, sin barrera", "D'Hondt, sin"], nacional0_sainte_lague: ["Sainte-Laguë, sin barrera", "S-L, sin"] })
+GRUPOS_G = ({ prov: { et: "52 provincias", color: "#2a8f96" }, unica: { et: "Circunscripción única", color: "#b08d3a" } })
+```
+
+```{ojs}
+//| echo: false
+RP ? html`<figure><figcaption><b>Índice de Gallagher, de más a menos proporcional</b> (menor = más proporcional), con los votos de 2023 y 350 escaños. El sistema actual, D'Hondt por provincias, va marcado. Datos de toda España.</figcaption>${barrasGallagher(Object.keys(ETIQ).map(e => ({ et: (window.innerWidth < 500 ? ETIQ[e][1] : ETIQ[e][0]) + (e.startsWith("nacional") ? " · única" : "") + (e === "dhondt" ? " · actual" : ""), g: RP.gallagher[e], grupo: e.startsWith("nacional") ? "unica" : "prov", actual: e === "dhondt" })), GRUPOS_G)}</figure>` : md``
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!RP) return md``;
+  const f = RP.filas, movil = window.innerWidth < 500;
+  const grupos = [["PP", ["PP"], RP.colores.PP], ["PSOE", ["PSOE", "PSC"], RP.colores.PSOE], ["VOX", ["VOX"], RP.colores.VOX], ["SUMAR", ["SUMAR"], RP.colores.SUMAR], ["Otros", null, null]];
+  const esc = (e, c) => c ? d3.sum(c, k => { const i = f.escenario.findIndex((x, j) => x === e && f.cand[j] === k); return i < 0 ? 0 : f.escanos[i]; }) : 350 - d3.sum(["PP", "PSOE", "PSC", "VOX", "SUMAR"], k => esc(e, [k]));
+  const filas = e => grupos.map(([, c]) => ({ x: esc(e, c), b: esc("dhondt", c) }));
+  const todas = Object.keys(ETIQ);
+  const maxD = d3.max(todas, e => d3.max(filas(e), v => Math.abs(v.x - v.b)));
+  const fondo = d => d === 0 ? "transparent" : `rgba(${d > 0 ? "201, 162, 39" : "123, 94, 167"}, ${(0.12 + 0.5 * Math.abs(d) / maxD).toFixed(2)})`;
+  const sg = d => d === 0 ? "=" : (d > 0 ? "+" : "−") + Math.abs(d);
+  const celda = (v, e) => {
+    const d = v.x - v.b, rel = v.b ? `${d > 0 ? "+" : d < 0 ? "−" : ""}${num(100 * Math.abs(d) / v.b, 0)} %` : "";
+    return html`<td title="${v.x} escaños con ${ETIQ[e][0]}${e.startsWith("nacional") ? " (circunscripción única)" : " en 52 provincias"}${e === "dhondt" ? " (sistema actual)" : `; con D'Hondt por provincias son ${v.b}: ${d === 0 ? "sin diferencia" : `${Math.abs(d)} ${d > 0 ? "más" : "menos"}${rel ? " (" + rel + ")" : ""}`}`}" style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding:.25rem .35rem;background:${e === "dhondt" ? "transparent" : fondo(d)}"><b>${v.x}</b>${e === "dhondt" ? "" : html`<small style="opacity:.75;margin-left:.35em">${sg(d)}</small>`}</td>`;
+  };
+  const fila = e => html`<tr><td style="padding:.25rem .35rem;${e === "dhondt" ? "font-weight:700" : ""}">${movil ? ETIQ[e][1] : ETIQ[e][0]}${e === "dhondt" ? html`<br><small style="font-weight:400;opacity:.75">sistema actual</small>` : ""}</td>${filas(e).map(v => celda(v, e))}</tr>`;
+  const sep = t => html`<tr><td colspan="6" style="padding:.5rem .35rem .15rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;opacity:.7">${t}</td></tr>`;
+  const cab = html`<tr><th style="width:${movil ? "6.2rem" : "13rem"}"></th>${grupos.map(([n, , c]) => html`<th style="text-align:right;padding:.25rem .35rem;border-top:4px solid ${c ?? "#8a8a8a"}">${movil ? (n === "SUMAR" ? "SUM" : n) : (n === "PSOE" ? "PSOE + PSC" : n === "SUMAR" ? "Sumar" : n)}</th>`)}</tr>`;
+  return html`<figure style="max-width:46rem;margin:1rem auto"><figcaption><b>Escaños por método y partido, en toda España.</b> Cada celda: escaños y, al lado, la diferencia con D'Hondt por provincias (el % está en la ayuda al pasar el ratón). Fondo dorado: gana escaños frente a D'Hondt; violeta: pierde; más intenso, más diferencia. «Otros» agrupa al resto (ERC, Junts, EH Bildu, PNV, BNG y demás). PSC se suma a PSOE solo para leer la tabla.</figcaption>
+  <table style="table-layout:fixed;width:100%;font-size:${movil ? ".78rem" : ".9rem"};border-collapse:collapse">
+    <thead>${cab}</thead><tbody>${sep("52 provincias")}${["dhondt", "sainte_lague", "sl14", "sl12", "hare", "droop"].map(fila)}${sep("Circunscripción única")}${["nacional_dhondt", "nacional_sainte_lague", "nacional0_dhondt", "nacional0_sainte_lague"].map(fila)}</tbody></table>
+  <p style="font-size:.8rem;opacity:.8">Fuente de los votos: JEC, BOE-A-2023-18907; cálculo en R (<code>R/encuestas_metodos.R</code>). PSOE y PSC son listas distintas en el cálculo del índice.</p></figure>`;
+}
+```
+
+Lectura. Con las 52 provincias, **cambiar de D'Hondt a Sainte-Laguë baja el índice de 5,58 a 2,63**, y la cuota Hare lo baja a 2,19: el método importa. Pero **cambiar la circunscripción pesa más**: con una sola circunscripción nacional y D'Hondt sin barrera, el índice es 1,05, y con Sainte-Laguë, 0,36. El motivo es que D'Hondt favorece a las candidaturas grandes en cada reparto, y con pocos escaños por provincia (29 de las 52 tienen cinco o menos) la barrera efectiva ya es de al menos el 17 % ([barrera efectiva](about.html#g-barrera-efectiva)), mucho más que la legal; con 350 escaños en una sola circunscripción esa barrera efectiva cae por debajo del 0,3 %. Por eso los métodos que reparten mejor dentro de cada provincia corrigen solo una parte; lo demás lo explica el tamaño de las circunscripciones. La barrera legal del 3 % nacional, en cambio, deja fuera a todas las candidaturas regionales (4,36 con D'Hondt y 4,28 con Sainte-Laguë), y la tabla lo recoge.
+
+**Dos niveles con escaños de compensación** (Dinamarca, Suecia y Noruega). Se reparte la mayor parte de los escaños por circunscripciones y una reserva de **escaños de compensación** corrige la desproporción a escala nacional. En Suecia, esos escaños se reparten a nivel nacional entre los partidos con al menos un 4 % del voto del país (Vallagen, cap. 14); en Noruega hay un escaño de ajuste por circunscripción (Valgloven §11-4 (1)). Aquí solo se describe: calcularlo con rigor para España exigiría fijar cuántos escaños van a cada nivel y qué reglas de ajuste se aplican, y esas decisiones no están en ninguna ley española.
+
+**Marco legal en España**, sin valoración:
+
+- [Constitución, art. 68](https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229){target="_blank" rel="noopener noreferrer"}: la circunscripción electoral es la provincia y la elección se verifica con criterios de representación proporcional.
+- [LOREG, art. 163](https://www.boe.es/buscar/act.php?id=BOE-A-1985-11672){target="_blank" rel="noopener noreferrer"}: fija la barrera del 3 % y el reparto por D'Hondt.
+- Cambiar el método de reparto exige una ley orgánica (la LOREG); cambiar la circunscripción provincial exige una reforma de la Constitución.
+
+En las vistas [Escaños](encuestas.html?v=escanos) y [D'Hondt provincia a provincia](encuestas.html?v=provincias), el selector «Método de reparto» recalcula los escaños provincia a provincia con cualquiera de ellos y muestra el índice de Gallagher nacional. R hace el cálculo para las pruebas (`R/encuestas_metodos.R`) y el navegador lo repite en JavaScript (`web/js/encuestas_modelo.js`); `tests/testthat/test-encuestas.R` comprueba que Cáceres da lo calculado a mano y que R y JavaScript coinciden.
+
+## Cómo cocina el CIS
+
+Fuentes: los PDF oficiales del CIS y la literatura citada. Lo marcado como **[inferencia]** es una interpretación propia, no una afirmación de la fuente.
+
+- **Hasta 2018: la «cocina» clásica.** Ponderación por recuerdo de voto e imputación por simpatía a quien no expresa preferencia ([estudio 3219](https://www.cis.es/documents/20117/1556746/3219_Estimacionpdf.pdf); antes, también «modelos que relacionan la intención de voto con otras variables», [estudio 3210](https://www.cis.es/documents/d/cis/3210_Estimacionpdf)). En las generales de 1982 a 2016, ponderar por recuerdo redujo el sesgo de las preelectorales cuando las preferencias eran estables; la imputación tuvo un efecto limitado ([Cabrera-Álvarez y Escobar, *REIS* 165, 2019](https://doi.org/10.5477/CIS/REIS.165.45)).
+- **De 2018 a 2019: datos brutos y voto + simpatía.** Durante un tiempo, solo intención directa y voto + simpatía ([estudio 3231](https://www.cis.es/documents/d/cis/3231_voto_simpatiapdf)). En 2019, los modelos V108 y V89: filtrado, ponderación e imputación con «cadenas lógicas» y el recuerdo corregido por un coeficiente por provincia y partido ([estudio 3263](https://www.cis.es/documents/d/cis/3263_estimacion)); el V108 se adoptó de forma permanente en 2020 ([estudio 3271](https://www.cis.es/documents/d/cis/3271_estimacion)).
+- **Desde 2019: modelo bifactorial inercia-incertidumbre.** No es un modelo único: se generan decenas de escenarios (cada uno con un filtro, una ponderación y una imputación) y se resume su distribución ([estudio 3500](https://cis.es/documents/d/cis/3500_estimacion)). En 2023, 63 configuraciones aplicadas a 52 circunscripciones (3.276 vectores); la nota reconoce que ponderar por recuerdo «sobreestima a PP y VOX» ([estudio 3411](https://www.cis.es/documents/d/cis/3411_estimacion)).
+- **En el 3584.** El informe técnico resume los escenarios con estimadores robustos (media, mediana, Huber) y escoge el más eficiente; los escaños combinan la matriz de escenarios con una simulación Dirichlet, y las horquillas son los percentiles 5-95 de la suma nacional. El propio CIS advierte de que «no es un intervalo de confianza ni un error de muestreo» ([informe técnico](https://www.cis.es/documents/d/guest/3584_informetecnico_estimacion), pp. 9-11 y 94-96). El rango entre escenarios (p. 92): PSOE de 28,1 a 36,0; PP de 24,2 a 28,6; VOX de 17,3 a 21,3. **[inferencia]** Por sus nombres, los escenarios F8, F9 y F10 parecen filtros de probabilidad de votar y RG la ponderación por recuerdo; si es así, con recuerdo el PP casi empataría con el PSOE (28,6 frente a 28,1), y la cifra publicada queda del lado de los escenarios sin recuerdo.
+- **Su fundamento.** Los autores sostienen que usar el recuerdo como ponderación «distorsiona los resultados» por la ocultación de voto ([Alaminos y Alaminos-Fernández, *REIS* 192, 2025](https://reis.cis.es/index.php/reis/article/view/2549)); son también los responsables del modelo del CIS.
+- **El teléfono.** Desde 2020 el CIS entrevista por teléfono. Con el cambio de modo, los universitarios pasaron del 21,4 % de la muestra al 41,3 %, cuando eran el 26-31 % según la EPA ([Balaguer, *REIS* 185, 2024](https://doi.org/10.5477/cis/reis.185.145-162)). La ponderación iguala la composición por estudios, pero no corrige que, dentro de cada nivel, contesten los más interesados en política.
+
+**Error del CIS frente al resultado** (puntos sobre voto válido; positivo, sobreestimación; estimaciones de las tablas de Wikipedia para 2019 y del estudio 3411 para 2023):
+
+| Elección | PSOE | PP | VOX | UP / Sumar | Error medio |
+|---|---|---|---|---|---|
+| Abril de 2019 | +1,5 | +0,5 | +1,6 | −1,4 | 1,5 |
+| Noviembre de 2019 (3263) | +4,2 | −2,7 | −7,2 | +1,7 | 3,9 |
+| Julio de 2023 (3411) | −0,5 | −1,7 | −1,8 | +4,1 | 2,0 |
+
+En 2023 el sesgo tuvo dos signos: las privadas, que ponderan por recuerdo, se inclinaron a la derecha y el CIS, que no pondera, a la izquierda. Por eso α es el parámetro central de la herramienta. Otras formas de hacerlo: paneles en línea con cuotas ponderados por recuerdo (40dB), modelos multinivel posestratificados con el censo (MRP; YouGov en 2023, con un error medio de 1,6 puntos) y promedios de encuestas con su error histórico.
+
+## Resultados
+
+```{ojs}
+//| echo: false
+// cálculos de la sección (datos de cis_3584_cobertura_prov.json)
+R = {
+  if (!CP) return null;
+  const P = CP.provincias, dd = CP.disimilitud, tt = CP.tablas;
+  const D = new Map();
+  for (let i = 0; i < dd.prov.length; i++) { if (!D.has(dd.prov[i])) D.set(dd.prov[i], {}); D.get(dd.prov[i])[dd.dim[i]] = dd.pond[i]; }
+  const rec = new Map();
+  for (let i = 0; i < tt.prov.length; i++) if (tt.dim[i] === "rec") { if (!rec.has(tt.prov[i])) rec.set(tt.prov[i], []); rec.get(tt.prov[i]).push({ cat: tt.cat[i], pob: tt.pob[i], pond: tt.pond[i] }); }
+  const filas = P.slice().sort((a, b) => D.get(b.prov).rec - D.get(a.prov).rec).slice(0, 5).map(p => {
+    const r = rec.get(p.prov), ab = r.find(x => x.cat === "ABST");
+    const otro = r.filter(x => x.cat !== "ABST").sort((a, b) => Math.abs(b.pond - b.pob) - Math.abs(a.pond - a.pob))[0];
+    return { p, dis: D.get(p.prov).rec, ab, otro };
+  });
+  const ef = P.map(p => ({ p, v: p.kish / p.n }));
+  const lo = ef.reduce((a, b) => b.v < a.v ? b : a), hi = ef.reduce((a, b) => b.v > a.v ? b : a);
+  const med = dim => d3.median(P, p => D.get(p.prov)[dim]);
+  const peor = dim => P.reduce((a, b) => D.get(b.prov)[dim] > D.get(a.prov)[dim] ? b : a);
+  const rt = P.map(p => ({ p, v: p.cuota_peso / p.cuota_cer }));
+  return { P, D, filas, lo, hi, med, peor,
+    rtLo: rt.reduce((a, b) => b.v < a.v ? b : a), rtHi: rt.reduce((a, b) => b.v > a.v ? b : a),
+    sobre: P.filter(p => p.n / p.n_prop > 2).length,
+    mayor20: P.filter(p => D.get(p.prov).rec > 0.2).length };
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!R) return md``;
+  const { filas, lo, hi, med, peor, rtLo, rtHi, sobre, mayor20 } = R;
+  const m = filas[0];
+  const nom = c => ({ PSOE: "PSOE", PP: "PP", VOX: "VOX", SUMAR: "Sumar", OTROS: "otros", BLANCO: "blanco", NULO: "nulo", ERC: "ERC", JUNTS: "Junts", BILDU: "Bildu", PNV: "PNV", BNG: "BNG", CC: "CC", UPN: "UPN" })[c] ?? c;
+  const sg = v => (v > 0 ? "+" : "−") + pct(Math.abs(v));
+  const sv = d => `${num(100 * Math.abs(d), 1)} puntos ${d > 0 ? "más" : "menos"}`;
+  const fila = x => html`<tr><td>${x.p.nombre}</td><td class="n" title="${pct(x.dis)} %: de cada 100 entrevistas de ${x.p.nombre}, ${num(100 * x.dis, 1)} estarían en otro grupo de recuerdo de voto si la muestra igualara el resultado de 2023">${pct(x.dis)}</td><td class="n" title="${pct(x.ab.pond)}: de cada 100 entrevistados en ${x.p.nombre}, ${num(100 * x.ab.pond, 1)} dicen que no votaron en 2023">${pct(x.ab.pond)}</td><td class="n" title="${pct(x.ab.pob)}: en realidad no votó el ${num(100 * x.ab.pob, 1)} % del censo de ${x.p.nombre} en 2023">${pct(x.ab.pob)}</td><td class="n" title="${sg(x.ab.pond - x.ab.pob)}: la muestra tiene ${sv(x.ab.pond - x.ab.pob)} de abstencionistas que la realidad">${sg(x.ab.pond - x.ab.pob)}</td><td title="${nom(x.otro.cat)}: la candidatura cuyo recuerdo más se aparta del resultado real en ${x.p.nombre}">${nom(x.otro.cat)}</td><td class="n" title="${pct(x.otro.pond)}: de cada 100 entrevistados en ${x.p.nombre}, ${num(100 * x.otro.pond, 1)} recuerdan haber votado a ${nom(x.otro.cat)}">${pct(x.otro.pond)}</td><td class="n" title="${pct(x.otro.pob)}: ${nom(x.otro.cat)} sacó en realidad el ${num(100 * x.otro.pob, 1)} % del censo de ${x.p.nombre}">${pct(x.otro.pob)}</td><td class="n" title="${sg(x.otro.pond - x.otro.pob)}: la muestra tiene ${sv(x.otro.pond - x.otro.pob)} votantes de ${nom(x.otro.cat)} que la realidad">${sg(x.otro.pond - x.otro.pob)}</td></tr>`;
+  const tabla = html`<div style="overflow-x:auto"><table style="min-width:640px"><thead><tr><th>Provincia</th><th class="n"><a href="#c-disimilitud">Disimilitud</a> del recuerdo (%)</th><th class="n">«No votó» en la muestra (%)</th><th class="n">«No votó» real (%)</th><th class="n">Diferencia (puntos)</th><th>Partido con más diferencia</th><th class="n">En la muestra (%)</th><th class="n">Real (%)</th><th class="n">Diferencia (puntos)</th></tr></thead><tbody>${filas.map(fila)}</tbody></table></div>`;
+  const p1 = md`**Recuerdo de voto.** Las cinco provincias donde la muestra ya ponderada más se aparta del resultado de 2023. Cómo leer una fila, con ${m.p.nombre}: *de cada 100 entrevistados en ${m.p.nombre}, ${num(100 * m.ab.pond, 1)} dicen que no votaron en 2023, cuando en realidad no votó el ${num(100 * m.ab.pob, 1)} %; la muestra tiene ${num(100 * Math.abs(m.ab.pond - m.ab.pob), 1)} puntos menos de abstencionistas.* Con el partido igual: ${nom(m.otro.cat)} aparece en el ${num(100 * m.otro.pond, 1)} % de la muestra y sacó el ${num(100 * m.otro.pob, 1)} % del censo, ${num(100 * Math.abs(m.otro.pond - m.otro.pob), 1)} puntos más. Todos los porcentajes son sobre el censo de residentes (la abstención cuenta como una opción más).`;
+  const p2 = md`Hay ${mayor20} provincias de 52 con una disimilitud del recuerdo de más de 20 %, ya ponderadas. En todas sobra voto recordado al PSOE y falta abstención: un sesgo general, no de unas pocas provincias, que apunta a la forma de contactar (quién coge el teléfono y acepta) más que a la muestra de una zona.
+
+**Entrevistas.** ${sobre} provincias tienen más del doble de las entrevistas que les tocarían por censo. Para comprobar que PESO las devuelve a su tamaño se divide la **suma de PESO de las entrevistas de la provincia entre la suma de todas** (su peso en la muestra ponderada) y eso se divide entre **su parte del censo electoral**. Un 1 querría decir que la provincia pesa exactamente lo que le toca por población. Sale de ${num(rtLo.v, 2)} (${rtLo.p.nombre}, pesa un ${num(100 * (1 - rtLo.v), 0)} % menos de lo que le toca) a ${num(rtHi.v, 2)} (${rtHi.p.nombre}, un ${num(100 * (rtHi.v - 1), 0)} % más): casi 1 en todas.
+
+**Muestra efectiva.** Los pesos desiguales gastan parte de las entrevistas (el [tamaño efectivo de Kish](#c-kish)). Con PESOPROV, de cada 100 entrevistas valen como **${num(100 * lo.v, 0)}** en ${lo.p.nombre} (la más castigada) y como **${num(100 * hi.v, 0)}** en ${hi.p.nombre} (la menos). Ejemplo: ${lo.p.nombre} tuvo ${num(lo.p.n)} entrevistas, que valen como ${num(lo.p.kish)}; el margen de error pasa de ±${num(lo.p.error, 1)} puntos (fórmula con ${num(lo.p.n)}) a ±${num(lo.p.error_kish, 1)} (con ${num(lo.p.kish)}). En ${hi.p.nombre}, ${num(hi.p.n)} valen como ${num(hi.p.kish)}: de ±${num(hi.p.error, 1)} a ±${num(hi.p.error_kish, 1)}. El error real supera al de la ficha técnica en todas las provincias.
+
+**Sociodemografía.** Ponderada con PESOPROV, la disimilitud mediana de las 52 provincias es del **${pct(med("sexo_edad"))} %** en sexo × edad (la peor, ${peor("sexo_edad").nombre}: ${pct(R.D.get(peor("sexo_edad").prov).sexo_edad)} %) y del **${pct(med("tamuni_nom"))} %** en tamaño de municipio (la peor, ${peor("tamuni_nom").nombre}: ${pct(R.D.get(peor("tamuni_nom").prov).tamuni_nom)} %). Es decir, solo ${num(100 * med("sexo_edad"), 1)} y ${num(100 * med("tamuni_nom"), 1)} de cada 100 entrevistas estarían en otro grupo de edad y sexo, o de tamaño de municipio, si se igualara la población: poco, frente al ${pct(med("rec"))} % del recuerdo de voto.
+
+**Escaños de 2023.** Con los votos oficiales, el motor reproduce los 350 escaños proclamados, candidatura a candidatura.`;
+  return html`<div>${p1}${tabla}${p2}</div>`;
+}
+```
+
+## Qué significa
+
+| Problema | ¿Lo corrige PESO? | Qué hace la herramienta |
+|---|---|---|
+| Provincias pequeñas sobremuestreadas | Sí (por diseño) | Estima cada provincia con PESOPROV |
+| Jóvenes y mayores de 75 escasos | Sí | — |
+| Mayores de 65 escasos por teléfono | En parte: en Soria, del 22,4 % al 27,3-32,4 % según el peso, frente al 35,4 % real | Se compara la muestra con cada peso (vista de cobertura y nota) |
+| Exceso de universitarios | Sí, con mucha pérdida de muestra | Margen de error con el tamaño efectivo; horquillas con los pesos reales |
+| Exceso de votantes (poca abstención recordada) | No | Peso por probabilidad de votar y ρ para quien no votó en 2023 |
+| Recuerdo escorado al PSOE en todas las provincias | No | Corrección por recuerdo con fuerza α ajustable |
+| Españoles nacidos fuera infrarrepresentados | No | Sin corrección; se documenta |
+
+## Limitaciones
+
+- **Horquillas:** las propias salen de un bootstrap de Poisson ([intervalo bootstrap](about.html#g-intervalo-bootstrap)) de 500 réplicas con el método por defecto; recogen el error de muestreo, no los del método (recuerdo, participación, decisión tardía), que históricamente pesan más. No cambian al mover los controles.
+- **Provincias:** con unas 300 entrevistas, el voto provincial tiene ±4-8 puntos de error real; el último escaño de muchas provincias se decide dentro del margen.
+- **Microdatos de avance:** el CIS anuncia documentación definitiva posterior.
+- **Referencias de población:** el Censo de estudios es de 1-01-2024 y no corta en 18 años (se comparan los de 25 o más); el lugar de nacimiento por provincia incluye todas las edades; el tamaño de municipio usa el Padrón a 1-01-2025. El objetivo del recuerdo incluye el voto desde el extranjero (cerca del 1 %), no desglosado por provincia.
+- **Ceuta y Melilla:** unas 90 entrevistas y PESOPROV sin estudios (ficha técnica).
+- **Candidaturas:** las herederas de 2023 en 2026 (Sumar, IU, Más Madrid, Comuns y CHA → Frente Amplio) son una simplificación; «ERC-Podemos» toma las respuestas a ERC, como hace el CIS.
+- **Lo que no puede decir:** quién ganará, ni si el sesgo del recuerdo es de muestra o de memoria.
+
+## Datos y cómo repetirla
+
+| Dato | Fuente | Archivo |
+|---|---|---|
+| Microdatos, ficha técnica, cuestionario, estimación e informe técnico | [CIS, estudio 3584](https://www.cis.es/es/w/avance-de-resultados-del-estudio-3584-preelectoral-elecciones-generales-2026-.-fichero-de-microdatos) | `fuentes/CIS/3584/` |
+| [Censo electoral de residentes](about.html#g-cer) de 2026 y 2023 por provincia, sexo, edad y municipio | INE, Oficina del Censo Electoral | `fuentes/POBLACION/encuestas/censo_electoral/` |
+| Estudios, Padrón y lugar de nacimiento | INE: Censo (tabla 66601), Padrón (29005), ECP (56938 y 79275) | `fuentes/POBLACION/encuestas/` |
+| Resultado oficial de 2023 por provincia | JEC, [BOE-A-2023-18907](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-18907) | `fuentes/INFOELECTORAL/congreso/2023/` |
+| Escaños de 2026 | [Real Decreto 806/2026](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742) | `fuentes/BOE/` |
+
+Origen de los datos: Centro de Investigaciones Sociológicas (CIS), estudio 3584 (campo del 7 al 30 de octubre de 2026; descarga 20-11-2026). El CIS no participa en esta reutilización ni la respalda.
+
+Cada archivo tiene su [sha256](about.html#g-sha256). Además de tablas por provincia y grupo, el recuento descargable (cubo) tiene 10.807 combinaciones, 7.327 con una sola persona y 9.290 con tres o menos, así que equivale a microdatos de 7 variables (provincia, intención, voto + simpatía, cascada, recuerdo, probabilidad de voto y pesos). El CIS ya publica los microdatos anonimizados y permite reutilizarlos, también en bruto, según sus [condiciones de reutilización](https://www.cis.es/es/condiciones-reutilizaci%C3%B3n-datos-del-cis). Licencias y avisos en [Método de ENCUESTAS](about.qmd#metodo-encuestas).
+
+| Paso | Lenguaje | Código |
+|---|---|---|
+| Leer los microdatos (CSV del CIS, sin haven) | R | `R/encuestas_cis.R` |
+| Tablas de referencia (INE, JEC, RD, ficha técnica, estimación del CIS) | R | `R/encuestas_referencias.R`, `procesos/30_analizar/encuestas_referencias.R` |
+| Cobertura nacional y provincial | R | `R/encuestas_cobertura.R` |
+| Cocinas y escaños | R | `R/encuestas_estimar.R`, `R/encuestas_escanos.R` |
+| Bootstrap (500 réplicas, semilla 3584) | R | `procesos/30_analizar/encuestas_estimar.R` |
+| JSON de la web | R | `R/encuestas_exportar.R`, `procesos/40_publicar/encuestas_exportar.R` |
+| Recalcular al mover un control | JavaScript | `web/js/encuestas_modelo.js` (traducción literal del R) |
+| Prueba: D'Hondt = resultado oficial de 2023; JavaScript = R | R + JavaScript | `tests/testthat/test-encuestas.R` |
+
+```bash
+Rscript procesos/30_analizar/encuestas_referencias.R
+Rscript procesos/30_analizar/encuestas_estimar.R
+Rscript procesos/40_publicar/encuestas_exportar.R
+Rscript -e 'devtools::test(filter = "encuestas")'
+```
+
+Las descargas están documentadas en `procesos/10_recoger/encuestas_cis_descargar.R` (CIS) y `procesos/10_recoger/encuestas_referencias_descargar.R` (INE y BOE). La web de resultados del Ministerio del Interior bloquea las descargas automáticas con un reto anti-bots: no se intentó sortearlo y se usa la publicación oficial de la JEC en el BOE.
+
+<!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
+{{< include _html_seguro.qmd >}}
+
+{{< include _md_seguro.qmd >}}
