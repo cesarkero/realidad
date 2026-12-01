@@ -20,12 +20,12 @@ Paquete R + SQLite + web estática con Quarto. Transcripción local con Whisper 
 | Pestaña | Pregunta | Qué muestra |
 |---|---|---|
 | **AHORA** | ¿De quién se habla hoy? | Personas presentes en los medios del día, con su fuente primaria y lo analizado de cada una |
-| **DICEN** | ¿Qué se dijo? | Programas, entrevistas y mítines transcritos: afirmaciones (dato, predicción, mensaje político), su contraste con series oficiales y el minuto exacto en el original |
+| **DICEN** | ¿Qué se dijo? | Programas, entrevistas y mítines transcritos: afirmaciones (dato, predicción, mensaje político), su contraste con series oficiales y el minuto exacto en el original; y lo dicho por cada cargo en el Congreso, el Senado y la Moncloa, con el orador que identifica la fuente |
 | **HACEN** | ¿Qué hacen? | Ficha de cada persona: trayectoria oficial, formación, votaciones, presencia, intereses declarados y posibles discrepancias entre lo dicho y lo votado (candidatas, sin verificar) |
 | **OPINAN** | ¿Quién escribe de quién? | Columnas de opinión: quién firma y de quién se escribe |
 | **METAPOLÍTICA** | ¿Cómo es la clase política en conjunto? | Ratios (estudios, profesión), parentescos, contertulios con cargo, ausencia en las votaciones y cooperación internacional (en euros constantes y por habitante) |
 | **SOCIAL-LAB** | ¿Cómo participa esta cuenta en la conversación? | Análisis de perfiles de YouTube y X con el SOCIESCORE (cinco ejes sobre los mensajes y las relaciones de un perfil; seudónimo para particulares) y análisis de citas: lo más nombrado y quién cita a quién. No puntúa personas ni da probabilidad de bot |
-| **Extra hasta el 29-N** | ¿Qué se promete en campaña? | Mítines con sus propuestas y argumentarios, programas electorales desglosados (qué se puede medir y qué no) y listas electorales |
+| **Campaña del 29-N** | ¿Qué se prometió en campaña? | Mítines con sus propuestas y argumentarios, programas electorales desglosados (qué se puede medir y qué no) y listas electorales |
 
 Secuencia de lectura: AHORA (de quién se habla) → panel de la persona → DICEN (qué dijo, minuto → transcripción → original) → HACEN (su perfil).
 
@@ -127,7 +127,7 @@ Para ver la web: `cd web && quarto render` y servir `web/_site` con cualquier se
 
 ### Ver la web en local con la minibase
 
-Construir la base entera lleva días y GPU. Para probar el programa y la web basta la **minibase**, una muestra congelada (24-11-2026) de la base y de los datos que lee la web:
+Construir la base entera lleva días y GPU. Para probar el programa y la web basta la **minibase**, una muestra congelada (01-12-2026) de la base y de los datos que lee la web:
 
 1. Descarga `realidad_demo_<fecha>.tar.gz` de las [Releases](https://github.com/cesarkero/realidad/releases) del repositorio y descomprímelo.
 2. Copia `demo.sqlite` a `data/realidad.sqlite` y la carpeta `datos/` a `web/datos/`.

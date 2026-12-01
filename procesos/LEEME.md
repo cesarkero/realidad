@@ -51,6 +51,8 @@ Todos son «a mano».
 | `botlab_cresci2017.R` | Conjunto etiquetado Cresci-2017 (referencia académica de SOCIAL-LAB) | a mano |
 | `encuestas_cis_descargar.R [estudio]` | Documentos y microdatos de un estudio del CIS en `fuentes/CIS/<estudio>/`, con manifiesto sha256 | a mano (el 3584 ya está) |
 | `encuestas_referencias_descargar.R` | Tablas del INE y del BOE de referencia para ENCUESTAS | a mano (ya descargado) |
+| `x_cargos.R` | Publicaciones nuevas de las cuentas oficiales de cargos en X (`regla:x-cargos-v1`; subtope de 12 USD al mes) | `diario.R` |
+| `x_verificar_wikidata.R [--real]` | Comprueba las cuentas de X frente a Wikidata (P2002 vigente; `regla:fuentes-redes-v1`), sin red | a mano |
 
 ## 20_transcribir · de audio a texto con voces
 
@@ -90,6 +92,7 @@ Todos son «a mano».
 | `verificador_indice.R` | Índice local de verificaciones publicadas (capa 4 del verificador) | `verificador.py` (servicio `realidad-verificador`), cada 6 h |
 | `encuestas_referencias.R` | Tablas de referencia de ENCUESTAS en `data/encuestas/` (JEC 2023, CER, Censo, Padrón, ECP) y comprobación del art. 162 | a mano |
 | `encuestas_estimar.R [B]` | Bootstrap de la estimación del CIS 3584 (500 réplicas, semilla 3584) | a mano, como `realidad-tarea-encuestas` |
+| `afirmaciones_atribuidas.R [fuente] [desde] [hasta] [--aplicar]` | Afirmaciones (fuente: moncloa, intervencion o publicacion) con el orador que identifica la fuente (`regla:atribucion-v1`); sin `--aplicar` solo mide | a mano, como `realidad-tarea-atribuidas-*` |
 
 ## 40_publicar · de los datos a la web
 
@@ -107,6 +110,7 @@ Todos son «a mano».
 | `demo_minibase.R` | Minibase de demostración (`demo_base()` y `demo_datos()`, política en `modelo/demo/tablas.csv`) empaquetada en `data/demo/` para una Release | a mano, tras la revisión jurídica |
 | `encuestas_exportar.R` | Datos de ENCUESTAS (`web/datos/encuestas/`) | a mano |
 | `tarjetas_generar.sh` (+ `tarjetas_generar.mjs`) | Tarjetas 1200 × 630 para redes en `web/img/tarjetas/` (sin AHORA, HACEN ni OPINAN) | a mano, tras un render |
+| `beta_exportar.R [hechos] [botlab] [menciones]` | Datos de nivel «completo» de la beta con la base del día | `beta_construir.sh` (cron) |
 
 ## 80_atender · contacto y propuestas
 
