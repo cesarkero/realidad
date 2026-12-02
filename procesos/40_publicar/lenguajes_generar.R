@@ -111,6 +111,12 @@ x <- merge(aggregate(list(bytes = bytes[ok]), list(ext = ext[ok]), sum),
 )
 x <- merge(x, LENG, by = "ext")
 x <- x[order(-x$bytes), ]
+# El tamaño en el tiempo cuenta todo el código (también .qmd y .sql), para
+# no romper la serie; la barra, como GitHub (2026-12-02, propuesta
+# 20261201-232214-4a5d66 aprobada por el usuario): linguist trata .qmd como
+# RMarkdown de tipo prosa y .sql como datos, y no salen en la barra.
+tot_todo <- sum(x$bytes)
+x <- x[!x$lenguaje %in% c("Quarto", "SQL"), ]
 tot <- sum(x$bytes)
 x$pct <- round(100 * x$bytes / tot, 1)
 # Tamaño del código en el tiempo (2026-11-27, usuario): archivos y líneas de
@@ -132,7 +138,7 @@ lineas <- cuentas[1, ]
 peso <- sum(cuentas[2, ])
 hist_f <- file.path(proyecto, "data/lenguajes_historico.csv")
 hoy <- data.frame(fecha = if (is.na(arg("fecha"))) format(Sys.Date()) else
-    arg("fecha"), archivos = sum(ok), lineas = sum(lineas), bytes = tot,
+    arg("fecha"), archivos = sum(ok), lineas = sum(lineas), bytes = tot_todo,
     peso = peso,
     tipo = if (is.na(copia)) "real" else if (is.na(arg("tipo"))) "copia" else
         arg("tipo"))

@@ -495,7 +495,7 @@ AQAAAA==) format("woff2")}svg{--bg:#ffffff;--ink:#161616;--sec:#6b6b6b;--line:#e
 <polygon fill="#ffffff" stroke="transparent" points="14,-150.5 14,-238.5 264,-238.5 264,-150.5 14,-150.5"/>
 <text text-anchor="start" x="25" y="-214.9" font-family="Oswald" font-weight="bold" font-size="17.00" fill="#161616">docs/</text>
 <text text-anchor="start" x="25" y="-201.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">Imágenes y esquemas de este README</text>
-<text text-anchor="start" x="25" y="-176.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">16 archivos · esquemas · img</text>
+<text text-anchor="start" x="25" y="-176.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">17 archivos · esquemas · img</text>
 <polygon fill="none" stroke="#161616" points="14,-150.5 14,-238.5 264,-238.5 264,-150.5 14,-150.5"/>
 <polygon fill="#ffffff" stroke="transparent" points="278,-150.5 278,-238.5 528,-238.5 528,-150.5 278,-150.5"/>
 <text text-anchor="start" x="289" y="-214.9" font-family="Oswald" font-weight="bold" font-size="17.00" fill="#161616">man/</text>
@@ -518,9 +518,9 @@ AQAAAA==) format("woff2")}svg{--bg:#ffffff;--ink:#161616;--sec:#6b6b6b;--line:#e
 <polygon fill="#ffffff" stroke="transparent" points="278,-13.5 278,-136.5 528,-136.5 528,-13.5 278,-13.5"/>
 <text text-anchor="start" x="289" y="-112.9" font-family="Oswald" font-weight="bold" font-size="17.00" fill="#161616">notas/</text>
 <text text-anchor="start" x="289" y="-99.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">Planes y decisiones fechadas por espacio</text>
-<text text-anchor="start" x="289" y="-74.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">132 archivos · archivo · borradores · historial ·</text>
-<text text-anchor="start" x="289" y="-63.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">legal · privado · propuestas_listas ·</text>
-<text text-anchor="start" x="289" y="-52.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">propuestas_verdad</text>
+<text text-anchor="start" x="289" y="-74.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">135 archivos · archivo · borradores ·</text>
+<text text-anchor="start" x="289" y="-63.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">hilo_x_2026&#45;12&#45;01 · historial · legal · privado ·</text>
+<text text-anchor="start" x="289" y="-52.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">propuestas_listas · propuestas_verdad</text>
 <text text-anchor="start" x="289" y="-27.7" font-family="Oswald" font-style="italic" font-size="11.00" fill="#6b6b6b">solo en local, no se publica</text>
 <polygon fill="none" stroke="#161616" stroke-dasharray="5,2" points="278,-13.5 278,-136.5 528,-136.5 528,-13.5 278,-13.5"/>
 </g>
