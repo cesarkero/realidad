@@ -31,6 +31,17 @@ test_that(".excluir_en_salida() limpia lo viejo y falla cerrado", {
     expect_match(readLines("datos/otra.json"), "habla \\[nombre retirado\\]")
     expect_match(readLines("datos/otra.json"), "Menganita")
 
+    # víctima con nombre junto a violencia machista: se tapa; sin ese
+    # contexto, no
+    viejo("datos/tv.json", paste0('{"texto":"Investigan el asesinato de ',
+        'Irene, de 61 años, víctima de la violencia machista."}'))
+    viejo("datos/eta.json", '{"texto":"La familia de Paco Cano, asesinado."}')
+    file.remove("data/cache/publicar/datos.rds")
+    .excluir_en_salida(con, "datos", desde)
+    expect_match(readLines("datos/tv.json"), "asesinato de \\[nombre ret")
+    expect_true(jsonlite::validate(readLines("datos/tv.json")))
+    expect_match(readLines("datos/eta.json"), "Paco Cano")
+
     # otra exclusión más tarde: vuelve a mirarlo todo
     viejo("datos/otra.json", readLines("datos/otra.json"))
     reglas("ente_id,ent_x", "ente_id,ent_y")

@@ -12,7 +12,8 @@
 \item{rutas}{Archivos o carpetas.}
 
 \item{desde}{Solo los archivos modificados desde entonces (NULL: todos).
-Si los excluidos cambiaron desde la última pasada, se miran todos.}
+Si los excluidos o las reglas cambiaron desde la última pasada, se
+miran todos.}
 
 \item{recursivo}{Mirar dentro de las subcarpetas.}
 }
@@ -20,8 +21,10 @@ Si los excluidos cambiaron desde la última pasada, se miran todos.}
 Invisible: archivos limpiados (NA si falló).
 }
 \description{
-Red común de AHORA, DICEN y METAPOLÍTICA (regla:hablantes-excluidos-v1):
-revisa los JSON escritos desde \code{desde} y solo reescribe los que citan a un
-excluido (por id o por nombre); los demás quedan intactos. Falla cerrado:
+Red común de AHORA, DICEN, OPINAN, METAPOLÍTICA y SOCIAL-LAB
+(regla:hablantes-excluidos-v1 y regla:victimas-v1): revisa los JSON
+escritos desde \code{desde} y solo reescribe los que citan a un excluido (por id
+o por nombre) o nombran a una víctima (\code{.tapar_victimas()}); los demás
+quedan intactos. Falla cerrado:
 un error para la subida (\code{.publicar_freno()}), no al exportador.
 }

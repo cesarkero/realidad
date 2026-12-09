@@ -1716,6 +1716,11 @@ botlab_exportar_perfiles <- function(con,
     # retirados, datos personales de terceros truncados, retiradas y exclusión
     # de menores y categorías especiales.
     nivel <- match.arg(nivel)
+    # al salir, sin excluidos ni nombres de víctimas en los textos
+    # (R/publicar_filtros.R): solo mira los bloques recién escritos
+    t_excl <- Sys.time() - 1
+    on.exit(.excluir_en_salida(con, file.path(dir, "bloques"), t_excl),
+        add = TRUE)
     # Modo: "auto" = incremental (huella y fichas solo de las
     # cuentas con cambios) y una pasada completa cada 7 días o si cambian las
     # reglas o el

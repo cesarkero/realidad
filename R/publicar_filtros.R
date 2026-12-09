@@ -219,14 +219,17 @@ hablantes_excluidos <- function(con, reglas = .excluidos_reglas(),
 
 #' Quitar a los hablantes excluidos de lo que escribe un exportador
 #'
-#' Red común de AHORA, DICEN y METAPOLÍTICA (regla:hablantes-excluidos-v1):
-#' revisa los JSON escritos desde `desde` y solo reescribe los que citan a un
-#' excluido (por id o por nombre); los demás quedan intactos. Falla cerrado:
+#' Red común de AHORA, DICEN, OPINAN, METAPOLÍTICA y SOCIAL-LAB
+#' (regla:hablantes-excluidos-v1 y regla:victimas-v1): revisa los JSON
+#' escritos desde `desde` y solo reescribe los que citan a un excluido (por id
+#' o por nombre) o nombran a una víctima (`.tapar_victimas()`); los demás
+#' quedan intactos. Falla cerrado:
 #' un error para la subida (`.publicar_freno()`), no al exportador.
 #' @param con Conexión DBI.
 #' @param rutas Archivos o carpetas.
 #' @param desde Solo los archivos modificados desde entonces (NULL: todos).
-#'   Si los excluidos cambiaron desde la última pasada, se miran todos.
+#'   Si los excluidos o las reglas cambiaron desde la última pasada, se
+#'   miran todos.
 #' @param recursivo Mirar dentro de las subcarpetas.
 #' @return Invisible: archivos limpiados (NA si falló).
 .excluir_en_salida <- function(con, rutas, desde = NULL, recursivo = TRUE) {
@@ -234,14 +237,13 @@ hablantes_excluidos <- function(con, reglas = .excluidos_reglas(),
     tryCatch({
         ex <- hablantes_excluidos(con)
         .publicar_freno(clave)
-        if (!length(ex$ids)) return(invisible(0L))
         fs <- unlist(lapply(rutas, function(r) if (dir.exists(r))
             list.files(r, "[.]json$", recursive = recursivo,
                 full.names = TRUE) else if (file.exists(r)) r))
-        # con excluidos nuevos se mira todo: un JSON que el exportador
-        # escribe igual no se reescribe y conserva su fecha vieja
+        # con excluidos o reglas nuevas se mira todo: un JSON que el
+        # exportador escribe igual no se reescribe y conserva su fecha vieja
         ruta_h <- file.path("data/cache/publicar", paste0(clave, ".rds"))
-        huella <- list(ex$ids, ex$nombres)
+        huella <- list(ex$ids, ex$nombres, "regla:victimas-v1")
         if (!identical(tryCatch(readRDS(ruta_h), error = function(e) NULL),
             huella)) desde <- NULL
         if (!is.null(desde)) fs <- fs[file.mtime(fs) >= desde]
@@ -255,10 +257,17 @@ hablantes_excluidos <- function(con, reglas = .excluidos_reglas(),
             }
             txt <- readChar(f, file.size(f), useBytes = TRUE)
             Encoding(txt) <- "UTF-8"
+            vic <- .tapar_victimas(txt)
             if (!any(vapply(ex$ids, grepl, NA, txt, fixed = TRUE)) &&
                 (is.null(pn) ||
-                    !grepl(pn, txt, ignore.case = TRUE, perl = TRUE))) next
-            x <- .json_sin_ids(jsonlite::fromJSON(txt,
+                    !grepl(pn, txt, ignore.case = TRUE, perl = TRUE))) {
+                if (!identical(vic, txt)) {
+                    writeChar(vic, f, eos = NULL, useBytes = TRUE)
+                    n <- n + 1L
+                }
+                next
+            }
+            x <- .json_sin_ids(jsonlite::fromJSON(vic,
                 simplifyVector = FALSE), ex$ids)
             out <- if (inherits(x, "excluido")) "null" else
                 jsonlite::toJSON(x, auto_unbox = TRUE, null = "null",
@@ -268,7 +277,7 @@ hablantes_excluidos <- function(con, reglas = .excluidos_reglas(),
         }
         dir.create(dirname(ruta_h), showWarnings = FALSE, recursive = TRUE)
         saveRDS(huella, ruta_h)
-        if (n) message("Hablantes excluidos: ", n, " archivos limpiados")
+        if (n) message("Excluidos y víctimas: ", n, " archivos limpiados")
         invisible(n)
     }, error = function(e) {
         .publicar_freno(clave, e)
@@ -276,6 +285,41 @@ hablantes_excluidos <- function(con, reglas = .excluidos_reglas(),
             conditionMessage(e))
         invisible(NA)
     })
+}
+
+# Víctimas de violencia machista con nombre (regla:victimas-v1, 2026-12-09):
+# en cualquier JSON publicado (transcripciones, columnas, comentarios), el
+# nombre, o la lista de nombres con su lugar, tras «asesinato de», «la
+# víctima,», «en recuerdo de», «seres queridos de»… o antes de «fue
+# asesinada» se tapa si a menos de `ventana` caracteres se habla de violencia
+# machista. Sin excepción para nombres de personas públicas: «María José» o
+# «Carmen Ortiz» coinciden con fichas, y vale más tapar de más. Va sobre el
+# JSON en bruto: un nombre no lleva comillas ni barras, así que sigue siendo
+# válido.
+.tapar_victimas <- function(txt, ventana = 600L) {
+    vio <- paste0(.RE_VIOLENCIA, "|asesinad[ao]s?(?:\\s+y\\s+\\w+)?\\s+",
+        "(?:por|a manos de)\\s+su\\s+(?:ex)?pareja|a manos de su (?:ex)?pareja")
+    if (!grepl(vio, txt, perl = TRUE)) return(txt)
+    nm <- "[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+(?:\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+){0,2}"
+    lugar <- paste0("(?:\\s+(?:también\\s+)?de\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+",
+        "(?:\\s+(?:de\\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+){0,2})?")
+    it <- paste0(nm, lugar)
+    lista <- paste0(it, "(?:\\s*,\\s*", it, ")*(?:\\s+y\\s+(?:de\\s+)?",
+        it, ")?")
+    re <- paste0("(?:(?:asesinato de|asesinada,?|asesinadas?:|v[íi]ctima,|",
+        "memoria de|recuerdo de|seres queridos de|familiares de|",
+        "familia de|allegados de)\\s+\\K", lista, ")|",
+        "(?!(?:Cuando|Pero|Hoy|Ayer|Así|Que|Si|Y)\\b)", nm,
+        "(?=\\s+(?:fue|ha sido)\\s+asesinada)")
+    m <- gregexpr(re, txt, perl = TRUE)
+    p <- m[[1]]
+    if (p[1] < 0) return(txt)
+    z <- regmatches(txt, m)[[1]]
+    tapa <- vapply(seq_along(p), function(i) grepl(vio, substr(txt,
+        max(1L, p[i] - ventana), p[i] + nchar(z[i]) + ventana), perl = TRUE),
+        NA)
+    regmatches(txt, m) <- list(ifelse(tapa, .MARCA_NOMBRE, z))
+    txt
 }
 
 # Freno de publicación (falla cerrado): si un filtro de privacidad falla,
