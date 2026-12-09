@@ -74,10 +74,10 @@
     "(?:n[úu]mero\\s+|n[.º]+\\s*|núm\\.?\\s*)?\\d{1,3}\\b",
     "(?!\\s*(?:%|familias|personas|viviendas|euros|pisos|casas|hogares|",
     "por ciento|millones|mil\\b))")
-.RE_NOMBRE <- paste0("[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+(?:\\s+(?:de la|del|de)\\s+",
+.TAPAR_NOMBRE <- paste0("[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+(?:\\s+(?:de la|del|de)\\s+",
     "[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+|\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+)?")
-.RE_LISTA <- paste0("(?<=:\\s)", .RE_NOMBRE, "(?:\\s*[,;]\\s*", .RE_NOMBRE,
-    "){1,}(?:\\s+y\\s+", .RE_NOMBRE, ")")
+.TAPAR_LISTA <- paste0("(?<=:\\s)", .TAPAR_NOMBRE, "(?:\\s*[,;]\\s*",
+    .TAPAR_NOMBRE, "){1,}(?:\\s+y\\s+", .TAPAR_NOMBRE, ")")
 .RE_ALLEGADOS <- paste0("(?:seres queridos|familiares|familia|allegados)",
     "\\s+(?:de|del)\\s+\\K(?=[A-ZÁÉÍÓÚÑ]).+?(?=\\s*,?\\s*(?:y,?\\s+(?:por supuesto,?\\s+)?",
     "(?:de|con|hacia)\\s+(?:todas|todos|los|las)|así como|y también|;|\\.|$))")
@@ -141,15 +141,15 @@
     dir <- grepl(.RE_DIRECCION, x, perl = TRUE)
     x <- gsub(.RE_DIRECCION, "[dirección retirada]", x, perl = TRUE)
     # con un domicilio, también el nombre de pila tras «la señora» o «doña»
-    x[dir] <- gsub(paste0("\\b(la señora|doña)\\s+", .RE_NOMBRE),
+    x[dir] <- gsub(paste0("\\b(la señora|doña)\\s+", .TAPAR_NOMBRE),
         paste0("\\1 ", m), x[dir], perl = TRUE)
     vio <- grepl(.RE_VIOLENCIA, x, perl = TRUE)
-    for (re in c(.RE_LISTA, .RE_ALLEGADOS)) {
+    for (re in c(.TAPAR_LISTA, .RE_ALLEGADOS)) {
         k <- vio & grepl(re, x, perl = TRUE)
         x[k] <- vapply(x[k], function(s) {
             p <- gregexpr(re, s, perl = TRUE)
             regmatches(s, p) <- lapply(regmatches(s, p), function(z)
-                gsub(.RE_NOMBRE, m, z, perl = TRUE))
+                gsub(.TAPAR_NOMBRE, m, z, perl = TRUE))
             s }, "", USE.NAMES = FALSE)
     }
     if (length(patrones)) x <- .dicho_tapar_particulares(x, patrones,

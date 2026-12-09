@@ -393,7 +393,7 @@ contraste_ipc <- function(con, autor = "regla:ipc-v4", escribir = TRUE) {
            "Pontevedra|Huesca|Teruel|Lleida|Girona|Tarragona|Castellón")
 
 # Número dicho en español: «22,6 millones», «186.000», «casi 187.000»
-.num_es <- function(x) {
+.num_es_leer <- function(x) {
     m <- regmatches(x,
                     regexec(paste0("(\\d{1,3}(\\.\\d{3})+|\\d+(,\\d+)?)\\s*(",
                                    "millones|mil)?"), x))[[1]]
@@ -524,7 +524,7 @@ contraste_afiliacion <- function(con, autor = "regla:afiliacion-v2") {
             length(anio_otro) ||
             !pegada || grepl(comunidades, x, ignore.case = TRUE, perl = TRUE)) {
             n[["sin_regla"]] <- n[["sin_regla"]] + 1L; next }
-        v <- .num_es(cs)
+        v <- .num_es_leer(cs)
         mes <- if (nrow(.meses_en(x, substr(a$emision[k], 1, 4)))) .mes_de(x,
             a$emision[k], names(total)) else mes_ant(a$emision[k])
         if (is.na(mes) ||
