@@ -4,7 +4,7 @@
 \alias{tolerancia_comparar}
 \title{Aplica el criterio: devuelve list(ok, tol, rel, motivo)}
 \usage{
-tolerancia_comparar(v, oficial, texto = "")
+tolerancia_comparar(v, oficial, texto = "", pos = NA)
 }
 \arguments{
 \item{v}{cifra dicha; oficial valor oficial; texto la frase}

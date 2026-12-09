@@ -4,13 +4,13 @@
 \alias{contraste_epa_edad}
 \title{Contrastar el paro de los jóvenes y los ocupados frente a 2019 con la EPA}
 \usage{
-contraste_epa_edad(con, autor = "regla:epa-edad-v1", aplicar = TRUE)
+contraste_epa_edad(con, autor = "regla:epa-edad-v2", aplicar = TRUE)
 }
 \arguments{
 \item{aplicar}{escribir en la base (si no, solo devuelve los contrastes)}
 }
 \description{
 Ver cabecera de \code{R/contraste_epa_edad.R}. Escribe \code{coincide} y
-\code{no_coincide} con autor \code{regla:epa-edad-v1} (una propuesta hasta que una
+\code{no_coincide} con autor \code{regla:epa-edad-v2} (una propuesta hasta que una
 persona la verifique).
 }

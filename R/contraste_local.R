@@ -205,6 +205,26 @@
     "lebanon|libano|pakistan|bangladesh|indonesia|filipinas|corea|vietnam|",
     "tailandia|paises|ciudades del mundo|planeta|union europea|ocde|onu")
 
+# Territorio del padrón a partir del ámbito que `contraste_contexto()` dejó
+# heredado («Melilla», «Andalucía», «España»). Devuelve NULL si no se
+# reconoce. 2026-12-07: lo heredado no lo dice la frase, así que solo puede
+# confirmar un «coincide» (ver notas/plan_contraste.md).
+.lo_ter_heredado <- function(amb, P) {
+    if (is.null(amb) || is.na(amb) || !nzchar(amb)) return(NULL)
+    if (amb == "España")
+        return(list(tipo = "pais", nombre = "España",
+            i = seq_along(P$prov), heredado = TRUE))
+    if (amb %in% names(.LO_CCAA))
+        return(list(tipo = "ccaa", nombre = amb,
+            i = which(P$prov %in% .LO_CCAA[[amb]]), heredado = TRUE))
+    q <- match(amb, .LO_PROV$nombre)
+    if (!is.na(q))
+        return(list(tipo = "provincia",
+            nombre = paste("provincia de", .LO_PROV$nombre[q]),
+            i = which(P$prov == .LO_PROV$cod[q]), heredado = TRUE))
+    NULL
+}
+
 #' Contrastar «N habitantes» con el padrón del INE (islas, dos cifras,
 #' homónimos, provincias, comunidades, España y lugar del acto)
 #' @export
@@ -242,6 +262,15 @@ contraste_padron_ampliado <- function(con, autor = "regla:padron-v5") {
     sumar <- function(i, y) sum(P$V[i, y], na.rm = TRUE)
     n <- c(coincide = 0L, no_coincide = 0L, sin_regla = 0L)
     motivo <- list()
+    # ámbito heredado del contexto (R/contraste_contexto.R): solo el que no
+    # dice la propia frase, que esa ya la lee el código de abajo
+    CTX <- tryCatch({
+        z <- DBI::dbGetQuery(con, paste0(
+            "SELECT afirmacion_id, ambito FROM afirmacion_resolucion ",
+            "WHERE ambito IS NOT NULL AND ambito_origen IN ",
+            "('vecina', 'pieza')"))
+        stats::setNames(z$ambito, z$afirmacion_id)
+    }, error = function(e) character(0))
     for (k in seq_len(nrow(a))) {
         x <- a$literal[k]
         xl <- tolower(x)
@@ -398,13 +427,30 @@ contraste_padron_ampliado <- function(con, autor = "regla:padron-v5") {
                         i = ii)
             }
         }
+        if (is.null(ter) && !is.na(CTX[a$id[k]]))
+            ter <- .lo_ter_heredado(unname(CTX[a$id[k]]), P)
         if (is.null(ter)) {
             sr("sin territorio")
             next
         }
+        heredado <- isTRUE(ter$heredado)
+        if (heredado) inf <- TRUE
         # territorio grande: el nombre, justo antes de la cifra y en la misma
         # frase, y sin umbral («menos de», «apenas»)
-        if (ter$tipo %in% c("pais", "ccaa", "provincia")) {
+        # con el territorio heredado no se puede pedir que el nombre esté
+        # pegado a la cifra (la frase no lo dice), pero sí todo lo demás: la
+        # frase tiene que afirmar una igualdad, no un umbral. Sin esto,
+        # «más de 9.000 personas han llegado a la islita, que apenas tiene
+        # 12.000 habitantes» se daba por buena contra la población de
+        # Canarias entera (2026-12-07).
+        if (heredado && (tolerancia_relacion(xl) != "=" ||
+                grepl(paste0("\\b(apenas|no llega|menos|hasta|dos de cada|",
+                    "municipios?|pueblos?|islita|isla|comarca|barrio|",
+                    "distrito|pedan[íi]a)\\b"), xl, perl = TRUE))) {
+            sr("territorio del contexto y la frase no afirma una igualdad")
+            next
+        }
+        if (!heredado && ter$tipo %in% c("pais", "ccaa", "provincia")) {
             rxn <- switch(ter$tipo,
                 pais = "espana|pais",
                 ccaa = paste0(.lo_norm(ter$nombre), "|",
@@ -466,8 +512,12 @@ contraste_padron_ampliado <- function(con, autor = "regla:padron-v5") {
             sr("valor")
             next
         }
-        cmp <- tolerancia_comparar(v, o, x)
+        cmp <- tolerancia_comparar(v, o, x, figs[[1]]$pos)
         ok <- cmp$ok
+        if (!ok && heredado) {
+            sr("territorio del contexto y la cifra no cuadra")
+            next
+        }
         if (!ok) {
             n[["no_coincide"]] <- n[["no_coincide"]] + 1L
             .CD$log <- rbind(.CD$log,
@@ -481,7 +531,9 @@ contraste_padron_ampliado <- function(con, autor = "regla:padron-v5") {
                 "de %s) da %s (%s). Criterio: %s."),
             format(v, big.mark = ".", decimal.mark = ",", scientific = FALSE),
             ter$nombre,
-            if (isTRUE(ter$lugar)) " (lugar del acto, por defecto)" else "",
+            if (isTRUE(ter$lugar)) " (lugar del acto, por defecto)"
+            else if (heredado) " (según el contexto; la frase no lo dice)"
+            else "",
             ult,
             format(o, big.mark = ".", decimal.mark = ",", scientific = FALSE),
             if (ter$tipo ==
@@ -495,6 +547,12 @@ contraste_padron_ampliado <- function(con, autor = "regla:padron-v5") {
             ok) "coincide" else "no_coincide"]] + 1L
     }
     .CD$sin <- do.call(rbind, motivo)
+    # por qué queda pendiente cada frase, a `contraste_descarte`
+    # (2026-12-05; R/contraste_guardas.R). En modo seco no se escribe.
+    if (length(motivo) && !isTRUE(getOption("realidad.cd_seco", FALSE)))
+        tryCatch(contraste_descarte_escribir(con, autor, .CD$sin[, 1],
+            .CD$sin[, 2]), error = function(e)
+            message("Descartes del padrón: ", conditionMessage(e)))
     .ci_cerrar(con, autor, "padron-ampliado", p, a, sh)
     message(sprintf(paste0("Padrón ampliado: %d frases con «habitantes» · %d ",
         "coinciden · %d no coinciden · %d sin regla"), nrow(a), n[["coincide"]],
@@ -756,7 +814,7 @@ contraste_afiliacion_provincia <- function(con,
             sr()
             next
         }
-        cmp <- tolerancia_comparar(v, o, x)
+        cmp <- tolerancia_comparar(v, o, x, figs[[1]]$pos)
         hab <- sum(P$V[P$prov %in% ter$provs, as.character(P$anio)],
             na.rm = TRUE)
         nota <- sprintf(

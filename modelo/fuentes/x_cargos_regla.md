@@ -15,8 +15,9 @@ Qué cuentas de X se leen por API para dar declaraciones propias a AHORA.
 4. **Qué se pide:** originales y citas (sin retuits ni respuestas), con
    `start_time` desde la última publicación guardada del canal; la primera
    vez, los últimos 3 días como mucho.
-5. **Gasto:** subtope propio de 12 USD al mes de facturación (desde el día
+5. **Gasto:** subtope propio de 3 USD al mes de facturación (desde el día
    15), anotado en `fuentes/REDES/x/cargos_gasto.csv`; se para antes de
-   superarlo y antes de superar el tope global de 22 USD de `R/x_api.R`.
+   superarlo y antes de superar el tope global de 5 USD de `R/x_api.R`
+   (2026-12-05, usuario; antes 12 y 22).
 6. **Autoría:** lo guarda `regla:x-cargos-v1`; las publicaciones son texto
    literal de la cuenta, archivado con sha256 en `fuentes/REDES/x/`.

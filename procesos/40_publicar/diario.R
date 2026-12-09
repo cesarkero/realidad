@@ -211,8 +211,9 @@ medios_descubrir_api(con, desde = format(Sys.Date() - 3), presupuesto = 600,
 medios_descubrir_api(con, desde = "2023-08-17", presupuesto = 2500,
     historico = TRUE, dir = file.path(DIR_RAW, "MEDIOS", "listados_api"),
     claves = claves, reglas = reglas)
-# X de cargos (2026-12-01, usuario: «gratis + 20 cuentas de X», reparto de los
-# 22 USD: ~12 cargos, ~10 SOCIAL-LAB): antes que SOCIAL-LAB, con subtope propio
+# X de cargos (2026-12-01, usuario: «gratis + 20 cuentas de X»; reparto de los
+# 5 USD desde el 2026-12-05: ~3 cargos, ~2 SOCIAL-LAB, antes 12 y 10 de 22):
+# antes que SOCIAL-LAB, con subtope propio
 # (procesos/10_recoger/x_cargos.R, modelo/fuentes/x_cargos.csv)
 tryCatch({
     source(file.path("procesos", "10_recoger", "x_cargos.R"))

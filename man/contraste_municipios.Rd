@@ -4,7 +4,7 @@
 \alias{contraste_municipios}
 \title{Contrastar «un pueblo de N habitantes» con el padrón municipal del INE}
 \usage{
-contraste_municipios(con, autor = "regla:padron-v4")
+contraste_municipios(con, autor = "regla:padron-v6")
 }
 \description{
 Descarga y archiva la tabla 29005 del INE (cifras oficiales del padrón por

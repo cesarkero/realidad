@@ -481,11 +481,27 @@ acervo_registrar <- function(con, organismo, url, titulo, serie = NA,
         e <- tolower(sub("^.*\\.([A-Za-z0-9]{2,5})(\\?.*)?$", "\\1", url))
         if (nchar(e) <= 5 && e != tolower(url)) e else "bin" }
     ruta <- file.path(d, paste0(digest::digest(url, algo = "md5"), ".", ext))
-    if (!file.exists(ruta))
-        httr2::request(url) |>
-        httr2::req_user_agent(.UA_PROYECTO) |>
-        httr2::req_timeout(300) |> httr2::req_retry(max_tries = 3) |>
-        httr2::req_perform(path = ruta)
+    # Descarga atómica (2026-12-05): si la petición falla a media descarga
+    # (el 5-12 el INE dio error de certificado), httr2 deja el archivo
+    # creado y vacío; la llamada siguiente veía `file.exists()`, no volvía a
+    # descargar y archivaba un documento de 0 bytes como si fuera bueno.
+    # Ahora se baja a un «.parte» y solo se mueve al sitio si trae bytes.
+    if (!file.exists(ruta) || file.size(ruta) == 0) {
+        if (file.exists(ruta)) unlink(ruta)
+        parte <- paste0(ruta, ".parte")
+        on.exit(if (file.exists(parte)) unlink(parte), add = TRUE)
+        # req_ca(): almacén del sistema más los intermedios que algunos
+        # servidores oficiales no envían (R/certificados.R; el INE, sin ir
+        # más lejos). La verificación sigue activa.
+        req_ca(url) |>
+            httr2::req_user_agent(.UA_PROYECTO) |>
+            httr2::req_timeout(300) |> httr2::req_retry(max_tries = 3) |>
+            httr2::req_perform(path = parte)
+        if (!file.exists(parte) || file.size(parte) == 0)
+            stop("Acervo: la descarga de ", url, " no trajo nada; no se ",
+                "archiva nada.")
+        file.rename(parte, ruta)
+    }
     sha <- digest::digest(file = ruta, algo = "sha256")
     fu <- fuente_por_url(con, url)
     if (is.na(fu))

@@ -147,7 +147,7 @@ contraste_sisle <- function(con, autor = "regla:sisle-v1") {
         pe <- gregexpr(.SISLE_ESP, x, ignore.case = TRUE, perl = TRUE)[[1]]
         if (!any(abs(pe - pos) <= 70)) next
         ctx <- substr(x, max(1, pos - 30), pos + nchar(m[1]))
-        cmp <- tolerancia_comparar(v, ofi, ctx)
+        cmp <- tolerancia_comparar(v, ofi, ctx, tolerancia_pos(ctx, v))
         nac <- grepl(paste0("Espa[ñn]a|nuestro pa[ií]s|\\bSNS\\b|Sistema ",
             "Nacional|nacional|espa[ñn]oles"), x, perl = TRUE)
         # «más de N» con N muy por debajo del oficial no dice nada

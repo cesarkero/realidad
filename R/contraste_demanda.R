@@ -201,6 +201,17 @@ contraste_alquiler <- function(con, autor = "regla:ine-ipva-v1") {
     .cd_reset(con, autor)
     c1 <- .cd_cand(con, "alquiler")
     n <- c(coincide = 0L, no_coincide = 0L, sin_regla = 0L, ctx = 0L)
+    motivos <- list()
+    # año heredado de una frase vecina (R/contraste_contexto.R). No se usa el
+    # de la emisión: demasiado flojo para una serie anual. Esta regla solo
+    # escribe «coincide», así que un año mal heredado no publica nada falso.
+    CTXA <- tryCatch({
+        z <- DBI::dbGetQuery(con, paste0(
+            "SELECT afirmacion_id, periodo FROM afirmacion_resolucion ",
+            "WHERE periodo_origen = 'vecina' AND periodo GLOB ",
+            "'[12][0-9][0-9][0-9]'"))
+        stats::setNames(as.integer(z$periodo), z$afirmacion_id)
+    }, error = function(e) integer(0))
     for (k in seq_len(nrow(c1))) {
         x <- c1$literal[k]
         xl <- tolower(x)
@@ -210,24 +221,48 @@ contraste_alquiler <- function(con, autor = "regla:ine-ipva-v1") {
         p <- .cd_pcts(xl)
         y <- .cd_anios(xl, em)
         if (!length(y)) y <- .cd_anios(tx, em)
-        if (length(p) != 1 || length(y) != 1 || .cd_fut(xl) ||
-                grepl(.CD_CIUDAD, tx, perl = TRUE) ||
-                grepl(.MACRO_OTRO, tx, perl = TRUE) ||
-                !grepl("alquiler", tx) ||
-                grepl(
-                    paste0("salari|sueldo|inflaci|ipc\\b|hipotec|compra|",
-                        "precio del (m|metro)|euros|desde (el )?(19|20)\\d\\d|",
-                        "desde que|acumulad|en los [úu]ltimos|en (dos|tres|",
-                        "cuatro|cinco|seis|siete|\\d+) a[ñn]os|durante ",
-                        "a[ñn]os|legislatura"), xl, perl = TRUE)) { sr()
-            next }
+        y_ctx <- FALSE
+        if (!length(y) && !is.na(CTXA[c1$id[k]])) {
+            y <- unname(CTXA[c1$id[k]]); y_ctx <- TRUE
+        }
+        otro <- paste0("salari|sueldo|inflaci|ipc\\b|hipotec|compra|",
+            "precio del (m|metro)|euros|desde (el )?(19|20)\\d\\d|",
+            "desde que|acumulad|en los [úu]ltimos|en (dos|tres|",
+            "cuatro|cinco|seis|siete|\\d+) a[ñn]os|durante ",
+            "a[ñn]os|legislatura")
         neg <- grepl(.CD_NEG, xl, perl = TRUE)
         pos <- grepl(.CD_POS, xl, perl = TRUE)
-        if (neg == pos) { sr()
-            next }
         obs <- v$valor[v$anyo == y[1]]
-        if (!length(obs) || is.na(obs)) { sr()
-            next }
+        m <- guardas_motivo(list(
+            "sin porcentaje" = function() length(p) == 0,
+            "varios porcentajes" = function() length(p) > 1,
+            "sin un año claro" = function() length(y) != 1,
+            "previsión o futuro" = function() .cd_fut(xl),
+            "una ciudad o barrio, no España" = function()
+                grepl(.CD_CIUDAD, tx, perl = TRUE),
+            "otro país" = function() grepl(.MACRO_OTRO, tx, perl = TRUE),
+            "no habla de alquiler" = function() !grepl("alquiler", tx),
+            # qué magnitud dice la frase, según el catálogo de series de
+            # vivienda (R/vivienda_magnitud.R): el IPVA mide la renta del
+            # alquiler, así que una frase de oferta, de tasación o de
+            # compraventas no se compara con él (2026-12-08)
+            "no es la magnitud que mide el IPVA" = function() {
+                mg <- vivienda_magnitud(tx)
+                length(mg) &&
+                    (any(c("oferta", "tasacion", "transaccion",
+                        "hipoteca") %in% mg) ||
+                        !any(c("alquiler", "precio") %in% mg))
+            },
+            "habla de otra cosa (salarios, IPC, compra…)" = function()
+                grepl(otro, xl, perl = TRUE),
+            "no se sabe si sube o baja" = function() neg == pos,
+            "el INE no publica ese año" = function()
+                !length(obs) || is.na(obs)))
+        if (!is.na(m)) {
+            motivos[[c1$id[k]]] <- m
+            n[["sin_regla"]] <- n[["sin_regla"]] + 1L
+            next
+        }
         p1 <- p[[1]]
         pv <- p1
         pv$v <- if (neg) -p1$v else p1$v
@@ -237,7 +272,9 @@ contraste_alquiler <- function(con, autor = "regla:ine-ipva-v1") {
                 "variación anual: %s %%. Tolerancia ±%s puntos.%s"),
             p1$cif, if (neg) "bajada" else "subida", y[1], .cd_es(obs, 1),
             if (p1$dec) "0,1" else "0,5",
-            if (c1$via_ctx[k]) " Tema tomado de la frase vecina." else "")
+            paste0(if (c1$via_ctx[k]) " Tema tomado de la frase vecina."
+                else "", if (y_ctx)
+                " Año tomado del contexto; la frase no lo dice." else ""))
         r <- .cd_w(con, c1$id[k], if (ok) "coincide" else "no_coincide", s$doc,
             nota, autor, "ine-ipva", x, c1$via_ctx[k])
         n[[if (
@@ -251,6 +288,10 @@ contraste_alquiler <- function(con, autor = "regla:ine-ipva-v1") {
                 "contexto) · %d no coinciden (no escritas) · %d sin regla"),
             nrow(c1), n[["coincide"]], n[["ctx"]], n[["no_coincide"]],
             n[["sin_regla"]]))
+    if (length(motivos))
+        tryCatch(contraste_descarte_escribir(con, autor, names(motivos),
+            unlist(motivos)), error = function(e)
+            message("Descartes de alquiler: ", conditionMessage(e)))
     invisible(n)
 }
 

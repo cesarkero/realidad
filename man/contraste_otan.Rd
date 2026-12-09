@@ -4,7 +4,7 @@
 \alias{contraste_otan}
 \title{Gasto en defensa en \% del PIB frente a la OTAN}
 \usage{
-contraste_otan(con, autor = "regla:otan-defensa-v1")
+contraste_otan(con, autor = "regla:otan-defensa-v2")
 }
 \description{
 Gasto en defensa en \% del PIB frente a la OTAN

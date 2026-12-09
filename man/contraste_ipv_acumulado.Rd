@@ -4,7 +4,7 @@
 \alias{contraste_ipv_acumulado}
 \title{Contrastar «la vivienda ha subido un X \%» y «el alquiler un Y \%» con el INE}
 \usage{
-contraste_ipv_acumulado(con, autor = "regla:ipv-acumulado-v1", aplicar = TRUE)
+contraste_ipv_acumulado(con, autor = "regla:ipv-acumulado-v2", aplicar = TRUE)
 }
 \arguments{
 \item{aplicar}{escribir en la base (si no, solo devuelve los contrastes)}

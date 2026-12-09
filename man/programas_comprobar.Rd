@@ -4,7 +4,7 @@
 \alias{programas_comprobar}
 \title{Comprobar las promesas de los programas de los partidos que gobernaron}
 \usage{
-programas_comprobar(con, hoy = format(Sys.Date()), extra = TRUE)
+programas_comprobar(con, hoy = format(Sys.Date()), extra = TRUE, solo = NULL)
 }
 \description{
 Solo leyes, reales decretos y presupuestos con nombre reconocible, con las

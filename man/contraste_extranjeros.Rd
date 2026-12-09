@@ -4,7 +4,7 @@
 \alias{contraste_extranjeros}
 \title{Contrastar la población extranjera con la ECP del INE}
 \usage{
-contraste_extranjeros(con, autor = "regla:ine-ecp-extranjeros-v1")
+contraste_extranjeros(con, autor = "regla:ine-ecp-extranjeros-v3")
 }
 \description{
 «N millones de extranjeros / inmigrantes / nacidos en el extranjero» y «los

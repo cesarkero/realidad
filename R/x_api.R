@@ -4,8 +4,8 @@
 # Clave: X_BEARER_TOKEN en el .env de la carpeta privada (nunca se lee ni se
 # imprime). X cobra por lectura, así que antes de CADA llamada se suma lo
 # gastado en el mes de facturación (se reinicia el día 15) y se para si se
-# pasaría del tope (X_GASTO_MAX_MES en .env, como mucho 20 USD; ver
-# notas/plan_botlab.md). El coste de cada llamada es una estimación con las
+# pasaría del tope (X_GASTO_MAX_MES en la carpeta privada, como mucho 5 USD;
+# ver notas/plan_botlab.md). El coste de cada llamada es una estimación con las
 # tarifas de la tabla .X_TARIFA y se guarda en consulta_api junto al JSON bruto
 # (gz, sha256).
 #
@@ -45,11 +45,11 @@ x_gasto_mes <- function(con) {
                     params = list(.x_mes()))$u
 }
 
-# Tope mensual de X: 22 USD. X_GASTO_MAX_MES
-# solo puede bajarlo.
+# Tope mensual de X: 5 USD (2026-12-05, usuario; antes 22).
+# X_GASTO_MAX_MES solo puede bajarlo.
 .x_tope <- function() {
-    t <- suppressWarnings(as.numeric(Sys.getenv("X_GASTO_MAX_MES", "22")))
-    min(if (is.na(t)) 22 else t, 22)
+    t <- suppressWarnings(as.numeric(Sys.getenv("X_GASTO_MAX_MES", "5")))
+    min(if (is.na(t)) 5 else t, 5)
 }
 
 # Una llamada: comprueba el tope con el coste máximo posible, archiva el JSON

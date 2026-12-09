@@ -272,14 +272,15 @@ contraste_ipv_acumulado <- function(con, autor = "regla:ipv-acumulado-v2",
                 )))
                 cand$dif <- abs(cand$o - z$v)
                 m <- cand[which.min(cand$dif), ]
-                cmp <- tolerancia_comparar(z$v, m$o, x)
+                cmp <- tolerancia_comparar(z$v, m$o, x, tolerancia_pos(x, z$v))
                 if (is.null(per) && !cmp$ok) {
                     # sin periodo: si otra base cualquiera cuadra, no se sabe
                     todas <- vapply(qn[qn >= .ia_qi("2015T1") & qn < fin_q],
                         function(q) 100 * (idx[[.ia_q_txt(fin_q)]] /
                             idx[[.ia_q_txt(q)]] - 1), 0)
                     if (any(vapply(todas, function(o)
-                        tolerancia_comparar(z$v, o, x)$ok, NA))) {
+                        tolerancia_comparar(z$v, o, x,
+                            tolerancia_pos(x, z$v))$ok, NA))) {
                         completo <- FALSE
                         break
                     }
@@ -356,12 +357,13 @@ contraste_ipv_acumulado <- function(con, autor = "regla:ipv-acumulado-v2",
                 o <- vapply(yb, function(y) 100 * (
                     ia[[as.character(Y)]] / ia[[as.character(y)]] - 1), 0)
                 j <- which.min(abs(o - z$v))
-                cmp <- tolerancia_comparar(z$v, o[j], x)
+                cmp <- tolerancia_comparar(z$v, o[j], x, tolerancia_pos(x, z$v))
                 if (is.null(per) && !cmp$ok) {
                     ot <- vapply(yn[yn >= 2015 & yn < Y], function(y) 100 * (
                         ia[[as.character(Y)]] / ia[[as.character(y)]] - 1), 0)
                     if (any(vapply(ot, function(q)
-                        tolerancia_comparar(z$v, q, x)$ok, NA))) {
+                        tolerancia_comparar(z$v, q, x,
+                            tolerancia_pos(x, z$v))$ok, NA))) {
                         completo <- FALSE
                         break
                     }

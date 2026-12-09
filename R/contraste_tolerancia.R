@@ -30,11 +30,47 @@ cifra_redonda <- function(v) {
 }
 
 #' Relación que dice la frase: «>» (más de), «<» (menos de) o «=»
+#'
+#' Con `pos` (dónde empieza la cifra que se contrasta) solo se miran los
+#' `ventana` caracteres de delante: el modificador va pegado a su cifra
+#' («más de 9.000 personas»). Sin `pos` se mira la frase entera, como antes.
+#' Importa: «Más de 9.000 personas han llegado a la islita, que apenas tiene
+#' 12.000 habitantes» no es un «más de» sobre los 12.000, y tomarlo por tal
+#' daba por buena esa cifra contra la población de Canarias entera
+#' (2026-12-07, visto al heredar el territorio del contexto).
 #' @export
-tolerancia_relacion <- function(texto) {
+tolerancia_relacion <- function(texto, pos = NA, ventana = 40) {
     t <- tolower(texto)
+    if (!is.na(pos) && pos > 1)
+        t <- substr(t, max(1, pos - ventana), pos + 10)
     if (grepl(.TOL_MENOS, t, perl = TRUE)) "<" else if (grepl(.TOL_MAS, t,
         perl = TRUE)) ">" else "="
+}
+
+#' Dónde está una cifra dentro de la frase
+#'
+#' Para poder mirar «más de» / «menos de» solo junto a la cifra que se
+#' contrasta. Prueba las formas en que suele estar escrita (1234, 1.234,
+#' 1234,5, «1,2 millones»). Devuelve NA si no la encuentra: entonces
+#' `tolerancia_relacion()` mira la frase entera, como siempre.
+#' @export
+tolerancia_pos <- function(texto, v) {
+    if (is.na(v) || !nzchar(texto %||% "")) return(NA_integer_)
+    formas <- unique(c(
+        format(v, scientific = FALSE, trim = TRUE),
+        format(v, big.mark = ".", decimal.mark = ",", scientific = FALSE,
+            trim = TRUE),
+        sub("\\.", ",", format(v, scientific = FALSE, trim = TRUE)),
+        if (v >= 1e6 && v %% 1e5 == 0)
+            sub("\\.", ",", format(v / 1e6, scientific = FALSE,
+                trim = TRUE)),
+        if (v >= 1000 && v %% 100 == 0)
+            format(v / 1000, scientific = FALSE, trim = TRUE)))
+    for (f in formas[nzchar(formas)]) {
+        p <- regexpr(f, texto, fixed = TRUE)
+        if (p[1] > 0) return(as.integer(p[1]))
+    }
+    NA_integer_
 }
 
 #' Tolerancia relativa del criterio común (0,05 / 0,10 con aproximativo)
@@ -46,8 +82,8 @@ tolerancia_rel <- function(v,
 #' Aplica el criterio: devuelve list(ok, tol, rel, motivo)
 #' @param v cifra dicha; oficial valor oficial; texto la frase
 #' @export
-tolerancia_comparar <- function(v, oficial, texto = "") {
-    rel <- tolerancia_relacion(texto)
+tolerancia_comparar <- function(v, oficial, texto = "", pos = NA) {
+    rel <- tolerancia_relacion(texto, pos)
     tol <- tolerancia_rel(v, texto)
     motivo <- if (rel == ">") "«más de»: desigualdad" else if (rel ==
             "<") "«menos de»: desigualdad" else

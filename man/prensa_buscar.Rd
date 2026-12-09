@@ -5,11 +5,19 @@
 \title{Busca noticias en GDELT DOC 2.0 (índice abierto) y se queda con los medios de
 la lista}
 \usage{
-prensa_buscar(consulta, desde, hasta, medios = prensa_medios(), pausa = 6)
+prensa_buscar(
+  consulta,
+  desde,
+  hasta,
+  medios = prensa_medios(),
+  pausa = 6,
+  intentos = 3,
+  espera = 30
+)
 }
 \value{
 data.frame url, titulo, dominio, fecha, medio, grupo (o NULL si GDELT
-no responde)
+limita o no responde; data.frame vacío = 0 resultados)
 }
 \description{
 Busca noticias en GDELT DOC 2.0 (índice abierto) y se queda con los medios de

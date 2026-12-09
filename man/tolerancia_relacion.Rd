@@ -4,8 +4,14 @@
 \alias{tolerancia_relacion}
 \title{Relación que dice la frase: «>» (más de), «<» (menos de) o «=»}
 \usage{
-tolerancia_relacion(texto)
+tolerancia_relacion(texto, pos = NA, ventana = 40)
 }
 \description{
-Relación que dice la frase: «>» (más de), «<» (menos de) o «=»
+Con \code{pos} (dónde empieza la cifra que se contrasta) solo se miran los
+\code{ventana} caracteres de delante: el modificador va pegado a su cifra
+(«más de 9.000 personas»). Sin \code{pos} se mira la frase entera, como antes.
+Importa: «Más de 9.000 personas han llegado a la islita, que apenas tiene
+12.000 habitantes» no es un «más de» sobre los 12.000, y tomarlo por tal
+daba por buena esa cifra contra la población de Canarias entera
+(2026-12-07, visto al heredar el territorio del contexto).
 }

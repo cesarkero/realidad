@@ -26,7 +26,7 @@ permisos 600): una fila por cuenta de \code{perfil_red} con red, id_red,
 usuario, seudonimo, publica (1 = relevancia pública: sale con su
 nombre), motivo_publica, excluida (1 = no sale en la web) y
 motivo_exclusion. Lo leen R/botlab.R (\code{botlab_exportar_perfiles()}),
-R/x_api.R (\code{x_exportar_perfiles()}) y
+R/x_api.R y
 procesos/30_analizar/botlab_menciones.py. Solo lee la base y los
 extractos locales; sin red.
 }

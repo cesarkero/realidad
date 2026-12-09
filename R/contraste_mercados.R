@@ -24,7 +24,7 @@
 .MK_NUM <- "(\\d{1,3}(?:\\.\\d{3})+|\\d+(?:,\\d+)?)"
 .MK_FUT <- paste0(
     "(previs|prev[ée]|prevemos|estim|proyec|augura|calcula|pron[óo]stic|",
-    "podr[áa]|podr[íi]a|ser[áa]n?\\b|subir[áa]|bajar[áa]|llegar[áa]|esperamos|",
+    "podr[áa]|podr[íi]a|ser[áa]n?(?!\\p{L})|subir[áa]|bajar[áa]|llegar[áa]|esperamos|",
     "se ",
     "espera|escenario|objetivo|probablemente|todo ",
     "el invierno|si sigue|si contin|hipot[ée]tic|habr[áa])"

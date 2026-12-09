@@ -37,7 +37,7 @@
     "corrientes|tur[íi]stic|turismo|sector|comercio|sal[aá]rios?|costes?|",
     "d[ée]ficit|deuda|inflaci)")
 .MACRO_FUTURO <- paste0("(previs|prev[ée]|prevemos|estim|proyec|augura|",
-    "calcula|pron[óo]stic|podr[áa]|podr[íi]a|ser[áa]n?\\b|crecer[áa]|",
+    "calcula|pron[óo]stic|podr[áa]|podr[íi]a|ser[áa]n?(?!\\p{L})|crecer[áa]|",
     "subir[áa]|caer[áa]|apenas crecer|este a[ñn]o|el a[ñn]o que viene|",
     "pr[óo]ximo|objetivo|esperamos|espera|a finales de|escenario|en lo que ",
     "va|desde|entre 20|acumulad|en estos|[úu]ltimos a[ñn]os|d[ée]cada|ritmo)")
@@ -97,22 +97,67 @@ contraste_crecimiento <- function(con,
     fin_q <- function(p) as.Date(paste0(substr(p, 1, 4), "-",
         c(Q1 = "03-31", Q2 = "06-30", Q3 = "09-30",
             Q4 = "12-31")[substr(p, 6, 7)]))
+    motivos <- list()
+    # ámbito heredado del contexto: «España» sin que la frase lo diga
+    # (R/contraste_contexto.R). Solo sirve para confirmar.
+    CTX <- tryCatch({
+        z <- DBI::dbGetQuery(con, paste0(
+            "SELECT afirmacion_id FROM afirmacion_resolucion ",
+            "WHERE ambito = 'España' AND ambito_origen IN ",
+            "('vecina', 'pieza', 'indicador')"))
+        z$afirmacion_id
+    }, error = function(e) character(0))
     for (k in seq_len(nrow(c1))) {
         x <- c1$literal[k]
         xl <- tolower(x)
         em <- as.Date(c1$emision[k])
-        sr <- function() n[["sin_regla"]] <<- n[["sin_regla"]] + 1L
+        sr <- function(m = NA_character_) {
+            n[["sin_regla"]] <<- n[["sin_regla"]] + 1L
+            if (!is.na(m)) motivos[[a$id_k]] <<- m
+        }
         pc <- .macro_pct(xl)
-        if (length(pc) != 1 ||
-            !grepl(paste0("\\b(crec|creci|sub[ií]|sube|suben|aument|cay|",
-                "retroc|contrac|descend|se redujo|baj)"), xl, perl = TRUE) ||
-            !grepl(paste0("(\\bpib\\b|producto interior bruto)[^.]{0,60}\\b(",
-                "crec|creci|sub[ií]|sube|aument|cay|retroc|contrac|descend|",
-                "baj)"), xl, perl = TRUE) ||
-            grepl(.MACRO_OTRO, xl, perl = TRUE) ||
-            grepl(.MACRO_FUTURO, xl, perl = TRUE) ||
-            !grepl(.MACRO_ESPANA, xl, perl = TRUE)) {
-            sr()
+        # con varios porcentajes, el que habla del PIB (2026-12-08; antes se
+        # descartaba la frase entera: 604 de 2.360)
+        pcs <- pc
+        if (length(pc) > 1) {
+            j <- cifra_del_tema(xl, pc, "\\bpib\\b|producto interior bruto",
+                "\\d+(?:,\\d+)?\\s*(?:%|por ciento)")
+            if (!is.na(j)) pc <- pc[j]
+        }
+        # Aquí NO se relaja el verbo (2026-12-08): «el 2 % del PIB» es un
+        # peso —gasto en defensa, deuda…—, no un crecimiento, y sin verbo
+        # entraban como si lo fueran. Se probó y se revirtió: dio 8 falsos
+        # de 13. Ver notas/plan_contraste.md.
+        laxa <- FALSE
+        # guardas con nombre (R/contraste_guardas.R): misma lógica de antes,
+        # pero diciendo cuál corta (2026-12-08)
+        var <- paste0("crec|creci|sub[ií]|sube|suben|aument|cay|",
+            "retroc|contrac|descend|se redujo|baj")
+        m <- guardas_motivo(list(
+            "sin porcentaje" = function() length(pc) == 0,
+            "varios porcentajes sin uno claro" = function() length(pc) > 1,
+            "sin verbo de variación" = function()
+                !grepl(paste0("\\b(crec|creci|sub[ií]|sube|suben|aument|",
+                    "cay|retroc|contrac|descend|se redujo|baj)"), xl,
+                    perl = TRUE),
+            "«del PIB» es un peso, no un crecimiento" = function()
+                grepl(paste0("(%|por ciento)\\s*(del|de)\\s*(pib|producto ",
+                    "interior bruto)"), xl, perl = TRUE),
+            "el verbo no va con «PIB»" = function()
+                !laxa && !grepl(paste0("(\\bpib\\b|producto interior bruto)",
+                    "[^.]{0,60}\\b(", var, ")"), xl, perl = TRUE),
+            "sin «PIB» en la frase" = function()
+                !grepl("\\bpib\\b|producto interior bruto", xl,
+                    perl = TRUE),
+            "otro país" = function() grepl(.MACRO_OTRO, xl, perl = TRUE),
+            "previsión o futuro" = function()
+                grepl(.MACRO_FUTURO, xl, perl = TRUE),
+            "no es de España" = function()
+                !grepl(.MACRO_ESPANA, xl, perl = TRUE) &&
+                    !(c1$id[k] %in% CTX)))
+        if (!is.na(m)) {
+            motivos[[c1$id[k]]] <- m
+            n[["sin_regla"]] <- n[["sin_regla"]] + 1L
             next
         }
         cifra <- sub("\\s*(%|por ciento).*$", "", pc)
@@ -180,6 +225,13 @@ contraste_crecimiento <- function(con,
         tol <- if (ap) 1 else if (dec) 0.15 else 0.5
         ok <- abs(o - v) <= tol + 1e-9
         estado <- if (ok) "coincide" else "no_coincide"
+        # sin verbo de variación o con varios porcentajes, un «no coincide»
+        # no es fiable: la frase puede no estar hablando de eso
+        amb_ctx <- !grepl(.MACRO_ESPANA, xl, perl = TRUE)
+        if (estado == "no_coincide" && (laxa || amb_ctx || length(pcs) > 1)) {
+            motivos[[c1$id[k]]] <- "sin verbo claro y no cuadra"
+            n[["sin_regla"]] <- n[["sin_regla"]] + 1L; next
+        }
         .mk_contrastar(con, c1$id[k], estado, doc,
             sprintf(paste0("Dice %s %% (%s). Eurostat (España): %s %%. ",
                 "Tolerancia ±%s puntos."), cifra, que, .of_es(o),
@@ -191,6 +243,10 @@ contraste_crecimiento <- function(con,
     message(sprintf(paste0("Crecimiento del PIB (Eurostat): %d frases con ",
         "PIB · %d coinciden · %d no coinciden · %d sin regla"), nrow(c1),
         n[["coincide"]], n[["no_coincide"]], n[["sin_regla"]]))
+    if (length(motivos))
+        tryCatch(contraste_descarte_escribir(con, autor, names(motivos),
+            unlist(motivos)), error = function(e)
+            message("Descartes del PIB: ", conditionMessage(e)))
     invisible(n)
 }
 

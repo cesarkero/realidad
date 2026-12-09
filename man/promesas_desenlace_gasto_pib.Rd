@@ -16,6 +16,6 @@ Conectores del agente contraste (R/contraste_cifras2.R):
 cifra, un solo tema y la meta al final del periodo de gobierno (o el año que
 dice la frase si cae dentro). «Por encima / hasta / alcanzar» exige llegar a
 la cifra; con tolerancia de 0,05 puntos. Sin dato publicado de ese año: en
-plazo. Plazos más allá del Gobierno («en dos legislaturas», 2030): sin
-desenlace (\code{regla:promesa-gasto-pib-v1}).
+plazo si el periodo sigue abierto; vencida si ya cerró (v2, 2026-12-01). Plazos más allá del Gobierno («en dos legislaturas», 2030): sin
+desenlace (\code{regla:promesa-gasto-pib-v2}).
 }

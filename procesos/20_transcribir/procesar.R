@@ -266,6 +266,13 @@ for (k in seq_len(min(nrow(cola), max_piezas))) {
         ),
         error = function(e) {
             message(i, ": ", conditionMessage(e))
+            # tras COLA_MAX_FALLOS fallos seguidos, la pieza sale de la cola
+            # (2026-12-02; R/cola_fallidas.R)
+            if (!startsWith(conditionMessage(e), "BLOQUEO_YT")) tryCatch(
+                if (cola_fallo(con, i, conditionMessage(e)))
+                    message(i, ": marcada como no descargable"),
+                error = function(e2) message("cola_fallo: ", conditionMessage(e2))
+            )
             if (startsWith(conditionMessage(e), "BLOQUEO_YT")) {
                 yt_bloqueado <<- TRUE
                 yt_pausa(bloquear = TRUE)
@@ -274,6 +281,7 @@ for (k in seq_len(min(nrow(cola), max_piezas))) {
             NULL
         }
     )
+    if (!is.null(f)) tryCatch(cola_exito(i), error = function(e) NULL)
     if (!is.na(dom)) assign(dom, Sys.time(), envir = ultimo_dominio)
 }
 

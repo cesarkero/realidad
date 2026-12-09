@@ -4,7 +4,7 @@
 \alias{contraste_smi}
 \title{Contrastar los datos del salario mínimo con los reales decretos del BOE}
 \usage{
-contraste_smi(con, autor = "regla:smi-v2")
+contraste_smi(con, autor = "regla:smi-v3")
 }
 \description{
 Archiva el Real Decreto 126/2026 (SMI 2026: 1.221 euros/mes en 14 pagas) y el

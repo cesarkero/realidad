@@ -315,7 +315,7 @@ contraste_epa_edad <- function(con, autor = "regla:epa-edad-v2",
             next
         }
         o <- unname(ocup[tri] - ocup["2019T4"])
-        cmp <- tolerancia_comparar(v, o, x)
+        cmp <- tolerancia_comparar(v, o, x, tolerancia_pos(x, v))
         estado <- if (cmp$ok) "coincide" else "no_coincide"
         rel <- 100 * (unname(ocup[tri]) / unname(ocup["2019T4"]) - 1)
         nota <- sprintf(

@@ -3,7 +3,7 @@
 # Regla y lista: modelo/fuentes/x_cargos_regla.md y x_cargos.csv. Solo lo
 # nuevo: x_linea_tiempo() de cada cuenta con start_time desde su última
 # publicación guardada (primera vez, 3 días como mucho), sin retuits ni
-# respuestas. Subtope propio (12 USD por mes de facturación) dentro del tope
+# respuestas. Subtope propio (3 USD por mes de facturación) dentro del tope
 # global de R/x_api.R.
 #
 # Por defecto va EN SECO: calcula y muestra el coste previsto sin llamar a X ni
@@ -12,7 +12,7 @@
 #   Rscript procesos/10_recoger/x_cargos.R --real    (con gasto)
 # Desde el diario: source() y x_cargos(con, real = TRUE, dir = ...).
 
-.XC_SUBTOPE <- 12     # USD por mes de facturación
+.XC_SUBTOPE <- 3      # USD/mes de facturación (2026-12-05, usuario; antes 12)
 .XC_MAX_CUENTAS <- 20
 .XC_ORIG_DIA <- 3     # originales por cuenta y día, para estimar
 .XC_PRIMERA_DIAS <- 3

@@ -4,7 +4,7 @@
 \alias{contraste_ranking_pib}
 \title{España «la que más crece» de la UE, frente a Eurostat}
 \usage{
-contraste_ranking_pib(con, autor = "regla:eurostat-ranking-pib-v1")
+contraste_ranking_pib(con, autor = "regla:eurostat-ranking-pib-v2")
 }
 \description{
 España «la que más crece» de la UE, frente a Eurostat

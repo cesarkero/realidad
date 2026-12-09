@@ -10,7 +10,8 @@ x_diario(
   por_dia = 10,
   autores = 0,
   por_autor = 30,
-  dir = "fuentes/REDES/x"
+  dir = "fuentes/REDES/x",
+  n_medios = 2
 )
 }
 \description{

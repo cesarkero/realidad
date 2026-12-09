@@ -107,9 +107,52 @@
 #' previsiones, umbrales («por encima del 3 %»), Banco Central, Bruselas, Fed,
 #' la media europea, alimentación y energía.
 #' @export
-contraste_ipc <- function(con, autor = "regla:ipc-v3") {
+# Con varios porcentajes en la frase, cuál es el del IPC: el que esté más
+# cerca (en caracteres) de «IPC», «inflación» o «índice de precios». Devuelve
+# su posición en `pc`, o NA si no hay ninguna mención o si hay empate entre
+# dos porcentajes distintos (ahí sigue sin saberse cuál es).
+.ipc_pc_cercano <- function(x, pc) {
+    clave <- gregexpr(
+        "\\b(ipc|inflaci[óo]n|[íi]ndice de precios)", x,
+        ignore.case = TRUE, perl = TRUE)[[1]]
+    if (clave[1] == -1) return(NA_integer_)
+    pos <- gregexpr("\\d+(,\\d+)?\\s*(%|por ciento)", x, perl = TRUE)[[1]]
+    if (length(pos) != length(pc)) return(NA_integer_)
+    # el porcentaje del IPC suele ir detrás de la mención («la inflación se
+    # queda en el 3 %»): se mira primero hacia delante y solo si no hay
+    # ninguno detrás se acepta el de antes («un 4,9 % de inflación»)
+    delante <- vapply(pos, function(p) {
+        k <- clave[clave <= p]
+        if (length(k)) p - max(k) else Inf
+    }, 0)
+    d <- if (any(is.finite(delante))) delante else
+        vapply(pos, function(p) min(abs(clave - p)), 0)
+    i <- which(d == min(d))
+    if (length(i) > 1 && length(unique(pc[i])) > 1) return(NA_integer_)
+    i[1]
+}
+
+# Última copia archivada del IPC que no esté vacía: una descarga fallida
+# deja registrado el documento con el archivo a 0 bytes (visto el
+# 2026-12-05, con el INE dando error de certificado).
+.ipc_copia_archivada <- function(con) {
+    d <- DBI::dbGetQuery(con, paste0(
+        "SELECT d.id, f.ruta_archivo FROM acervo_documento d ",
+        "JOIN fuente f ON f.id = d.fuente_id WHERE d.titulo LIKE ",
+        "'IPC: tasa de variación del índice general%' ",
+        "ORDER BY d.creado_en DESC LIMIT 10"))
+    ok <- !is.na(d$ruta_archivo) & file.exists(d$ruta_archivo) &
+        file.size(d$ruta_archivo) > 0
+    if (!any(ok)) stop("No hay ninguna copia archivada del IPC con datos.")
+    d$id[ok][1]
+}
+
+contraste_ipc <- function(con, autor = "regla:ipc-v4", escribir = TRUE) {
     url <- "https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/76134.csv"
-    doc <- acervo_registrar(con, "INE", paste0(url, "#", format(Sys.Date())),
+    # medir sin escribir no descarga nada: usa la última copia archivada
+    # (así se puede probar un cambio de reglas sin pedirle nada al INE)
+    doc <- if (!escribir) .ipc_copia_archivada(con) else
+    acervo_registrar(con, "INE", paste0(url, "#", format(Sys.Date())),
                             sprintf(paste0("IPC: tasa de variación del índice ",
                                            "general nacional (tabla 76134, ",
                                            "descargada el %s)"),
@@ -133,13 +176,15 @@ contraste_ipc <- function(con, autor = "regla:ipc-v3") {
                                                     "Variación mensual"],
                                             t$periodo[t$tipo ==
                                             "Variación mensual"]))
-    # se rehace entero: lo que dejó la pasada anterior de esta regla vuelve a
-    # pendiente
-    DBI::dbExecute(con, "UPDATE afirmacion
-        SET estado = 'pendiente', documento_id = NULL, nota_contraste = NULL,
-            contrastado_por = NULL
-        WHERE contrastado_por = ? AND verificado_por IS NULL",
-        params = list(autor))
+    # se rehace entero: lo que dejó la pasada anterior de esta regla (o de la
+    # versión anterior, que si no quedaría huérfana) vuelve a pendiente
+    if (escribir)
+        DBI::dbExecute(con, "UPDATE afirmacion
+            SET estado = 'pendiente', documento_id = NULL,
+                nota_contraste = NULL, contrastado_por = NULL
+            WHERE contrastado_por IN (?, 'regla:ipc-v3') AND
+                verificado_por IS NULL",
+            params = list(autor))
     a <- DBI::dbGetQuery(con, "
         SELECT a.id, a.literal, a.cifras, substr(COALESCE(p.publicado_en,
                 a.fecha_dicho,
@@ -149,18 +194,32 @@ contraste_ipc <- function(con, autor = "regla:ipc-v3") {
         LEFT JOIN transcripcion tr ON tr.id = substr(a.origen_id, 1,
             instr(a.origen_id, '#') - 1)
         LEFT JOIN pieza p ON p.fuente_id = tr.fuente_id
-        WHERE g.indicador = 'IPC e inflación' AND a.estado = 'pendiente' AND
-            a.contrastado_por IS NULL")
+        WHERE g.indicador = 'IPC e inflación' AND (
+            (a.estado = 'pendiente' AND a.contrastado_por IS NULL) OR
+            a.contrastado_por IN ('regla:ipc-v4', 'regla:ipc-v3'))")
     a <- a[!duplicated(a$id), ]
     # solo el IPC general: el porcentaje, a 6 palabras o menos de
     # «IPC»/«inflación», y sin subgrupos
+    # ventana de proximidad: 12 palabras antes del porcentaje y 8 después
+    # (2026-12-05; antes 6 y 4, que dejaba fuera un tercio de las frases)
     cerca <-
+        paste0("\\b(ipc|inflaci[óo]n|[íi]ndice de precios( al ",
+               "consumo)?)\\b(\\W+\\w+){0,12}?\\W+\\d+(,\\d+)?\\s*(%|por ",
+               "ciento)|\\d+(,\\d+)?\\s*(%|por ciento)(\\W+\\w+){0,8}?\\W+(de ",
+               ")?(ipc|inflaci[óo]n)\\b")
+    # ventana estricta (la de antes del 2026-12-05): con el porcentaje lejos
+    # de «IPC/inflación» solo se acepta «coincide»; un «no coincide» ahí
+    # suele ser un porcentaje de otra cosa (combustible, subyacente…) y
+    # acusaría en falso
+    cerca_estricto <-
         paste0("\\b(ipc|inflaci[óo]n|[íi]ndice de precios( al ",
                "consumo)?)\\b(\\W+\\w+){0,6}?\\W+\\d+(,\\d+)?\\s*(%|por ",
                "ciento)|\\d+(,\\d+)?\\s*(%|por ciento)(\\W+\\w+){0,4}?\\W+(de ",
                ")?(ipc|inflaci[óo]n)\\b")
     sub_g <-
-        paste0("\\b(subyacente|alimentos?|carburantes?|electricidad|luz|gas|",
+        paste0("\\b(subyacente|si excluimos|alimentos?|carburantes?|",
+               "combustibles?|gasolina|gas[óo]leo|di[ée]sel|",
+               "electricidad|luz|gas|",
                "vivienda|alquiler|aceite|carne|frutas?|hoteles|restaurantes|",
                "armonizad[oa]|ipca|eurozona|zona ",
                "euro|europa|europe[oa]s?|alimentari[oa]s?|alimentaci[óo]n|",
@@ -170,13 +229,18 @@ contraste_ipc <- function(con, autor = "regla:ipc-v3") {
     # solo afirmaciones de hecho, en presente o pasado; previsiones, hipótesis y
     # comparaciones quedan pendientes
     hecho <-
-        paste0("\\b(est[áa] en|se sit[úu]a|se mantiene|se queda|llega (al|a ",
+        paste0("\\b(est[áa] en|se sit[úu]a|se mantiene|se queda|",
+               "llega (al|a ",
                "un)|lleg[óo]|sube|subi[óo]|ha subido|baja|baj[óo]|ha ",
                "bajado|cerr[óo]|se ha llevado hasta|se dispar[óo]|se ",
                "dispara|alcanza|alcanz[óo]|es del|fue del|marca|repunta|se ",
-               "modera|escala)\\b")
+               "modera|escala)(?!\\p{L})")
     no_hecho <-
-        paste0("\\b(prev[ée]|previsi[óo]n|estimaci|podr[íi]a|si la|si ",
+        # cualquier verbo en futuro («repuntará», «subirán») y los de
+        # estimación: sin la lista blanca de verbos de hecho, son los que
+        # cuelan previsiones como si fueran datos (2026-12-08)
+        paste0("\\b\\w+[aei]rán?(?!\\p{L})|\\b(estima|augura|",
+               "pronostic|prev[ée]|previsi[óo]n|estimaci|podr[íi]a|si la|si ",
                "el|supere|superar[áa]|cerremos|cerrar[áa]|alcanzar[áa]|",
                "llegar[áa]|pr[óo]xim[oa]s?|quiere que|iguale|teniendo en ",
                "cuenta|menos que|m[áa]s que entonces|objetivo|deber[íi]a|",
@@ -186,40 +250,80 @@ contraste_ipc <- function(con, autor = "regla:ipc-v3") {
                "revalorizaci|pensiones|prob[ae]ble|media|por (encima|debajo) ",
                "de(l)? (la )?(ipc|inflaci[óo]n)|descontand\\w+|poder ",
                "adquisitivo|rentas?|salari\\w+|sueldos?|t[ée]rminos ",
-               "reales)\\b")
+               "reales)(?!\\p{L})")
     n <- c(coincide = 0L, no_coincide = 0L, sin_regla = 0L)
+    motivos <- rep(NA_character_, nrow(a))
+    fichas <- list()
     for (k in seq_len(nrow(a))) {
         x <- a$literal[k]
         pc <- regmatches(x, gregexpr("\\d+(,\\d+)?\\s*(%|por ciento)", x))[[1]]
+        # con varios porcentajes, el que esté más cerca de «IPC/inflación»
+        # (2026-12-05; antes se descartaba la frase entera)
+        pcs <- pc
+        if (length(pc) > 1) {
+            p <- .ipc_pc_cercano(x, pc)
+            if (!is.na(p)) pc <- pc[p]
+        }
         anio_otro <- setdiff(regmatches(x,
                                         gregexpr("\\b(19|20)\\d\\d\\b",
                                                  x))[[1]],
                              substr(a$emision[k], 1, 4))
         meses_no_ref <- .meses_en(x, substr(a$emision[k], 1, 4))
         meses_no_ref <- meses_no_ref[!meses_no_ref$ref, ]
-        if (length(pc) != 1 ||
-            !grepl(cerca, x, ignore.case = TRUE, perl = TRUE) ||
-            grepl(sub_g, x, ignore.case = TRUE, perl = TRUE) ||
-            lengths(regmatches(x, gregexpr("\\d[\\d.,]*\\s*euros", x))) >= 2 ||
-            (grepl(paste0("\\b(bce|banco central|fed|reserva ",
-                          "federal|bruselas|comisi[óo]n ",
-                          "europea|lagarde|powell)\\b"), x,
-                              ignore.case = TRUE) &&
-                              as.numeric(sub(",", ".",
-                                             sub("\\s*(%|por ciento)", "",
-                                                 pc[1]))) <= 2.5) ||
-            grepl("en un (solo )?mes|acumulad|en lo que va de", x,
-                  ignore.case = TRUE, perl = TRUE) ||
-            (length(anio_otro) && !nrow(meses_no_ref) &&
-             !grepl("desde (el )?(a[ñn]o )?(19|20)\\d\\d|(19|20)\\d\\d ?\\W*$",
-                    x)) ||
-            !grepl(hecho, x, ignore.case = TRUE, perl = TRUE) ||
-                grepl(no_hecho, x, ignore.case = TRUE, perl = TRUE)) {
+        # sin un verbo de la lista blanca («está en», «sube», «cerró»…) la
+        # frase se sigue mirando, pero solo podrá confirmar: 2026-12-08, la
+        # lista dejaba fuera hechos en pasado y 386 frases se perdían
+        laxa <- !grepl(hecho, x, ignore.case = TRUE, perl = TRUE)
+        v <- if (length(pc) == 1)
+            as.numeric(sub(",", ".", sub("\\s*(%|por ciento)", "", pc)))
+            else NA_real_
+        # guardas con nombre (R/contraste_guardas.R): el motivo del descarte
+        # se guarda en contraste_descarte, para saber cuál sobra y cuántas
+        # frases pierde cada una
+        m <- guardas_motivo(list(
+            "sin porcentaje" = function() length(pc) == 0,
+            "varios porcentajes sin uno claro" = function() length(pc) > 1,
+            # «estaba en el 2,7 % hace un año y hoy está en el 4,3 %»: con
+            # dos momentos no se sabe cuál es el dato de hoy
+            "compara dos momentos" = function()
+                length(pcs) > 1 && grepl(paste0("hace un a[ñn]o|hace ",
+                    "\\w+ a[ñn]os|y hoy|entonces|frente al|mientras que ",
+                    "ahora|en aquel"), x, ignore.case = TRUE, perl = TRUE),
+            # «en marzo del 22», «de junio del 24»: año abreviado, dato
+            # histórico que no es el del mes de emisión
+            "año abreviado de otro ejercicio" = function()
+                grepl("\\b(de|del)\\s*'?\\d{2}\\b", x, perl = TRUE) &&
+                    !grepl("\\bde\\s*\\d{2}\\s*(%|por ciento|euros|a[ñn]os)",
+                        x, perl = TRUE),
+            "el % no está cerca de «IPC/inflación»" = function()
+                !grepl(cerca, x, ignore.case = TRUE, perl = TRUE),
+            "subgrupo o país distinto" = function()
+                grepl(sub_g, x, ignore.case = TRUE, perl = TRUE),
+            "dos o más importes en euros" = function()
+                lengths(regmatches(x,
+                    gregexpr("\\d[\\d.,]*\\s*euros", x))) >= 2,
+            "objetivo de un banco central, no dato" = function()
+                grepl(paste0("\\b(bce|banco central|fed|reserva ",
+                    "federal|bruselas|comisi[óo]n ",
+                    "europea|lagarde|powell)\\b"), x, ignore.case = TRUE) &&
+                    !is.na(v) && v <= 2.5,
+            "acumulado o «en un mes»" = function()
+                grepl(paste0("en un (solo )?mes|acumulad|en lo que va de|",
+                    "en (estos|los|los últimos) \\w+ años|",
+                    "en dos años|en tres años"), x,
+                    ignore.case = TRUE, perl = TRUE),
+            "año distinto al de emisión" = function()
+                length(anio_otro) && !nrow(meses_no_ref) &&
+                !grepl(paste0("desde (el )?(a[ñn]o )?(19|20)\\d\\d|",
+                    "(19|20)\\d\\d ?\\W*$"), x),
+            "previsión, hipótesis o comparación" = function()
+                grepl(no_hecho, x, ignore.case = TRUE, perl = TRUE),
+            # fuera de lo que puede ser el IPC general de España
+            "porcentaje imposible para el IPC" = function()
+                !is.na(v) && v > 15))
+        if (!is.na(m)) {
+            motivos[k] <- m
             n[["sin_regla"]] <- n[["sin_regla"]] + 1L; next }
-        v <- as.numeric(sub(",", ".", sub("\\s*(%|por ciento)", "", pc)))
-        # fuera de lo que puede ser el IPC general de España (otro país, otro
-        # concepto)
-        if (v > 15) { n[["sin_regla"]] <- n[["sin_regla"]] + 1L; next }
         # mensual solo si lo dice («mensual») o el porcentaje va con «respecto
         # al mes anterior»; «una décima más que el mes anterior» describe otra
         # cosa y el porcentaje sigue siendo la tasa anual
@@ -230,13 +334,33 @@ contraste_ipc <- function(con, autor = "regla:ipc-v3") {
                                  ignore.case = TRUE)) "mensual" else "anual"
         mes <- .mes_de(x, a$emision[k], names(serie[[tipo]]))
         o <- serie[[tipo]][mes]
-        if (is.na(mes) || is.na(o)) { n[["sin_regla"]] <- n[["sin_regla"]] + 1L
-                                      next }
+        if (is.na(mes) || is.na(o)) {
+            motivos[k] <- if (is.na(mes)) "no se sabe de qué mes habla"
+                else "el INE no publica ese mes"
+            n[["sin_regla"]] <- n[["sin_regla"]] + 1L; next }
         # «el 3 %» va redondeado: ±0,5; «el 3,3 %»: ±0,1 (sin error de coma
         # flotante)
         ent <- !grepl(",", pc)
         tol <- if (ent) 0.5 else 0.1
         estado <- if (round(abs(v - o), 2) <= tol) "coincide" else "no_coincide"
+        # con el porcentaje lejos de la palabra clave, un «no coincide» no es
+        # fiable: puede ser el precio de otra cosa (2026-12-05, medido sobre
+        # 20 casos: los «coincide» acertaban 15/15 y los «no coincide», 1/5)
+        if (estado == "no_coincide" && laxa) {
+            motivos[k] <- "sin verbo de hecho y no cuadra"
+            n[["sin_regla"]] <- n[["sin_regla"]] + 1L; next }
+        if (estado == "no_coincide" && (length(pcs) > 1 ||
+                !grepl(cerca_estricto, x, ignore.case = TRUE, perl = TRUE))) {
+            motivos[k] <- "el % no es claramente el del IPC y no cuadra"
+            n[["sin_regla"]] <- n[["sin_regla"]] + 1L; next }
+        n[[estado]] <- n[[estado]] + 1L
+        if (!escribir) {
+            fichas[[length(fichas) + 1L]] <- data.frame(id = a$id[k],
+                estado = estado, dicho = v, oficial = unname(o), mes = mes,
+                tipo = tipo, literal = substr(x, 1, 220),
+                stringsAsFactors = FALSE)
+            next
+        }
         afirmacion_contrastar(con, a$id[k], estado, doc,
                               sprintf(paste0("Dice %s %% (variación %s); el ",
                                              "INE publica %s %% para %s ",
@@ -247,14 +371,17 @@ contraste_ipc <- function(con, autor = "regla:ipc-v3") {
                                           format(o, decimal.mark = ","), mes,
                                           format(tol, decimal.mark = ",")),
                                           autor = autor)
-        n[[estado]] <- n[[estado]] + 1L
     }
     rep <- 0L   # sin propagar al grupo (no es la misma frase)
+    if (escribir)
+        contraste_descarte_escribir(con, autor, a$id, motivos)
     message(sprintf(paste0("IPC: %d datos · %d coinciden · %d no coinciden · ",
-                           "%d sin regla (sin un porcentaje claro o sin dato ",
-                           "del mes) · %d repeticiones del mismo dato"),
+                           "%d sin regla · %d repeticiones del mismo dato"),
                     nrow(a), n[["coincide"]], n[["no_coincide"]],
                         n[["sin_regla"]], rep))
+    attr(n, "motivos") <- stats::setNames(motivos, a$id)
+    if (length(fichas))
+        attr(n, "fichas") <- do.call(rbind, fichas)
     invisible(n)
 }
 

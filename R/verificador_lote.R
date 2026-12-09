@@ -459,6 +459,21 @@ verificador_lote <-
         }
     }
     if (ok) return(reg)
+    # Si el juicio se descarta, la evidencia tampoco se publica: enseñar un
+    # pasaje que no comparte cifra (o que es una tabla) junto a la frase
+    # desinforma más que no enseñar nada. Caso que lo motivó (2026-12-08,
+    # usuario: «esto no tiene ningún sentido en dicen»): una cuña de cesta de
+    # Navidad con un cuadro de la IGAE sobre inversión territorial del Estado
+    # colgado como «evidencia (1)».
+    util <- Filter(function(e) {
+        t <- e$texto %||% ""
+        dig <- lengths(regmatches(t,
+            gregexpr("(*UCP)\\d|[²³¹⁰⁴-⁹₀-₉]", t, perl = TRUE))) /
+            max(1, nchar(t))
+        identical(e$tipo, "pasaje_acervo") && dig <= 0.30 &&
+            .vf_comparte(reg$literal, t)
+    }, reg$evidencia %||% list())
+    reg["evidencia"] <- list(if (length(util)) util else NULL)
     reg["veredicto"] <- list("pendiente")
     reg["confianza"] <- list(NULL)
     reg["nota"] <- list(NULL)

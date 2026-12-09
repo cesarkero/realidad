@@ -300,7 +300,7 @@ Desde noviembre de 2026 se recogen comentarios de YouTube para aplicar estas mis
 - **Lo que YouTube ya borró como spam** antes de que lleguemos.
 - **El perfil de quien comenta suele estar vacío**, así que en YouTube pesa más el comportamiento que el perfil.
 
-**X** se mira con muestras pequeñas: cada día, unas pocas publicaciones sobre la idea que más irrumpe en AHORA, más los hilos de los medios y las líneas de tiempo de las cuentas que se han anotado como raras, con un gasto máximo de 22 USD al mes que se comprueba antes de cada llamada. Las cuentas de X se vuelven a leer a los 30, 90 y 180 días (primero las que tienen publicaciones analizadas) mientras quepa en ese gasto. Una muestra pequeña y de pago no permite medir cuántas cuentas de X son automáticas; sirve para ver cómo es cada cuenta.
+**X** se mira con muestras pequeñas: cada día, unas pocas publicaciones sobre la idea que más irrumpe en AHORA, más los hilos de los medios y las líneas de tiempo de las cuentas que se han anotado como raras, con un gasto máximo de 5 USD al mes que se comprueba antes de cada llamada. Las cuentas de X se vuelven a leer a los 30, 90 y 180 días (primero las que tienen publicaciones analizadas) mientras quepa en ese gasto. Una muestra pequeña y de pago no permite medir cuántas cuentas de X son automáticas; sirve para ver cómo es cada cuenta.
 
 ## Límites del ejemplo Cresci-2017
 

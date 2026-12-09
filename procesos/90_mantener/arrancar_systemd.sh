@@ -9,7 +9,8 @@
 # PARAR: así relanzan procesos/90_mantener/vigia.py y
 # procesos/10_recoger/yt_probar.sh (`bash
 # procesos/90_mantener/arrancar_systemd.sh cola-medios`). La retranscripción
-# (rehacer1, rehacer2) y el etiquetador (etiquetar) solo con nombre.
+# (rehacer1, rehacer2), el etiquetador (etiquetar) y la web local y la
+# beta (web-lan, web-wg, web-beta) solo con nombre.
 # Sin la nube (gasto) ni el BORME: se lanzan a mano si hacen falta.
 # Direcciones y puertos: de procesos/local.env.sh (excluido del
 # repositorio; plantilla local.env.ejemplo.sh).
@@ -76,13 +77,18 @@ if [ $# -eq 0 ]; then
         || echo "   caja del mini PC: no importada (ver minipc_caja.log)"
 fi
 # uni junta sus argumentos con espacios: cada orden, partida en trozos
-uni web-lan "cd web && exec python3 -m http.server $WEB_PUERTO" \
-    "--bind $WEB_IP_LAN --directory _site"
-[ -n "$WEB_IP_WG" ] \
-    && uni web-wg "cd web && exec python3 -m http.server $WEB_PUERTO" \
-        "--bind $WEB_IP_WG --directory _site"
-uni web-beta "cd web && exec python3 -m http.server $BETA_PUERTO" \
-    "--bind $BETA_IP --directory ../sitio_beta"
+# La web local, por WireGuard y la beta, solo con nombre desde el 2026-12-02
+# (usuario: «por defecto ya no es necesario que la web esté lanzada en local
+# […] lo mismo para la beta»): `arrancar_systemd.sh web-lan web-wg web-beta`.
+if [ $# -gt 0 ]; then
+    uni web-lan "cd web && exec python3 -m http.server $WEB_PUERTO" \
+        "--bind $WEB_IP_LAN --directory _site"
+    [ -n "$WEB_IP_WG" ] \
+        && uni web-wg "cd web && exec python3 -m http.server $WEB_PUERTO" \
+            "--bind $WEB_IP_WG --directory _site"
+    uni web-beta "cd web && exec python3 -m http.server $BETA_PUERTO" \
+        "--bind $BETA_IP --directory ../sitio_beta"
+fi
 uni monitor "exec python3 -I procesos/90_mantener/monitor.py" \
     ">> data/registros/medios/monitor.log 2>&1"
 uni peticiones "mkdir -p '$PRIV/PETICIONES'" \

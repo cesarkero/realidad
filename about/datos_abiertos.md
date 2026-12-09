@@ -1,6 +1,6 @@
 ## Datos abiertos {#datos-abiertos}
 
-Versión del 2026-12-02, regenerada cada día. Formato Parquet. Avisos, licencias y diccionario de columnas: [LEEME](datos/LEEME_datos.md).
+Versión del 2026-12-09, regenerada cada día. Formato Parquet. Avisos, licencias y diccionario de columnas: [LEEME](datos/LEEME_datos.md).
 
 | Archivo | Qué es | Tamaño | Licencia |
 |---|---|---:|---|
@@ -10,7 +10,7 @@ Versión del 2026-12-02, regenerada cada día. Formato Parquet. Avisos, licencia
 | [vinculos](datos/vinculos.parquet) | Cargos, escaños, grupos parlamentarios y candidaturas por las que salió elegido/a | 184 KB | Ley 37/2007 · CC BY 4.0 lo propio |
 | [intervenciones](datos/intervenciones.parquet) | Intervenciones en las Cortes: quién, cuándo, órgano, cargo, asunto, vídeo y página del Diario (sin texto) | 9,5 MB | Ley 37/2007 · CC BY 4.0 lo propio |
 | [trayectoria](datos/trayectoria.parquet) | Entradas de la biografía oficial, literales y clasificadas por ámbito (sin datos personales) | 581 KB | Ley 37/2007 · CC BY 4.0 la clasificación |
-| [imagenes](datos/imagenes.parquet) | Enlace a la foto de Wikimedia Commons con autor y licencia | 183 KB | La de cada foto (columna licencia) |
+| [imagenes](datos/imagenes.parquet) | Enlace a la foto de Wikimedia Commons con autor y licencia | 184 KB | La de cada foto (columna licencia) |
 | [fotos_oficiales](datos/fotos_oficiales.parquet) | Enlace a la foto oficial con autor y condiciones (la foto no se redistribuye aquí) | 371 KB | Condiciones de cada fuente (columna condiciones) |
 | [enlaces](datos/enlaces.parquet) | Web y perfiles públicos en redes; Facebook, Instagram y LinkedIn solo con cargo vigente | 49 KB | CC0 |
 | [wd_trayectoria](datos/wd_trayectoria.parquet) | Cargos, ocupaciones, empleadores y estudios según Wikidata, con sus referencias | 212 KB | CC0 |

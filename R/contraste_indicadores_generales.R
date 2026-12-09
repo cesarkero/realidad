@@ -456,7 +456,7 @@ autor = "regla:epa-ocupados-paro-v1") {
             sub("^.*?(\\d+(?:,\\d+)?) millones.*$",
                 "\\1", x, perl = TRUE))) * 1e6
             o <- unname(O[tri] - O["2019T4"])
-            cmp <- tolerancia_comparar(v, o, x)
+            cmp <- tolerancia_comparar(v, o, x, tolerancia_pos(x, v))
             est <- if (cmp$ok) "coincide" else "no_coincide"
             rel <- 100 * (unname(O[tri]) / unname(O["2019T4"]) - 1)
             nota <- sprintf(paste0(
@@ -634,7 +634,7 @@ contraste_interior_subida <- function(con,
         r <- D[D$corte == c1, ][1, ]
         ytd <- 100 * (r$actual / r$anterior - 1)
         cierre25 <- D$actual[D$corte == "2025-12-31"]
-        tol <- tolerancia_comparar(v, ytd, x)
+        tol <- tolerancia_comparar(v, ytd, x, tolerancia_pos(x, v))
         est <- if (tol$ok) "coincide" else "no_coincide"
         pico <- D$actual[D$corte == "2023-12-31"]
         pico24 <- D$actual[D$corte == "2024-12-31"]
@@ -696,8 +696,8 @@ contraste_extranjeros_ecp <- function(con,
         ene <- z[format(z$fecha, "%m-%d") == "12-31" &
                      z$fecha <= as.Date(a$emision[k]), ]
         ene <- ene[nrow(ene), ]
-        cmp <- tolerancia_comparar(v, ult$valor, x)
-        cmp2 <- tolerancia_comparar(v, ene$valor, x)
+        cmp <- tolerancia_comparar(v, ult$valor, x, tolerancia_pos(x, v))
+        cmp2 <- tolerancia_comparar(v, ene$valor, x, tolerancia_pos(x, v))
         ok <- cmp$ok || cmp2$ok
         est <- if (ok) "coincide" else "no_coincide"
         pt <- p$valor[match(ult$fecha, p$fecha)]

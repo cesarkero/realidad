@@ -239,7 +239,10 @@ cc_fila = (r, a, mag = "") => {
   const sin = r.valor_oficial == null || r.valor_dicho == null;
   const chips = [r.constantes_pct != null ? [`${r.constantes_pct > 0 ? "+" : ""}${cc_n(r.constantes_pct, 1)} % en euros constantes`, "Variación en euros constantes del periodo (deflactor del INE)"] : null,
     r.pct_pib_inicio != null && r.pct_pib_fin != null ? [`${cc_n(r.pct_pib_inicio, 1)} → ${cc_n(r.pct_pib_fin, 1)} % del PIB`, "Peso de la magnitud en el PIB, al inicio y al final del periodo"] : null,
-    r.por_habitante != null ? [`${cc_n(r.por_habitante)} por habitante`, "Valor por habitante (o por persona en necesidad, según la medida)"] : null].filter(Boolean);
+    // en las series de crecimiento, «por habitante» es una variación, no un importe (2026-12-07)
+    r.por_habitante != null ? (/crecimiento_pib/.test(r.serie ?? "")
+      ? [`${cc_n(r.por_habitante, 1)} % por habitante`, "Variación del PIB por habitante en volumen (Eurostat): el total puede subir por más población ocupada sin que suba la renta por persona"]
+      : [`${cc_n(r.por_habitante)} por habitante`, "Valor por habitante (o por persona en necesidad, según la medida)"]) : null].filter(Boolean);
   // diferencia: entre porcentajes, siempre en puntos (dicho − oficial); en el resto, la relativa exportada. En una desigualdad no se muestra como error.
   const sg = x => (x > 0 ? "+" : x < 0 ? "−" : "") + cc_n(Math.abs(x), 1);
   const pp = pc && !sin ? r.valor_dicho - r.valor_oficial : null;

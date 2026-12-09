@@ -602,7 +602,7 @@ AQAAAA==) format("woff2")}svg{--bg:#ffffff;--ink:#161616;--sec:#6b6b6b;--line:#e
 <g id="node9" class="node">
 <polygon fill="#ffffff" stroke="transparent" points="396,-923 396,-1000 646,-1000 646,-923 396,-923"/>
 <text text-anchor="start" x="402" y="-980.9" font-family="Oswald" font-weight="bold" font-size="17.00" fill="#161616">BASE SQLITE</text>
-<text text-anchor="start" x="402" y="-967.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">data/realidad.sqlite · esquema v75</text>
+<text text-anchor="start" x="402" y="-967.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">data/realidad.sqlite · esquema v78</text>
 <text text-anchor="start" x="402" y="-955.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">(inst/sql/). Recoger, transcribir y</text>
 <text text-anchor="start" x="402" y="-943.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">analizar escriben; publicar lee. Todo</text>
 <text text-anchor="start" x="402" y="-931.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">entra como candidato y deja rastro</text>

@@ -192,6 +192,7 @@ contraste_pib <- function(con, autor = "regla:eurostat-pib-v2") {
             "d[ée]ficit|s[áa]nchez|montero|cuerpo|gobierno|hacienda|banco de ",
             "espa[ñn]a|\\bestado\\b)")
     n <- c(coincide = 0L, no_coincide = 0L, sin_regla = 0L)
+    motivos <- list()
     for (k in seq_len(nrow(c1))) {
         x <- c1$literal[k]
         xl <- tolower(x)
@@ -204,11 +205,24 @@ contraste_pib <- function(con, autor = "regla:eurostat-pib-v2") {
         todos_pc <- regmatches(xl,
             gregexpr("\\d+(?:,\\d+)?\\s*(?:%|por ciento)", xl,
                 perl = TRUE))[[1]]
-        if (length(pc) != 1 || length(todos_pc) != 1 ||
-            grepl(fuera, xl, perl = TRUE) || grepl(futuro, xl, perl = TRUE) ||
-            !grepl(espana, xl,
-                perl = TRUE)) { n[["sin_regla"]] <- n[["sin_regla"]] + 1L
-            next }
+        m <- guardas_motivo(list(
+            "sin «% del PIB»" = function() length(pc) == 0,
+            "varios «% del PIB»" = function() length(pc) > 1,
+            "excluida (otro concepto)" = function()
+                grepl(fuera, xl, perl = TRUE),
+            "previsión o futuro" = function()
+                grepl(futuro, xl, perl = TRUE),
+            "no es de España" = function()
+                !grepl(espana, xl, perl = TRUE)))
+        if (!is.na(m)) {
+            motivos[[c1$id[k]]] <- m
+            n[["sin_regla"]] <- n[["sin_regla"]] + 1L
+            next
+        }
+        # el patrón de `pc` ya exige «% … del PIB», así que otro porcentaje
+        # en la frase no impide reconocer el nuestro; pero con más de uno un
+        # «no coincide» no es fiable: solo se confirma (2026-12-08)
+        solo_confirmar <- length(todos_pc) != 1
         cifra <- sub("\\s*(%|por ciento).*$", "", pc)
         v <- as.numeric(sub(",", ".", cifra))
         dec <- grepl(",", cifra)
@@ -270,6 +284,11 @@ contraste_pib <- function(con, autor = "regla:eurostat-pib-v2") {
             deficit = paste0("déficit (necesidad de financiación) de las ",
                 "administraciones públicas"))[[tema]]
         estado <- if (ok) "coincide" else "no_coincide"
+        if (estado == "no_coincide" && solo_confirmar) {
+            motivos[[c1$id[k]]] <- "otro porcentaje en la frase y no cuadra"
+            n[["sin_regla"]] <- n[["sin_regla"]] + 1L
+            next
+        }
         afirmacion_contrastar(con, c1$id[k], estado, doc,
             sprintf(
                 paste0("Dice %s %% del PIB (%s). Eurostat (%s, España, %s): ",
@@ -289,6 +308,10 @@ contraste_pib <- function(con, autor = "regla:eurostat-pib-v2") {
         paste0("PIB (Eurostat): %d datos con «%% del PIB» · %d coinciden · %d ",
             "no coinciden · %d sin regla · %d repeticiones"), nrow(c1),
         n[["coincide"]], n[["no_coincide"]], n[["sin_regla"]], rep))
+    if (length(motivos))
+        tryCatch(contraste_descarte_escribir(con, autor, names(motivos),
+            unlist(motivos)), error = function(e)
+            message("Descartes de deuda/déficit: ", conditionMessage(e)))
     invisible(n)
 }
 
@@ -403,13 +426,20 @@ contraste_vivienda <- function(con, autor = "regla:vivienda-ine-v3") {
     }
     n <- c(coincide = 0L, no_coincide = 0L, sin_regla = 0L)
     nota_n <- 0L
+    # por qué se descarta cada frase (R/contraste_guardas.R, 2026-12-08)
+    motivos <- list()
+    sr <- function(id, m) {
+        motivos[[id]] <<- m
+        n[["sin_regla"]] <<- n[["sin_regla"]] + 1L
+    }
     for (k in seq_len(nrow(c1))) {
         x <- c1$literal[k]
         xl <- tolower(x)
         em <- c1$emision[k]
-        if (grepl(fuera, xl, perl = TRUE) ||
-            !grepl(paste(t_comp, t_hip, t_ipv, sep = "|"), xl,
-                perl = TRUE)) { n[["sin_regla"]] <- n[["sin_regla"]] + 1L
+        if (grepl(fuera, xl, perl = TRUE)) {
+            sr(c1$id[k], "excluida (otro ámbito o concepto)"); next }
+        if (!grepl(paste(t_comp, t_hip, t_ipv, sep = "|"), xl, perl = TRUE)) {
+            sr(c1$id[k], "no nombra compraventas, hipotecas ni precios")
             next }
         pos_t <- c(compra = regexpr(t_comp, xl, perl = TRUE)[[1]],
             hipo = regexpr(t_hip, xl, perl = TRUE)[[1]],
@@ -423,16 +453,16 @@ contraste_vivienda <- function(con, autor = "regla:vivienda-ine-v3") {
                 paste0("\\d{1,3}(?:\\.\\d{3})+(?=\\s*(?:operaciones|",
                         "compraventas|hipotecas|viviendas))"), xl,
                             perl = TRUE))[[1]]
-        if (!length(pos_t) || (length(pcv) + length(niv) == 0) ||
-            (length(pcv) &&
-                length(niv))) { n[["sin_regla"]] <- n[["sin_regla"]] + 1L
-            next }
+        if (!length(pos_t)) { sr(c1$id[k], "sin tema localizado"); next }
+        if (length(pcv) + length(niv) == 0) {
+            sr(c1$id[k], "sin cifra (ni porcentaje ni número)"); next }
+        if (length(pcv) && length(niv)) {
+            sr(c1$id[k], "mezcla porcentajes y números absolutos"); next }
         if (length(pos_t) != max(length(pcv), length(niv)) &&
-            length(pos_t) != 1L) { n[["sin_regla"]] <- n[["sin_regla"]] + 1L
-            next }
-        if (length(pos_t) == 1L && length(pcv) +
-            length(niv) != 1L) { n[["sin_regla"]] <- n[["sin_regla"]] + 1L
-            next }
+            length(pos_t) != 1L) {
+            sr(c1$id[k], "no cuadran los temas con las cifras"); next }
+        if (length(pos_t) == 1L && length(pcv) + length(niv) != 1L) {
+            sr(c1$id[k], "un tema y varias cifras"); next }
         ap <- grepl(
             paste0("\\b(casi|unos|unas|cerca de|alrededor de|m[áa]s de|menos ",
                 "de|en torno a|aproximadamente|roza)\\b"), xl)
@@ -555,6 +585,10 @@ contraste_vivienda <- function(con, autor = "regla:vivienda-ine-v3") {
     # sin propagar al grupo (mismas cifras no implica mismo mes ni misma
     # magnitud)
     rep <- 0L
+    if (length(motivos))
+        tryCatch(contraste_descarte_escribir(con, autor, names(motivos),
+            unlist(motivos)), error = function(e)
+            message("Descartes de vivienda: ", conditionMessage(e)))
     message(sprintf(
         paste0("Vivienda (INE): %d datos · %d coinciden · %d no coinciden · ",
             "%d sin regla · %d repeticiones"), nrow(c1), n[["coincide"]],
@@ -639,7 +673,7 @@ contraste_deficit_vivienda <- function(con, autor = "regla:bde-vivienda-v4") {
         # criterio común de redondeo
         # (R/contraste_tolerancia.R): exacta y redonda ±5 %, aproximativo ±10 %,
         # «más de/menos de» desigualdad
-        cmp <- tolerancia_comparar(v, oficial, xl)
+        cmp <- tolerancia_comparar(v, oficial, xl, tolerancia_pos(xl, v))
         ok <- cmp$ok
         # una cifra distinta solo desmiente si la frase se la atribuye al Banco
         # de España; si no, puede ser otra estimación
@@ -684,7 +718,10 @@ contrastes_oficiales <- function(con) {
         "contraste_afiliacion_provincia", "contrastes_cifras2", "relativo_lote",
         "relativo_cantidad", "relativo_referencia", "contraste_ficha_dir",
         "contraste_sin_fuente_abierta", "contraste_sin_serie_oficial",
-        "contraste_triaje_tramos")) {
+        "contraste_triaje_tramos",
+        # el último: anota sobre filas que los conectores de arriba rehacen
+        # (si va antes, se pierde; visto el 2026-12-07)
+        "pib_habitante_anotar")) {
         t0 <- Sys.time()
         tryCatch(get(nm)(con),
             error = function(e) message("Contraste: ", conditionMessage(e)))

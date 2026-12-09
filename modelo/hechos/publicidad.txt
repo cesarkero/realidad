@@ -48,3 +48,10 @@
 \bpor solo \d+[.,]\d+ ?(euros|€)
 \ben exclusiva en a3 ?player\b|\bvix, en exclusiva\b
 \bsaldo en (waylet|wailet|wiley)\b|\bapp (waylet|wailet|wiley)\b|\boferta multi-?energ[íi]a desde la que\b
+# Añadidas por asistente:claude el 2026-12-08 (usuario: «esto no tiene ningún
+# sentido en dicen», sobre una cuña de cesta de Navidad que salió como dato
+# pendiente con una evidencia de la IGAE sin relación).
+\bgastos de env[íi]o (incluidos|gratis)\b|\bcon el iva y los gastos de env[íi]o\b
+\b(cesta|lote) (de )?(navidad|navide[ñn][ao])\b
+\bjam[óo]n (ib[ée]rico|de bellota)\b.*\b(kilos?|euros|€)\b|\bpaletilla ib[ée]rica\b
+\b(env[íi]o|entrega) en \d+ ?(h|horas|d[íi]as)\b

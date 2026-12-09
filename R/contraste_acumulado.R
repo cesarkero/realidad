@@ -282,7 +282,7 @@ contraste_ipc_acumulado <- function(con, autor = "regla:ipc-acumulado-v1") {
                 "az[úu]car|cebolla|tomates?|c[íi]tricos|vacuno|pollo|",
                 "b[áa]sicos|frescos|sin elaborar|no elaborados|bebidas?|",
                 "men[úu]|restaur\\w+|hoteles?|menus?|carburantes?|gasolina|",
-                "combustibles?|luz|electricidad|gas|alquiler|vivienda)\\b")
+                "combustibles?|luz|electricidad|gas|alquiler|vivienda)(?!\\p{L})")
     otra <-
         paste0("seg[úu]n (la |el )?(ocu|ocde|banco central|bce|facua|eurostat|",
                 "fmi|c[áa]mara|asaja|upa|coag|cesce|funcas|caixabank|bbva|",
