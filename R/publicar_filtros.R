@@ -221,20 +221,29 @@ hablantes_excluidos <- function(con, reglas = .excluidos_reglas(),
 #'
 #' Red común de AHORA, DICEN y METAPOLÍTICA (regla:hablantes-excluidos-v1):
 #' revisa los JSON escritos desde `desde` y solo reescribe los que citan a un
-#' excluido (por id o por nombre); los demás quedan intactos. Nunca para al
-#' exportador: un fallo se avisa.
+#' excluido (por id o por nombre); los demás quedan intactos. Falla cerrado:
+#' un error para la subida (`.publicar_freno()`), no al exportador.
 #' @param con Conexión DBI.
 #' @param rutas Archivos o carpetas.
 #' @param desde Solo los archivos modificados desde entonces (NULL: todos).
+#'   Si los excluidos cambiaron desde la última pasada, se miran todos.
 #' @param recursivo Mirar dentro de las subcarpetas.
-#' @return Invisible: archivos limpiados.
-.excluir_en_salida <- function(con, rutas, desde = NULL, recursivo = TRUE)
+#' @return Invisible: archivos limpiados (NA si falló).
+.excluir_en_salida <- function(con, rutas, desde = NULL, recursivo = TRUE) {
+    clave <- gsub("[^A-Za-z0-9]+", "_", paste(rutas, collapse = "+"))
     tryCatch({
         ex <- hablantes_excluidos(con)
+        .publicar_freno(clave)
         if (!length(ex$ids)) return(invisible(0L))
         fs <- unlist(lapply(rutas, function(r) if (dir.exists(r))
             list.files(r, "[.]json$", recursive = recursivo,
                 full.names = TRUE) else if (file.exists(r)) r))
+        # con excluidos nuevos se mira todo: un JSON que el exportador
+        # escribe igual no se reescribe y conserva su fecha vieja
+        ruta_h <- file.path("data/cache/publicar", paste0(clave, ".rds"))
+        huella <- list(ex$ids, ex$nombres)
+        if (!identical(tryCatch(readRDS(ruta_h), error = function(e) NULL),
+            huella)) desde <- NULL
         if (!is.null(desde)) fs <- fs[file.mtime(fs) >= desde]
         pn <- .nombres_patron(ex$nombres)
         n <- 0L
@@ -257,9 +266,25 @@ hablantes_excluidos <- function(con, reglas = .excluidos_reglas(),
             writeLines(.retirar_nombres(out, ex$nombres), f, useBytes = TRUE)
             n <- n + 1L
         }
+        dir.create(dirname(ruta_h), showWarnings = FALSE, recursive = TRUE)
+        saveRDS(huella, ruta_h)
         if (n) message("Hablantes excluidos: ", n, " archivos limpiados")
         invisible(n)
     }, error = function(e) {
-        message("Hablantes excluidos (sin limpiar): ", conditionMessage(e))
+        .publicar_freno(clave, e)
+        message("Hablantes excluidos (sin limpiar, subida parada): ",
+            conditionMessage(e))
         invisible(NA)
     })
+}
+
+# Freno de publicación (falla cerrado): si un filtro de privacidad falla,
+# deja data/.publicar_parado/<clave> con el error y publicar_minipc.sh no
+# sube nada hasta que ese mismo filtro vuelva a pasar (entonces se llama sin
+# `error` y quita su marca). No para al exportador: la marca basta.
+.publicar_freno <- function(clave, error = NULL) {
+    f <- file.path("data/.publicar_parado", clave)
+    if (is.null(error)) return(invisible(unlink(f)))
+    dir.create(dirname(f), showWarnings = FALSE, recursive = TRUE)
+    writeLines(c(format(Sys.time()), conditionMessage(error)), f)
+}

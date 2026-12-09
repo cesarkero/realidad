@@ -246,6 +246,21 @@ def base_salud():
             "PRAGMA quick_check; pasos en notas/plan_base.md",
             "grave",
         )
+    # scripts que el diario lanza aparte y acabaron mal (lanzar() en
+    # procesos/40_publicar/diario.R); la alerta sigue 24 h
+    fallos = sorted({
+        linea.split("[lanzar] FALLO ", 1)[1].split(":", 1)[0]
+        for linea in nuevo.splitlines() if "[lanzar] FALLO " in linea
+    })
+    if fallos:
+        EST["diario_lanzar"] = [AHORA, fallos]
+    ult = EST.get("diario_lanzar")
+    if ult and AHORA - ult[0] < 86400:
+        alerta(
+            "diario_lanzar",
+            "El diario lanzó scripts que fallaron: " + ", ".join(ult[1]),
+            'grep "\\[lanzar\\] FALLO" data/registros/medios/registro.log',
+        )
 
 
 def respaldo_salud():

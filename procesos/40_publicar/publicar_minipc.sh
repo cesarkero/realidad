@@ -35,6 +35,14 @@ case "$MINIPC_SITIO/" in "$MINIPC_BETA"/*)
     echo "PARADO: la pública está dentro de la beta"
     exit 1 ;;
 esac
+# un filtro de privacidad falló (.publicar_freno() en R/publicar_filtros.R):
+# no se sube nada, la lance quien la lance, hasta que ese filtro vuelva a
+# pasar y quite su marca
+if [ -n "$(ls -A data/.publicar_parado 2>/dev/null)" ]; then
+    echo "$(date -Is) NO PUBLICADO: falló un filtro de privacidad:" \
+        "$(find data/.publicar_parado -type f -printf "%f ")"
+    exit 1
+fi
 QUE=${1:-las-dos}
 # un fallo de subida para aquí con un mensaje claro y código 1
 fallo() {

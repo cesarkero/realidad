@@ -269,8 +269,11 @@ hechos_atribuidas_exportar <- function(con, dir = "web/datos/hechos",
     est$borrados <- est$borrados %||% 0L
     sub_dir <- file.path(dir, "dicho")
     dir.create(sub_dir, recursive = TRUE, showWarnings = FALSE)
-    ex <- tryCatch(hablantes_excluidos(con)$ids, error = function(e)
-        character(0))
+    ex <- tryCatch(hablantes_excluidos(con)$ids, error = function(e) {
+        .publicar_freno("hechos_dicho", e)
+        stop(e)
+    })
+    .publicar_freno("hechos_dicho")
     ret <- .retiradas_leer()
     ruta_f <- "data/cache/hechos/dicho_firma.rds"
     firma <- .dicho_firma(con, ex, ret)

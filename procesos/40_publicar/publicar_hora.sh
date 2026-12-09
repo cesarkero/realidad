@@ -27,33 +27,34 @@ copiar() {
         web/datos/ web/_site/datos/ \
         || echo "AVISO: la copia de web/datos falló (sigo)"
 }
-# hechos/t/ con --delete: una transcripción que la exportación retira (medio
-# en «solo citas», retirado u oculto) también desaparece de la copia
-# publicada; el resto de datos/ se copia sin borrar. Con 1000 archivos o
-# menos en origen se supone una exportación rota y no se borra nada.
-sincronizar_t() {
-    if [ "$(find web/datos/hechos/t -maxdepth 1 -type f | wc -l)" -le 1000 ]
-    then
-        echo "AVISO: hechos/t con 1000 archivos o menos: no se sincroniza"
-    elif ! rsync -a --delete web/datos/hechos/t/ web/_site/datos/hechos/t/
-    then
-        echo "AVISO: hechos/t sin sincronizar (falló rsync): puede quedar" \
-            "publicada una transcripción retirada"
-    fi
-}
-# fichas de HACEN (p/) y parquet de primer nivel, en espejo: la ficha de una
-# persona excluida o retirada, o el parquet de una tabla que ya no se
-# escribe, también desaparece de la copia publicada (revisión jurídica 18).
-# exportar_publico() cambia p/ de golpe al acabar; con 3000 fichas o menos,
-# o menos de 10 parquet, se supone una exportación rota y no se borra nada.
-sincronizar_espejo() {
-    if [ "$(find web/datos/p -maxdepth 1 -type f -name '*.json' 2>/dev/null |
-        wc -l)" -le 3000 ]; then
-        echo "AVISO: p/ con 3000 fichas o menos: no se sincroniza"
-    elif ! rsync -a --delete web/datos/p/ web/_site/datos/p/; then
-        echo "AVISO: p/ sin sincronizar (falló rsync): puede quedar" \
+# Carpetas en espejo (rsync --delete): lo que la exportación retira
+# (transcripción de un medio en «solo citas», retirado u oculto; ficha de una
+# persona excluida, retirada o sin frases) también desaparece de la copia
+# publicada (revisión jurídica 18); el resto de datos/ se copia sin borrar.
+# Con <mínimo> archivos o menos en origen se supone una exportación rota y no
+# se borra nada.
+espejo() {
+    local d=$1 min=$2
+    if [ "$(find "web/datos/$d" -maxdepth 1 -type f 2>/dev/null | wc -l)" \
+        -le "$min" ]; then
+        echo "AVISO: $d con $min archivos o menos: no se sincroniza"
+    elif ! rsync -a --delete --exclude-from procesos/40_publicar/excluir.txt \
+        "web/datos/$d/" "web/_site/datos/$d/"; then
+        echo "AVISO: $d sin sincronizar (falló rsync): puede quedar" \
             "publicada una ficha retirada"
     fi
+}
+# lo de hechos/, solo con su cerrojo; titulares de AHORA (se rehacen
+# enteros en cada exportación) y fichas de HACEN (exportar_publico() cambia
+# p/ de golpe al acabar); parquet de primer nivel: el de una tabla que ya no
+# se escribe también desaparece (con menos de 10, no se borra nada)
+sincronizar_hechos() {
+    espejo hechos/t 1000
+    espejo hechos/dicho 300
+}
+sincronizar_espejo() {
+    espejo hoy/titulares 20
+    espejo p 3000
     if [ "$(find web/datos -maxdepth 1 -name '*.parquet' | wc -l)" -lt 10 ]
     then
         echo "AVISO: menos de 10 parquet: no se sincronizan"
@@ -67,7 +68,7 @@ sincronizar_espejo() {
 exec 8> data/.hechos_exportar.lock
 if flock -w 20 8; then
     copiar
-    sincronizar_t
+    sincronizar_hechos
     sincronizar_espejo
     flock -u 8
 else

@@ -30,6 +30,18 @@ dm  <- file.path(DIR_MODELO, "medios")
 marca <- function(f) file.path(DIR_DATA, "medios", f)
 leer_marca <- function(f) if (file.exists(marca(f)))
     readLines(marca(f), warn = FALSE)[1] else ""
+# Script aparte: system2() no da error si el script falla, devuelve su código.
+# Un código distinto de 0 deja «[lanzar] FALLO» en registro.log (lo vigila
+# procesos/90_mantener/vigia.py) y no para el diario. Devuelve el código.
+lanzar <- function(etiqueta, cmd, args = character()) {
+    s <- tryCatch(system2(cmd, args), error = function(e) {
+        message(etiqueta, ": ", conditionMessage(e))
+        NA_integer_
+    })
+    if (is.na(s) || s != 0)
+        message("[lanzar] FALLO ", etiqueta, ": código ", s)
+    invisible(s)
+}
 # modos: `hora` (refresco ligero de AHORA) y `wayback`; sin ninguno, la
 # lectura completa
 solo_podcast <- "hora" %in% commandArgs(TRUE)
@@ -37,10 +49,13 @@ solo_wayback <- "wayback" %in% commandArgs(TRUE)
 # YouTube: si está en pausa, prueba con un solo vídeo y yt-dlp (cada 3 h como
 # mínimo) y levanta la pausa si funciona. En `hora` (así también de noche) y
 # en la lectura completa, antes de decidir si toca el rastreo mensual (que no
-# corre con YouTube en pausa); no en `wayback`
+# corre con YouTube en pausa); no en `wayback`. Ya con el registro, para que
+# un fallo llegue al vigía
+log <- file(file.path(DIR_DATA, "registros", "medios", "registro.log"),
+    open = "a")
+sink(log, type = "message")
 if (!solo_wayback)
-    tryCatch(system2("procesos/10_recoger/yt_probar.sh"), error = function(e)
-        message("Prueba de YouTube: ", conditionMessage(e)))
+    lanzar("Prueba de YouTube", "procesos/10_recoger/yt_probar.sh")
 hoy <- format(Sys.Date())
 mes <- format(Sys.Date(), "%Y-%m")
 toca_diario  <- leer_marca(".hecho_diario") != hoy
@@ -55,9 +70,6 @@ if (solo_podcast) {
     ult <- suppressWarnings(as.numeric(leer_marca(".hecho_podcast")))
     if (!is.na(ult) && as.numeric(Sys.time()) - ult < 2700) quit(save = "no")
 }
-log <- file(file.path(DIR_DATA, "registros", "medios", "registro.log"),
-    open = "a")
-sink(log, type = "message")
 message("--- ", format(Sys.time()), if (solo_wayback)
     " (solo Wayback)" else if (solo_podcast) " (hora)", " ---")
 
@@ -184,10 +196,8 @@ fase("youtube comentarios")
 # (modelo/botlab/canales_recogida.csv).
 # Cada canal se lista como mucho una vez por semana; comparte el tope de 5.000
 # unidades con youtube_diario().
-tryCatch(system2("Rscript",
-    c("procesos/10_recoger/botlab_canales_nuevos.R", "5000")),
-    error = function(e)
-    message("SOCIAL-LAB canales nuevos: ", conditionMessage(e)))
+lanzar("SOCIAL-LAB canales nuevos", "Rscript",
+    c("procesos/10_recoger/botlab_canales_nuevos.R", "5000"))
 fase("botlab canales nuevos")
 # SOCIAL-LAB: una muestra diaria de X sobre la idea que irrumpe en AHORA (pago
 # por uso: tope mensual comprobado antes de cada llamada; una vez al día)
@@ -235,26 +245,24 @@ fase("botlab interes")
 # Seudónimos de SOCIAL-LAB antes de exportar (decisión jurídica 3): sin la
 # tabla el exportador para y deja lo anterior. R/botlab_seudonimos.R, en un
 # Rscript aparte por la memoria
-tryCatch(system2("Rscript", "procesos/40_publicar/botlab_seudonimos.R"),
-    error = function(e) message("SOCIAL-LAB seudónimos: ", conditionMessage(e)))
+lanzar("SOCIAL-LAB seudónimos", "Rscript",
+    "procesos/40_publicar/botlab_seudonimos.R")
 fase("botlab seudonimos")
 # SOCIESCORE, cada día en la lectura completa: peso de tono por mensaje con el
 # clasificador local, escritura cuidada de cada mensaje
 # (procesos/30_analizar/botlab_lenguaje.R, R + hunspell, ~2,5 min) y mapa de
 # ecosistemas y Amplitud (procesos/30_analizar/botlab_amplitud.R, R + igraph,
 # ~20 s), antes de la exportación de perfiles
-tryCatch(system2(file.path(".venv", "bin", "python"),
-    c("-I", "procesos/30_analizar/tono_local.py", "peso_cpu")),
-    error = function(e) message("SOCIAL-LAB peso_cpu: ", conditionMessage(e)))
+lanzar("SOCIAL-LAB peso_cpu", file.path(".venv", "bin", "python"),
+    c("-I", "procesos/30_analizar/tono_local.py", "peso_cpu"))
 fase("botlab peso_cpu")
-tryCatch(system2("Rscript", "procesos/30_analizar/botlab_lenguaje.R"),
-    error = function(e) message("SOCIAL-LAB lenguaje: ", conditionMessage(e)))
+lanzar("SOCIAL-LAB lenguaje", "Rscript",
+    "procesos/30_analizar/botlab_lenguaje.R")
 fase("botlab lenguaje")
 f_amp <- "data/botlab/amplitud/hecho.txt"
 if (!file.exists(f_amp) || Sys.Date() - as.Date(readLines(f_amp, 1)) >= 1)
-    tryCatch(system2("Rscript", "procesos/30_analizar/botlab_amplitud.R"),
-        error = function(e)
-            message("SOCIAL-LAB amplitud: ", conditionMessage(e)))
+    lanzar("SOCIAL-LAB amplitud", "Rscript",
+        "procesos/30_analizar/botlab_amplitud.R")
 fase("botlab amplitud")
 tryCatch(botlab_exportar_perfiles(con, dir = file.path(DIR_EXPORT, "botlab")),
     error = function(e) message("SOCIAL-LAB perfiles: ", conditionMessage(e)))
@@ -345,8 +353,7 @@ fase("presencia")
 # Contertulios habituales de cada medio y quiénes fueron diputados o senadores
 # fotos de Wikidata (extracto local, sin red) para contertulios sin foto; un
 # fallo no para el diario
-tryCatch(system2("procesos/10_recoger/contertulios_fotos.sh"),
-    error = function(e) message("Fotos contertulios: ", conditionMessage(e)))
+lanzar("Fotos contertulios", "procesos/10_recoger/contertulios_fotos.sh")
 fase("fotos contertulios")
 tertulias_exportar(con, DIR_EXPORT,
     familias = file.path(DIR_MODELO, "metapolitica", "familias.csv"))
@@ -408,21 +415,19 @@ if (toca_mensual) {
 # Cooperación viva: BOE (concesión directa), Consejo de
 # Ministros e IATI cada día; rastros de
 # ejecución (GDELT y webs, con pausa) los domingos. Reexporta cooperacion*.json.
-tryCatch(system2("Rscript",
+lanzar("Cooperación (vigilar)", "Rscript",
     c("procesos/10_recoger/cooperacion_vigilar.R",
-        if (format(Sys.Date(), "%u") == "7") "--ejecucion")),
-    error = function(e) message("Cooperación (vigilar): ", conditionMessage(e)))
+        if (format(Sys.Date(), "%u") == "7") "--ejecucion"))
 fase("cooperacion vigilar")
-tryCatch(system2("bash", "procesos/10_recoger/prensa_local.sh"),
-    error = function(e) message("Prensa local: ", conditionMessage(e)))
+lanzar("Prensa local", "bash", "procesos/10_recoger/prensa_local.sh")
 fase("prensa local")
 # prensa_sitemaps() y prensa_persona(), en un proceso aparte: prensa_persona()
 # ocupa unos 3 GB de memoria
-tryCatch(system2("Rscript", c("-e", shQuote(paste(
+lanzar("Prensa", "Rscript", c("-e", shQuote(paste(
     "suppressMessages(devtools::load_all(quiet = TRUE));",
     "for (f in c('prensa_sitemaps', 'prensa_persona'))",
-    "tryCatch(get(f)(), error = function(e) message('Prensa: ', conditionMessage(e)))")))),
-    error = function(e) message("Prensa: ", conditionMessage(e)))
+    "tryCatch(get(f)(), error = function(e)",
+    "message('Prensa: ', conditionMessage(e)))"))))
 fase("prensa sitemaps y persona")
 # plano oficial del hemiciclo del Congreso: avisa y archiva cuando se publique
 # el de la nueva legislatura (R/hemiciclo_plano.R; 1-2 peticiones a Wayback)
@@ -457,14 +462,12 @@ tryCatch({ programas_etiquetas_exportar(DIR_EXPORT,
 fase("programas estado y etiquetas")
 # glosario común: modelo/glosario/terminos.csv →
 # about/glosario.md y datos/glosario.json
-tryCatch(system2("Rscript",
-    file.path(ROOT, "procesos", "40_publicar", "glosario_generar.R")),
-    error = function(e) message("Glosario: ", conditionMessage(e)))
+lanzar("Glosario", "Rscript",
+    file.path(ROOT, "procesos", "40_publicar", "glosario_generar.R"))
 # registro de correcciones de About (modelo/correcciones/correcciones.csv →
 # about/correcciones.md)
-tryCatch(system2("Rscript",
-    file.path(ROOT, "procesos", "40_publicar", "correcciones_generar.R")),
-    error = function(e) message("Correcciones: ", conditionMessage(e)))
+lanzar("Correcciones", "Rscript",
+    file.path(ROOT, "procesos", "40_publicar", "correcciones_generar.R"))
 # fichas de las carpetas de fuentes/:
 # modelo/fuentes/carpetas.csv → fuentes/*/LEEME.md; avisa de carpetas sin ficha
 tryCatch(fuentes_leeme(), error = function(e)
@@ -485,7 +488,7 @@ fase("programas indice")
 tryCatch({ compromisos_calcular(con)
     compromisos_exportar(con)
     if (dir.exists("web/_site/datos"))
-        system2("rsync",
+        lanzar("Compromisos (copia)", "rsync",
             c("-a", "web/datos/compromisos/",
                 "web/_site/datos/compromisos/")) },
     error = function(e) message("Compromisos: ", conditionMessage(e)))
@@ -501,10 +504,10 @@ if (leer_marca(".hecho_menciones") != semana) tryCatch({
         logical(1)))
     if (ok) { writeLines(semana, marca(".hecho_menciones"))
         if (dir.exists("web/_site/datos"))
-            system2("rsync",
+            lanzar("Menciones (copia)", "rsync",
                 c("-a", "web/datos/botlab/menciones/",
                     "web/_site/datos/botlab/menciones/")) }
-    else message("Menciones: alguna etapa falló")
+    else message("[lanzar] FALLO Menciones: alguna etapa falló")
 }, error = function(e) message("Menciones: ", conditionMessage(e)))
 fase("menciones")
 # vigilancia de la fuente oficial («hay que estar siempre
@@ -516,10 +519,8 @@ tryCatch(vigilancia_oficial_semanal(con), error = function(e)
 fase("vigilancia oficial")
 # limpieza local con el clasificador destilado de las etiquetas pagadas (solo lo
 # nuevo; procesos/30_analizar/limpieza_local.py)
-tryCatch(if (system2(file.path(".venv", "bin", "python"),
-    c("-I", "procesos/30_analizar/limpieza_local.py", "--aplicar")) != 0)
-    message("Limpieza local: falló"), error = function(e)
-    message("Limpieza local: ", conditionMessage(e)))
+lanzar("Limpieza local", file.path(".venv", "bin", "python"),
+    c("-I", "procesos/30_analizar/limpieza_local.py", "--aplicar"))
 fase("limpieza local")
 # El goteo diario de la API está apagado (archivado en
 # procesos/99_archivo/30_analizar/api_goteo.sh):
