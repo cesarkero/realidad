@@ -260,6 +260,12 @@ Conceptos económicos, estadísticos y de verificación que usa la web, explicad
 [Barrera electoral (3 %)]{#g-barrera-electoral}
 :   Mínimo de votos para entrar en el reparto: en el Congreso, el 3 % de los votos válidos de la provincia, con el voto en blanco incluido (LOREG, arts. 96.5 y 163). En provincias pequeñas manda la barrera efectiva de D'Hondt, mucho más alta. *Ejemplo:* Con 5 escaños, hace falta cerca de un 1/6 del voto (16 %) para asegurarse uno.
 
+[Calibración de un pronóstico]{#g-calibracion}
+:   Un pronóstico está bien calibrado si, entre los sucesos a los que da una probabilidad p, ocurre aproximadamente una proporción p. Con muchos pronósticos al 99 % se esperan algunos fallos: no es un defecto, es lo que significa 99 %. *Ejemplo:* 186 escaños «seguros al 99 %»: se esperan 1,86 fallos; sale al menos uno con probabilidad 84,6 %.
+
+[Censo de residentes ausentes (CERA)]{#g-cera}
+:   Españoles inscritos para votar que residen en el extranjero. Votan por correo y su recuento llega después del de los residentes en España (CER), por eso las primeras cifras provinciales no lo incluyen. *Ejemplo:* En Melilla, 6.788 electores del CERA frente a 57.087 del CER en 2026.
+
 [Censo electoral de residentes (CER)]{#g-cer}
 :   Españoles de 18 años o más inscritos para votar y residentes en España. Es el universo de las encuestas preelectorales; los residentes en el extranjero forman el CERA. *Ejemplo:* El CER de las generales de 2026 tiene 35.953.542 electores.
 
@@ -310,6 +316,9 @@ Conceptos económicos, estadísticos y de verificación que usa la web, explicad
 
 [Restos mayores]{#g-restos-mayores}
 :   Segunda fase de los métodos de cuota: tras dar a cada candidatura los escaños enteros que le corresponden, los escaños que faltan van a las candidaturas con la parte decimal más alta. *Ejemplo:* Con 4 escaños y los cocientes 1,60 · 1,56 · 0,56 · 0,28: dos enteros (1 + 1) y los otros dos, a los restos 0,60 y 0,56.
+
+[Ruptura de serie]{#g-ruptura-de-serie}
+:   Punto en que una serie deja de ser comparable con la anterior porque cambió la elección, el censo o las candidaturas. Se marca en el gráfico y no se comparan los tramos como si fueran uno. *Ejemplo:* Municipales y generales de Melilla son series distintas: el PSOE saca el 10,8 % en unas y el 25,4 % en otras en 2023.
 
 [Tamaño efectivo de muestra (Kish)]{#g-tamano-efectivo}
 :   Cuántas entrevistas «valen» de verdad cuando los pesos son desiguales: (Σw)² / Σw². Cuanto más dispersos los pesos, menos información aporta la muestra y mayor es el margen de error. *Ejemplo:* 500 entrevistas con pesos muy dispersos pueden valer como 250 de una muestra aleatoria simple.
