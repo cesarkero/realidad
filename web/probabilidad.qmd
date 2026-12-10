@@ -1,0 +1,241 @@
+---
+title: "Probabilidad"
+subtitle: "Sucesos que parecen improbables, explicados con datos: qué esperaríamos, qué pasó y qué explica la diferencia."
+description: "Herramienta educativa con datos públicos: sucesos que parecen improbables, con lo esperable, lo ocurrido y qué explica la diferencia. Primera historia: el 29-N provincia a provincia."
+---
+
+[← Metapolítica](metapolitica.qmd){.mp-volver}
+
+<!-- Historia 1 de «Probabilidad». Datos: web/datos/desviaciones/desviaciones.json (R/desviaciones.R); notas: notas/plan_encuestas.md -->
+
+```{ojs}
+//| echo: false
+//| output: false
+D = fetch("datos/desviaciones/desviaciones.json").then(r => r.ok ? r.json() : null).catch(() => null)
+mod_dv = import(new URL("js/desviaciones_graficos.js", document.baseURI).href).then(m => ({ ...m }))
+gr = await mod_dv
+GL = fetch("datos/glosario.json").then(r => r.ok ? r.json() : {}).catch(() => ({}))
+COL = ({ PSOE: "#d6202a", PP: "#1f6fb8", VOX: "#62a744", CpM: "#c9a227", Otros: "#9a9a9a" })
+num = (x, d = 0) => x == null || isNaN(x) ? "—" : x.toLocaleString("es-ES", { maximumFractionDigits: d, minimumFractionDigits: d })
+pct = (x, d = 1) => x == null || isNaN(x) ? "—" : num(100 * x, d)
+sg = (x, d = 0) => x == null || isNaN(x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), d)
+g = (id, texto) => html`<a class="enc-g" href="about.html#g-${id}" title="${GL[id]?.definicion ?? ""}">${texto ?? GL[id]?.termino ?? id}</a>`
+ET = ({ "2019-04": "Abr 2019", "2019-11": "Nov 2019", "2023-07": "Jul 2023", "2026-11": "29-N 2026", "201905": "Mun. 2019", "202305": "Mun. 2023" })
+```
+
+## 29-N: Melilla, la provincia que más se aparta {#melilla-29n}
+
+```{ojs}
+//| echo: false
+RZ = D ? D.historico.ciudades[ciudad === "Ceuta" ? "ceuta" : "melilla"] : null
+HI = D?.historico
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!D) return html``;
+  const r = RZ, h = D.historico, m = C, a = m.generales.find(e => e.eleccion === "2023-07"), b = m.generales.find(e => e.eleccion === "2026-11");
+  return html`<div class="dv-sintesis"><p><b>En resumen.</b> Lo raro: en ${m.nombre} el PSOE pasa del ${pct(a.PSOE / a.validos, 0)} % de los votos válidos en las generales de 2023 al ${pct(b.PSOE / b.validos, 0)} % en 2026, y vota el ${pct(b.votantes_cer / b.cer, 0)} % del censo de residentes (CER) frente al ${pct(a.votantes_cer / a.cer, 0)} %.
+  Cuánto de raro: desde ${h.desde}, entre ${num(h.n)} cambios de una provincia entre dos generales seguidas, ninguno subió la participación tanto (el mayor, +${num(h.part.max, 1)} puntos), y el cambio en el reparto del voto (${num(r.umbral_d, 1)} puntos) lo igualan ${r.d_todos.k} casos (el ${pct(r.d_todos.parte)} %), ${r.d_sin_rupturas.k} si se quitan las rupturas de serie.
+  Lo que no es raro: que municipales y generales difieran mucho, que voten más electores cuando toda España vota más y que, entre 186 pronósticos «seguros al 99 %», falle uno.
+  Lo que los datos no dicen: por qué votó así la gente ni a quién votaron quienes votaron antes a otros partidos; el resultado definitivo lo fijan las Juntas Electorales.</p></div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+html`<p class="dv-aviso" title="Escrutinio provisional publicado por ${D?.medios_n ?? 0} medios (elDiario.es y RTVE), que coinciden en votantes, nulos, PSOE, PP y VOX de las ${D?.provincias.filter(p => p.medios_coinciden).length ?? 0} circunscripciones."><b>Provisional</b> · coinciden ${D?.medios_n === 2 ? "dos" : D?.medios_n} medios en el escrutinio provisional, sin voto exterior (${g("cera", "CERA")}) ni escrutinio general de las Juntas Electorales</p>`
+```
+
+```{ojs}
+//| echo: false
+viewof ciudad = Inputs.radio(["Melilla", "Ceuta"], { value: new URLSearchParams(location.search).get("c") === "ceuta" ? "Ceuta" : "Melilla", label: "Ciudad" })
+```
+
+```{ojs}
+//| echo: false
+C = D ? (ciudad === "Melilla" ? D.melilla : D.ceuta) : null
+GEN = C ? C.generales.map(e => ({ ...e, part: e.votantes_cer / e.cer, vc: e.votantes_cer })) : []
+MUN = C ? C.municipales : []
+```
+
+### 1. ¿De dónde sale el aumento de votantes?
+
+```{ojs}
+//| echo: false
+{
+  if (!C) return html`<p class="nota">Sin datos.</p>`;
+  const v = C.votantes, a = GEN.find(e => e.eleccion === "2023-07"), b = GEN.find(e => e.eleccion === "2026-11");
+  const pasos = [
+    { et: "Votantes jul 2023", y1: 0, y2: a.vc, color: "#7a7a7a", texto: num(a.vc), titulo: `${num(a.vc)} votantes del CER (${pct(v.p0)} % del censo)` },
+    { et: "Más censo", y1: a.vc, y2: a.vc + v.censo, color: "#b9b9b9", texto: sg(v.censo), titulo: `${sg(v.censo)}: ${num(b.cer - a.cer)} electores más (${sg(100 * (b.cer / a.cer - 1), 1)} %) con la participación de 2023` },
+    { et: "Subida nacional", y1: a.vc + v.censo, y2: a.vc + v.censo + v.nacional, color: "#7aa7c7", texto: sg(v.nacional), titulo: `${sg(v.nacional)}: toda España pasó de ${pct(D.nacional.part_2023)} % a ${pct(D.nacional.part_2026)} % de participación` },
+    { et: "Resto, sin explicar con estos datos", y1: a.vc + v.censo + v.nacional, y2: b.vc, color: "#555", texto: sg(v.propio), titulo: `${sg(v.propio)}: lo que sube la participación de ${C.nombre} por encima de la nacional; estos datos no dicen a qué se debe` },
+    { et: "Votantes 2026", y1: 0, y2: b.vc, color: "#444", texto: num(b.vc), titulo: `${num(b.vc)} votantes (${pct(v.p1)} % del censo); provisional, sin CERA` }
+  ];
+  return gr.cascada(pasos, { w: Math.min(width, 700), fmt: d => num(d) });
+}
+```
+
+```{ojs}
+//| echo: false
+gr.columnas(GEN.map(e => ({ et: ET[e.eleccion], v: 100 * e.part, color: e.eleccion === "2026-11" ? "#444" : "#9a9a9a", trazo: e.eleccion === "2026-11", texto: num(100 * e.part, 1),
+  titulo: `${ET[e.eleccion]}${e.eleccion === "2026-11" ? " (provisional, sin CERA)" : ""}\n${pct(e.part)} %: ${num(e.vc)} votantes del CER de ${num(e.cer)}` })), { w: Math.min(width, 700), h: 210, max: 100, etY: "participación del CER (%)", fmt: d => d })
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!RZ) return html``;
+  return html`<p class="dv-pie"><b>${C.nombre} frente a la historia: cambio de participación, en puntos, de ${num(HI.n)} cambios provincia-elección (generales seguidas desde ${HI.desde})</b></p>${gr.histograma(HI.part, RZ.umbral_part, { w: Math.min(width, 700), etiqueta: `${C.nombre} 2026: al menos +${num(RZ.umbral_part, 1)}`, etX: "cambio de participación entre dos generales (puntos)" })}`;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!C) return html``;
+  const v = C.votantes;
+  return html`<p><b>Porque</b> el aumento de ${sg(v.total)} votantes del CER entre 2023 y 2026 en ${C.nombre} se reparte así: ${sg(v.censo)} por el censo, ${sg(v.nacional)} por la subida de participación de toda España y ${sg(v.propio)} de resto, y estos datos no dicen a qué se debe. <b>Cómo de raro:</b> la subida de ${C.nombre} (+${num(RZ.umbral_part_cer, 1)} puntos en el CER, al menos +${num(RZ.umbral_part, 1)} sobre el censo total) no tiene precedente en esos ${num(HI.n)} cambios (el mayor fue +${num(HI.part.max, 1)}, ${HI.part.max_en}); si se descuenta lo que subió toda España, la igualan ${RZ.exceso.k} de ${num(RZ.exceso.n)}. La serie de 2026 no es comparable del todo con las anteriores: no incluye el ${g("cera", "voto exterior")}. <i>Fuentes: Interior (1982-2023), Oficina del Censo Electoral y escrutinio provisional de medios (2026).</i></p>`;
+}
+```
+
+### 2. ¿Son comparables las municipales y las generales?
+
+```{ojs}
+//| echo: false
+{
+  if (!C) return html``;
+  const filas = [];
+  const add = (grupo, e, v) => {
+    const o = v.PSOE + v.PP + v.VOX + v.CpM, tot = v.validos;
+    filas.push({ grupo, et: ET[e], segs: [["PSOE", v.PSOE], ["PP", v.PP], ["VOX", v.VOX], ["CpM", v.CpM], ["Otros", tot - o]].map(([k, n]) => ({ k, p: n / tot, color: COL[k],
+      titulo: `${ET[e]}: ${k}\n${pct(n / tot)} % del válido · ${num(n)} votos de ${num(tot)}${e === "2026-11" ? "\nprovisional, sin CERA" : ""}` })) });
+  };
+  for (const e of GEN) add("Generales (Congreso)", e.eleccion, e);
+  for (const e of MUN) add("Municipales (Asamblea)", e.eleccion, e);
+  const leyenda = html`<div class="dv-leyenda">${Object.entries(COL).map(([k, c]) => html`<span><i style="background:${c}"></i>${k}</span>`)}</div>`;
+  return html`${leyenda}${gr.apiladas(filas, { w: Math.min(width, 700) })}`;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const g23 = GEN.find(e => e.eleccion === "2023-07"), m23 = MUN.find(e => e.eleccion === "202305"), g26 = GEN.find(e => e.eleccion === "2026-11");
+  const previas = GEN.filter(e => e.eleccion !== "2026-11"), mx = Math.max(...previas.map(e => e.PSOE / e.validos));
+  const q = (v, k) => pct(v[k] / v.validos);
+  return html`<p><b>Porque</b> son elecciones distintas con listas distintas: en ${C.nombre}, el PSOE sacó el ${q(m23, "PSOE")} % en las municipales de 2023 y el ${q(g23, "PSOE")} % en las generales del mismo año; en las generales de 2026, el ${q(g26, "PSOE")} %. El «antes» comparable es el de las generales.${C.prov === "52" ? ` Coalición por Melilla sacó el ${q(m23, "CpM")} % en las municipales de 2023.` : ""} <b>Cómo de raro:</b> que municipales y generales difieran no lo es; lo notable es que el ${q(g26, "PSOE")} % de 2026 es ${num(g26.PSOE / g26.validos / mx, 1)} veces el máximo del PSOE en las tres generales anteriores (${pct(mx)} %). <i>Fuentes: Interior, resultados por circunscripción y por municipio; 2026, escrutinio provisional de medios.</i></p>`;
+}
+```
+
+### 3. ¿Qué provincias se apartan más?
+
+```{ojs}
+//| echo: false
+viewof medida = Inputs.radio(new Map([["Frente a las generales de 2023", "d_2023"], ["Frente a la estimación propia con el CIS 3584", "d_cis"]]), { value: "d_2023", label: "Referencia" })
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!D) return html``;
+  const P = D.provincias.filter(p => medida === "d_cis" || p.comparable_2023).sort((a, b) => b[medida] - a[medida]);
+  const med = d3.median(P, p => p[medida]);
+  const tip = p => medida === "d_2023"
+    ? `${p.nombre}: ${num(p.d_2023, 1)} puntos de disimilitud\nPSOE ${num(p.v2023[0], 1)} → ${num(p.v2026[0], 1)} % · PP ${num(p.v2023[1], 1)} → ${num(p.v2026[1], 1)} % · VOX ${num(p.v2023[2], 1)} → ${num(p.v2026[2], 1)} %\nparticipación ${pct(p.part_2023)} → ${pct(p.part_2026)} %`
+    : `${p.nombre}: ${num(p.d_cis, 1)} puntos de disimilitud con la estimación propia con el CIS (${p.n_cis} entrevistas, ±${num(p.error_cis, 1)})\nPSOE ${num(p.v2026[0], 1)} % (estim. ${num(p.cis[0], 1)}) · PP ${num(p.v2026[1], 1)} % (estim. ${num(p.cis[1], 1)}) · VOX ${num(p.v2026[2], 1)} % (estim. ${num(p.cis[2], 1)})`;
+  return gr.ranking(P.map(p => ({ et: p.nombre, v: p[medida], resaltar: p.prov === "52" || p.prov === "51", titulo: tip(p) })), { w: Math.min(width, 700), mediana: med, etX: "disimilitud (puntos)" });
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!RZ) return html``;
+  const medio = medida === "d_2023";
+  return html`<p class="dv-pie"><b>${C.nombre} frente a la historia: cambio en el reparto del voto (disimilitud, puntos) de ${num(HI.n)} cambios provincia-elección (generales seguidas desde ${HI.desde})</b></p>${gr.histograma(HI.d, RZ.umbral_d, { w: Math.min(width, 700), etiqueta: `${C.nombre} 2026: ${num(RZ.umbral_d, 1)}`, etX: "disimilitud entre dos generales seguidas (puntos)" })}`;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  if (!RZ) return html``;
+  const l = HI.ciudades[ciudad === "Ceuta" ? "ceuta" : "melilla"];
+  return html`<p><b>Porque</b> la disimilitud suma lo que cambia cada bloque (PSOE, PP, VOX y el resto) y divide entre dos: es la parte del voto que habría que mover. Frente a 2023, Melilla es la primera de 52 y duplica a la segunda; frente a la estimación propia con el CIS 3584, también. La banda de esa estimación recoge solo ruido de muestreo, así que sirve para ordenar y no para dar probabilidades. <b>Cómo de raro:</b> en ${C.nombre}, un cambio de ${num(RZ.umbral_d, 1)} puntos lo igualan o superan ${RZ.d_todos.k} de ${num(RZ.d_todos.n)} cambios históricos (${pct(RZ.d_todos.parte)} %), ${RZ.d_sin_rupturas.k} de ${num(HI.n_sin_rupturas)} si se quitan las rupturas de serie (2011-2015, con Cs y Podemos; 2019, con dos elecciones; Navarra 2023, con UPN en el PP). En provincias pequeñas (menos de 150.000 electores) son ${RZ.d_pequenas.k} de ${num(HI.n_pequenas)}: ahí los saltos grandes son más frecuentes. Melilla ya cambió ${num(l.d_historia[l.d_historia.length - 1], 1)} entre 2019 y 2023. <i>Fuentes: Interior (1982-2023), escrutinio provisional de medios (2026), estimación propia con el CIS 3584.</i></p>`;
+}
+```
+
+### 4. ¿Falla un modelo bien calibrado cuando da un 99 %?
+
+```{ojs}
+//| echo: false
+{
+  if (!D) return html``;
+  const B = D.binomial, w = Math.min(width, 700);
+  return html`<p><b>99 % no es seguro: es fallar 1 de cada 100.</b> Con 186 apuestas así, lo normal es fallar 1 o 2.</p>
+  <div class="dv-picto"><p class="dv-pie">Cada cuadrado es un escaño dado «seguro al 99 %»</p>
+  <p class="dv-pie"><b>Lo esperado:</b> unos 2 fallos (${num(B.esperados, 2)})</p>${gr.pictograma(B.n, B.esperados, { w, color: "#1f6fb8", titulo: `Fallos esperados: ${num(B.esperados, 2)} de ${B.n}` })}
+  <p class="dv-pie"><b>Lo ocurrido:</b> 1 fallo</p>${gr.pictograma(B.n, 1, { w, color: "#222", titulo: "Fallos observados: 1" })}</div>
+  <p>Que no falle ninguno pasa el ${pct(B.p_ninguno, 0)} % de las veces; que falle uno, el ${pct(B.tabla[1].p, 0)} %; dos o más, el ${pct(B.p_2_o_mas, 0)} %. Un fallo es, por tanto, un resultado corriente. Esto vale si los fallos son independientes; no lo son del todo, porque los escaños de una misma ola (un partido que sube más de lo previsto en toda España) fallan juntos, y entonces varios fallos a la vez son más probables que lo que dice la cuenta. <i>Fuente: cálculo binomial (Metodología).</i></p>`;
+}
+```
+
+#### Otra pregunta: ¿es rara la sorpresa de Melilla?
+
+```{ojs}
+//| echo: false
+{
+  const m = D?.provincias.find(p => p.prov === "52"), r = D.historico.ciudades.melilla;
+  return html`<p>Que un modelo esté bien calibrado no dice si el resultado de Melilla es raro: son preguntas distintas. Para Melilla, la estimación propia con el CIS 3584 daba ${pct(D.cis_melilla.gana.PP)} % al PP y ${pct(D.cis_melilla.gana.PSOE)} % al PSOE, con ${m.n_cis} entrevistas y ±${num(m.error_cis, 1)} puntos de margen. Cuánto de raro es se mide con la frecuencia real de la historia, en los apartados 1 y 3: la subida de participación no tiene precedente (0 de ${num(r.part_todos.n)}) y el cambio de reparto lo igualan ${r.d_todos.k} de ${num(r.d_todos.n)}.</p>`;
+}
+```
+
+### 5. ¿El porcentaje o el número?
+
+```{ojs}
+//| echo: false
+F5 = {
+  const a = C.partidos_2023, b = C.partidos_2026;
+  const nombres = ({ PSOE: "PSOE", PP: "PP", VOX: "VOX", FO: "Frente Obrero", SALF: "Se Acabó la Fiesta", PODEMOS: "Podemos", SUMAR: "Sumar" });
+  return Object.keys(nombres).filter(k => a[k] != null || b[k] != null).map(k => { const x = a[k] ?? 0, y = b[k] ?? 0; return { k, n: nombres[k], x, y, abs: y - x, rel: x > 0 ? (y - x) / x : null, color: COL[k] ?? "#9a9a9a", base: x === 0 ? "sin lista en 2023" : y === 0 ? "sin lista en 2026" : "" }; });
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = F5, wp = width < 600 ? width : Math.floor(Math.min(width, 820) / 2) - 8;
+  const p1 = gr.barrasH(F.map(d => ({ et: d.n, v: d.abs, color: d.color, texto: sg(d.abs), titulo: `${d.n}: ${num(d.x)} → ${num(d.y)} votos (${sg(d.abs)})` })), { w: wp, fmt: d => num(d), etX: "cambio en votos" });
+  const p2 = gr.barrasH(F.map(d => d.rel == null ? { et: d.n, v: null, texto: d.base } : { et: d.n, v: 100 * d.rel, color: d.color, texto: sg(100 * d.rel) + " %", titulo: `${d.n}: ${sg(100 * d.rel)} % sobre una base de ${num(d.x)} votos` }), { w: wp, fmt: d => num(d), etX: "cambio en %" });
+  return html`<div class="dv-par"><div><b>${C.nombre} · votos</b>${p1}</div><div><b>${C.nombre} · porcentaje</b>${p2}</div></div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const R = F5.filter(d => d.rel != null), mr = R.reduce((a, d) => Math.abs(d.rel) > Math.abs(a.rel) ? d : a), ma = F5.reduce((a, d) => Math.abs(d.abs) > Math.abs(a.abs) ? d : a);
+  return html`<p><b>Porque</b> un porcentaje sobre una base pequeña se dispara con pocos votos. En ${C.nombre}, el mayor cambio relativo es el de ${mr.n} (${sg(100 * mr.rel)} %, ${sg(mr.abs)} votos sobre una base de ${num(mr.x)}) y el mayor en votos es el de ${ma.n} (${sg(ma.abs)}, ${ma.rel == null ? "sin lista en 2023" : sg(100 * ma.rel) + " %"}). <b>Cómo de raro:</b> no lo es; con bases pequeñas, unos cientos de votos mueven el porcentaje cientos de puntos y no indican nada por sí solos. Hay que leer los dos gráficos a la vez. <i>Fuentes: Interior (2023) y escrutinio provisional de medios (2026).</i></p>`;
+}
+```
+
+### Lo que los datos no pueden resolver
+
+```{ojs}
+//| echo: false
+html`<ul class="dv-limites">
+  <li><b>Qué hicieron los votantes de cada partido.</b> Con totales por circunscripción no se sabe a qué partido fue el voto de quien votó antes a otra candidatura. Coalición por Melilla no se presentó en 2026 (BOE-A-2026-23103) y estos datos no dicen qué hicieron sus votantes de 2019 (${num(D?.melilla.generales.find(e => e.eleccion === "2019-11")?.CpM)} votos en noviembre) ni de 2023. Hacen falta los datos por mesa y una encuesta posterior.</li>
+  <li><b>Voto por correo y voto exterior.</b> Los ficheros agregados no los separan, y el recuento del ${g("cera", "CERA")} de 2026 aún no está en las cifras.</li>
+  <li><b>El resultado definitivo.</b> Las cifras son un escrutinio provisional: el resultado definitivo lo fijan el escrutinio general y la proclamación de las Juntas Electorales y, en su caso, los recursos.</li>
+  <li><b>El fichero oficial de Interior.</b> Los ficheros de resultados de Interior no se pueden descargar de forma automática; hasta cargarlos a mano se usan los de los medios.</li>
+</ul>`
+```
+
+## Metodología
+
+Disimilitud: mitad de la suma de las diferencias absolutas entre el reparto de cada provincia en 2026 y la referencia (PSOE, PP con UPN, VOX y resto), en puntos de voto válido (blanco incluido); Santa Cruz de Tenerife no se ordena frente a 2023 porque VOX no presentó lista al Congreso allí (BOE-A-2023-15066). Referencia propia: media de 500 réplicas de la estimación propia con el CIS 3584. Aumento de votantes: censo, subida nacional y resto, que suman el total. Frecuencias históricas: cambios de cada provincia entre generales consecutivas desde 1982 (resultados por circunscripción y por municipio de Interior; faltan 1979 y 2016, y los pares que las cruzan no se cuentan), con la disimilitud de los bloques PSOE, PP con AP y UPN, VOX y resto, y la participación sobre el censo total; el censo total de 2026 suma el CERA y el voto exterior de 2026 se deja en cero (cota inferior). Se marcan rupturas de serie: 2011-2015, 2019 (dos elecciones) y Navarra 2019-2023. Las generales se comparan por el ${g("cer", "CER")} (votantes del CER entre electores del CER; censo de 2026 de la Oficina del Censo Electoral); los totales con ${g("cera", "CERA")} solo donde se dice. El censo de las municipales de 2023 que publica Interior (61.138 en Melilla) se parece al total con CERA de las generales (61.118), no al CER (55.150); no se comparan, y su composición no se ha podido comprobar en una fuente primaria archivada.
+
+Autoría y fuentes: el cálculo sale de una regla pública (regla:desviaciones-v1) y la selección y los textos los redactó el asistente (asistente:claude), sin verificar por una persona. Fuentes: Ministerio del Interior (resultados de 2019 y 2023 por circunscripción y municipio), Oficina del Censo Electoral, BOE y el escrutinio provisional de elDiario.es y RTVE (2026). Esta página compara cifras y no afirma ni descarta irregularidades: la validez del escrutinio la determinan las Juntas Electorales y, en su caso, los tribunales. Para señalar un error, [About](about.qmd). Más método en [Encuestas](about.qmd#metodo-encuestas).

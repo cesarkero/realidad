@@ -11,6 +11,8 @@ image: img/tarjetas/metapolitica.png
 mp = FileAttachment("datos/metapolitica.json").json()
 // ENCUESTAS (2026-11-24, subagente encuestas): cifra de la tarjeta
 enc = fetch("datos/encuestas/cis_3584_cobertura_prov.json").then(r => r.ok ? r.json() : null).catch(() => null)
+// PROBABILIDAD (2026-12-10): cifra de la tarjeta
+dv = fetch("datos/desviaciones/desviaciones.json").then(r => r.ok ? r.json() : null).catch(() => null)
 num = (x, d = 0) => x == null ? "—" : x.toLocaleString("es-ES", {maximumFractionDigits: d, useGrouping: "always"})
 ```
 
@@ -47,6 +49,11 @@ html`<div class="mp-tarjetas">
     <span class="mp-t-tit">Encuestas</span>
     <span class="mp-t-txt">Herramienta educativa: quién responde a una encuesta frente a la población, cómo se pondera y cómo reparte D'Hondt los escaños provincia a provincia.</span>
     <span class="mp-t-n">${enc ? `CIS 3584: ${num(enc.provincias.reduce((a, p) => a + p.n, 0))} entrevistas en 52 provincias` : "resultado oficial de 2023 y CIS 3584"}</span></a>
+  <a class="mp-tarjeta" href="probabilidad.html">
+    <img src="img/mp_probabilidad.png?v=20261210" alt="Ranking de provincias según cuánto se aparta el resultado del 29-N del de 2023">
+    <span class="mp-t-tit">Probabilidad</span>
+    <span class="mp-t-txt">Sucesos que parecen improbables, explicados con datos: qué esperaríamos, qué pasó y qué explica la diferencia.</span>
+    <span class="mp-t-n">${dv ? `Melilla: ${num(dv.provincias.find(p => p.prov === "52").d_2023, 1)} puntos de desviación frente a 2023 (mediana ${num(d3.median(dv.provincias.filter(p => p.comparable_2023), p => p.d_2023), 1)})` : ""}</span></a>
 </div>`
 ```
 
@@ -57,9 +64,10 @@ html`<div class="mp-tarjetas">
 - **Ausencia:** votaciones nominales del Congreso desde 2012; votos sin emitir por grupo, sin valoración (no se sabe por qué falta nadie).
 - **Cooperación:** OCDE-CAD, Eurostat y resoluciones del BOE, con cifras del BOE leídas del texto y [sin verificar](about.html#g-sin-verificar); no mide el efecto.
 - **Encuestas:** microdatos públicos del CIS (solo agregados), resultado oficial de 2023 de la Junta Electoral Central y población del INE; D'Hondt y barrera del 3 % de la LOREG, provincia a provincia. No es una predicción.
+- **Probabilidad:** escrutinio provisional de dos medios y resultados de Interior; disimilitud entre repartos de voto, sin afirmar ni descartar irregularidades.
 - **Parentescos:** Wikidata, tomada como [referencia](about.html#g-referencia), no como fuente primaria, con los identificadores verificados por la fecha de nacimiento oficial o las legislaturas.
 
-Detalles en [Método de METAPOLÍTICA](about.qmd#metodo-metapolitica), [Activos](about.qmd#metodo-tertulias), [Parentescos](about.qmd#metodo-parentescos) y [Encuestas](about.qmd#metodo-encuestas).
+Detalles en [Método de METAPOLÍTICA](about.qmd#metodo-metapolitica), [Activos](about.qmd#metodo-tertulias), [Parentescos](about.qmd#metodo-parentescos) y [Encuestas](about.qmd#metodo-encuestas); [Probabilidad](probabilidad.qmd#metodología).
 
 <!-- html y md seguros (2026-11-17, XSS; notas/plan_seguridad.md): al final para no mover la maquetación -->
 {{< include _html_seguro.qmd >}}
