@@ -22,12 +22,18 @@ IDX <- "/consejodeministros/referencias/Paginas/index.aspx"
     u <- toupper(t)
     if (grepl("^(COMPROMISOS DEL PLAN[^.]*\\. )", u))
         u <- sub("^[^.]*\\. ", "", u)
+    u <- sub("^SE REMITE A LAS CORTES GENERALES ", "", u)
     o <- substr(u, 1, 160)
     if (grepl(paste0("SE (NOMBRA|CESA|DESIGNA|PROPONE EL NOMBRAMIENTO|",
         "PROPONE EL CESE)|NOMBRAMIENTO|CESE DE"), o)) return("nombramiento")
-    if (grepl("^REAL DECRETO-LEY", u)) return("rdl")
+    if (grepl(paste0("^REAL DECRETO POR EL QUE SE (CONCEDE|OTORGA) (LA |EL |LAS |",
+        "LOS )?(GRAN CRUZ|MEDALLA|PLACA|COLLAR|CRUZ|ENCOMIENDA|REAL |ORDEN|",
+        "DISTINTIVO|HONORES)"), u)) return("condecoracion")
+    if (grepl("^REAL DECRETO[- ]LEY[^I]", u)) return("rdl")
     if (grepl("^REAL DECRE", u)) return("rd")
-    if (grepl("^(ANTEPROYECTO|PROYECTO) DE LEY", u)) return("ley")
+    # hasta 2018 el primer paso de un anteproyecto figura como «INFORME sobre»
+    if (grepl("^((INFORME SOBRE EL )?(ANTEPROYECTO|PROYECTO) DE LEY)", u))
+        return("ley")
     if (grepl("^(INFORME|BALANCE|EVALUACI)", u)) return("informe")
     if (!grepl("^ACUERDO", u)) return("otros")
     if (grepl("SE TOMA (RAZ.N|CONOCIMIENTO)|SE DA CUENTA|SE INFORMA", o))
@@ -39,7 +45,7 @@ IDX <- "/consejodeministros/referencias/Paginas/index.aspx"
     if (grepl("CONVENIO|MEMORANDO|PROTOCOLO|ACUERDO INTERNACIONAL|FIRMA",
         o)) return("convenio")
     if (grepl(paste0("CONTRATO|CONTRATACI.N|ACUERDO MARCO|SUBVENCI|FONDO DE|CR.DITO|",
-        "COMPROMISOS DE GASTO|CONTRIBUCI.N|DISTRIBUCI.N|IMPORTE|LICITA|",
+        "COMPROMISOS DE GASTO|CONTRIBUCI.N|DISTRIBUCI.N|DISTRIBUY|IMPORTE|LICITACI.N|LICITAR|",
         "ENCOMIENDA|PAGO|ABONO|AYUDA|FINANCIA|GASTO|L.MITES"), o))
         return("gasto_subvencion")
     "acuerdo_otro"
@@ -58,7 +64,7 @@ IDX <- "/consejodeministros/referencias/Paginas/index.aspx"
         if (nm == "h2") { h2 <- v; if (grepl("AMPLIACI|BIOGRAF", v)) mi <- "" }
         else if (nm != "li") { if (grepl("[a-z\u00e1\u00e9\u00ed\u00f3\u00fa]{3}", v) && nchar(v) < 90) mi <- v }
         else if (!grepl("AMPLIACI|BIOGRAF|CONDECOR", h2) &&
-            grepl("^((Compromisos del Plan[^.]*\\. )?(ACUERDO|REAL DECRE|ANTEPROYECTO|PROYECTO DE|INFORME|BALANCE|EVALUACI))", v))
+            grepl("^((Compromisos del Plan[^.]*\\. )?(Se remite a las Cortes Generales )?(ACUERDO|REAL DECRE|ANTEPROYECTO|PROYECTO DE|INFORME|BALANCE|EVALUACI))", v))
             out[[length(out) + 1]] <- data.frame(seccion = h2,
                 ministerio = mi, texto = v)
     }
@@ -67,7 +73,7 @@ IDX <- "/consejodeministros/referencias/Paginas/index.aspx"
 }
 
 if (modo %in% c("ensayo", "bajar")) {
-    lis <- do.call(rbind, lapply(1:12, function(m) {
+    lis <- do.call(rbind, lapply(if (anio == 2011L) 12L else 1:12, function(m) {
         Sys.sleep(3)
         tryCatch(realidad:::.mon_listado(IDX, anio, m), error = function(e) NULL)
     }))
@@ -87,6 +93,8 @@ if (modo %in% c("ensayo", "bajar")) {
             httr2::req_perform(), error = function(e) NULL)
         unlink(ck)
         if (is.null(r)) { message("fallo ", lis$url[i]); next }
+        if (!grepl("contentArticleBody", rawToChar(httr2::resp_body_raw(r)),
+            fixed = TRUE)) { message("sin contenido ", lis$url[i]); next }
         writeBin(httr2::resp_body_raw(r), f)
         ya <- rbind(ya, data.frame(fecha = lis$fecha[i], url = lis$url[i],
             archivo = basename(f), sha256 = digest::digest(file = f,
@@ -138,10 +146,10 @@ if (modo == "cruzar") {
     x$boe_fecha <- NA_character_
     for (i in which(x$tipo %in% c("rd", "rdl", "nombramiento") &
         grepl("^(Compromisos[^.]*\\. )?REAL DECRE", x$texto))) {
-        t <- sub("^(Compromisos[^.]*\\. )?REAL DECRETO(-LEY)?", "", x$texto[i])
+        t <- sub("^(Compromisos[^.]*\\. )?REAL DECRETO([- ]LEY)?", "", x$texto[i])
         k <- pal(t)
-        rg <- if (grepl("-LEY", toupper(substr(sub("^Compromisos[^.]*\\. ", "",
-            x$texto[i]), 1, 20)))) "Real Decreto-ley" else "Real Decreto"
+        rg <- if (grepl("[- ]LEY[^I]", toupper(substr(sub("^Compromisos[^.]*\\. ", "",
+            x$texto[i]), 1, 22)))) "Real Decreto-ley" else "Real Decreto"
         f0 <- as.Date(x$fecha[i])
         c_ <- which(b$rango == rg & as.Date(b$fecha) >= f0 &
             as.Date(b$fecha) <= f0 + 60)
