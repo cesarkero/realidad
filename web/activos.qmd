@@ -159,7 +159,7 @@ op = fetch("datos/opinion_firmas.json").then(r => r.ok ? r.json() : null).catch(
   const abrir = (v, d, tipos) => {
     dlg.replaceChildren(html`<div class="mp-te-dlg-in">
       <button type="button" class="mp-te-dlg-x" aria-label="Cerrar">✕</button>
-      <div class="mp-te-dlg-cab">${avatar(v)}<div><h3>${v.nombre}</h3><p class="li-meta">${v.medio} · ${tipos.join(", ")}</p>
+      <div class="mp-te-dlg-cab">${avatar(v)}<div><h3>${v.nombre}</h3><p class="li-meta">${v.medio} · ${tipos.join(", ")}${v.ente_id ? html` · <a href="hacen.html?p=${v.ente_id}" title="Ver la ficha en HACEN">ficha en HACEN →</a>` : ""}</p>
         <p class="li-meta">${v.programas} · ${v.dias} días entre ${v.desde} y ${v.hasta}${v.voz_dias ? ` · en antena ${v.voz_dias} ${v.voz_dias === 1 ? "día" : "días"}` : ""}</p></div></div>
       <p class="hx-et">${d.length} ${d.length === 1 ? "documento" : "documentos"}</p>
       <ul>${d.map(x => html`<li class="${x.fuente_tipo === "autodeclarado" ? "mp-te-li-auto" : ""}"><span class="li-meta">${x.fecha ?? ""}${x.hasta ? `–${x.hasta}` : ""}</span> ${x.cargo ?? ""}${x.organizacion ? ` · ${x.organizacion}` : ""}

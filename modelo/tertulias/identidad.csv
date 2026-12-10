@@ -1,37 +1,117 @@
-nombre,ente_id,qid,decision,motivo,creado_por
-Santiago Abascal,ent_d94098d89c658fd7,,si,"homónimo: Santiago Abascal Escuza (diputado, su padre) murió en 2017; el programa lo presenta como líder de Vox",asistente:claude
-Soraya Rodríguez,ent_1be3c828825113fd,,si,"única con cargo; el programa la presenta como exportavoz del PSOE",asistente:claude
-Ernest Urtasun,ent_4ff8b26aba4f1e9b,,si,"nombre poco frecuente; única persona con ese nombre",asistente:claude
-Mónica García,ent_f06d4e634f04b199,,si,"única Mónica García con cargo en la base; clips de Al Rojo Vivo con la ministra",asistente:claude
-Nicolás Redondo,ent_41dafd0ef39bab86,,si,"homónimo: Nicolás Redondo Urbieta (su padre) murió en 2023",asistente:claude
-Cristina Almeida,ent_f8fa8e98f7c7c2b3,,si,"la abogada y exdiputada de IU, tertuliana conocida de laSexta",asistente:claude
-Elena Pisonero,ent_ad6a8ded9e1fb394,,si,"nombre raro (unas 2 personas en España, INE); exsecretaria de Estado de Comercio",asistente:claude
-Luz Rodríguez,ent_f43001dc1a28da9e,,no,"dudosa: nombre frecuente (unas 67 personas, INE) y sin segundo dato",asistente:claude
-Lucía Méndez,ent_de4885fcbec3a908,,no,"dudosa: la contertulia es la periodista; la diputada de la base no consta que sea ella",asistente:claude
-Angélica Rubio,ent_81d24ee9a7984654,,no,"dudosa: sin segundo dato que una a la periodista con la persona de la base",asistente:claude
-Ana Pastor,ent_b944befa75c5794d,,no,"homónimo: la contertulia es la periodista, no la exministra del PP",asistente:claude
-Carlos Sánchez,ent_91e230c684bf672b,,no,"homónimo: nombre muy frecuente; el contertulio de la SER es periodista",asistente:claude
-Pedro Jiménez,ent_42d7a163b4286a81,,no,"homónimo: Pedro Jiménez Galán murió en 2021",asistente:claude
-Alfonso Serrano,,Q5667180,no,"homónimo de Wikidata: economista chileno; el contertulio es el político del PP de Madrid",asistente:claude
-Esperanza García,,Q21402415,no,"homónimo de Wikidata: la abogada y política murió en 2025",asistente:claude
-José Luis Gómez,,Q961311,no,"homónimo de Wikidata: el actor",asistente:claude
-Nicolás Redondo,,Q3296350,no,"homónimo de Wikidata: el sindicalista (padre); el contertulio es Redondo Terreros",asistente:claude
-José Marcos,ent_0b83e53505015983,,no,"homónimo: José Luis Marcos Merino (diputado) no es el periodista José Marcos de Las mañanas de RNE",asistente:claude
-Rafa López,ent_39ceff1a9f30e612,,no,"homónimo de Rafael López Martín de la Vega (diputado, última Leg. V): el programa lo presenta como sociólogo (2026-11-09)",asistente:claude
-José Castro,ent_542459a7fdaf575a,,no,"homónimo de José Castro Álvarez (diputado, última Leg. IV): es el exjuez José Castro (caso Nóos) (2026-11-09)",asistente:claude
-Alberto Pérez,ent_ef8c02f78f993a64,,no,"homónimo de Alberto Pérez Ferre (diputado, última Leg. VI): analista político y autor (La noche en 24h) (2026-11-09)",asistente:claude
-Gema López,ent_ef98315e722463e6,,no,"homónimo de Gema López Somoza (diputado, última Leg. XIV): presentadora y colaboradora de Antena 3 (2026-11-09)",asistente:claude
-Manuel Hernández,ent_dafb752dcd82b161,,no,"homónimo de Manuel Hernández Muñoz (diputado, última Leg. XIII): el programa lo presenta como abogado (2026-11-09)",asistente:claude
-María González,ent_dd97fc0aa9f3f1fa,,no,"homónimo de María González Veracruz (diputado, última Leg. XII): el programa la presenta como activista (2026-11-09)",asistente:claude
-Miguel González,ent_514369f3a348f4e0,,no,"homónimo de Miguel González Rodríguez (diputado, última Leg. IX): periodista de El País (2026-11-09)",asistente:claude
-José Manuel González,ent_1a219ffdedce7430,,no,"homónimo de José Manuel González García (diputado, última Leg. V): sin relación conocida con el diputado de las legislaturas II-V (nombre muy frecuente) (2026-11-09)",asistente:claude
-Manuel Marín,ent_e9b0057a4bdb5158,,no,"homónimo: en la mesa de periodistas de Los desayunos de TVE y en COPE es el periodista (ABC, Vozpópuli), no Manuel Marín González, expresidente del Congreso (2026-11-10)",asistente:claude
-Joaquín Sánchez,ent_d1f4006f459f0c79,,no,"homónimo de Joaquín Manuel Sánchez Garrido (diputado del PP por Toledo, Leg. VII; alcalde de Toledo, nacido en 1942): ningún dato lo sitúa en la tertulia de Onda Regional de Murcia (2025-2026); nombre frecuente (INE ~1.700) y el programa no da cargo ni partido (2026-11-10)",asistente:claude
-Inmaculada Sánchez,ent_190ca42c7d92209e,,no,"homónima de Inmaculada Sánchez Roca (senadora del PSOE por Murcia desde 2023): en Los desayunos de TVE (2017-2020) se sienta en la mesa de periodistas (con Lucía Méndez, Pedro J. Ramírez, Enric Juliana), años antes del escaño; nombre frecuente (INE ~1.300) (2026-11-10)",asistente:claude
-David Navarro,ent_c14e548b85e0cacc,,no,"homónimo de David Navarro García (secretario general para la Unión Europea, compareciente en el Congreso): en A vivir que son dos días (SER, 2025) comenta la semana con Pere Aznar, Carles Cuevas y Marina Lobo, sección de humor; ningún dato los une; nombre frecuente (INE ~1.400) (2026-11-10)",asistente:claude
-Marina Fernández,ent_0bba3a364c3cdc07,,no,"homónima de Marina Fernández Andújar (presidenta de Adolescència Lliure de Mòbils, compareciente en el Congreso): en la SER (Hoy por Hoy, La Ventana) es «la periodista Marina Fernández»; nombre frecuente (INE ~1.900) (2026-11-10)",asistente:claude
-Jordi Juan,ent_bb2302cd4d16fdaa,,no,"homónimo de Jordi de Juan i Casadevall (diputado de CiU por Girona, Leg. VII): en Los desayunos de TVE y en RNE es «Jordi Juan, director del periódico La Vanguardia»; además el nombre de la base lleva «de Juan» (2026-11-10)",asistente:claude
-Teresa Rodríguez,ent_f687a9204887deee,Q17280089,si,"Teresa Rodríguez-Rubio (Podemos, luego Adelante Andalucía): clips de Al Rojo Vivo y laSexta Xplica desde 2015-03 la presentan como «candidata de Podemos a la Junta de Andalucía» y «líder de Podemos en Andalucía»",asistente:claude
-Teresa Rodríguez,ent_462181f54c0610ce,Q20005786,no,"María Teresa Rodríguez Barahona (diputada del PSOE, n. 1949): los programas nunca la presentan; la contertulia es la de Podemos",asistente:claude
-Gonzalo Boye,ent_107c607fb87950d7,,si,"única persona con ese nombre en la base; los clips de Más Vale Tarde y Al Rojo Vivo (2013-) lo presentan como abogado de la acusación popular en el caso Bárcenas",asistente:claude
-Irene Montero,ent_b7f1833bef88b7c1,Q21706297,si,"única persona con ese nombre; los clips de laSexta Xplica y Al Rojo Vivo (2014-) la presentan como responsable de Movimientos Sociales de Podemos",asistente:claude
+"nombre","ente_id","qid","decision","motivo","creado_por"
+"Santiago Abascal","ent_d94098d89c658fd7","","si","homónimo: Santiago Abascal Escuza (diputado, su padre) murió en 2017; el programa lo presenta como líder de Vox","asistente:claude"
+"Soraya Rodríguez","ent_1be3c828825113fd","","si","única con cargo; el programa la presenta como exportavoz del PSOE","asistente:claude"
+"Ernest Urtasun","ent_4ff8b26aba4f1e9b","","si","nombre poco frecuente; única persona con ese nombre","asistente:claude"
+"Mónica García","ent_f06d4e634f04b199","","si","única Mónica García con cargo en la base; clips de Al Rojo Vivo con la ministra","asistente:claude"
+"Nicolás Redondo","ent_41dafd0ef39bab86","","si","homónimo: Nicolás Redondo Urbieta (su padre) murió en 2023","asistente:claude"
+"Cristina Almeida","ent_f8fa8e98f7c7c2b3","","si","la abogada y exdiputada de IU, tertuliana conocida de laSexta","asistente:claude"
+"Elena Pisonero","ent_ad6a8ded9e1fb394","","si","nombre raro (unas 2 personas en España, INE); exsecretaria de Estado de Comercio","asistente:claude"
+"Luz Rodríguez","ent_f43001dc1a28da9e","","no","dudosa: nombre frecuente (unas 67 personas, INE) y sin segundo dato","asistente:claude"
+"Lucía Méndez","ent_de4885fcbec3a908","","no","dudosa: la contertulia es la periodista; la diputada de la base no consta que sea ella","asistente:claude"
+"Ana Pastor","ent_b944befa75c5794d","","no","homónimo: la contertulia es la periodista, no la exministra del PP","asistente:claude"
+"Carlos Sánchez","ent_91e230c684bf672b","","no","homónimo: nombre muy frecuente; el contertulio de la SER es periodista","asistente:claude"
+"Pedro Jiménez","ent_42d7a163b4286a81","","no","homónimo: Pedro Jiménez Galán murió en 2021","asistente:claude"
+"Alfonso Serrano","","Q5667180","no","homónimo de Wikidata: economista chileno; el contertulio es el político del PP de Madrid","asistente:claude"
+"José Luis Gómez","","Q961311","no","homónimo de Wikidata: el actor","asistente:claude"
+"Nicolás Redondo","","Q3296350","no","homónimo de Wikidata: el sindicalista (padre); el contertulio es Redondo Terreros","asistente:claude"
+"José Marcos","ent_0b83e53505015983","","no","homónimo: José Luis Marcos Merino (diputado) no es el periodista José Marcos de Las mañanas de RNE","asistente:claude"
+"Rafa López","ent_39ceff1a9f30e612","","no","homónimo de Rafael López Martín de la Vega (diputado, última Leg. V): el programa lo presenta como sociólogo (2026-11-09)","asistente:claude"
+"José Castro","ent_542459a7fdaf575a","","no","homónimo de José Castro Álvarez (diputado, última Leg. IV): es el exjuez José Castro (caso Nóos) (2026-11-09)","asistente:claude"
+"Alberto Pérez","ent_ef8c02f78f993a64","","no","homónimo de Alberto Pérez Ferre (diputado, última Leg. VI): analista político y autor (La noche en 24h) (2026-11-09)","asistente:claude"
+"Gema López","ent_ef98315e722463e6","","no","homónimo de Gema López Somoza (diputado, última Leg. XIV): presentadora y colaboradora de Antena 3 (2026-11-09)","asistente:claude"
+"Manuel Hernández","ent_dafb752dcd82b161","","no","homónimo de Manuel Hernández Muñoz (diputado, última Leg. XIII): el programa lo presenta como abogado (2026-11-09)","asistente:claude"
+"María González","ent_dd97fc0aa9f3f1fa","","no","homónimo de María González Veracruz (diputado, última Leg. XII): el programa la presenta como activista (2026-11-09)","asistente:claude"
+"Miguel González","ent_514369f3a348f4e0","","no","homónimo de Miguel González Rodríguez (diputado, última Leg. IX): periodista de El País (2026-11-09)","asistente:claude"
+"José Manuel González","ent_1a219ffdedce7430","","no","homónimo de José Manuel González García (diputado, última Leg. V): sin relación conocida con el diputado de las legislaturas II-V (nombre muy frecuente) (2026-11-09)","asistente:claude"
+"Manuel Marín","ent_e9b0057a4bdb5158","","no","homónimo: en la mesa de periodistas de Los desayunos de TVE y en COPE es el periodista (ABC, Vozpópuli), no Manuel Marín González, expresidente del Congreso (2026-11-10)","asistente:claude"
+"Joaquín Sánchez","ent_d1f4006f459f0c79","","no","homónimo de Joaquín Manuel Sánchez Garrido (diputado del PP por Toledo, Leg. VII; alcalde de Toledo, nacido en 1942): ningún dato lo sitúa en la tertulia de Onda Regional de Murcia (2025-2026); nombre frecuente (INE ~1.700) y el programa no da cargo ni partido (2026-11-10)","asistente:claude"
+"Inmaculada Sánchez","ent_190ca42c7d92209e","","no","homónima de Inmaculada Sánchez Roca (senadora del PSOE por Murcia desde 2023): en Los desayunos de TVE (2017-2020) se sienta en la mesa de periodistas (con Lucía Méndez, Pedro J. Ramírez, Enric Juliana), años antes del escaño; nombre frecuente (INE ~1.300) (2026-11-10)","asistente:claude"
+"David Navarro","ent_c14e548b85e0cacc","","no","homónimo de David Navarro García (secretario general para la Unión Europea, compareciente en el Congreso): en A vivir que son dos días (SER, 2025) comenta la semana con Pere Aznar, Carles Cuevas y Marina Lobo, sección de humor; ningún dato los une; nombre frecuente (INE ~1.400) (2026-11-10)","asistente:claude"
+"Marina Fernández","ent_0bba3a364c3cdc07","","no","homónima de Marina Fernández Andújar (presidenta de Adolescència Lliure de Mòbils, compareciente en el Congreso): en la SER (Hoy por Hoy, La Ventana) es «la periodista Marina Fernández»; nombre frecuente (INE ~1.900) (2026-11-10)","asistente:claude"
+"Jordi Juan","ent_bb2302cd4d16fdaa","","no","homónimo de Jordi de Juan i Casadevall (diputado de CiU por Girona, Leg. VII): en Los desayunos de TVE y en RNE es «Jordi Juan, director del periódico La Vanguardia»; además el nombre de la base lleva «de Juan» (2026-11-10)","asistente:claude"
+"Teresa Rodríguez","ent_f687a9204887deee","Q17280089","si","Teresa Rodríguez-Rubio (Podemos, luego Adelante Andalucía): clips de Al Rojo Vivo y laSexta Xplica desde 2015-03 la presentan como «candidata de Podemos a la Junta de Andalucía» y «líder de Podemos en Andalucía»","asistente:claude"
+"Teresa Rodríguez","ent_462181f54c0610ce","Q20005786","no","María Teresa Rodríguez Barahona (diputada del PSOE, n. 1949): los programas nunca la presentan; la contertulia es la de Podemos","asistente:claude"
+"Gonzalo Boye","ent_107c607fb87950d7","","si","única persona con ese nombre en la base; los clips de Más Vale Tarde y Al Rojo Vivo (2013-) lo presentan como abogado de la acusación popular en el caso Bárcenas","asistente:claude"
+"Irene Montero","ent_b7f1833bef88b7c1","Q21706297","si","única persona con ese nombre; los clips de laSexta Xplica y Al Rojo Vivo (2014-) la presentan como responsable de Movimientos Sociales de Podemos","asistente:claude"
+"Afra Blanco","ent_8877382e3041fdb8","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Agustí Colomines","ent_2fa92054124ac957","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Andrea Levy","ent_284cc0bb3d484c9f","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Andrés Herzog","ent_50bd930edd2617ec","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Andreu Pujol Mas","ent_553dd43808a569ad","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Anna Grau","ent_41784b6d0c439ae5","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Antonio Baños","ent_a5d6651f89f0002c","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Antonio Maíllo","ent_48a3f1758121bbfc","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Antonio Miguel Carmona","ent_e7ba7f736659e3cf","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Assumpta Escarp","ent_6d0adc145ddc7c0e","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Astrid Barrio","ent_f848b9258caaa25b","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Begoña Villacís","ent_829785107ed4763a","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Benjamín Prado","ent_cc65a090544de755","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Carmen Lomana","ent_f05badc4d0882319","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Daniel Lacalle","ent_eb4392426335bfb4","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Dolors Camats","ent_c76a44fa76d4fdb7","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Eduardo Rubiño","ent_051569aaee3f0be7","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Elisa de la Nuez","ent_a93e9b91fbec4e5f","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Elisenda Paluzie","ent_5db219f046ced2d8","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Elizabeth Duval","ent_f0d51b2ce3d227e2","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Emilio Delgado","ent_a810e8edb4e05b8d","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Ernest Benach","ent_b3768413e46579d3","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Esperanza Aguirre","ent_692e4b15dd56b176","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Fernando Rodríguez Lafuente","ent_40de807f2f6a4579","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Fernando Sánchez Costa","ent_8e2d07ae2d36eb97","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Fernando Vallespín","ent_a38689201b77542a","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Francisco Marhuenda","ent_cc2fa557574ff936","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Gemma Ubasart","ent_9f8417fba6076a60","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Genís Roca","ent_e3895fb5e343641a","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Gonzalo Bernardos","ent_84586b222fe9ba68","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Gorka Maneiro","ent_01bf7f6229540b43","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Hermann Tertsch","ent_0db705ac0ef8cc20","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Ignacio Aguado","ent_7b4d590654ea6132","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Ignacio Ruiz-Jarabo","ent_f5814561689e4461","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Iolanda Marmol","ent_36aa5978d7440ced","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Isabel Pérez Moñino","ent_c3aeca806080601b","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Isabel Rábago","ent_f718dede841eaa43","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Jaume Clotet","ent_f9ef54d3fe96a6e7","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Javier Aroca","ent_4eb1808b55f8b0da","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Javier Nart","ent_32808d28379e46b3","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Joan Manuel Tresserras","ent_6db5464c326d5b83","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Jordi Cañas","ent_fa932ac31d7f9d05","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Jordi Cuminal","ent_db0eb4c7c567d897","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Jordi Graupera","ent_1f78ba0e6e08b6f2","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Jorge Buxadé","ent_777241caef2a6ca5","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"José Luis Peñas","ent_f446a030399ba408","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Josep Ramoneda","ent_54a63bff370dbfb6","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Juan Carlos Monedero","ent_ecb3b0beb5d0c3cb","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Julen Bollain","ent_bde6c17b3047b84f","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Julià de Jòdar","ent_ff4103f5d6b76625","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Laia Bonet","ent_ff24ebda48086c1e","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Lluís Corominas","ent_e1fd8b3fe4672341","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Luis Alberto de Cuenca","ent_4ba159e80b0590ff","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Luis de Guindos","ent_e9e745dc8cb33cbb","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Luis Garicano","ent_ba7b31c8f2d6eb70","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Manuel Conthe","ent_a72a4a958ce49949","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"María Eugenia Rodríguez Palop","ent_9207b5cac9a75d10","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"María Muñiz de Urquiza","ent_a86369fbffa91767","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Marta Pascal","ent_f648655dbe045b79","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Melchor León","ent_46ae54c656add93d","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Miguel Ángel Revilla","ent_ed72b8f504a3e63b","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Miguel Sebastián","ent_9b7a3b9b78923ab4","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Miguel Urbán","ent_ae8cc4b71c7d6196","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Mireia Boya","ent_8e2ddccdc9d8e0ed","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Montserrat Nebrera","ent_8693f83cd30bf20d","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Núria Cadenes","ent_7f61df87b02cea47","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Núria de Gispert","ent_91eebd88a5a120a3","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Paco Vázquez","ent_9c84298197ae2d10","","si","altas-activos-v1: enlace a ente existente; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Pau Juvillà","ent_a65e1af7daadb81d","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Pedro Zerolo","ent_698372453062ac88","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Pilar Eyre","ent_003742e256344de1","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Pilar García de la Granja","ent_613bd7dab3084365","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Quim Arrufat","ent_5841fb8c326aa380","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Ramón Espinar","ent_3dc241a24995f1f7","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Rodolfo Irago","ent_313a694a20951a5e","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Roger Torrent","ent_59261a06eb1f009c","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Simona Levi","ent_c7fe86384319eb39","","si","altas-activos-v1: alta nueva; identidad por el cruce de Activos (vínculo documentado)","asistente:claude"
+"Angélica Rubio","ent_81d24ee9a7984654","","si","altas-identidades-v1: periodista; la base la tiene (Rubio Cerezales) como directora de El Plural, exdirectora general de Presidencia y candidata a RTVE; Wikidata Q89122657 (periodista, El Plural). El «diputado del PP» del vínculo es Manuel Cobo, no ella","asistente:claude"
+"De Páramo","ent_8c162281d5b03323","","si","altas-identidades-v1: el programa lo da como portavoz de Ciudadanos en el Parlament (2017-09-29), nombre «Fernando De Páramo»; en la base, Fernando De Páramo Gómez (Cs, Parlament 2015-18, Congreso 2019)","asistente:claude"
+"Esperanza García","ent_a48974275ff5d294","","si","altas-identidades-v1: abogada y diputada del PPC (nº 4 por Barcelona 2017, BOE); Wikidata Q21402415 (1975-2025); apariciones 2014-2023, anteriores a su muerte","asistente:claude"
+"Pérez Medina","ent_ab843ae3604cad96","","si","altas-identidades-v1: Alfonso Pérez Medina, periodista de Tribunales de laSexta (2018-2026); el vínculo de candidata es de María Pérez Medina, otra persona","asistente:claude"
+"Enma López","ent_f2cd7b074c7fd114","","si","altas-identidades-v1: Enma López Araujo, concejala y portavoz del PSOE en el Ayuntamiento de Madrid (laSexta 2023-24; RTVE 2024-11-28 con apellido)","asistente:claude"

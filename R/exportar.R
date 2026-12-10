@@ -146,6 +146,9 @@ exportar_publico <- function(con, dir = "web/datos", incluir_ejemplos = FALSE,
             "nombre IN (%s)"), .lista_sql(act)))$id else character(0)
     ids_ente <- unique(c(dec$hablante_id, vin$ente_a, vin$ente_b,
         int$hablante_id, tra$ente_id, ids_act,
+        # Altas de electos, Senado y Activos: ficha aunque aún no tengan nada
+        q(paste0("SELECT ente_id FROM ente_identificador WHERE sistema IN ",
+            "('candidato_2026', 'activos_tertulia')"))$ente_id,
         q(sprintf(paste0("SELECT ente_id FROM declaracion_sobre WHERE ",
             "declaracion_id IN (%s)"), ids_dec))$ente_id))
     entes <-
