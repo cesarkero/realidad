@@ -1029,9 +1029,10 @@ afirmaciones_limpiar <- function(con,
     re_pub <- grep("^\\s*(#|$)",
         readLines(publicidad, warn = FALSE, encoding = "UTF-8"), value = TRUE,
         invert = TRUE)
-    a <- DBI::dbGetQuery(con, "SELECT id, origen_id, t_inicio, literal, tipo,
-            estado, nota_contraste, contrastado_por, cifras
-        FROM afirmacion
+    a <- DBI::dbGetQuery(con, "SELECT a.id, a.origen_id, a.t_inicio, a.literal,
+            a.tipo, a.estado, a.nota_contraste, a.contrastado_por, a.cifras,
+            a.quien_ente_id, a.nucleo, f.titulo
+        FROM afirmacion a LEFT JOIN fuente f ON f.id = a.fuente_id
         WHERE origen_tipo = 'transcripcion' AND verificado_por IS NULL AND
             ((estado = 'pendiente' AND contrastado_por IS NULL) OR (estado =
             'no_comprobable' AND (contrastado_por IS NULL OR contrastado_por
@@ -1049,6 +1050,16 @@ afirmaciones_limpiar <- function(con,
             triaje = libre & a$contrastado_por %in% "regla:triaje-v1" &
             grepl(r$patron[k], a$nota_contraste %||% "", ignore.case = TRUE),
             deporte_hx = libre & .hx_deporte(a$literal),
+            # regla:seccion-ocio-v1: sección de cultura u ocio (libros, cine,
+            # música, viajes…) por el título de la fuente, y hablante sin
+            # identificar («voz N»); lo de personas identificadas se conserva
+            seccion_ocio = libre & is.na(a$quien_ente_id) &
+                grepl(r$patron[k], a$titulo %||% "", ignore.case = TRUE, perl = TRUE),
+            # regla:voz-vacia-v1: mensaje de voz sin identificar, sin cifras,
+            # sin núcleo (la consulta ya excluye lo contrastado o verificado)
+            voz_sin_id = libre & is.na(a$quien_ente_id) &
+                (is.na(a$cifras) | !nzchar(a$cifras)) &
+                (is.na(a$nucleo) | !nzchar(a$nucleo)),
             # preguntas, hipótesis, anécdotas, horas, edades, teléfonos,
             # anuncios sueltos y deporte de un término
             # (modelo/afirmaciones/irrelevante.csv; las mismas reglas excluyen
