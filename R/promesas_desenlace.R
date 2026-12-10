@@ -59,7 +59,7 @@
 .PD_FUERTES <-
     paste0("agencia|autoridad|instituto|observatorio|fiscal|defensor|",
            "ministerio|secretar|banco|empresa|fundaci|organismo|ente")
-.pd_organismo <- function(frase) {
+.pd_organismo <- function(frase, heads = .PD_HEADS) {
     f <- gsub("[[:space:]\u0007\u0083]+", " ", frase)
     pat <-
         paste0(paste0("(?i)(?:crear\\w*|creaci[oó]n\\s+de|constitu\\w+|",
@@ -68,7 +68,7 @@
                       "n\\s+de|presentar\\w*|presentaremos|impulsar\\w*|",
                       "establecer\\w*|estableceremos|lanzar\\w*|implantar\\w*)",
                       "\\b[^.;:]{0,50}?\\b("),
-                  .PD_HEADS, ")\\b")
+                  heads, ")\\b")
     m <- regexpr(pat, f, perl = TRUE)
     if (m < 0) return(NULL)
     st <- attr(m, "capture.start")[1]
@@ -100,14 +100,23 @@
 #' periodo cerrado: «vencida».
 #' @export
 promesas_desenlace_institucional <- function(con, hoy = format(Sys.Date()),
-                                             gob = programas_gobiernos(con)) {
-    regla <- "regla:promesa-institucional-boe-v1"
+                                             gob = programas_gobiernos(con),
+                                             ids = NULL) {
+    # ids = promesas «no medibles» a reintentar (regla:promesa-nucleo-v1):
+    # una palabra distintiva basta y, sin disposición, la promesa no cambia
+    relajar <- !is.null(ids)
+    regla <- if (relajar) "regla:promesa-nucleo-v1" else
+        "regla:promesa-institucional-boe-v1"
     p <- DBI::dbGetQuery(con, "SELECT q.id, q.frase, e.legislatura, e.siglas
         FROM promesa_tipo t
         JOIN programa_promesa q ON q.id = t.promesa_id AND t.promesa_origen =
             'programa'
         JOIN programa_electoral e ON e.id = q.programa_id
         WHERE t.tipo = 'institucional' AND t.cuenta = 1 ")
+    if (relajar) p <- DBI::dbGetQuery(con, "SELECT q.id, q.frase, e.legislatura,
+            e.siglas FROM programa_promesa q
+        JOIN programa_electoral e ON e.id = q.programa_id")
+    if (relajar) p <- p[p$id %in% ids, ]
     boe <- DBI::dbGetQuery(con, "SELECT identificador, fecha, rango, titulo,
             url_html
         FROM boe_disposicion
@@ -133,7 +142,10 @@ promesas_desenlace_institucional <- function(con, hoy = format(Sys.Date()),
                                sum_boe$fecha)
     out <- vector("list", nrow(p))
     for (i in seq_len(nrow(p))) {
-        x <- p[i, ]; o <- .pd_organismo(x$frase)
+        x <- p[i, ]
+        o <- if (relajar) .pd_organismo(gsub("(?i)\\bpor\\b", "de", x$frase,
+            perl = TRUE), paste0(.PD_HEADS, "|reglamento")) else
+            .pd_organismo(x$frase)
         g <- gob[gob$legislatura == x$legislatura & gob$siglas == x$siglas &
                  !is.na(gob$desde), ]
         base <- data.frame(id = x$id, tipo = "institucional", regla = regla,
@@ -165,7 +177,7 @@ promesas_desenlace_institucional <- function(con, hoy = format(Sys.Date()),
         cab <- trimws(.pd_norm(o$cabeza))
         # una palabra distintiva basta para organismos (Agencia, Autoridad…);
         # planes, consejos, comisiones… piden dos
-        if (length(o$distintivas) < 2 &&
+        if (!relajar && length(o$distintivas) < 2 &&
             !o$fuerte) { out[[i]] <- cbind(base, desenlace = "no_medible",
                                            motivo =
                                            sprintf(
@@ -182,6 +194,10 @@ promesas_desenlace_institucional <- function(con, hoy = format(Sys.Date()),
                                                           next }
         ok <- boe$fecha >= desde & boe$fecha <= hasta & boe$creacion &
             grepl(paste0("\\b", cab), boe$tn, perl = TRUE)
+        # núcleo relajado: solo normas del Gobierno (las resoluciones que
+        # publican convenios o planes de otros no crean el órgano prometido)
+        if (relajar) ok <- ok & boe$rango %in% c("Ley", "Ley Orgánica",
+            "Real Decreto-ley", "Real Decreto", "Orden")
         if (any(ok)) {
             tt <- boe$tn[ok]
             # cabeza y palabras distintivas dentro del mismo sintagma, justo
@@ -220,6 +236,8 @@ promesas_desenlace_institucional <- function(con, hoy = format(Sys.Date()),
                                   ev_titulo = b$titulo[1],
                                   ev_fecha = b$fecha[1], ev_url = b$url_html[1],
                                   ev_sha256 = unname(sha[b$fecha[1]]))
+        } else if (relajar) {
+            next
         } else {
             out[[i]] <- cbind(base,
                               desenlace = if (abierto)
@@ -237,10 +255,11 @@ promesas_desenlace_institucional <- function(con, hoy = format(Sys.Date()),
                                   ev_url = NA, ev_sha256 = NA)
         }
     }
+    names(out) <- p$id
     r <- do.call(rbind, out)
-    r$nombre <- vapply(p$frase, function(f) { o <- .pd_organismo(f)
-                                              if (is.null(o))
-                                              NA_character_ else o$nombre }, "")
+    if (is.null(r)) return(NULL)
+    r$nombre <- vapply(r$id, function(i) { o <- .pd_organismo(
+        p$frase[p$id == i]); if (is.null(o)) NA_character_ else o$nombre }, "")
     r
 }
 
@@ -422,6 +441,38 @@ promesas_desenlace <- function(con, hoy = format(Sys.Date()),
         x$evidencia_fecha[k[ok]] <- gp$ev_fecha[ok]
         x$evidencia_url[k[ok]] <- gp$ev_url[ok]
     }
+    # núcleo verificable de lo ambiguo (órgano, plan, estatuto con nombre) y
+    # ley «vencida» cuya iniciativa del Congreso no prosperó (XV Legislatura)
+    xv <- !is.na(x$legislatura) & x$legislatura == "XV" & x$origen == "programa"
+    for (aplic in c("nucleo", "iniciativa")) {
+        rr <- tryCatch(if (aplic == "nucleo") promesas_nucleo(con, hoy = hoy,
+            ids = x$id[xv & x$desenlace == "no_medible" &
+                !grepl("no gobern|no formó", x$motivo_d)]) else
+            promesas_iniciativa(con, ids = x$id[xv & x$desenlace == "vencida" &
+                x$tipo == "normativa"]),
+            error = function(e) { message(aplic, ": ", conditionMessage(e))
+                NULL })
+        if (is.null(rr)) next
+        k <- match(rr$id, x$id)
+        x$desenlace[k] <- if (aplic == "nucleo") "cumplida" else "incumplida"
+        x$motivo_d[k] <- rr$motivo
+        x$regla[k] <- if (aplic == "nucleo") "regla:promesa-nucleo-v1" else
+            "regla:promesa-iniciativa-v1"
+        x$evidencia_id[k] <- rr$ev_id
+        x$evidencia_titulo[k] <- rr$ev_titulo
+        x$evidencia_fecha[k] <- rr$ev_fecha
+        x$evidencia_url[k] <- rr$ev_url
+    }
+    # motivo explícito del asistente para lo que no se pudo confirmar
+    # (modelo/promesas/motivos_asistente.csv); el desenlace no cambia
+    ma <- "modelo/promesas/motivos_asistente.csv"
+    if (file.exists(ma)) {
+        ma <- utils::read.csv(ma, stringsAsFactors = FALSE, encoding = "UTF-8")
+        k <- match(ma$id, x$id); ok <- !is.na(k) & x$desenlace[k] == "no_medible"
+        x$motivo_d[k[ok]] <- paste0("No medible hoy: ", ma$motivo[ok], " (",
+            ma$fecha[ok], ")")
+        x$regla[k[ok]] <- ma$autor[ok]
+    }
     # compromisos (negativas y PGE): su estado sustituye al de la promesa dicha
     # equivalente
     cm <- utils::read.csv("data/compromisos/compromiso.csv",
@@ -567,8 +618,19 @@ promesas_desenlace_derogacion <- function(con, hoy = format(Sys.Date()),
         reforma <- grepl(verbo_reforma, f, perl = TRUE) &&
             !grepl("(?i)\\b(derog|derrog|sustitu|elimin|suprim|revoc|reemplaz)",
                    f, perl = TRUE)
+        # normas que se reforman, no se derogan (columna tipo = reformar)
+        if ("tipo" %in% names(nr) && identical(nr$tipo[k], "reformar") &&
+            !grepl("(?i)\\b(derog|derrog)", f, perl = TRUE)) reforma <- TRUE
         mods <- strsplit(e$modificaciones, ";")[[1]]
+        # el consolidado no lista siempre la última modificación: la fecha de
+        # última actualización cuenta como modificación (más prudente)
+        if (identical(nr$tipo[k], "reformar") && !is.na(e$actualizada))
+            mods <- c(mods, e$actualizada)
         mods_in <- mods[mods >= desde & mods <= hasta]
+        # reformar: con modificación en el periodo no se sabe si es la
+        # prometida; solo se afirma «incumplida» si no hubo ninguna
+        if (identical(nr$tipo[k], "reformar") && !e$derogada &&
+            length(mods_in)) next
         if (e$derogada) {
             d <- if (!is.na(e$actualizada) && e$actualizada >= desde &&
                      e$actualizada <= hasta)
