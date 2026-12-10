@@ -309,23 +309,32 @@ resultados_prensa_actualizar <- function(forzar = FALSE) {
     est$medios <- if (is.null(est$medios)) list() else est$medios
     for (i in seq_len(nrow(medios))) {
         m <- medios$id[i]
+        # capturar = no: medios con reserva de minería de datos (art. 67.3
+        # LPI); lo ya capturado se conserva sellado y no se vuelve a pedir
+        if (identical(medios$capturar[i], "no")) next
         prev <- est$medios[[m]]
         nac <- .rp_pagina(cli, m, medios$url[i], "nacional",
             lector[[medios$tipo[i]]], cand, prev$nac, ts)
         pr <- prev$prov
-        if (medios$tipo[i] == "html_lv" && identical(nac$estado, "ok") &&
-                (forzar || is.null(pr) || difftime(ts, est$prov_lv %||%
-                as.POSIXct(0, origin = "1970-01-01"), units = "mins") >=
-                .rp_num(rg[["provincial_cada_minutos"]]))) {
-            pr <- list()
-            for (j in seq_len(nrow(circs))) {
-                u <- paste0(sub("/$", "", medios$url[i]), "/",
-                    circs$ruta_lv[j])
-                pr[[circs$ine[j]]] <- .rp_pagina(cli, m, u, paste0("prov_",
-                    circs$ine[j]), .rp_lee_lv, cand,
-                    prev$prov[[circs$ine[j]]], ts)
+        # páginas por provincia: La Vanguardia (ruta_lv) y RTVE (ruta_rtve)
+        tp <- medios$tipo[i]
+        if (tp %in% c("html_lv", "html_rtve") && identical(nac$estado, "ok")) {
+            suf <- if (tp == "html_lv") "lv" else "rtve"
+            col <- paste0("ruta_", suf)
+            marca <- paste0("prov_", suf)
+            if (forzar || is.null(pr) || difftime(ts, est[[marca]] %||%
+                    as.POSIXct(0, origin = "1970-01-01"), units = "mins") >=
+                    .rp_num(rg[["provincial_cada_minutos"]])) {
+                pr <- list()
+                for (j in seq_len(nrow(circs))) {
+                    u <- paste0(sub("/$", "", medios$url[i]), "/",
+                        circs[[col]][j])
+                    pr[[circs$ine[j]]] <- .rp_pagina(cli, m, u, paste0("prov_",
+                        circs$ine[j]), lector[[tp]], cand,
+                        prev$prov[[circs$ine[j]]], ts)
+                }
+                est[[marca]] <- ts
             }
-            est$prov_lv <- ts
         }
         est$medios[[m]] <- list(nac = nac, prov = pr, intento = ts)
     }
@@ -446,15 +455,16 @@ resultados_prensa_componer <- function() {
     ord <- order(-vapply(filas, function(x) x$votos %||% -1, 0),
         -vapply(filas, function(x) x$escanos %||% -1, 0))
     filas <- filas[ord]
-    # circunscripciones: medios que las dan (El Mundo, elDiario.es, La
-    # Vanguardia)
+    # circunscripciones: medios que las dan (elDiario.es, La Vanguardia y
+    # RTVE; El Mundo no se usa: reserva TDM, modelo/medios/tdm.csv)
     cp <- list()
     fp <- which(cand$prov == "1")
     for (j in seq_len(nrow(circs))) {
         ine <- circs$ine[j]
         fu <- list()
         for (m in medios$id) {
-            d <- if (m == "lavanguardia") est$medios[[m]]$prov[[ine]]$datos
+            d <- if (!is.null(est$medios[[m]]$prov))
+                est$medios[[m]]$prov[[ine]]$datos
             else est$medios[[m]]$nac$datos$circ[[ine]]
             if (!is.null(d)) {
                 d$partidos <- .rp_compuestos(d$partidos, cand)

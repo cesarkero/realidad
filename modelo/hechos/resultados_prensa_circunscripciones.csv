@@ -1,53 +1,53 @@
-ine,nombre,ruta_lv
-01,Araba/Álava,pais-vasco/araba-alava
-02,Albacete,castilla-la-mancha/albacete
-03,Alicante/Alacant,comunitat-valenciana/alacant-alicante
-04,Almería,andalucia/almeria
-05,Ávila,castilla-y-leon/avila
-06,Badajoz,extremadura/badajoz
-07,Illes Balears,illes-balears
-08,Barcelona,catalunya/barcelona
-09,Burgos,castilla-y-leon/burgos
-10,Cáceres,extremadura/caceres
-11,Cádiz,andalucia/cadiz
-12,Castellón/Castelló,comunitat-valenciana/castello-castellon
-13,Ciudad Real,castilla-la-mancha/ciudad-real
-14,Córdoba,andalucia/cordoba
-15,A Coruña,galicia/a-coruna
-16,Cuenca,castilla-la-mancha/cuenca
-17,Girona,catalunya/girona
-18,Granada,andalucia/granada
-19,Guadalajara,castilla-la-mancha/guadalajara
-20,Gipuzkoa,pais-vasco/gipuzkoa
-21,Huelva,andalucia/huelva
-22,Huesca,aragon/huesca
-23,Jaén,andalucia/jaen
-24,León,castilla-y-leon/leon
-25,Lleida,catalunya/lleida
-26,La Rioja,la-rioja
-27,Lugo,galicia/lugo
-28,Madrid,comunidad-de-madrid
-29,Málaga,andalucia/malaga
-30,Murcia,region-de-murcia
-31,Navarra,comunidad-foral-de-navarra
-32,Ourense,galicia/ourense
-33,Asturias,principado-de-asturias
-34,Palencia,castilla-y-leon/palencia
-35,Las Palmas,canarias/las-palmas
-36,Pontevedra,galicia/pontevedra
-37,Salamanca,castilla-y-leon/salamanca
-38,Santa Cruz de Tenerife,canarias/santa-cruz-de-tenerife
-39,Cantabria,cantabria
-40,Segovia,castilla-y-leon/segovia
-41,Sevilla,andalucia/sevilla
-42,Soria,castilla-y-leon/soria
-43,Tarragona,catalunya/tarragona
-44,Teruel,aragon/teruel
-45,Toledo,castilla-la-mancha/toledo
-46,Valencia/València,comunitat-valenciana/valencia-valencia
-47,Valladolid,castilla-y-leon/valladolid
-48,Bizkaia,pais-vasco/bizkaia
-49,Zamora,castilla-y-leon/zamora
-50,Zaragoza,aragon/zaragoza
-51,Ceuta,ciudad-autonoma-de-ceuta
-52,Melilla,ciudad-autonoma-de-melilla
+ine,nombre,ruta_lv,ruta_rtve
+01,Araba/Álava,pais-vasco/araba-alava,pais-vasco/araba-alava
+02,Albacete,castilla-la-mancha/albacete,castilla-la-mancha/albacete
+03,Alicante/Alacant,comunitat-valenciana/alacant-alicante,comunitat-valenciana/alicante-alacant
+04,Almería,andalucia/almeria,andalucia/almeria
+05,Ávila,castilla-y-leon/avila,castilla-y-leon/avila
+06,Badajoz,extremadura/badajoz,extremadura/badajoz
+07,Illes Balears,illes-balears,illes-balears/illes-balears
+08,Barcelona,catalunya/barcelona,catalunya/barcelona
+09,Burgos,castilla-y-leon/burgos,castilla-y-leon/burgos
+10,Cáceres,extremadura/caceres,extremadura/caceres
+11,Cádiz,andalucia/cadiz,andalucia/cadiz
+12,Castellón/Castelló,comunitat-valenciana/castello-castellon,comunitat-valenciana/castellon-castello
+13,Ciudad Real,castilla-la-mancha/ciudad-real,castilla-la-mancha/ciudad-real
+14,Córdoba,andalucia/cordoba,andalucia/cordoba
+15,A Coruña,galicia/a-coruna,galicia/a-coruna
+16,Cuenca,castilla-la-mancha/cuenca,castilla-la-mancha/cuenca
+17,Girona,catalunya/girona,catalunya/girona
+18,Granada,andalucia/granada,andalucia/granada
+19,Guadalajara,castilla-la-mancha/guadalajara,castilla-la-mancha/guadalajara
+20,Gipuzkoa,pais-vasco/gipuzkoa,pais-vasco/gipuzkoa
+21,Huelva,andalucia/huelva,andalucia/huelva
+22,Huesca,aragon/huesca,aragon/huesca
+23,Jaén,andalucia/jaen,andalucia/jaen
+24,León,castilla-y-leon/leon,castilla-y-leon/leon
+25,Lleida,catalunya/lleida,catalunya/lleida
+26,La Rioja,la-rioja,la-rioja/la-rioja
+27,Lugo,galicia/lugo,galicia/lugo
+28,Madrid,comunidad-de-madrid,comunidad-de-madrid/madrid
+29,Málaga,andalucia/malaga,andalucia/malaga
+30,Murcia,region-de-murcia,region-de-murcia/murcia
+31,Navarra,comunidad-foral-de-navarra,comunidad-foral-de-navarra/navarra
+32,Ourense,galicia/ourense,galicia/ourense
+33,Asturias,principado-de-asturias,principado-de-asturias/asturias
+34,Palencia,castilla-y-leon/palencia,castilla-y-leon/palencia
+35,Las Palmas,canarias/las-palmas,canarias/las-palmas
+36,Pontevedra,galicia/pontevedra,galicia/pontevedra
+37,Salamanca,castilla-y-leon/salamanca,castilla-y-leon/salamanca
+38,Santa Cruz de Tenerife,canarias/santa-cruz-de-tenerife,canarias/santa-cruz-de-tenerife
+39,Cantabria,cantabria,cantabria/cantabria
+40,Segovia,castilla-y-leon/segovia,castilla-y-leon/segovia
+41,Sevilla,andalucia/sevilla,andalucia/sevilla
+42,Soria,castilla-y-leon/soria,castilla-y-leon/soria
+43,Tarragona,catalunya/tarragona,catalunya/tarragona
+44,Teruel,aragon/teruel,aragon/teruel
+45,Toledo,castilla-la-mancha/toledo,castilla-la-mancha/toledo
+46,Valencia/València,comunitat-valenciana/valencia-valencia,comunitat-valenciana/valencia-valencia
+47,Valladolid,castilla-y-leon/valladolid,castilla-y-leon/valladolid
+48,Bizkaia,pais-vasco/bizkaia,pais-vasco/bizkaia
+49,Zamora,castilla-y-leon/zamora,castilla-y-leon/zamora
+50,Zaragoza,aragon/zaragoza,aragon/zaragoza
+51,Ceuta,ciudad-autonoma-de-ceuta,ciudad-de-ceuta/ceuta
+52,Melilla,ciudad-autonoma-de-melilla,ciudad-de-melilla/melilla
