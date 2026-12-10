@@ -244,7 +244,8 @@ hablantes_excluidos <- function(con, reglas = .excluidos_reglas(),
         # exportador escribe igual no se reescribe y conserva su fecha vieja
         ruta_h <- file.path("data/cache/publicar", paste0(clave, ".rds"))
         huella <- list(ex$ids, ex$nombres, "regla:victimas-v1")
-        if (!identical(tryCatch(readRDS(ruta_h), error = function(e) NULL),
+        if (!identical(if (file.exists(ruta_h)) tryCatch(readRDS(ruta_h),
+            error = function(e) NULL),
             huella)) desde <- NULL
         if (!is.null(desde)) fs <- fs[file.mtime(fs) >= desde]
         pn <- .nombres_patron(ex$nombres)
