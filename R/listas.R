@@ -124,8 +124,13 @@
 
 .listas_persona <- function(t) {
     n <- trimws(sub("[»«]+", "", t))
-    # «(SDP (PSOE-IU-MS))», «(Independiente)»: fuera, con paréntesis anidados
+    # «(SDP (PSOE-IU-MS))», «(Txitxo)», «[SDP (PSOE-IU-MS)]»: fuera, con
+    # paréntesis anidados y en cualquier sitio (el apodo no se guarda;
+    # regla:listas-parentesis-v1). Un «(» sin cierre corta como antes.
+    n <- gsub("\\s*(\\((?:[^()]++|(?1))*\\))", "", n, perl = TRUE)
+    n <- sub("\\s*\\[.*$", "", n)
     n <- sub("\\s*\\(.*$", "", n)
+    n <- gsub("\\s+", " ", trimws(n))
     # «–el Empecinado–»
     n <- trimws(sub("\\.$", "", trimws(sub("\\s+–[^–]*–\\.?$", "", n))))
     n <- sub("^(Don|Doña|D\\.ª|D\\.|Dña\\.)\\s+", "", n)
@@ -1777,6 +1782,11 @@ listas_exportar <- function(dir = "fuentes/VINCULOS", web = "web") {
     tryCatch(
         listas_historial(web),
         error = function(e) warning("listas_historial(): ", conditionMessage(e))
+    )
+    # senadores electos provisionales del 29-N (e = 3; R/senado_prensa.R)
+    tryCatch(
+        senado_prensa_listas(web),
+        error = function(e) warning("senado_prensa_listas(): ", conditionMessage(e))
     )
     invisible(list(d = d, ind = ind))
 }

@@ -77,6 +77,7 @@ resultados_exportar <- function(dir = "web/datos") {
             message("Resultados (hemiciclo): ", conditionMessage(e)); NULL })
         if (is.null(h)) return(x)
         x$partidos <- h$partidos; x$ref23 <- h$ref23; x$personas <- h$personas
+        x$senado <- tryCatch(.senado_prensa_bloque(), error = function(e) NULL)
         x
     })
     aviso <- file.path("data/resultados_prensa", "aviso_ministerio.json")

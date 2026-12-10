@@ -85,7 +85,7 @@ listas = {
     ctx.set(b, {x, c: cur.c, cam: cur.cam, prov: cur.prov, sup: (cur.c?.u ?? []).includes(x)});
     return x.q ? html`${b}<sup class="ls-q" title="posible: ${x.q} (propuesta de asistente:claude, sin verificar)">?</sup>` : b;
   };
-  const chip_e = x => x.e ? html`<span class="ls-e" title="${x.e === 1 ? "Electo/a en esas elecciones (vínculo de diputado o senador en su legislatura; regla:listas-electo-v1)" : "Entró después (sustitución) en esa legislatura (regla:listas-electo-v1)"}">${x.e === 1 ? "electo/a" : "sustituto/a"}</span>` : "";
+  const chip_e = x => x.e ? html`<span class="ls-e" title="${x.e === 1 ? "Electo/a en esas elecciones (vínculo de diputado o senador en su legislatura; regla:listas-electo-v1)" : x.e === 3 ? "Electo/a provisional: una sola fuente (RTVE), comprobada contra las candidaturas del BOE; sin proclamación oficial (regla:senado-prensa-v1, asistente:claude, sin verificar)" : "Entró después (sustitución) en esa legislatura (regla:listas-electo-v1)"}">${x.e === 1 ? "electo/a" : x.e === 3 ? "electo/a (provisional)" : "sustituto/a"}</span>` : "";
   const fila = (x, extra) => {
     const li = html`<li class="lc-fila ls-fila"><span class="ls-o">${x.o}</span><span class="lc-t ls-n">${nombre(x)}${chip_e(x)}</span></li>`;
     if (extra) li.append(extra);

@@ -136,7 +136,7 @@
                 cid <- K[[nk]]
                 sal[[clave_f]][[length(sal[[clave_f]]) + 1]] <- list(
                     k = k$nombre, i = k$ine, o = t$o, n = t$n,
-                    h = t$p %||% cid %||% NULL, f = !is.null(t$p))
+                    h = t[["p"]] %||% cid %||% NULL, f = !is.null(t[["p"]]))
             }
             if (length(tit) < n) mot(sprintf(
                 "la lista proclamada solo tiene %d titulares para %d escaños",

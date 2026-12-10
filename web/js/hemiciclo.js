@@ -23,13 +23,13 @@ export function asientos(total, filas = 10, r0 = 0.38) {
 }
 
 // lista: un elemento por escaño, de izquierda a derecha: {color, titulo, clave, clase} o null (sin asignar)
-export function hemiciclo(lista, { total = 350, ancho = 640, etiqueta = "ESCAÑOS · MAYORÍA 176", clase = "" } = {}) {
+export function hemiciclo(lista, { total = 350, ancho = 640, etiqueta = "ESCAÑOS · MAYORÍA 176", clase = "", filas = 10 } = {}) {
   lista = lista.slice(0, total);
   while (lista.length < total) lista.push(null);
-  const pos = asientos(total);
+  const pos = asientos(total, filas);
   const alto = ancho / 2 + 24, R = ancho / 2 - 10, cx = ancho / 2, cy = ancho / 2;
   const s = el("svg", { viewBox: `0 0 ${ancho} ${alto}`, role: "img", "aria-label": "Hemiciclo del Congreso", class: clase });
-  const rad = R * 0.026;
+  const rad = R * 0.026 * Math.sqrt(350 / total); // puntos más grandes si hay menos escaños (350: sin cambio)
   pos.forEach((p, i) => {
     const c = lista[i];
     const k = el("circle", { cx: cx + p.x * R, cy: cy - p.y * R, r: rad, fill: c ? c.color : "var(--linea)", "data-i": i });

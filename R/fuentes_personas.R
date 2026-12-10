@@ -131,7 +131,7 @@
                         sigla = c$s %||% NA_character_,
                         fam = c$f %||% NA_character_,
                         orden = t$o %||% NA_integer_, suplente = g ==
-                            "u", nombre = t$n, pid = t$p %||% NA_character_
+                            "u", nombre = t$n, pid = t[["p"]] %||% NA_character_
                     ))
                 }
     }
