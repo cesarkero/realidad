@@ -71,10 +71,17 @@
     else sprintf("%dT3", y - 1L)
 }
 
-.tp_juzgar <- function(x, emision, S) {
+.tp_juzgar <- function(x, emision, S, ficha = NULL) {
     xl <- tolower(.norm_miles(x))
     sin <- function(m) list(estado = NA_character_, motivo = m, nota = "")
-    if (!grepl("temporalidad|temporales", xl))
+    if (!is.null(ficha)) {  # indicador, cifra, unidad y periodo: de la ficha
+        if (!ficha$ok) return(sin(ficha$motivo))
+        if (!grepl("^temporalidad", ficha$indicador))
+            return(sin("la ficha no es de temporalidad"))
+        if (ficha$unidad != "porcentaje")
+            return(sin("unidad incompatible (no es un porcentaje)"))
+        if (ficha$ambito != "espana") return(sin("ámbito distinto de España"))
+    } else if (!grepl("temporalidad|temporales", xl))
         return(sin("no habla de temporalidad"))
     if (grepl(paste0("prev[ée]|vamos a|objetivo|reducir|bajar|meta|",
         "propone|propuesta"), xl, perl = TRUE))
@@ -92,22 +99,32 @@
         "joven|hablan|dicen|desde |hist[óo]ric|mayor|menor|r[ée]cord"),
         xl, perl = TRUE))
         return(sin("comparación con otra cosa"))
-    pc <- regmatches(xl, gregexpr("\\d+(?:,\\d+)?\\s*(?:%|por ciento)", xl,
-        perl = TRUE))[[1]]
+    pc <- if (is.null(ficha)) regmatches(xl, gregexpr(paste0("\\d+(?:,\\d+)?",
+        "\\s*(?:%|por ciento)"), xl, perl = TRUE))[[1]] else ficha$literal
     if (length(pc) != 1) return(sin("no hay un solo porcentaje"))
-    pos_t <- gregexpr("temporalidad|temporales", xl)[[1]]
-    pos_p <- regexpr(pc, xl, fixed = TRUE)[1]
-    if (!any(abs(pos_t - pos_p) <= 60))
-        return(sin("el porcentaje no está pegado a «temporalidad»"))
-    v <- .smi4_num(sub("\\s*(%|por ciento)", "", pc))
-    nd <- if (grepl(",", pc)) nchar(sub(".*,(\\d+).*", "\\1", pc)) else 0L
+    if (is.null(ficha)) {
+        pos_t <- gregexpr("temporalidad|temporales", xl)[[1]]
+        pos_p <- regexpr(pc, xl, fixed = TRUE)[1]
+        if (!any(abs(pos_t - pos_p) <= 60))
+            return(sin("el porcentaje no está pegado a «temporalidad»"))
+    }
+    v <- if (is.null(ficha)) .smi4_num(sub("\\s*(%|por ciento)", "", pc)) else
+        ficha$valor
+    nd <- if (grepl(",", pc)) nchar(sub(".*,(\\d+)\\D*$", "\\1", pc)) else 0L
     if (is.na(emision) || nchar(emision) < 10)
         return(sin("sin fecha de emisión"))
-    anios <- unique(regmatches(xl, gregexpr("\\b20[0-2]\\d\\b", xl))[[1]])
+    anios <- if (is.null(ficha)) unique(regmatches(xl, gregexpr(
+        "\\b20[0-2]\\d\\b", xl))[[1]]) else if (!is.na(ficha$anio))
+        as.character(ficha$anio) else character()
+    if (!is.null(ficha) && !is.na(ficha$mes))
+        return(sin("periodo mensual: la EPA es anual o trimestral"))
     ordn <- c(primer = 1, segundo = 2, tercer = 3, cuarto = 4)
     m <- regmatches(xl, regexec(paste0("(primer|segundo|tercer|cuarto)\\w*",
         "\\s+trimestre"), xl))[[1]]
-    if (length(m) && length(anios) == 1) {
+    if (!is.null(ficha) && !is.na(ficha$trim)) {
+        per <- ficha$trim
+        tipo <- "q"
+    } else if (length(m) && length(anios) == 1) {
         per <- sprintf("%sT%d", anios, ordn[[m[2]]])
         tipo <- "q"
     } else if (length(m)) {
@@ -175,14 +192,16 @@
 
 #' Tasa de temporalidad con la EPA (regla:epa-temporalidad-v1)
 #' @export
-contraste_temporalidad <- function(con, autor = .TP, escribir = TRUE) {
+contraste_temporalidad <- function(con, autor = .TP, escribir = TRUE,
+    fichas = NULL) {
     S <- .tp_series(con)
     if (escribir) .of_reiniciar(con, autor)
     a <- .of_candidatas(con)
     a <- a[grepl("temporal", tolower(a$literal)) &
         !grepl("temporada", tolower(a$literal)), ]
     r <- lapply(seq_len(nrow(a)), function(k)
-        .tp_juzgar(a$literal[k], a$emision[k], S))
+        .tp_juzgar(a$literal[k], a$emision[k], S,
+            .ficha_de(fichas, a$id[k])))
     a$estado <- vapply(r, function(z) z$estado, "")
     a$motivo <- vapply(r, function(z) z$motivo, "")
     a$nota <- vapply(r, function(z) z$nota, "")

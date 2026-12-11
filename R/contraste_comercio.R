@@ -86,9 +86,20 @@
     }, 0, USE.NAMES = FALSE)
 }
 
-.cx_juzgar <- function(x, emision, S) {
+.cx_juzgar <- function(x, emision, S, ficha = NULL) {
     xl <- tolower(.norm_miles(x))
     sin <- function(m) list(estado = NA_character_, motivo = m, nota = "")
+    if (!is.null(ficha)) {  # indicador, cifra, unidad y año: de la ficha
+        if (!ficha$ok) return(sin(ficha$motivo))
+        if (!grepl("^comercio exterior", ficha$indicador))
+            return(sin("la ficha no es de comercio exterior"))
+        if (!ficha$unidad %in%
+            c("millones_euros", "millones de euros", "euros"))
+            return(sin("unidad incompatible (no son euros)"))
+        if (ficha$subtipo != "total") return(sin("la ficha no es un total"))
+        if (ficha$ambito %in% c("otro_pais", "otro"))
+            return(sin("ámbito distinto de España y la UE"))
+    }
     exp_ <- grepl("exporta|export[óo]|vend[ií]|ventas al exterior", xl)
     imp_ <- grepl("importa|import[óo]|compras al exterior", xl)
     if (!exp_ && !imp_)
@@ -125,11 +136,14 @@
         if (length(soc) > 1) return(sin("varios socios"))
         partner <- .CX_SOCIOS[[soc]]
     }
-    cif <- .cx_cifras(xl)
+    cif <- if (is.null(ficha)) .cx_cifras(xl) else
+        ficha$valor / if (ficha$unidad == "euros") 1e6 else 1
     if (length(cif) != 1) return(sin("no hay una sola cifra en millones"))
     if (is.na(emision) || nchar(emision) < 10)
         return(sin("sin fecha de emisión"))
-    anios <- unique(regmatches(xl, gregexpr("\\b20[0-2]\\d\\b", xl))[[1]])
+    anios <- if (is.null(ficha)) unique(regmatches(xl, gregexpr(
+        "\\b20[0-2]\\d\\b", xl))[[1]]) else as.character(ficha$anio)
+    if (!is.null(ficha) && is.na(ficha$anio)) anios <- character()
     if (length(anios) != 1) {
         if (grepl("a[ñn]o pasado|el pasado a[ñn]o", xl) && !length(anios))
             anios <- as.character(as.integer(substr(emision, 1, 4)) - 1L)
@@ -181,7 +195,8 @@
 
 #' Comercio exterior con Eurostat (regla:comercio-exterior-v1)
 #' @export
-contraste_comercio <- function(con, autor = .CX, escribir = TRUE) {
+contraste_comercio <- function(con, autor = .CX, escribir = TRUE,
+    fichas = NULL) {
     S <- .cx_series(con)
     if (escribir) .of_reiniciar(con, autor)
     a <- .of_candidatas(con)
@@ -189,7 +204,8 @@ contraste_comercio <- function(con, autor = .CX, escribir = TRUE) {
         grepl("millones|m\\.?€", tolower(.norm_miles(a$literal)),
             perl = TRUE), ]
     r <- lapply(seq_len(nrow(a)), function(k)
-        .cx_juzgar(a$literal[k], a$emision[k], S))
+        .cx_juzgar(a$literal[k], a$emision[k], S,
+            .ficha_de(fichas, a$id[k])))
     a$estado <- vapply(r, function(z) z$estado, "")
     a$motivo <- vapply(r, function(z) z$motivo, "")
     a$nota <- vapply(r, function(z) z$nota, "")

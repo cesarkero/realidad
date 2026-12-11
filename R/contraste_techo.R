@@ -43,14 +43,21 @@
 }
 
 # Veredicto de una frase. Devuelve list(estado, motivo, nota) o motivo solo.
-.smi4_juzgar <- function(x, emision, h) {
+.smi4_juzgar <- function(x, emision, h, ficha = NULL) {
     xl <- tolower(.norm_miles(x))
     sin <- function(m) list(estado = NA_character_, motivo = m, nota = "")
-    if (!grepl("salario m[íi]nimo|\\bsmi\\b", xl))
+    if (!is.null(ficha)) {  # indicador, cifra, unidad y año: de la ficha
+        if (!ficha$ok) return(sin(ficha$motivo))
+        if (ficha$indicador != "salario mínimo")
+            return(sin("la ficha no es del SMI"))
+        if (!ficha$unidad %in% c("porcentaje", "euros", "euros_mes"))
+            return(sin("unidad incompatible con el SMI"))
+    } else if (!grepl("salario m[íi]nimo|\\bsmi\\b", xl))
         return(sin("no nombra el SMI"))
     if (is.na(emision) || nchar(emision) < 10)
         return(sin("sin fecha de emisión"))
-    y <- as.integer(substr(emision, 1, 4))
+    y <- if (!is.null(ficha) && !is.na(ficha$anio)) ficha$anio else
+        as.integer(substr(emision, 1, 4))
     # propuestas, deseos y futuro
     fut <- paste0("\\b(vamos a subir|subiremos|subir[áa]n?|subir[íi]a|hay que ",
         "subir|queremos|quer[íi]a|propon|propuesta|pid[eo]|reclam|deber[íi]a|",
@@ -71,6 +78,10 @@
         "(?<=hasta los |de los |a los |en los |en )\\d\\.?\\d{3}\\b|\\d{3}(?=",
         "\\s+euros)"), xl, perl = TRUE))[[1]]
     eu <- .smi4_num(eu)
+    if (!is.null(ficha)) {
+        pc <- if (ficha$unidad == "porcentaje") ficha$valor else numeric(0)
+        eu <- if (ficha$unidad == "porcentaje") numeric(0) else ficha$valor
+    }
     # la cifra debe estar pegada a «salario mínimo»/«SMI» (120 caracteres)
     pos <- gregexpr("salario m[íi]nimo|\\bsmi\\b", xl, perl = TRUE)[[1]]
     cerca <- function(txt) {
@@ -92,16 +103,18 @@
     # --- 1. porcentaje (una sola cifra) -------------------------------------
     if (length(pc) == 1 && !length(eu)) {
         pc_es <- format(pc, decimal.mark = ",", trim = TRUE)
-        if (!cerca(sub("\\.", ",", pc_es)) &&
+        if (is.null(ficha) && !cerca(sub("\\.", ",", pc_es)) &&
             !cerca(format(pc, trim = TRUE)))
             return(sin("el % no está pegado al SMI"))
-        pct_txt <- regmatches(xl, regexpr("\\d+(,\\d+)?\\s*(%|por ciento)",
-            xl, perl = TRUE))
+        pct_txt <- regmatches(xl, regexpr(if (is.null(ficha))
+            "\\d+(,\\d+)?\\s*(%|por ciento)" else paste0("\\Q", pc_es,
+            "\\E\\s*(%|por ciento)"), xl, perl = TRUE))
+        if (!length(pct_txt)) pct_txt <- ""
         cx <- ctx(pct_txt)
         if (grepl(otro, cx, perl = TRUE))
             return(sin("el % es de otra cosa (funcionarios, brecha, IRPF…)"))
-        if (!grepl("subid|subi|aument|increment|crec|elev|sub[ií]o|variaci",
-            cx, perl = TRUE))
+        if (is.null(ficha) && !grepl(paste0("subid|subi|aument|increment|",
+            "crec|elev|sub[ií]o|variaci"), cx, perl = TRUE))
             return(sin("el % no va con un verbo de subida"))
         dec <- grepl("\\d,\\d", pct_txt)
         # año base
@@ -195,9 +208,10 @@
             "\\d{3}(?= y poco)")
         de <- regmatches(xl, gregexpr(re_de, xl, perl = TRUE))[[1]]
         eu_f <- setdiff(eu, .smi4_num(de))
-        eu_f <- eu_f[vapply(eu_f, function(v) cerca(format(v, trim = TRUE)) ||
-            cerca(format(v, big.mark = ".", decimal.mark = ",",
-                trim = TRUE)), NA)]
+        if (is.null(ficha))
+            eu_f <- eu_f[vapply(eu_f, function(v) cerca(format(v,
+                trim = TRUE)) || cerca(format(v, big.mark = ".",
+                decimal.mark = ",", trim = TRUE)), NA)]
         if (!length(eu_f)) return(sin("la cuantía no está pegada al SMI"))
         cxe <- paste(ctx(format(eu_f[1], trim = TRUE)),
             ctx(format(eu_f[1], big.mark = ".", decimal.mark = ",",
@@ -227,7 +241,8 @@
 
 #' Contrastar el SMI (regla:smi-v4)
 #' @export
-contraste_smi_v4 <- function(con, autor = .SMI4, escribir = TRUE) {
+contraste_smi_v4 <- function(con, autor = .SMI4, escribir = TRUE,
+    fichas = NULL) {
     h <- .smi4_serie()
     if (escribir) DBI::dbExecute(con, "UPDATE afirmacion
         SET estado = 'pendiente', documento_id = NULL, nota_contraste = NULL,
@@ -236,7 +251,8 @@ contraste_smi_v4 <- function(con, autor = .SMI4, escribir = TRUE) {
         params = list(autor))
     a <- .smi4_pendientes(con)
     r <- lapply(seq_len(nrow(a)), function(k)
-        .smi4_juzgar(a$literal[k], a$emision[k], h))
+        .smi4_juzgar(a$literal[k], a$emision[k], h,
+            .ficha_de(fichas, a$id[k])))
     a$estado <- vapply(r, function(z) z$estado, "")
     a$motivo <- vapply(r, function(z) z$motivo, "")
     a$nota <- vapply(r, function(z) z$nota, "")
@@ -304,14 +320,23 @@ contraste_smi_v4 <- function(con, autor = .SMI4, escribir = TRUE) {
     data.frame(txt = m, v = unname(v), dec = unname(dec))
 }
 
-.afi3_juzgar <- function(x, emision, s, tipo = "afiliados") {
+.afi3_juzgar <- function(x, emision, s, tipo = "afiliados", ficha = NULL) {
     xl <- tolower(.norm_miles(x))
     sin <- function(m) list(estado = NA_character_, motivo = m, nota = "")
+    if (!is.null(ficha)) {  # indicador, cifra, unidad y mes: de la ficha
+        if (!ficha$ok) return(sin(ficha$motivo))
+        if (ficha$indicador != "afiliación a la Seguridad Social")
+            return(sin("la ficha no es de afiliación"))
+        if (ficha$subtipo != "total" || ficha$unidad != "personas")
+            return(sin("la ficha no es un total en personas"))
+        if (ficha$ambito != "espana") return(sin("ámbito distinto de España"))
+    }
     if (is.na(emision) || nchar(emision) < 10)
         return(sin("sin fecha de emisión"))
     pal <- if (tipo == "afiliados") "afiliad|cotizant|afiliaci" else
         "ocupad|empleo|trabajando|trabajadores"
-    if (!grepl(pal, xl)) return(sin("no nombra la magnitud"))
+    if (is.null(ficha) && !grepl(pal, xl))
+        return(sin("no nombra la magnitud"))
     if (grepl(paste0("paro|parad|desempleo|ayuntamiento|comunidad de|andaluc|",
         "catalu|madrid|galicia|valencia|provincia|extranjer|mujer|autónom|",
         "autonom|sindic|partido|militan|funcionari|p[úu]blic|sector|joven"),
@@ -322,14 +347,18 @@ contraste_smi_v4 <- function(con, autor = .SMI4, escribir = TRUE) {
         "alcanzar|objetivo|previs|prev[ée]|vamos a|ser[áa]n?|20(2[7-9]|3\\d)|",
         "aspir|esperab|quer[íi]a|desestacional)"),
         xl, perl = TRUE)) return(sin("pasado, futuro o previsión"))
-    n <- .techo_millones(xl)
+    n <- if (is.null(ficha)) .techo_millones(xl) else data.frame(
+        txt = ficha$literal, v = ficha$valor, dec = if (grepl(",\\d+ millones",
+        ficha$literal)) nchar(sub(".*,(\\d+) millones.*", "\\1",
+        ficha$literal)) else NA_integer_)
     if (is.null(n) || nrow(n) != 1)
         return(sin("sin una sola cifra en millones"))
     if (n$v < 17e6) return(sin("la cifra no es de escala total del sistema"))
     if (grepl("contrato|por afiliado|cotizantes por|pensionista|media de",
         xl)) return(sin("otra magnitud (contratos, ratios)"))
-    if (!grepl(paste0(sub("\\.", "\\\\.", n$txt), ".{0,60}(", pal, ")|(", pal,
-        ").{0,60}", sub("\\.", "\\\\.", n$txt)), xl, perl = TRUE))
+    if (is.null(ficha) && !grepl(paste0(sub("\\.", "\\\\.", n$txt),
+        ".{0,60}(", pal, ")|(", pal, ").{0,60}", sub("\\.", "\\\\.",
+        n$txt)), xl, perl = TRUE))
         return(sin("la cifra no está pegada a la magnitud"))
     e <- as.Date(substr(emision, 1, 10))
     if (tipo == "afiliados") {
@@ -338,6 +367,7 @@ contraste_smi_v4 <- function(con, autor = .SMI4, escribir = TRUE) {
         # los datos del mes se publican a primeros del siguiente: antes del día
         # 4 solo está publicado el mes de hace dos
         if (as.integer(format(e, "%d")) < 4) ult <- ult[-1]
+        if (!is.null(ficha) && !is.na(ficha$mes)) ult <- ficha$mes
         val <- s[ult]
     } else {
         val <- s
@@ -370,7 +400,7 @@ contraste_smi_v4 <- function(con, autor = .SMI4, escribir = TRUE) {
 #' Totales de afiliación (regla:afiliacion-v3)
 #' @export
 contraste_afiliacion_v3 <- function(con, autor = .AFI3, escribir = TRUE,
-    indicador = "afiliación a la Seguridad Social") {
+    indicador = "afiliación a la Seguridad Social", fichas = NULL) {
     s <- .techo_afi_serie(con)
     if (escribir) DBI::dbExecute(con, "UPDATE afirmacion
         SET estado = 'pendiente', documento_id = NULL, nota_contraste = NULL,
@@ -390,7 +420,8 @@ contraste_afiliacion_v3 <- function(con, autor = .AFI3, escribir = TRUE,
         params = list(indicador))
     a <- a[!duplicated(a$id), ]
     r <- lapply(seq_len(nrow(a)), function(k)
-        .afi3_juzgar(a$literal[k], a$emision[k], s$serie))
+        .afi3_juzgar(a$literal[k], a$emision[k], s$serie,
+            ficha = .ficha_de(fichas, a$id[k])))
     a$estado <- vapply(r, function(z) z$estado, "")
     a$motivo <- vapply(r, function(z) z$motivo, "")
     a$nota <- vapply(r, function(z) z$nota, "")
