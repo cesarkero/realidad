@@ -170,6 +170,13 @@
 #   - o todas las palabras son nombres de pila («mari» incluido) y la última es
 #     un nombre frecuente (1.000 o más) y un apellido raro (menos de 1.000):
 #     «Mari Carmen», «Eva María».
+.vin_solo_apellidos <- function(nombre, ine) {
+    vapply(.vin_tokens(nombre), function(w) {
+        w <- w[nzchar(w)]
+        length(w) > 0 && w[1] %in% names(ine$ap1) &&
+            !w[1] %in% names(ine$nombre)
+    }, NA)
+}
 .vin_solo_pila <- function(nombre, ine) {
     g <- function(v, k) { x <- unname(v[k])
                           if (length(x) && !is.na(x)) x else 0 }
@@ -660,6 +667,10 @@ vinculos_contertulios <- function(con, dir = "fuentes/VINCULOS",
     # solo nombre de pila («José María», «Juan Carlos»): no identifica a nadie
     solo_pila <- pers$nombre[.vin_solo_pila(pers$nombre, ine)]
     pers <- pers[!pers$nombre %in% solo_pila, ]
+    # solo apellidos («Pérez Medina», de Alfonso Pérez Medina) y sin ente: no
+    # identifican a nadie, y casaban con «María Pérez Medina» de otra lista
+    pers <- pers[!(is.na(pers$ente_id) & .vin_solo_apellidos(pers$nombre, ine)),
+                 ]
     pers$homonimos <- vapply(pers$nombre, .vin_homonimos, 0, ine = ine)
     message(sprintf(paste0("VÍNCULOS: %d nombres; %d con menos de %s ",
                            "homónimos estimados (INE)"),
@@ -1269,6 +1280,14 @@ vinculos_contertulios <- function(con, dir = "fuentes/VINCULOS",
            "? general|",
                                  "administrador[a]? únic[oa]|secretari[oa] ",
                                  "general|consejer[oa] delegad[oa])")
+# ¿El nombre va en aposición al cargo («El diputado del PP, Fulano»)? Entre
+# el cargo y el nombre solo cabe texto corto sin puntuación (salvo una coma):
+# «El diputado del PP ha dicho X, tras lo que Fulana…» habla de otra persona.
+.vin_aposicion <- function(frase, cab, pos_n) {
+    if (pos_n <= 0 || pos_n < nchar(cab)) return(FALSE)
+    hueco <- substr(frase, nchar(cab) + 1, pos_n - 1)
+    grepl("^[^,.;:\"«»]{0,70}[,\\s]*$", hueco, perl = TRUE)
+}
 .vin_descrito_medio <- function(con, pers) {
     p <- .clips_nombres(con)
     if (is.null(p)) return(NULL)
@@ -1296,12 +1315,13 @@ vinculos_contertulios <- function(con, dir = "fuentes/VINCULOS",
         # sale antes, el partido es de otra parte de la frase
         pos_n <- regexpr(.sin_tildes(x$nombre), .sin_tildes(primera),
                          fixed = TRUE)
-        if (length(m) == 3 && pos_n > 0 &&
-            pos_n >= nchar(m[1])) { cargo <- m[2]; org <- m[3] }
+        if (length(m) == 3 && .vin_aposicion(primera, m[1], pos_n)) {
+            cargo <- m[2]; org <- m[3]
+        }
         else if (length(mo <- regmatches(primera,
                                          regexec(re_o, primera,
                                                  perl = TRUE))[[1]]) == 3 &&
-                 pos_n > 0 && pos_n >= nchar(mo[1]) &&
+                 .vin_aposicion(primera, mo[1], pos_n) &&
                  (!grepl(paste0("^(?:", .VIN_EMPRESAS_PUBLICAS, ")$"), mo[3],
                          perl = TRUE) ||
                   grepl(paste0("^(?:que fuera\\s+)?", .VIN_ROLES_DESIGNACION,

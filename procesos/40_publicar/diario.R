@@ -523,6 +523,12 @@ fase("vigilancia oficial")
 lanzar("Limpieza local", file.path(".venv", "bin", "python"),
     c("-I", "procesos/30_analizar/limpieza_local.py", "--aplicar"))
 fase("limpieza local")
+# copias previas de más de 7 días fuera (CLAUDE.md: las de código se
+# guardan 7 días; la fecha va en el nombre de la carpeta)
+copias <- list.dirs("procesos/90_mantener/_copias", recursive = FALSE)
+f_copia <- as.Date(substr(basename(copias), 1, 10), optional = TRUE)
+unlink(copias[!is.na(f_copia) & f_copia < Sys.Date() - 7], recursive = TRUE)
+fase("copias previas")
 # El goteo diario de la API está apagado (archivado en
 # procesos/99_archivo/30_analizar/api_goteo.sh):
 # sin más clasificación con LLM
