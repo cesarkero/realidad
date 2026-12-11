@@ -24,6 +24,7 @@ progreso_exportar <- function(
             )) return(NA_real_)
         as.numeric(DBI::dbGetQuery(con, sql)[[1]])
     }
+    .SIN_CONTRASTE <- "('pendiente', 'descartada', 'no_comprobable')"
     medida <- function(seccion, parte, hecho, total, unidad = "")
         data.frame(
             seccion = seccion, parte = parte, hecho = hecho, total = total,
@@ -121,17 +122,28 @@ progreso_exportar <- function(
             )),
             "piezas"
         ),
+        # solo datos, por tramos (2026-12-11, usuario): mensajes, hechos y
+        # propuestas no se contrastan con series. Indicador concreto =
+        # afirmacion_grupo distinto del cajón «cita a un organismo»
         medida(
-            "dicen", "Afirmaciones comprobables ya contrastadas",
-            n(paste0(
-                "SELECT COUNT(*) FROM afirmacion WHERE estado NOT IN ",
-                "('pendiente', 'descartada', 'no_comprobable')"
-            )),
-            n(paste0(
-                "SELECT COUNT(*) FROM afirmacion WHERE estado NOT IN ",
-                "('descartada', 'no_comprobable')"
-            )),
-            "afirmaciones"
+            "dicen", "Datos con serie oficial ya contrastados",
+            n(paste0("SELECT COUNT(*) FROM afirmacion WHERE tipo = 'dato' ",
+                "AND estado NOT IN ", .SIN_CONTRASTE)),
+            n(paste0("SELECT COUNT(*) FROM afirmacion a WHERE tipo = ",
+                "'dato' AND (estado NOT IN ", .SIN_CONTRASTE, " OR (estado = ",
+                "'pendiente' AND EXISTS (SELECT 1 FROM afirmacion_grupo g ",
+                "WHERE g.afirmacion_id = a.id AND g.indicador <> ",
+                "'cita a un organismo')))")),
+            "datos"
+        ),
+        medida(
+            "dicen", "Datos con destino de triaje",
+            n(paste0("SELECT COUNT(*) FROM afirmacion a WHERE tipo = ",
+                "'dato' AND (estado <> 'pendiente' OR EXISTS (SELECT 1 ",
+                "FROM afirmacion_grupo g WHERE g.afirmacion_id = a.id AND ",
+                "g.indicador <> 'cita a un organismo'))")),
+            n("SELECT COUNT(*) FROM afirmacion WHERE tipo = 'dato'"),
+            "datos"
         ),
         medida(
             "metapolitica",

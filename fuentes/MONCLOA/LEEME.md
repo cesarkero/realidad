@@ -8,7 +8,7 @@ Referencias del Consejo de Ministros, biografías, fotos y audio de La Moncloa.
 |---|---|
 | Tipo | Fuente primaria |
 | Estado | vivo |
-| Código | [`R/moncloa.R`](../../R/moncloa.R) · [`R/moncloa_historico.R`](../../R/moncloa_historico.R) · [`procesos/10_recoger/moncloa_historico.R`](../../procesos/10_recoger/moncloa_historico.R) |
+| Código | [`R/moncloa.R`](../../R/moncloa.R) · [`R/moncloa_historico.R`](../../R/moncloa_historico.R) · [`procesos/10_recoger/moncloa_historico.R`](../../procesos/10_recoger/moncloa_historico.R) · [`procesos/30_analizar/referencias_cm.R`](../../procesos/30_analizar/referencias_cm.R) |
 
 ## Origen
 

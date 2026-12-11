@@ -273,7 +273,8 @@ desv_exceso_nacional <- function(cambio, peso, grupo) {
     v <- tapply(par$votos, list(par$prov, par$bloque), sum)
     v[is.na(v)] <- 0
     out <- data.frame(el = el, prov = cab$prov, censo = cab$censo,
-        votantes = cab$votantes, stringsAsFactors = FALSE)
+        votantes = cab$votantes, validos = cab$validos,
+        stringsAsFactors = FALSE)
     for (b in c("PSOE", "PP", "VOX")) {
         out[[b]] <- if (b %in% colnames(v)) v[out$prov, b] /
             cab$validos * 100 else 0
@@ -327,7 +328,12 @@ desv_historico <- function() {
         d <- (abs(b$PSOE - a$PSOE) + abs(b$PP - a$PP) + abs(b$VOX - a$VOX) +
             abs(rb - ra)) / 2
         par <- paste(ord[i - 1], ord[i], sep = "|")
+        # votos del bloque en puntos del censo total (cambio con signo)
+        vb <- function(x, b) x[[b]] / 100 * x$validos / x$censo * 100
         h[[length(h) + 1]] <- data.frame(par = par, prov = k, d = d,
+            dPSOE = vb(b, "PSOE") - vb(a, "PSOE"),
+            dPP = vb(b, "PP") - vb(a, "PP"),
+            dVOX = vb(b, "VOX") - vb(a, "VOX"),
             dpart = 100 * (b$votantes / b$censo - a$votantes / a$censo),
             censo = b$censo,
             ruptura = par %in% c("2011-11|2015-12", "2019-04|2019-11") |
@@ -496,6 +502,34 @@ desviaciones_exportar <- function(
         u_p <- round(100 * (p_tot26 - p_tot23), 1)
         u_e <- round(100 * (p_cer26 - p_cer23 - (nac26 - nac23)), 1)
         x <- hh[hh$prov == k, ]
+        # votos de cada bloque: cambio en puntos del censo total frente a la
+        # historia del mismo bloque (cuántos cambios iguales o mayores, en
+        # valor absoluto)
+        cen26 <- r26$censo[j] + r26$cera[j]
+        cen23 <- c23$cer[i23] + c23$cera[i23]
+        v23 <- c(PSOE = sum(p23$votos[p23$prov == k & p23$sigla == "PSOE"]),
+            PP = sum(p23$votos[p23$prov == k & p23$sigla %in% c("PP",
+            "U.P.N.")]), VOX = sum(p23$votos[p23$prov == k &
+            p23$sigla == "VOX"]))
+        v26 <- unlist(r26[j, c("PSOE", "PP", "VOX")])
+        partido <- lapply(c("PSOE", "PP", "VOX"), function(b) {
+            u <- 100 * (v26[[b]] / cen26 - v23[[b]] / cen23)
+            h <- hh[[paste0("d", b)]]
+            f <- desv_frecuencia(abs(h), abs(u))
+            o <- which.max(abs(h))
+            list(partido = b, v2023 = v23[[b]], v2026 = v26[[b]],
+                cambio_votos = v26[[b]] - v23[[b]],
+                cambio_censo = round(u, 1), k = f$k, n = f$n,
+                k_sin_rupturas = desv_frecuencia(abs(h[!hh$ruptura]),
+                    abs(u))$k,
+                percentil = round(100 * mean(abs(h) < abs(u), na.rm = TRUE), 1),
+                maximo = round(h[o], 1), maximo_en = paste(nm[[hh$prov[o]]],
+                    sub("\\|", " a ", hh$par[o])),
+                mayores = lapply(order(-abs(h))[seq_len(min(3, f$k))],
+                    function(q) list(prov = nm[[hh$prov[q]]],
+                    par = sub("\\|", " a ", hh$par[q]),
+                    cambio = round(h[q], 1), ruptura = hh$ruptura[q])))
+        })
         list(prov = k, nombre = nm[[k]], umbral_d = u_d, umbral_part = u_p,
             umbral_part_cer = round(100 * (p_cer26 - p_cer23), 1),
             umbral_exceso = u_e,
@@ -505,8 +539,22 @@ desviaciones_exportar <- function(
             part_todos = desv_frecuencia(hh$dpart, u_p),
             exceso = desv_frecuencia(hh$exceso, u_e),
             d_historia = round(x$d, 1), dpart_historia = round(x$dpart, 1),
-            par = x$par)
+            par = x$par, partido = partido)
     }
+    # las 8 provincias que más se apartan de 2023: cuántos de sus propios
+    # cambios igualan el de 2026 y cuándo
+    ord8 <- Filter(function(f) f$comparable_2023, filas)
+    ord8 <- ord8[order(-vapply(ord8, function(f) f$d_2023, 0))][1:8]
+    historial <- lapply(ord8, function(f) {
+        x <- hh[hh$prov == f$prov, ]
+        y <- x[x$d >= f$d_2023, ]
+        list(prov = f$prov, nombre = f$nombre, d_2026 = f$d_2023,
+            censo = f$censo_2026, n = nrow(x), k = nrow(y),
+            mediana = round(stats::median(x$d), 1),
+            cuando = lapply(seq_len(nrow(y)), function(i) list(
+                par = sub("\\|", " a ", y$par[i]), d = round(y$d[i], 1),
+                ruptura = y$ruptura[i])))
+    })
     historico <- list(
         desde = "1982", n = nrow(hh), pares = unique(hh$par),
         n_sin_rupturas = sum(!hh$ruptura), n_pequenas = sum(pq),
@@ -523,6 +571,7 @@ desviaciones_exportar <- function(
         ciudades = list(melilla = rareza("52"), ceuta = rareza("51")))
     out <- list(
         historico = historico,
+        historial = historial,
         generado = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
         autoria = paste0("regla:desviaciones-v1 (cálculo); ",
             "asistente:claude, sin verificar (selección y texto)"),

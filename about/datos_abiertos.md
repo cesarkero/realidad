@@ -1,6 +1,6 @@
 ## Datos abiertos {#datos-abiertos}
 
-Versión del 2026-12-10, regenerada cada día. Formato Parquet. Avisos, licencias y diccionario de columnas: [LEEME](datos/LEEME_datos.md).
+Versión del 2026-12-11, regenerada cada día. Formato Parquet. Avisos, licencias y diccionario de columnas: [LEEME](datos/LEEME_datos.md).
 
 | Archivo | Qué es | Tamaño | Licencia |
 |---|---|---:|---|

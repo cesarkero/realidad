@@ -1,5 +1,5 @@
 # altas_senado_2026.R — Alta de ente (persona) de los senadores electos
-# provisionales del 29-N sin ficha (misma lógica que altas_electos_2026.R) y
+# provisionales del 29-N sin ficha (misma lógica que procesos/99_archivo/30_analizar/altas_electos_2026.R) y
 # fuente de RTVE para los 208. regla:senado-prensa-v1 (asistente:claude, sin
 # verificar). Entrada: modelo/listas/senado_2026_prensa.csv.
 # Deshacer: DELETE FROM persona_fuente WHERE creado_por =

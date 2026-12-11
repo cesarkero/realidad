@@ -100,6 +100,8 @@ tryCatch(
         for (
             nm in c(
                 "contraste_ipc", "contraste_afiliacion", "contraste_smi",
+                "contraste_smi_v4", "contraste_afiliacion_v3",
+                "contraste_comercio", "contraste_temporalidad",
                 "contraste_municipios", "contraste_epa", "contrastes_oficiales"
         )) {
             t_c <- Sys.time()

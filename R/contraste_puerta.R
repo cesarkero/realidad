@@ -40,7 +40,8 @@
 # Reglas que ya leen «80 000» (llaman a .norm_miles) y pueden escribir
 .REGLAS_MILES_OK <- c(
     "regla:padron-v6", "regla:ine-ecp-extranjeros-v3", "regla:epa-edad-v2",
-    "regla:smi-v3",
+    "regla:smi-v3", "regla:smi-v4", "regla:afiliacion-v3",
+    "regla:comercio-exterior-v1", "regla:epa-temporalidad-v1",
     "regla:otan-defensa-v2", "regla:eurostat-ranking-pib-v2"
 )
 
