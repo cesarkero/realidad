@@ -419,8 +419,8 @@ AQAAAA==) format("woff2")}svg{--bg:#ffffff;--ink:#161616;--sec:#6b6b6b;--line:#e
 <text text-anchor="start" x="25" y="-710.9" font-family="Oswald" font-weight="bold" font-size="17.00" fill="#161616">R/</text>
 <text text-anchor="start" x="25" y="-697.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">Paquete realidad: conectores, análisis y</text>
 <text text-anchor="start" x="25" y="-685.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">exportadores. Toda la lógica</text>
-<text text-anchor="start" x="25" y="-660.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">232 archivos · 562 funciones exportadas. Familias:</text>
-<text text-anchor="start" x="25" y="-649.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">contraste 44 · programas 10 · botlab 9 · encuestas</text>
+<text text-anchor="start" x="25" y="-660.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">235 archivos · 568 funciones exportadas. Familias:</text>
+<text text-anchor="start" x="25" y="-649.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">contraste 47 · programas 10 · botlab 9 · encuestas</text>
 <text text-anchor="start" x="25" y="-638.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">8 · fuentes 8 · promesas 8 · conector 7 ·</text>
 <text text-anchor="start" x="25" y="-627.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">cooperacion 5 · listas 5 · relativo 5 · estudios 4</text>
 <text text-anchor="start" x="25" y="-616.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">· resultados 4 · wikidata 4 · afirmaciones 3 ·</text>
@@ -432,15 +432,15 @@ AQAAAA==) format("woff2")}svg{--bg:#ffffff;--ink:#161616;--sec:#6b6b6b;--line:#e
 <text text-anchor="start" x="289" y="-697.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">Lo que se ejecuta, por etapa del dato. Solo</text>
 <text text-anchor="start" x="289" y="-685.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">llama a R/</text>
 <text text-anchor="start" x="289" y="-660.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">00_cuadernos (10) · 10_recoger (30) ·</text>
-<text text-anchor="start" x="289" y="-649.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">20_transcribir (24) · 30_analizar (51) ·</text>
+<text text-anchor="start" x="289" y="-649.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">20_transcribir (24) · 30_analizar (48) ·</text>
 <text text-anchor="start" x="289" y="-638.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">40_publicar (14) · 80_atender (10) · 90_mantener</text>
-<text text-anchor="start" x="289" y="-627.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">(39) · 99_archivo (358)</text>
+<text text-anchor="start" x="289" y="-627.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">(38) · 99_archivo (366)</text>
 <polygon fill="none" stroke="#161616" points="278,-547.5 278,-734.5 528,-734.5 528,-547.5 278,-547.5"/>
 <polygon fill="#ffffff" stroke="transparent" points="542,-547.5 542,-734.5 792,-734.5 792,-547.5 542,-547.5"/>
 <text text-anchor="start" x="553" y="-710.9" font-family="Oswald" font-weight="bold" font-size="17.00" fill="#161616">modelo/</text>
 <text text-anchor="start" x="553" y="-697.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">Reglas públicas y editables (CSV y TXT):</text>
 <text text-anchor="start" x="553" y="-685.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">todo lo que se decide sin IA</text>
-<text text-anchor="start" x="553" y="-660.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">351 archivos · acervo · afirmaciones · autonomias ·</text>
+<text text-anchor="start" x="553" y="-660.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">352 archivos · acervo · afirmaciones · autonomias ·</text>
 <text text-anchor="start" x="553" y="-649.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">borme · botlab · compromisos · contraste ·</text>
 <text text-anchor="start" x="553" y="-638.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">cooperacion · correcciones · demo · encuestas ·</text>
 <text text-anchor="start" x="553" y="-627.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">fuentes · glosario · hechos · hoy · legislaturas ·</text>
@@ -460,7 +460,7 @@ AQAAAA==) format("woff2")}svg{--bg:#ffffff;--ink:#161616;--sec:#6b6b6b;--line:#e
 <polygon fill="#ffffff" stroke="transparent" points="278,-434.5 278,-533.5 528,-533.5 528,-434.5 278,-434.5"/>
 <text text-anchor="start" x="289" y="-509.9" font-family="Oswald" font-weight="bold" font-size="17.00" fill="#161616">web/</text>
 <text text-anchor="start" x="289" y="-496.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">Web Quarto estática, con un solo estilo</text>
-<text text-anchor="start" x="289" y="-471.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">28 páginas .qmd · pestañas: AHORA · DICEN · HACEN ·</text>
+<text text-anchor="start" x="289" y="-471.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">29 páginas .qmd · pestañas: AHORA · DICEN · HACEN ·</text>
 <text text-anchor="start" x="289" y="-460.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">OPINAN · METAPOLÍTICA · SOCIAL&#45;LAB</text>
 <polygon fill="none" stroke="#161616" points="278,-434.5 278,-533.5 528,-533.5 528,-434.5 278,-434.5"/>
 <polygon fill="#ffffff" stroke="transparent" points="542,-434.5 542,-533.5 792,-533.5 792,-434.5 542,-434.5"/>
@@ -490,7 +490,7 @@ AQAAAA==) format("woff2")}svg{--bg:#ffffff;--ink:#161616;--sec:#6b6b6b;--line:#e
 <polygon fill="#ffffff" stroke="transparent" points="542,-252.5 542,-420.5 792,-420.5 792,-252.5 542,-252.5"/>
 <text text-anchor="start" x="553" y="-396.9" font-family="Oswald" font-weight="bold" font-size="17.00" fill="#161616">tests/</text>
 <text text-anchor="start" x="553" y="-383.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">Pruebas con testthat</text>
-<text text-anchor="start" x="553" y="-358.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">21 archivos · testthat</text>
+<text text-anchor="start" x="553" y="-358.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">24 archivos · testthat</text>
 <polygon fill="none" stroke="#161616" points="542,-252.5 542,-420.5 792,-420.5 792,-252.5 542,-252.5"/>
 <polygon fill="#ffffff" stroke="transparent" points="14,-150.5 14,-238.5 264,-238.5 264,-150.5 14,-150.5"/>
 <text text-anchor="start" x="25" y="-214.9" font-family="Oswald" font-weight="bold" font-size="17.00" fill="#161616">docs/</text>
@@ -518,7 +518,7 @@ AQAAAA==) format("woff2")}svg{--bg:#ffffff;--ink:#161616;--sec:#6b6b6b;--line:#e
 <polygon fill="#ffffff" stroke="transparent" points="278,-13.5 278,-136.5 528,-136.5 528,-13.5 278,-13.5"/>
 <text text-anchor="start" x="289" y="-112.9" font-family="Oswald" font-weight="bold" font-size="17.00" fill="#161616">notas/</text>
 <text text-anchor="start" x="289" y="-99.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">Planes y decisiones fechadas por espacio</text>
-<text text-anchor="start" x="289" y="-74.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">135 archivos · archivo · borradores ·</text>
+<text text-anchor="start" x="289" y="-74.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">136 archivos · archivo · borradores ·</text>
 <text text-anchor="start" x="289" y="-63.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">hilo_x_2026&#45;12&#45;01 · historial · legal · privado ·</text>
 <text text-anchor="start" x="289" y="-52.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">propuestas_listas · propuestas_verdad</text>
 <text text-anchor="start" x="289" y="-27.7" font-family="Oswald" font-style="italic" font-size="11.00" fill="#6b6b6b">solo en local, no se publica</text>
