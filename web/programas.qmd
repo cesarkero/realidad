@@ -36,10 +36,10 @@ ETQ.negativa = {t: "promesa negativa", c: "#a5483f", d: "promete no hacer algo (
 ETM = ({med: {t: "medible", c: "#1f7a7a", d: "tiene un objetivo comprobable"}, inm: {t: "inmedible", c: "#8a8f98", d: "sin objetivo comprobable (impulsar, fomentar, mejorar sin referencia)"}})
 // E: etiquetas medible/inmedible del programa (regla:programa-medible-v1, datos/programas/etiquetas/); sin E solo sale el tipo
 tags = (p, E) => [ETQ[p.tipo_d] ? {k: p.tipo_d, ...ETQ[p.tipo_d]} : null,
-  E ? (E[p.frase] ? {k: "med", ...ETM.med, t: E[p.frase][1], d: E[p.frase][2]} : {k: "inm", ...ETM.inm}) : null].filter(Boolean)
+  E ? (E[p.frase] ? {k: "med", ...ETM.med, t: E[p.frase][1], d: E[p.frase][2]} : p.desenlace === "sin_acto" ? null : {k: "inm", ...ETM.inm}) : null].filter(Boolean)
 tipo_leg = p => ETQ[p.tipo_d]?.t ?? ""
-ETD = ({cumplida: ["cumple", "vd-si"], incumplida: ["incumple", "vd-no"], parcial: ["parcial", "vd-abs"], vencida: ["vencida: plazo pasado sin prueba", "vd-nv"], en_plazo: ["en plazo", "vd-plazo"], no_medible: ["no medible", "vd-nv"]})
-ORDEN = ({cumplida: 0, parcial: 1, incumplida: 2, vencida: 3, en_plazo: 4, no_medible: 5})
+ETD = ({cumplida: ["cumple", "vd-si"], incumplida: ["incumple", "vd-no"], parcial: ["parcial", "vd-abs"], vencida: ["vencida: plazo pasado sin prueba", "vd-nv"], sin_acto: ["medible, sin acto hallado", "vd-nv"], en_plazo: ["en plazo", "vd-plazo"], no_medible: ["no medible", "vd-nv"]})
+ORDEN = ({cumplida: 0, parcial: 1, incumplida: 2, vencida: 3, sin_acto: 4, en_plazo: 5, no_medible: 6})
 // una promesa, una categoría; suma siempre el total
 cuenta = ps => {
   const n = (f) => ps.filter(f).length, d = e => p => p.desenlace === e;
@@ -48,9 +48,9 @@ cuenta = ps => {
   return {tot: ps.length,
     c: n(p => ["cumplida", "parcial"].includes(p.desenlace) && suma(p)), i: n(p => p.desenlace === "incumplida" && suma(p)),
     ns: n(p => ["cumplida", "parcial", "incumplida"].includes(p.desenlace) && !suma(p)),
-    v: n(d("vencida")), p: n(d("en_plazo")), vaga: v, ng, med: nm.length - v - ng};
+    v: n(d("vencida")), sa: n(d("sin_acto")), p: n(d("en_plazo")), vaga: v, ng, med: nm.length - v - ng};
 }
-CATS = [["c", "cumplidas", "con norma o cifra oficial que las cumple"], ["i", "incumplidas", "con prueba oficial en contra"], ["ns", "con resultado sin sumar", "su tipo no supera el umbral de precisión (80 %)"], ["v", "vencidas sin prueba", "plazo pasado sin prueba a favor ni en contra; neutro, no es incumplida"], ["p", "en plazo", "su legislatura sigue"], ["vaga", "sin objeto comprobable", "no fija objeto, cifra ni norma"], ["med", "medibles aún sin comprobar", "ley sin nombre, sin serie oficial conectada…"], ["ng", "de un partido que no gobernó", "no hay acto de Gobierno que comprobar"]]
+CATS = [["c", "cumplidas", "con norma o cifra oficial que las cumple"], ["i", "incumplidas", "con prueba oficial en contra"], ["ns", "con resultado sin sumar", "su tipo no supera el umbral de precisión (80 %)"], ["v", "vencidas sin prueba", "plazo pasado sin prueba a favor ni en contra; neutro, no es incumplida"], ["sa", "medibles, sin acto hallado", "parecen medibles (clasificador local, sin verificar) y no se halló el acto; neutro, no es incumplida"], ["p", "en plazo", "su legislatura sigue"], ["vaga", "sin objeto comprobable", "no fija objeto, cifra ni norma"], ["med", "medibles aún sin comprobar", "ley sin nombre, sin serie oficial conectada…"], ["ng", "de un partido que no gobernó", "no hay acto de Gobierno que comprobar"]]
 nf = n => n.toLocaleString("es-ES")
 fila_prom = (x, url, leg, E) => { const pend = x.desenlace === "en_plazo" && pend_leg.has(leg), tg = tags(x, E);
   // clic con addEventListener, no en línea (2026-11-17, XSS)
@@ -137,7 +137,7 @@ vis = {
   return filtro?.sel === "act" ? {main: todos.filter(p => ACT.has(p.legislatura)), prev: todos.filter(p => !ACT.has(p.legislatura))} : {main: todos, prev: []};
 }
 // partes de la barra: la misma para la vista general y las tarjetas
-partes = K => { const pe = K.pend; return [[K.c, "ma-si", "cumplidas"], [K.i, "ma-no", "incumplidas"], [K.ns, "ma-abs", "con resultado sin sumar"], [K.v, "ma-plazo", "vencidas sin prueba"], [K.p, "ma-plazo", pe ? "pendientes de las elecciones" : "en plazo"], [K.vaga + K.med + K.ng, "ma-nv", "no medibles"]]; }
+partes = K => { const pe = K.pend; return [[K.c, "ma-si", "cumplidas"], [K.i, "ma-no", "incumplidas"], [K.ns, "ma-abs", "con resultado sin sumar"], [K.v, "ma-plazo", "vencidas sin prueba"], [K.sa, "ma-plazo", "medibles, sin acto hallado"], [K.p, "ma-plazo", pe ? "pendientes de las elecciones" : "en plazo"], [K.vaga + K.med + K.ng, "ma-nv", "no medibles"]]; }
 barra = K => { const ps = partes(K).filter(x => x[0]); return html`<span class="mini-apilada">${ps.map(x => html`<i class="${x[1]}" style="flex:${x[0]}" title="${x[2]}: ${nf(x[0])} (${Math.round(100 * x[0] / K.tot)} %)"></i>`)}</span>`; }
 ```
 
@@ -179,7 +179,7 @@ tabla = vis => {
     return html`<section class="pg-grupo"><h3 class="pg-gt">${ghead(l)}<span class="pg-gn">${nf(ps.length)} programas · ${nf(ps.reduce((s, p) => s + p.promesas.length, 0))} promesas</span></h3>
     <div class="pg-tabla">${ps.map(p => {
       const sg = p.siglas.replace(/_/g, "-"), K = {...p.K, pend: pe};
-      const ord = p.hit.slice().sort((a, b) => (ORDEN[a.desenlace] ?? 6) - (ORDEN[b.desenlace] ?? 6) || (a.pagina ?? 0) - (b.pagina ?? 0));
+      const ord = p.hit.slice().sort((a, b) => (ORDEN[a.desenlace] ?? 7) - (ORDEN[b.desenlace] ?? 7) || (a.pagina ?? 0) - (b.pagina ?? 0));
       const d = html`<details class="pg-r${pe ? " pg-sinest" : ""}" id="${p.id}"><summary><span class="pg-s"><i class="pg-pt" style="background:${col(sg)}"></i><b>${sg}</b></span><span class="pg-p">${(p.programa ?? "").replace(/_/g, " ")}</span><span class="pg-n">${nf(K.tot)} promesas${q ? html` <em>(${nf(p.hit.length)} con la búsqueda)</em>` : ""}</span>${pe ? "" : html`<span class="pg-e">${barra(K)}${estado_txt(K, pe)}</span>`}${p.programa_url ? html`<a class="pg-o" href="${p.programa_url}" target="_blank" rel="noopener" title="Programa original archivado">documento original</a>` : html`<span></span>`}</summary><div class="pg-cuerpo li-meta">cargando…</div></details>`;
       d.addEventListener("toggle", () => { if (!d.open || d.dataset.ok) return; d.dataset.ok = "1";
         d.querySelector(".pg-cuerpo").replaceWith(lista(ord, p)); });
@@ -238,8 +238,9 @@ sin_programa = vis => {
 ## Metodología
 
 - **Datos:** los programas electorales tal como los publica cada partido (enlace al documento original), troceados en promesas por [reglas](about.html#g-regla) públicas.
-- **Recuento:** cada promesa cae en una sola categoría y las cifras suman el total. Cumplidas e incumplidas solo cuentan si su tipo supera el umbral de [precisión](about.html#g-precision-recall); las que lo tienen pero no lo superan van aparte. «Vencida sin prueba» es neutra, no es incumplida. Los programas de partidos que no gobernaron no se miden, y los de la convocatoria en curso están «en plazo».
+- **Recuento:** cada promesa cae en una sola categoría y las cifras suman el total. Cumplidas e incumplidas solo cuentan si su tipo supera el umbral de [precisión](about.html#g-precision-recall); las que lo tienen pero no lo superan van aparte. «Vencida sin prueba» y «medible, sin acto hallado» son neutras, no son incumplidas. Los programas de partidos que no gobernaron no se miden, y los de la convocatoria en curso están «en plazo».
 - **Programa cumplido:** índice de cumplimiento (`regla:programa-indice-v3`, desde el 1-12-2026, sobre la misma medición que las tarjetas y las fichas; la v1 metía las vencidas en el denominador): promesas cumplidas con norma o cifra oficial entre las cumplidas e incumplidas (evaluables), solo de los tipos que superan el umbral de precisión, con su cobertura (evaluables entre el total); con menos de 20 evaluables solo el recuento. Solo los partidos que gobernaron; los demás no se miden. Las vencidas sin prueba son neutras: ni suman ni restan, igual que en las tarjetas, y se muestran en su columna para ver cuántas promesas medibles siguen sin resolver; una ley aprobada con otro nombre cae ahí. Sin recta de tendencia: pocas legislaturas tienen base.
+- **Medible, sin acto hallado:** promesa de un partido que gobernó, con la legislatura cerrada, que un clasificador local por reglas (`regla:promesa-medible-v1`, sin API) considera medible (nombra una norma, un acto concreto o una cifra) y para la que no se halló un acto en el BOE, el Consejo de Ministros ni las series. Techo del método: sobre 90 promesas juzgadas a mano acierta el 81 % (IC 95 %: 72-88) en medible sí o no, con precisión del 93 % y recall del 75 %; en la mitad de prueba, el 78 %. Ese techo es sobre una muestra pequeña y un solo juez, y el recuento real de medibles puede ser mayor (el clasificador deja fuera lo medible que no nombra norma ni cifra). No dice que la promesa se incumpliera: solo que se podría comprobar y no se encontró el acto.
 - **Límite:** automático y [sin verificar](about.html#g-sin-verificar); una ley aprobada con otro nombre cuenta como «vencida sin prueba».
 
 Detalles y reglas en [Método de HACEN](about.qmd#metodo-verdad).

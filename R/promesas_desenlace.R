@@ -13,6 +13,9 @@
 #                dos cosas)
 #   vencida      plazo pasado SIN prueba a favor ni en contra (la ausencia no es
 #                incumplimiento)
+#   sin_acto     medible según el clasificador local (regla:promesa-medible-v1)
+#                de un partido de Gobierno con la legislatura cerrada, sin acto
+#                hallado: neutro, no es incumplida (v2, 2026-12-12)
 #   en_plazo     plazo o legislatura abiertos
 #   no_medible   vaga, sin objeto verificable, sin serie o sin nombre de norma:
 #                con su motivo,
@@ -26,7 +29,7 @@
 # API: promesas_desenlace_institucional(), promesas_desenlace()
 # =============================================================================
 
-.VERSION_DESENLACE <- "promesa-desenlace-v1"
+.VERSION_DESENLACE <- "promesa-desenlace-v2"
 
 .pd_norm <- function(x) gsub("[^a-z0-9 ]", " ",
                              tolower(iconv(x, "UTF-8", "ASCII//TRANSLIT")))
@@ -303,6 +306,66 @@ promesas_desenlace_institucional <- function(con, hoy = format(Sys.Date()),
     m
 }
 
+# Lo que sigue «no medible» en promesas de Gobierno (v2, 2026-12-12):
+# (1) norma con nombre publicada en el periodo -> cumplida
+# (regla:promesa-sin-realizar-v1; no suma: cuenta_desenlace 0); (2) legislatura
+# cerrada y medible según promesa_medible() -> sin_acto
+# (regla:promesa-medible-v1; neutro). Lo demás queda igual.
+.pd_medible_y_norma <- function(x, con, hoy, gob) {
+    nm <- x$origen == "programa" & x$desenlace == "no_medible" &
+        !grepl("no gobern|no form", x$motivo_d)
+    if (!any(nm)) return(x)
+    tmp <- tempfile(fileext = ".csv")
+    on.exit(unlink(tmp))
+    utils::write.csv(x[x$origen == "programa",
+        c("origen", "id", "tipo", "desenlace", "motivo_d")], tmp,
+        row.names = FALSE, fileEncoding = "UTF-8")
+    sr <- tryCatch(promesas_sin_realizar(con, hoy, gob = gob, des = tmp),
+                   error = function(e) { message("sin_realizar: ",
+                       conditionMessage(e)); NULL })
+    if (!is.null(sr)) {
+        al <- utils::read.csv("modelo/promesas/normas_alias.csv",
+            stringsAsFactors = FALSE, na.strings = "", encoding = "UTF-8")
+        sr <- sr[sr$estado_nuevo == "cumplida", ]
+        k <- match(sr$id, x$id)
+        ok <- !is.na(k) & nm[k]
+        k <- k[ok]
+        sr <- sr[ok, ]
+        a <- match(sr$boe_id, al$boe_id)
+        x$desenlace[k] <- "cumplida"
+        x$motivo_d[k] <- sub(" \\[asistente:claude, sin verificar\\]$", "",
+                             sr$motivo)
+        x$regla[k] <- "regla:promesa-sin-realizar-v1"
+        x$cuenta[k] <- 0L
+        x$evidencia_id[k] <- sr$boe_id
+        x$evidencia_titulo[k] <- sr$norma
+        x$evidencia_fecha[k] <- al$fecha_publicacion[a]
+        x$evidencia_url[k] <- paste0("https://www.boe.es/buscar/doc.php?id=",
+                                     sr$boe_id)
+        nm[k] <- FALSE
+    }
+    cer <- vapply(seq_len(nrow(x)), function(i) {
+        if (!nm[i]) return(FALSE)
+        h <- gob$hasta[gob$legislatura == x$legislatura[i] &
+                       gob$siglas == x$siglas[i]]
+        length(h) > 0 && !is.na(max(h)) && max(h) < hoy
+    }, TRUE)
+    for (i in which(cer)) {
+        m <- promesa_medible(x$frase[i])
+        if (!m$medible) next
+        x$desenlace[i] <- "sin_acto"
+        x$regla[i] <- "regla:promesa-medible-v1"
+        x$motivo_d[i] <- sprintf(paste0("el clasificador local la considera ",
+            "medible (%s); legislatura cerrada y no se halló en el BOE, el ",
+            "Consejo de Ministros ni las series un acto que la cumpla; no es ",
+            "incumplida"), m$por_que)
+    }
+    x$cuenta_desenlace[x$desenlace %in% c("sin_acto", "cumplida") &
+        x$regla %in% c("regla:promesa-medible-v1",
+                       "regla:promesa-sin-realizar-v1")] <- FALSE
+    x
+}
+
 #' Desenlace unificado de todas las promesas (programas, dichas y compromisos)
 #'
 #' Reúne los estados de las reglas anteriores con los nuevos (institucional, no
@@ -528,6 +591,7 @@ promesas_desenlace <- function(con, hoy = format(Sys.Date()),
         x$evidencia_url[k[ok]] <-
         paste0("https://www.boe.es/buscar/doc.php?id=", cmod$boe_id[ok])
     }
+    x <- .pd_medible_y_norma(x, con, hoy, gob)
     ex <- .pd_explicacion(x)
     x$explicacion <- ex$larga; x$explicacion_corta <- ex$corta
     x$version <- .VERSION_DESENLACE
@@ -828,7 +892,8 @@ promesas_desenlace_gasto_pib <- function(con, hoy = format(Sys.Date()),
 .pd_explicacion <- function(x) {
     est <- c(cumplida = "Cumplida", incumplida = "Incumplida",
              parcial = "Parcial", vencida = "Vencida", en_plazo = "En plazo",
-             no_medible = "No medible")[x$desenlace]
+             no_medible = "No medible",
+             sin_acto = "Medible, sin acto hallado")[x$desenlace]
     fr <- gsub("[[:space:]]+", " ", ifelse(is.na(x$frase), "", x$frase))
     fr <- ifelse(nchar(fr) > 170, paste0(substr(fr, 1, 167), "…"), fr)
     mot <- ifelse(is.na(x$motivo_d), "", x$motivo_d)

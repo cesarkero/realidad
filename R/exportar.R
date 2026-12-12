@@ -731,6 +731,7 @@ exportar_publico <- function(con, dir = "web/datos", incluir_ejemplos = FALSE,
                             vencida = dd("vencida", FALSE),
                             en_plazo = dd("en_plazo", FALSE),
                             no_medible = dd("no_medible", FALSE),
+                            sin_acto = dd("sin_acto", FALSE),
                             sin_cuenta = sum(x$desenlace %in%
                                 c("cumplida", "incumplida", "parcial") &
                                 !(x$cuenta_desenlace %in% 1), na.rm = TRUE))
@@ -768,11 +769,14 @@ exportar_publico <- function(con, dir = "web/datos", incluir_ejemplos = FALSE,
                             d_en_plazo = if ("desenlace" %in% names(g))
                             sum(g$desenlace %in% "en_plazo") else NA,
                             d_no_medible = if ("desenlace" %in% names(g))
-                            sum(g$desenlace %in% "no_medible") else NA)))
+                            sum(g$desenlace %in% "no_medible") else NA,
+                            d_sin_acto = if ("desenlace" %in% names(g))
+                            sum(g$desenlace %in% "sin_acto") else NA)))
                 con_d <- "desenlace" %in% names(x)
                 pl <- x[if (con_d) x$desenlace %in%
                     c("cumplida", "incumplida", "parcial", "vencida",
-                        "en_plazo") else x$estado != "indeterminada",
+                        "en_plazo", "sin_acto") else
+                    x$estado != "indeterminada",
                     c("legislatura", "siglas", "papel", "etiqueta", "frase",
                         "pagina", "estado", "motivo", "nota",
                         "evidencia_url", "evidencia_titulo", "evidencia_fecha",
@@ -1038,8 +1042,9 @@ exportar_publico <- function(con, dir = "web/datos", incluir_ejemplos = FALSE,
     }
     # Desenlace unificado por tipo (R/promesas_desenlace.R, tabla
     # promesa_desenlace): cumplida / incumplida / parcial /
-    # vencida / en_plazo / no_medible. Solo cuenta en la ficha lo que pasa el
-    # umbral (cuenta_desenlace); el resto se muestra sin sumar.
+    # vencida / en_plazo / no_medible / sin_acto. Solo cuenta en la
+    # ficha lo que pasa el umbral (cuenta_desenlace); el resto se
+    # muestra sin sumar.
     if (DBI::dbExistsTable(con, "promesa_desenlace")) {
         d <- q("SELECT promesa_id, tipo AS tipo_d, desenlace, motivo AS
                 motivo_d, explicacion AS expl_d, cuenta_desenlace, evidencia_id
