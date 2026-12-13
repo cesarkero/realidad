@@ -814,7 +814,8 @@ contraste_afiliacion_provincia <- function(con,
             sr()
             next
         }
-        cmp <- tolerancia_comparar(v, o, x, figs[[1]]$pos)
+        cmp <- tolerancia_comparar(v, o, x,
+            regexpr(m[1], xl, fixed = TRUE))
         hab <- sum(P$V[P$prov %in% ter$provs, as.character(P$anio)],
             na.rm = TRUE)
         nota <- sprintf(

@@ -342,6 +342,17 @@ def diarizar(audio, pipeline=None):
 
 def transcribir(m, audio, idioma, progreso=True):
     """Whisper con los parámetros de producción sobre un modelo ya cargado."""
+    try:
+        return _transcribir(m, audio, idioma, progreso, vad=True)
+    except IndexError:
+        # faster-whisper falla al alinear palabras en algún tramo que deja el
+        # VAD (find_alignment); sin VAD sí sale y conserva las palabras
+        # (pie_81a5e6a76d7d642b, 2026-12-13: 657 reintentos en bucle)
+        print("IndexError al alinear: repito sin VAD", file=sys.stderr)
+        return _transcribir(m, audio, idioma, progreso, vad=False)
+
+
+def _transcribir(m, audio, idioma, progreso, vad):
     # beam 1 desde el 2026-11-06: misma calidad medible que beam 5 y 1,3-3 veces
     # más rápido (notas/experimento_asr_2026-11-06.md)
     # condition_on_previous_text=False desde el 2026-11-10: con el contexto
@@ -356,7 +367,7 @@ def transcribir(m, audio, idioma, progreso=True):
         audio,
         language=idioma or None,
         word_timestamps=True,
-        vad_filter=True,
+        vad_filter=vad,
         beam_size=BEAM,
         condition_on_previous_text=False,
     )
