@@ -1,0 +1,14 @@
+clave,patron
+ipc,alimento|cesta|subyacente|vivienda|energ|electricidad|carburante|gasolina|grupo|transporte|servicio|medicament|pan |aceite|leche|huevo
+paro,juvenil|j[óo]venes|mujer|hombre|sector|extranjer|registrad|larga duraci[óo]n|menores|mayores
+temp,sector|p[úu]blic|privad|sanidad|educaci[óo]n|j[óo]venes|mujer|hombre|contrato|administraci|hosteler|construcci|agricultura|industria|servicios|docente|profesor|interin
+afi,extranjer|aut[óo]nom|reta|j[óo]venes|mujer|sector|r[ée]gimen|hosteler|construcci|agrari|hogar|pensionista|nuevos|regulariz|creado|creados|han aumentado|mayores|inmigrant
+smi,m[áa]s frecuente|medio|medi[ao]n|convenio|pensi[óo]n
+pad,extranjer|inmigra|nacid|migra|menores|mayores|edad|mujer|hombre|municipio|pueblo|ciudad|barrio|provincia|capital|rural|vac[íi]|cr[ée]dit|hog|hogares|alumn|padr[óo]n.*(de|en) [A-Z]
+deuda,comunidad|auton[óo]mic|hogar|familia|privad|externa|empresa|per c[áa]pita|cada espa|por habitante|ayuntamiento|municipal|local|seguridad social|banc|sanid|d[ée]ficit|proyecci|2050|2070
+deficit,comunidad|auton[óo]mic|seguridad social|primario|estructural|ayuntamiento|municipal|local
+viv,protegid|alquiler|precio medio|euros|m2|metro|hipotec|compraventa|oferta|portal|idealista|fotocasa|tasaci|ccaa|comunidad|madrid|barcelona|catalu|andaluc|provincia|ciudad|barrio|turistic|okupa|vac[íi]a|d[ée]ficit
+alq,portal|oferta|idealista|fotocasa|euros|metro|m2|madrid|barcelona|catalu|ccaa|comunidad|provincia|ciudad|barrio|nuevo contrato|turistic|vivienda en venta
+ren,solar|e[óo]lic|hidr[áa]ulic|nuclear|gas|carb[óo]n|ciclo|fotovolt|biomasa|d[íi]a|horas|ma[ñn]ana|tarde|semana|junio|mes de|abril|pico|momento|instant|fines|domingo|s[áa]bado|casi|nacional|mayor[ií]a|en espa
+pens,viud|jubilad|no contributiva|m[íi]nim|futur|j[óo]venes|mujer|hombre
+nuc,solar|e[óo]lic|hidr[áa]ulic|gas|carb[óo]n|ciclo|fotovolt|biomasa|d[íi]a|horas|ma[ñn]ana|tarde|semana|junio|mes de|abril|pico|momento|instant|fines|domingo|s[áa]bado|casi|nacional|mayor[ií]a|en espa
