@@ -154,7 +154,12 @@ trabajador <- function(g) {
     on.exit(DBI::dbDisconnect(cg))
     repeat {
         f <- NULL
-        for (x in DBI::dbGetQuery(cg, PENDIENTES)$id) if (reservar(x)) {
+        # fuentes que fallan al transcribir COLA_MAX_FALLOS veces (una por
+        # hora como mucho) salen de la cola; reintento: cola_exito(id)
+        fl <- .cola_fallos_leer()
+        fuera <- fl$pieza_id[nzchar(fl$marcada)]
+        ids <- setdiff(DBI::dbGetQuery(cg, PENDIENTES)$id, fuera)
+        for (x in ids) if (reservar(x)) {
             f <- x
             break
         }
@@ -165,15 +170,28 @@ trabajador <- function(g) {
         }
         # cada pieza sale completa: transcripción, voces, audio en calidad de
         # voz y análisis de HECHOS
+        tid <- NULL
         tryCatch(
             {
                 tid <- transcribir_fuente(cg, f)
+                cola_exito(f)
                 if (.hf_token()) diarizar_transcripcion(cg, tid)
                 fuente_a_voz(cg, f)
                 transcripcion_publicidad(cg, tid)
                 hechos_procesar_nuevas(cg)
             },
-            error = function(e) message(f, ": ", conditionMessage(e))
+            error = function(e) {
+                message(f, ": ", conditionMessage(e))
+                # solo cuenta el fallo de la transcripción (pie_81a5e6a7…,
+                # 13-12: 657 reintentos); el UPDATE de pieza no toca nada
+                # shortcut: dos trabajadores pueden pisarse fallos.csv; a lo
+                # sumo se pierde un fallo y tarda una hora más en marcarse
+                if (is.null(tid)) tryCatch(
+                    cola_fallo(cg, f, conditionMessage(e)),
+                    error = function(e2) message("cola_fallo: ",
+                        conditionMessage(e2))
+                )
+            }
         )
     }
     if (.hf_token()) for (t in DBI::dbGetQuery(
