@@ -776,7 +776,7 @@ svg { max-width: 100%; }
 // Barras pequeñas de las cifras de la cabecera de la ficha
 .mini-apilada { display: flex; gap: 2px; height: 5px; max-width: 9rem; margin-top: .15rem;
     i { display: block; border-radius: 2px; min-width: 2px; }
-    .ma-si { background: $c-ok; } .ma-no { background: $c-ko; } .ma-abs { background: $c-rect; }
+    .ma-si { background: $c-ok; } .ma-no { background: $c-ko; } .ma-abs { background: $c-rect; } .ma-par { background: color-mix(in srgb, $c-ok 50%, $c-rect); }
     .ma-nv { background: color-mix(in srgb, $body-color 20%, $body-bg); }
     .ma-sd { background: color-mix(in srgb, $body-color 45%, $body-bg); } }
 .banner-cifras .cifra-tipos { font-size: .62rem; color: $secondary; white-space: nowrap; b { font-weight: 500; color: $body-color; } .sep { margin: 0 .35em; } }
@@ -2425,7 +2425,7 @@ dialog.hx-camp-dlg .hx-dlg-sin { display: grid; grid-template-columns: auto 1fr;
 .pg-gt { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: $body-color; margin: 0 0 .3rem; padding-bottom: .3rem; border-bottom: 2px solid $body-color;
     .pg-gn { margin-left: .8rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: $secondary; font-variant-numeric: tabular-nums; } }
 .pg-r { border-bottom: 1px solid $border-color;
-    > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 10.5rem minmax(0, 1fr) 7.5rem 13rem 8rem; column-gap: 1.2rem; align-items: center; padding: .55rem .3rem; font-size: .9rem;
+    > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 10.5rem minmax(0, 1fr) 7.5rem 19rem 8rem; column-gap: 1.2rem; align-items: center; padding: .55rem .3rem; font-size: .9rem;
         &::-webkit-details-marker { display: none; }
         &:hover { background: color-mix(in srgb, $body-color 4%, $body-bg); } }
     .pg-s { display: flex; align-items: center; gap: .45rem; b { font-weight: 700; letter-spacing: .02em; } }
