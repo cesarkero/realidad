@@ -432,15 +432,15 @@ AQAAAA==) format("woff2")}svg{--bg:#ffffff;--ink:#161616;--sec:#6b6b6b;--line:#e
 <text text-anchor="start" x="289" y="-697.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">Lo que se ejecuta, por etapa del dato. Solo</text>
 <text text-anchor="start" x="289" y="-685.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">llama a R/</text>
 <text text-anchor="start" x="289" y="-660.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">00_cuadernos (10) · 10_recoger (31) ·</text>
-<text text-anchor="start" x="289" y="-649.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">20_transcribir (24) · 30_analizar (72) ·</text>
+<text text-anchor="start" x="289" y="-649.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">20_transcribir (24) · 30_analizar (75) ·</text>
 <text text-anchor="start" x="289" y="-638.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">40_publicar (14) · 80_atender (10) · 90_mantener</text>
-<text text-anchor="start" x="289" y="-627.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">(38) · 99_archivo (367)</text>
+<text text-anchor="start" x="289" y="-627.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">(38) · 99_archivo (368)</text>
 <polygon fill="none" stroke="#161616" points="278,-547.5 278,-734.5 528,-734.5 528,-547.5 278,-547.5"/>
 <polygon fill="#ffffff" stroke="transparent" points="542,-547.5 542,-734.5 792,-734.5 792,-547.5 542,-547.5"/>
 <text text-anchor="start" x="553" y="-710.9" font-family="Oswald" font-weight="bold" font-size="17.00" fill="#161616">modelo/</text>
 <text text-anchor="start" x="553" y="-697.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">Reglas públicas y editables (CSV y TXT):</text>
 <text text-anchor="start" x="553" y="-685.9" font-family="Oswald" font-size="12.00" fill="#6b6b6b">todo lo que se decide sin IA</text>
-<text text-anchor="start" x="553" y="-660.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">357 archivos · acervo · afirmaciones · autonomias ·</text>
+<text text-anchor="start" x="553" y="-660.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">359 archivos · acervo · afirmaciones · autonomias ·</text>
 <text text-anchor="start" x="553" y="-649.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">borme · botlab · compromisos · contraste ·</text>
 <text text-anchor="start" x="553" y="-638.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">cooperacion · correcciones · demo · encuestas ·</text>
 <text text-anchor="start" x="553" y="-627.7" font-family="Oswald" font-size="11.00" fill="#6b6b6b">fuentes · glosario · hechos · hoy · legislaturas ·</text>

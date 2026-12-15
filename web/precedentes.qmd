@@ -1,0 +1,56 @@
+---
+title: "Cuándo un resultado raro resultó irregular"
+subtitle: "Casos de España y del extranjero resueltos por tribunales u órganos electorales: qué se vio, cómo se detectó, qué se probó y qué se decidió."
+description: "Herramienta educativa con resoluciones oficiales: cómo se detectaron y probaron irregularidades electorales en España y en otros países, y qué límites tiene la estadística para detectarlas."
+---
+
+[← Probabilidad](probabilidad.qmd){.mp-volver}
+
+<!-- Página de precedentes (2026-12-11, asistente:claude). Fuentes archivadas con sha256 en fuentes/PRECEDENTES_ELECTORALES/; notas: notas/precedentes_electorales_2026-12-11.md, notas/plan_juridico.md (revisión 24). -->
+
+**Ningún dato de la historia del 29-N indica irregularidades; estos casos se cuentan por cómo se detectaron y se probaron.**
+
+## En España
+
+::: {.dv-tabla}
+| Año | Lugar | Qué se vio | Cómo se detectó | Qué se probó | Qué decidió el órgano | Fuente |
+|---|---|---|---|---|---|---|
+| 1989 | Melilla, generales | Mesas auxiliares lejos de las cabinas, diferencias entre las listas del censo, actas con defectos, propaganda durante la votación y una anomalía en cuatro votos por correo | Recurso contencioso-electoral | Irregularidades de procedimiento en la votación, recogidas por el Tribunal Superior de Justicia; la sentencia del Tribunal Constitucional no menciona fraude | El Tribunal Superior de Justicia de Andalucía anuló la votación (4-12-1989); el Tribunal Constitucional desestimó el amparo (19-2-1990) y se repitió el 25-3-1990 | [STC 25/1990](https://hj.tribunalconstitucional.es/es/Resolucion/GetDocumentResolucion/1450); [RD 274/1990](https://www.boe.es/eli/es/rd/1990/03/02/274) |
+| 1989 | Murcia, generales | Faltaban las actas de 2 de las 1.087 mesas (963 votos) | Recurso contencioso-electoral | Que esos votos podían decidir el noveno escaño | El Tribunal Superior de Justicia anuló toda la circunscripción (1-12-1989); el Tribunal Constitucional restableció a los ocho primeros electos y devolvió el noveno escaño para comprobar las actas de las dos mesas | [STC 24/1990](https://hj.tribunalconstitucional.es/es/Resolucion/GetDocumentResolucion/1449) |
+| 1989 | Pontevedra, generales | Más votos que votantes en la mesa de residentes ausentes, según el Tribunal Superior de Justicia de Galicia | Recurso contencioso-electoral | Nada irregular: la diferencia procedía de votos nulos que la Junta ya había excluido (falsa alarma por un error de acta) | El Tribunal Constitucional anuló la sentencia y validó la proclamación de los ocho electos (19-2-1990) | [STC 26/1990](https://hj.tribunalconstitucional.es/es/Resolucion/GetDocumentResolucion/1451) |
+| 2008 | Melilla, Senado | Voto por correo | Investigación penal (la nota oficial no detalla cómo se inició) | Un sistema para conseguir votos por correo entregando el sobre a terceros; falsedad y dos delitos electorales | Condena firme: el Tribunal Supremo confirmó dos años de cárcel a dos personas (17-2-2021) y la condena de otras 16 por la Audiencia de Málaga (2018); no consta en la nota el número de votos afectados | [CGPJ, ECLI:ES:TS:2021:353](https://www.poderjudicial.es/cgpj/es/Poder-Judicial/Noticias-Judiciales/El-Tribunal-Supremo-confirma-la-pena-de-dos-anos-de-prision-al-presidente-de-Coalicion-por-Melilla-y-al-exsecretario-general-del-PSOE-de-Melilla-por-falsedad-y-dos-delitos-electorales) |
+| 2023 | Ceutí (Murcia), municipales | 27 votos nulos no remitidos a la Junta en dos mesas; una candidatura quedó a 3 votos de un concejal | Recurso contencioso-electoral | Que la falta de esos sobres podía ser relevante para el resultado | El Tribunal Superior de Justicia de Murcia anuló las dos mesas y ordenó repetir la votación (sentencia notificada el 5-7-2023) | [CGPJ, nota del 5-7-2023](https://www.poderjudicial.es/cgpj/es/Poder-Judicial/Tribunales-Superiores-de-Justicia/TSJ-Region-de-Murcia/Oficina-de-Comunicacion/Archivo-de-notas-prensa/El-TSJ-de-Murcia-ordena-que-se-repita-la-votacion-en-dos-mesas-electorales-de-Ceuti) |
+| 2023 | Madrid, generales | Un partido pidió recontar unos 30.000 votos nulos con una diferencia de unos 1.200 votos para el último escaño | Recurso ante el Tribunal Supremo | No se acreditó una razonable probabilidad de incidencia en el resultado; la sola diferencia numérica no basta | El Tribunal Supremo desestimó el recurso (25-8-2023): sin recuento | [CGPJ, nota del 25-8-2023](https://www.poderjudicial.es/cgpj/es/Poder-Judicial/Noticias-Judiciales/El-Tribunal-Supremo-desestima-el-recurso-del-PSOE-que-solicitaba-el-recuento-del-voto-nulo-en-Madrid-en-las-elecciones-generales) |
+:::
+
+## En otros países
+
+::: {.dv-tabla}
+| Año | Lugar | Qué se vio | Cómo se detectó | Qué se probó | Qué decidió el órgano | Fuente |
+|---|---|---|---|---|---|---|
+| 2016 | Austria, presidenciales | Votos por correo abiertos y contados sin la junta colegiada en 14 distritos: 77.926 votos, frente a una diferencia de 30.863 | Recurso del candidato que perdió | Infracciones que podían haber influido en el resultado; no se probó manipulación | El Tribunal Constitucional anuló la segunda vuelta y se repitió el 4-12-2016 | [VfGH, comunicado](https://www.vfgh.gv.at/downloads/press_release_07-01-16.pdf) |
+| 2018 | Carolina del Norte, distrito 9 (EE. UU.) | Diferencia aparente de 905 votos; más de 10.500 votos por correo, muy por encima de esa diferencia | Investigación de la Junta Electoral estatal y audiencia con testigos; la estadística orientó, no probó | Un esquema de voto por correo «coordinado, ilegal y con muchos recursos» en dos condados, según la Junta | La Junta Electoral estatal anuló el resultado y ordenó nueva elección (13-3-2019) | [Orden de la Junta](https://s3.amazonaws.com/dl.ncsbe.gov/State_Board_Meeting_Docs/Congressional_District_9_Portal/Order_03132019.pdf) |
+| 2017 | Kenia, presidenciales | Transmisión de resultados que no era transparente ni verificable; la comisión no abrió sus servidores | Recurso ante el Tribunal Supremo | El Tribunal no halló pruebas de mala conducta del ganador ni imputó intención criminal; sí que el proceso no fue verificable | El Tribunal Supremo anuló la elección (20-9-2017) | [Sentencia](https://supremecourt.judiciary.go.ke/wp-content/uploads/2026/06/Raila-Amolo-Odinga-v-Independent-Electoral-and-Boundaries-Commission-Supreme-Court-Presidential-Petition-No.-1-of-2017-Judgment-20th-september-2017.pdf) |
+| 2019 | Malaui, presidenciales | Actas de resultados tapadas con corrector (típex), alteradas o duplicadas | Recurso de los candidatos que no ganaron | Irregularidades graves en la gestión de la comisión electoral | La High Court anuló la elección (3-2-2020) y el Tribunal Supremo de Apelación lo confirmó (8-5-2020) | [Sentencia del Supremo de Apelación](https://globalfreedomofexpression.columbia.edu/wp-content/uploads/2023/07/Prof-Arthur-Peter-Mutharika-and-Electoral-Commission-Vs-Dr-Saulos-K-Chilima-and-Dr-Lazarus-M-Chakwera-MSCA-Constitutional-Appeal-No-01-of-2020.pdf) |
+| 2021 | Berlín, elecciones al Bundestag | Faltaron papeletas, se entregaron de otra circunscripción y hubo colas y cierres | Recursos y revisión de actas por el Parlamento y el Tribunal Constitucional | Fallos de organización que podían cambiar escaños; no se alegó manipulación | El Bundestag mandó repetir en 431 distritos; el Tribunal Constitucional Federal añadió 31 y revocó 7 (455 en total; 19-12-2023) | [BVerfG, nota de prensa](https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/DE/2023/bvg23-119.html) |
+| 2019 | Bolivia, generales (caso discutido) | Un salto en el último tramo del recuento y una diferencia final de 10 puntos que evitaba la segunda vuelta | Auditoría de la Organización de los Estados Americanos (no es una resolución judicial) | La Organización concluyó «manipulación dolosa» (actas alteradas y firmas falsificadas, servidores ocultos); un estudio académico posterior (Idrobo, Kronick y Rodríguez, 2022) sostiene que el supuesto salto era un error de método y que la tendencia se explica sin fraude; no examina las actas ni los servidores | Sin sentencia firme que resuelva la discusión | [OEA, 4-12-2019](https://web.archive.org/web/20261018012830/https://www.oas.org/es/centro_noticias/comunicado_prensa.asp?sCodigo=C-109%2F19); [Idrobo, Kronick y Rodríguez](https://dorothykronick.com/Bolivia.pdf) |
+:::
+
+## Qué dice la estadística forense
+
+```{=html}
+<ul class="dv-limites">
+  <li><b>Qué detectó cada caso.</b> En los casos probados, lo decidieron recursos, testigos, actas o servidores; la estadística, cuando se usó, solo orientó dónde mirar.</li>
+  <li><b>Ley de Benford.</b> Deckert, Myagkov y Ordeshook (<i>Political Analysis</i>, 2011) concluyen que acierta como una moneda al aire; Mebane (2011), que les replica, admite que desviarse de ella no es prueba de fraude.</li>
+  <li><b>Porcentajes redondos.</b> Rozenas (<i>Political Analysis</i>, 2017): datos limpios pueden mostrar patrones muy irregulares, y los juicios a ojo llevan a falsos positivos.</li>
+  <li><b>Distribuciones del voto.</b> Klimek y coautores (<i>PNAS</i>, 2012) advierten de que su modelo supone distribuciones casi gaussianas y de que la heterogeneidad o la movilización imitan el «fraude incremental».</li>
+  <li><b>Recuentos tardíos.</b> Idrobo, Kronick y Rodríguez (<i>Journal of Politics</i>, 2022) muestran en cuatro elecciones disputadas que las tendencias de un recuento legítimo son más variadas de lo que suponen los escépticos.</li>
+  <li><b>Falsos positivos.</b> Ninguno de estos estudios da una tasa de falsos positivos aplicable a los cambios entre elecciones; con muchas unidades e indicadores, algún extremo aparece por azar o por causas locales.</li>
+</ul>
+```
+
+## Metodología
+
+Solo se incluyen resoluciones de tribunales y órganos electorales o judiciales oficiales; cada fuente está archivada con sha256 en `fuentes/PRECEDENTES_ELECTORALES/` (descargadas el 11-12-2026 con pausas y sin sortear bloqueos). No se nombra a personas condenadas ni a candidatos. Lo no firme o no verificado queda fuera o marcado como discutido. Quedan fuera por no haber podido leer la fuente primaria: Mojácar y Carboneras 2023 (solo una crónica de prensa), Rumanía 2024 (el texto del tribunal no estaba disponible) y el informe completo de la OEA (solo su comunicado). Esta página compara casos y no afirma ni descarta irregularidades en ninguna elección; la validez de un resultado la determinan las Juntas Electorales y los tribunales.
+
+Autoría: selección y redacción del asistente (asistente:claude), sin verificar por una persona. Para señalar un error, [About](about.qmd). Más método en [Encuestas](about.qmd#metodo-encuestas).
