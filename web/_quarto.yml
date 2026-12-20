@@ -13,6 +13,9 @@ project:
     - img/
     - icono/
     - manifest.webmanifest
+    # favicon.ico (2026-12-20): los navegadores lo piden en la raíz aunque la
+    # página declare otro icono; sin él, 404 en cada visita
+    - favicon.ico
     # robots.txt (2026-11-20, usuario; revisión jurídica 9): permite todo salvo /datos/botlab/ (perfiles de SOCIAL-LAB
     # con seudónimo) y anuncia el sitemap; el resto de /datos/ sí se puede rastrear (corregido el 2026-11-30)
     - robots.txt
