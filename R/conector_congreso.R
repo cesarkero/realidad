@@ -532,3 +532,18 @@ congreso_extraer_texto_diario <- function(con, fuente_id, dir) {
     if (!length(m)) return(NA_character_)
     format(as.Date(substr(m, 1, 8), "%Y%m%d"))
 }
+
+
+# Ficha pública de una iniciativa en congreso.es (2026-12-21): es el enlace
+# de prueba para el lector; el JSON de datos abiertos archivado (con sha256)
+# sigue en iniciativa_legislativa.fuente_url. Misma URL que web/hacen.qmd.
+# `legislatura` como en la base («Leg.15»), en romanos («XV») o número.
+congreso_iniciativa_url <- function(expediente, legislatura) {
+    n <- suppressWarnings(as.integer(sub("^\\D*", "", legislatura)))
+    leg <- ifelse(is.na(n), legislatura, as.character(utils::as.roman(n)))
+    ifelse(is.na(expediente) | is.na(leg), NA_character_, paste0(
+        "https://www.congreso.es/es/busqueda-de-iniciativas?p_p_id=",
+        "iniciativas&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&",
+        "_iniciativas_mode=mostrarDetalle&_iniciativas_legislatura=", leg,
+        "&_iniciativas_id=", gsub("/", "%2F", expediente, fixed = TRUE)))
+}

@@ -103,9 +103,11 @@ promesas_iniciativa <- function(con, legislatura = "XV", aplicar = FALSE,
         JOIN programa_electoral e ON e.id = q.programa_id")
     if (!is.null(ids)) p <- p[p$id %in% ids, ]
     ini <- DBI::dbGetQuery(con, "SELECT num_expediente, objeto, autor,
-        fecha_presentacion, resultado, fuente_url FROM iniciativa_legislativa
+        fecha_presentacion, resultado, legislatura FROM iniciativa_legislativa
         WHERE resultado GLOB 'Caducado*' OR resultado GLOB 'Decaído*' OR
             resultado GLOB 'Rechazado*' OR resultado GLOB 'Retirado*'")
+    ini$fuente_url <- congreso_iniciativa_url(ini$num_expediente,
+        ini$legislatura)  # ficha pública, no el JSON de datos abiertos
     # una prórroga o reforma de otra ley no es la ley prometida
     ini <- ini[!grepl("(?i)pr[oó]rrog|modific|reforma de la|por la que se",
                       ini$objeto, perl = TRUE), ]

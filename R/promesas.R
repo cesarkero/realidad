@@ -730,10 +730,12 @@ promesas_comprobar <- function(con, hoy = format(Sys.Date())) {
             decreasing = TRUE)][1] else NA_character_
     }
     props <- q("SELECT num_expediente, objeto, autor, fecha_presentacion,
-            resultado, fuente_url
+            resultado, legislatura
         FROM iniciativa_legislativa
         WHERE tipo LIKE 'Proposición de ley de Grupos%' AND fecha_presentacion
             IS NOT NULL")
+    props$fuente_url <- congreso_iniciativa_url(props$num_expediente,
+        props$legislatura)  # ficha pública, no el JSON de datos abiertos
     # Solo normas del Estado: las leyes autonómicas también se publican en el
     # BOE
     boe <- q("SELECT identificador, fecha, rango, titulo, url_html
@@ -743,9 +745,11 @@ promesas_comprobar <- function(con, hoy = format(Sys.Date())) {
             'Real Decreto') AND departamento NOT LIKE 'COMUNI%' AND
             departamento NOT LIKE 'CIUDAD%')")
     ini <- q("SELECT num_expediente, objeto, fecha_presentacion, resultado,
-            fuente_url
+            legislatura
         FROM iniciativa_legislativa
         WHERE tipo = 'Proyecto de ley' AND autor = 'Gobierno'")
+    ini$fuente_url <- congreso_iniciativa_url(ini$num_expediente,
+        ini$legislatura)  # ficha pública, no el JSON de datos abiertos
     cal <- .calendario_plazos(con)
     plazo_de <- function(x) if (!is.na(x$plazo)) x$plazo else
         .plazo_defecto(cal, x$fecha, as.logical(x$gobierno),

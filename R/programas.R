@@ -560,9 +560,11 @@ programas_comprobar <- function(con, hoy = format(Sys.Date()), extra = TRUE,
             'JEFATURA DEL ESTADO') OR (rango IN ('Real Decreto-ley',
             'Real Decreto') AND departamento NOT LIKE 'COMUNI%' AND
             departamento NOT LIKE 'CIUDAD%')")
-    ini <- q("SELECT num_expediente, objeto, fecha_presentacion, fuente_url
+    ini <- q("SELECT num_expediente, objeto, fecha_presentacion, legislatura
         FROM iniciativa_legislativa
         WHERE tipo = 'Proyecto de ley' AND autor = 'Gobierno'")
+    ini$fuente_url <- congreso_iniciativa_url(ini$num_expediente,
+        ini$legislatura)  # ficha pública, no el JSON de datos abiertos
     # días del BOE indexados: un periodo de gobierno con huecos en el índice no
     # se comprueba (si no, una descarga a medias daría «vencidas» falsas)
     dias_boe <- q("SELECT fecha FROM boe_sumario_dia")$fecha
