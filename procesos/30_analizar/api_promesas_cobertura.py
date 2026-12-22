@@ -29,7 +29,8 @@ CHARS_TOKEN = juez.CHARS_TOKEN
 MODELOS = {**juez.MODELOS, "opus": "claude-opus-5-5"}
 PRECIO = {**juez.PRECIO, "opus": (4.0, 20.0)}
 SIS = """Eres analista de cumplimiento de programas electorales de España. \
-Recibes una PROMESA del PSOE (programa de 2023) y CANDIDATAS: actos del BOE, \
+Recibes una PROMESA del PSOE (programa de 2023; si el mensaje trae una \
+línea PARTIDO, es la promesa de ese partido) y CANDIDATAS: actos del BOE, \
 del Consejo de Ministros (CM) e iniciativas del Congreso, buscadas por un \
 recuperador automático por parecido de texto (pueden ser irrelevantes). NO \
 decides si la promesa se cumple: valoras solo la COBERTURA de cada candidata:
@@ -75,7 +76,10 @@ ESQ = {
 
 
 def mensaje(r, cands):
-    ls = [f"PROMESA: {r['frase'][:700]}", "CANDIDATAS:"]
+    ls = ([f"PARTIDO: {r['siglas']}"] if r.get("siglas") else []) + [
+        f"PROMESA: {r['frase'][:700]}",
+        "CANDIDATAS:",
+    ]
     for c in cands:
         ls.append(
             f"[{c['id']}] {c['src']} {c['fecha']}"

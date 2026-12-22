@@ -60,5 +60,8 @@ programas_exportar_resto <- function(con, dir = "web/datos") {
         setdiff(list.files(d, "\\.json$"),
             c("indice.json", "estado_29n.json")))), file.path(d, "indice.json"))
     message(sprintf("Programas sin gobierno: %d ficheros escritos en %s", n, d))
+    # dos enlaces por programa (R/programas_enlaces.R); sin red: usa la caché
+    tryCatch(programas_enlaces(con, dir, consultar = FALSE),
+        error = function(e) message("Enlaces de programas: ", conditionMessage(e)))
     invisible(n)
 }
