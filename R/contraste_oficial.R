@@ -708,6 +708,7 @@ contrastes_oficiales <- function(con) {
     for (nm in c("contraste_pib", "contraste_vivienda",
         "contraste_deficit_vivienda", "contraste_crecimiento",
         "contraste_poblacion", "contrastes_mercados",
+        "contraste_tipos_bce", "contraste_defunciones",
         "contrastes_demanda", "contrastes_debate", "contraste_ipc_acumulado",
         "contraste_ipc_alimentos", "contraste_epa_territorial",
         "contraste_epa_edad", "contraste_ipv_acumulado",
@@ -721,7 +722,7 @@ contrastes_oficiales <- function(con) {
         "contraste_triaje_tramos",
         # el último: anota sobre filas que los conectores de arriba rehacen
         # (si va antes, se pierde; visto el 2026-12-07)
-        "pib_habitante_anotar")) {
+        "pib_habitante_anotar", "contraste_tendencia_anotar")) {
         t0 <- Sys.time()
         tryCatch(get(nm)(con),
             error = function(e) message("Contraste: ", conditionMessage(e)))

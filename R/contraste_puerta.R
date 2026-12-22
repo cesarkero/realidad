@@ -89,6 +89,36 @@ cita_tercero <- function(literal) {
     NA_character_
 }
 
+# regla:prevision-v1 (2026-12-21): una previsión no se compara con el dato
+# publicado. Marcas de previsión o de periodo aún no cerrado cuando se dijo.
+.PREVISION <- paste0(
+    "(*UCP)\\b(?:previs\\w+|prev[ée]|prevemos|expectativas?|augura\\w*|",
+    "se espera|esperamos|",
+    "el a[ñn]o que viene|el pr[óo]ximo a[ñn]o|el a[ñn]o pr[óo]ximo|",
+    "el mes que viene|el pr[óo]ximo (?:trimestre|ejercicio)|",
+    "cerrar[áa]|cerrando el a[ñn]o|cerraremos|terminar[áa] el a[ñn]o)\\b"
+)
+
+#' ¿Habla la frase de una previsión o de un periodo futuro? (regla:prevision-v1)
+#'
+#' Marcas: «prevé», «previsión», «expectativas», «el año que viene», «cerrará»
+#' o un año posterior al de emisión («en 2027»). Con ellas, el dato oficial
+#' publicado no es comparable: la serie no cubre ese periodo.
+#' @param literal texto de la afirmación
+#' @param anio_emision año en que se dijo (NA: no se mira el año citado)
+#' @return el texto que casó, o `NA`
+#' @export
+es_prevision <- function(literal, anio_emision = NA) {
+    x <- tolower(literal)
+    m <- regmatches(x, regexpr(.PREVISION, x, perl = TRUE))
+    if (length(m)) return(m)
+    if (!is.na(anio_emision)) {
+        a <- as.integer(unlist(regmatches(x, gregexpr("\\b20[2-4]\\d\\b", x))))
+        if (any(a > as.integer(anio_emision))) return(paste(a[a > anio_emision][1]))
+    }
+    NA_character_
+}
+
 #' Puerta común de los contrastes: ¿se escribe el veredicto tal cual?
 #' @return `NULL` (adelante), `list(accion = "saltar")` (no escribir) o
 #'   `list(accion = "cita", nota, autor)` (escribir `no_comprobable`)
@@ -100,6 +130,23 @@ cita_tercero <- function(literal) {
     lit <- DBI::dbGetQuery(con, "SELECT literal FROM afirmacion WHERE id = ?",
         params = list(id))$literal
     if (!length(lit) || is.na(lit)) return(NULL)
+    if (estado == "no_coincide") {
+        em <- DBI::dbGetQuery(con, "SELECT substr(COALESCE(p.publicado_en,
+                a.fecha_dicho, a.creado_en), 1, 4) AS y FROM afirmacion a
+            LEFT JOIN transcripcion tr ON tr.id = substr(a.origen_id, 1,
+                instr(a.origen_id, '#') - 1)
+            LEFT JOIN pieza p ON p.fuente_id = tr.fuente_id
+            WHERE a.id = ?", params = list(id))$y
+        pv <- es_prevision(lit, if (length(em)) em[1] else NA)
+        if (!is.na(pv))
+            return(list(accion = "cita", estado = "otra_magnitud",
+                autor = "regla:prevision-v1",
+                nota = sprintf(paste0("Previsión o periodo futuro (marca «%s»)",
+                    ": la frase habla de lo que se espera, y la serie oficial",
+                    " publicada no cubre ese periodo, así que no se compara ",
+                    "como dato (no es «no coincide»). Regla prevision-v1, ",
+                    "sin verificar por una persona."), substr(pv, 1, 40))))
+    }
     p <- cita_tercero(lit)
     if (!is.na(p))
         return(list(accion = "cita", autor = "regla:cita-tercero-v1",

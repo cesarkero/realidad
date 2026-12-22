@@ -38,3 +38,15 @@ criminalidad (balance trimestral),,solo_a_mano,https://www.interior.gob.es,inter
 "revisión de condenas (LO 10/2022, «solo sí es sí»)",,solo_a_mano,https://www.poderjudicial.es,Sin fichero abierto localizado: solo a mano.
 Fondo de Reserva de la Seguridad Social («hucha de las pensiones»),,solo_a_mano,https://www.seg-social.es/wps/portal/wss/internet/InformacionEconomicoFinanciera,Sin fichero abierto automatizable localizado: solo a mano.
 viviendas terminadas e iniciadas,,solo_a_mano,https://www.mivau.gob.es,mivau.gob.es responde 403 «Página web bloqueada» al robot: solo a mano.
+pensiones mínimas y no contributivas,,sin_conector,https://www.boe.es,Revalorización por real decreto (BOE): el de 2027 aún no está publicado (previsión). Sin regla de comparación todavía (2026-12-21).
+tipos de interés oficiales del BCE,regla:bce-tipos-v1,automatico,https://data.ecb.europa.eu/data/datasets/FM,"Facilidad de depósito, operaciones principales y marginal; solo «coincide»."
+hipotecas variables y cuotas,,sin_conector,https://www.ine.es/jaxiT3/Tabla.htm?t=6150,La cuota mensual de una hipoteca variable no es una serie oficial; sí las hipotecas firmadas (INE) y el Euríbor (regla:bce-euribor-v1).
+renta y PIB por comunidad autónoma,,sin_conector,https://www.ine.es/jaxiT3/Tabla.htm?t=80109,Series del INE (Contabilidad Regional) archivadas para el contraste relativo; falta la regla de comparación por comunidad.
+asignación del IRPF a la Iglesia (casilla) y declarantes,,solo_a_mano,https://sede.agenciatributaria.gob.es/Sede/estadisticas.html,Datos de la campaña de renta (nota de prensa y estadística de la AEAT): sin conector.
+mix eléctrico regional (producción y consumo),,sin_conector,https://www.ree.es,REE archivada por sistema; falta la regla por comunidad.
+"entradas irregulares por Ceuta, Melilla y fronteras",,solo_a_mano,https://www.interior.gob.es/opencms/es/prensa/balances-e-informes/,interior.gob.es está tras Cloudflare: solo a mano.
+precios de alimentos navideños,,sin_conector,https://www.ine.es/jaxiT3/Tabla.htm?t=76138,"Solo leche, huevos y patatas tienen subclase archivada; marisco y carne no."
+defunciones por causa,regla:ine-defunciones-v1,automatico,https://www.ine.es/jaxiT3/Tabla.htm?t=7947,"Cociente suicidios/accidentes de tráfico (INE, por causa de muerte, no la cuenta de la DGT)."
+ingreso mínimo vital,,sin_conector,https://www.seg-social.es/wps/portal/wss/internet/EstadisticasPresupuestosEstudios/Estadisticas,Sin conector (2026-12-21).
+cuotas de autónomos (RETA),,sin_conector,https://www.boe.es,Orden anual de cotización del BOE; sin conector (2026-12-21).
+padrón municipal (habitantes empadronados),regla:padron-v6,automatico,https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p05/l0/&file=0ccaa001.px,Padrón del año anterior al dicho; municipios y provincias.

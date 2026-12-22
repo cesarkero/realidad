@@ -608,7 +608,8 @@ afirmacion_contrastar <- function(con, id, estado, documento_id = NA, nota,
     pu <- .puerta_contraste(con, id, estado, autor)
     if (!is.null(pu)) {
         if (pu$accion == "saltar") return(invisible(id))
-        estado <- "no_comprobable"; nota <- pu$nota; autor <- pu$autor
+        estado <- pu$estado %||% "no_comprobable"; nota <- pu$nota
+        autor <- pu$autor
         documento_id <- NA; cifras <- NULL
     }
     if (.contraste_igual(con, id, estado, documento_id, nota, autor, cifras))
