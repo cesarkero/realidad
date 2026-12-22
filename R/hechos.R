@@ -1034,6 +1034,13 @@ hechos_exportar <- function(con, dir = "web/datos/hechos", solo = NULL,
     re_pub <- grep("^\\s*(#|$)",
         readLines("modelo/hechos/publicidad.txt", warn = FALSE,
             encoding = "UTF-8"), value = TRUE, invert = TRUE)
+    # indicador oficial que casa con cada dato: el mismo emparejado que el
+    # triaje (.triaje_clasificar); la vista pliega los que no tienen
+    # (regla:plegado-v1, 2026-12-21)
+    nc_tab <- utils::read.csv("modelo/afirmaciones/no_comprobable.csv",
+        encoding = "UTF-8", stringsAsFactors = FALSE)
+    ind_tab <- utils::read.csv("modelo/afirmaciones/indicadores.csv",
+        encoding = "UTF-8", stringsAsFactors = FALSE)
     # rango sobre el índice (el LIKE recorría la tabla entera por
     # transcripción: 45 s)
     # un mitin analizado sale con ficha aunque no case ninguna regla
@@ -1942,6 +1949,8 @@ hechos_exportar <- function(con, dir = "web/datos/hechos", solo = NULL,
             pg$voz else rep(FALSE, nrow(af))
         corr_af <- lapply(seq_len(nrow(af)),
             function(k) .hx_corr_de(corr_tab, af$afids[[k]]))
+        af_ind <- if (nrow(af)) .triaje_clasificar(af$literal, af$cifras,
+            nc_tab, ind_tab, re_pub)$indicador else character(0)
         ficha <- list(por_horas = por_horas[i], resumen = resumen_de(dq),
             entrevista = ev, seccion = sc, seccion_menor = sc_menor,
             protagonista = pg, correcciones = .hx_corr_de(corr_tab, x$id),
@@ -1970,6 +1979,8 @@ hechos_exportar <- function(con, dir = "web/datos/hechos", solo = NULL,
                     publicado = partes$publicado_en[k],
                     resumen = resumen_de(dqs[[match(partes$id[k], p$id)]]))),
             relativos = rel_de(x$transcripcion_id),
+            # con indicador calculado: la vista ya puede plegar los sin serie
+            indicadores = TRUE,
             afirmaciones = lapply(seq_len(nrow(af)),
                 function(k) c(as.list(af[k,
                     c("t_inicio", "quien_literal", "tipo", "literal", "cifras",
@@ -1985,6 +1996,8 @@ hechos_exportar <- function(con, dir = "web/datos/hechos", solo = NULL,
                     if (is.na(af$grupo[k])) NULL else list(grupo = af$grupo[k],
                         parte = af$parte[k],
                         frase = if (is.na(af$frase[k])) NULL else af$frase[k]),
+                    if (is.na(af_ind[k])) NULL else list(
+                        indicador = af_ind[k]),
                     list(documento = doc_de(af$documento_id[k]),
                         dicho_por = if (dicho[k]) list(nombre = pg$nombre,
                             ente_id = pg$ente_id,

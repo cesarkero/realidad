@@ -3147,3 +3147,9 @@ main.content:has(.dv-aviso), main.content:has(.dv-limites) {
         .dv-cifras { gap: .5rem 1rem; }
     }
 }
+
+// ==== HECHOS · datos sin serie oficial plegados (2026-12-21, usuario vía el principal; regla:plegado-v1) ====
+.hx-afs > li.hx-sinserie { display: block; list-style: none; border: 0; padding: 0; margin: .6rem 0 0;
+  .hx-sinserie-d > summary { white-space: nowrap; cursor: pointer; font-size: .8rem; color: $secondary; }
+  .hx-sinserie-d[open] > summary { margin-bottom: .4rem; }
+  .hx-sinserie-d > ol { padding-left: 0; margin: 0; } }
